@@ -141,18 +141,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
   };
 
   const getIconColor = () => {
-    switch (debt.type) {
-      case 'credit-card':
-        return 'text-blue-200';
-      case 'student-loan':
-        return 'text-green-200';
-      case 'mortgage':
-        return 'text-purple-200';
-      case 'auto-loan':
-        return 'text-orange-200';
-      default:
-        return 'text-gray-200';
-    }
+    return 'text-gray-200';
   };
 
   const BackgroundIcon = getDebtIcon();
