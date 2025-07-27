@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent } from "lucide-react";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { useState } from "react";
 interface Debt {
   id: string;
   name: string;
+  type: "credit-card" | "student-loan" | "mortgage" | "auto-loan";
   balance: number;
   originalBalance: number;
   interestRate: number;
@@ -37,7 +38,8 @@ const mockPaymentPlan: PaymentPlan = {
   debts: [
     {
       id: "1",
-      name: "Credit Card - Chase",
+      name: "Chase Freedom Card",
+      type: "credit-card",
       balance: 3200,
       originalBalance: 5000,
       interestRate: 18.5,
@@ -48,7 +50,8 @@ const mockPaymentPlan: PaymentPlan = {
     },
     {
       id: "2", 
-      name: "Student Loan",
+      name: "Federal Student Loan",
+      type: "student-loan",
       balance: 12500,
       originalBalance: 15000,
       interestRate: 4.2,
@@ -59,18 +62,31 @@ const mockPaymentPlan: PaymentPlan = {
     },
     {
       id: "3",
-      name: "Personal Loan",
-      balance: 7800,
-      originalBalance: 10000,
-      interestRate: 12.8,
-      minimumPayment: 220,
-      dueDate: "2024-02-10",
-      principalPaid: 1950,
-      interestPaid: 250,
+      name: "Home Mortgage",
+      type: "mortgage",
+      balance: 185000,
+      originalBalance: 200000,
+      interestRate: 3.5,
+      minimumPayment: 1200,
+      dueDate: "2024-02-01",
+      principalPaid: 12000,
+      interestPaid: 3000,
+    },
+    {
+      id: "4",
+      name: "Auto Loan - Honda",
+      type: "auto-loan",
+      balance: 15500,
+      originalBalance: 22000,
+      interestRate: 5.8,
+      minimumPayment: 340,
+      dueDate: "2024-02-12",
+      principalPaid: 5800,
+      interestPaid: 700,
     }
   ],
-  totalDebt: 23500,
-  totalPaid: 6500,
+  totalDebt: 216200,
+  totalPaid: 22800,
   createdAt: "2024-01-01"
 };
 
@@ -93,12 +109,55 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
   const progressPercentage = ((paid / total) * 100).toFixed(1);
 
+  // Icon mapping for debt types
+  const getDebtIcon = () => {
+    switch (debt.type) {
+      case 'credit-card':
+        return CreditCard;
+      case 'student-loan':
+        return GraduationCap;
+      case 'mortgage':
+        return Home;
+      case 'auto-loan':
+        return Car;
+      default:
+        return DollarSign;
+    }
+  };
+
+  const getDebtTypeLabel = () => {
+    switch (debt.type) {
+      case 'credit-card':
+        return 'Credit Card';
+      case 'student-loan':
+        return 'Student Loan';
+      case 'mortgage':
+        return 'Mortgage';
+      case 'auto-loan':
+        return 'Auto Loan';
+      default:
+        return 'Debt';
+    }
+  };
+
+  const BackgroundIcon = getDebtIcon();
+
   return (
-    <Card className="hover:shadow-elegant transition-all duration-300 hover:-translate-y-1">
-      <CardHeader className="pb-4">
+    <Card className="hover:shadow-elegant transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
+      {/* Background Icon */}
+      <div className="absolute top-4 right-4 opacity-5 pointer-events-none z-0">
+        <BackgroundIcon className="h-32 w-32" />
+      </div>
+      
+      <CardHeader className="pb-4 relative z-10">
         <div className="flex justify-between items-start">
           <div>
-            <CardTitle className="text-lg font-semibold text-card-foreground">{debt.name}</CardTitle>
+            <div className="flex items-center gap-2 mb-1">
+              <CardTitle className="text-lg font-semibold text-card-foreground">{debt.name}</CardTitle>
+              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground">
+                {getDebtTypeLabel()}
+              </span>
+            </div>
             <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Percent className="h-4 w-4" />
