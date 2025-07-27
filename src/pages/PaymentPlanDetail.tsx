@@ -164,7 +164,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         <BackgroundIcon className={`h-96 w-96 ${getIconColor()} opacity-10`} />
       </div>
       
-      <CardHeader className="pb-4 relative z-10">
+      <CardHeader className="pb-4 relative z-20">
         <div className="flex justify-between items-start">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -207,7 +207,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         </div>
       </CardHeader>
       
-      <CardContent>
+      <CardContent className="relative z-20">
         <div className="grid md:grid-cols-2 gap-6">
           {/* Chart Section */}
           <div className="flex flex-col items-center">
