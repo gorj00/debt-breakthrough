@@ -140,13 +140,28 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
     }
   };
 
+  const getIconColor = () => {
+    switch (debt.type) {
+      case 'credit-card':
+        return 'text-blue-200';
+      case 'student-loan':
+        return 'text-green-200';
+      case 'mortgage':
+        return 'text-purple-200';
+      case 'auto-loan':
+        return 'text-orange-200';
+      default:
+        return 'text-gray-200';
+    }
+  };
+
   const BackgroundIcon = getDebtIcon();
 
   return (
     <Card className="hover:shadow-elegant transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
       {/* Background Icon */}
-      <div className="absolute top-4 right-4 opacity-5 pointer-events-none z-0">
-        <BackgroundIcon className="h-32 w-32" />
+      <div className="absolute top-4 left-1/4 pointer-events-none z-0 transform -rotate-12">
+        <BackgroundIcon className={`h-96 w-96 ${getIconColor()} opacity-10`} />
       </div>
       
       <CardHeader className="pb-4 relative z-10">
