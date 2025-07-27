@@ -141,7 +141,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
   };
 
   const getIconColor = () => {
-    return 'text-gray-200';
+    return 'text-blue-200';
   };
 
   const BackgroundIcon = getDebtIcon();
