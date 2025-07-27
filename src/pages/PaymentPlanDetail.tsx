@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car } from "lucide-react";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -18,6 +18,7 @@ interface Debt {
   dueDate: string;
   principalPaid: number;
   interestPaid: number;
+  status?: "behind" | "paid" | "current";
 }
 
 interface PaymentPlan {
@@ -83,6 +84,32 @@ const mockPaymentPlan: PaymentPlan = {
       dueDate: "2024-02-12",
       principalPaid: 5800,
       interestPaid: 700,
+    },
+    {
+      id: "5",
+      name: "Personal Loan - Behind",
+      type: "credit-card",
+      balance: 2800,
+      originalBalance: 4000,
+      interestRate: 15.2,
+      minimumPayment: 120,
+      dueDate: "2024-01-25",
+      principalPaid: 1000,
+      interestPaid: 200,
+      status: "behind",
+    },
+    {
+      id: "6",
+      name: "Car Loan - Paid Off",
+      type: "auto-loan",
+      balance: 0,
+      originalBalance: 18000,
+      interestRate: 4.5,
+      minimumPayment: 0,
+      dueDate: "2024-01-15",
+      principalPaid: 16500,
+      interestPaid: 1500,
+      status: "paid",
     }
   ],
   totalDebt: 216200,
@@ -197,6 +224,23 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
       </CardHeader>
       
       <CardContent className="relative z-20">
+        {/* Status Badge */}
+        {debt.status && (
+          <div className="absolute top-4 left-4">
+            {debt.status === 'behind' && (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-red-500 text-red-500 bg-white text-sm font-medium">
+                <AlertTriangle className="h-4 w-4" />
+                Behind due date
+              </div>
+            )}
+            {debt.status === 'paid' && (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-green-500 text-green-500 bg-white text-sm font-medium">
+                <CheckCircle className="h-4 w-4" />
+                Already paid
+              </div>
+            )}
+          </div>
+        )}
         <div className="grid md:grid-cols-2 gap-6">
           {/* Chart Section */}
           <div className="flex flex-col items-center">
