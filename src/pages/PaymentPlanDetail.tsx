@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
 
 interface Debt {
   id: string;
@@ -72,11 +75,17 @@ const mockPaymentPlan: PaymentPlan = {
 };
 
 const DebtTile = ({ debt }: { debt: Debt }) => {
+  const [showPercentages, setShowPercentages] = useState(false);
+  
   const remaining = debt.balance;
   const paid = debt.principalPaid + debt.interestPaid;
   const total = debt.originalBalance;
   
-  const chartData = [
+  const chartData = showPercentages ? [
+    { name: 'Remaining', value: ((remaining / total) * 100), color: '#e2e8f0' },
+    { name: 'Principal Paid', value: ((debt.principalPaid / total) * 100), color: 'hsl(145 63% 49%)' },
+    { name: 'Interest Paid', value: ((debt.interestPaid / total) * 100), color: 'hsl(25 95% 53%)' }
+  ] : [
     { name: 'Remaining', value: remaining, color: '#e2e8f0' },
     { name: 'Principal Paid', value: debt.principalPaid, color: 'hsl(145 63% 49%)' },
     { name: 'Interest Paid', value: debt.interestPaid, color: 'hsl(25 95% 53%)' }
@@ -101,13 +110,25 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm">
-              <Edit className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm">
-              <Trash2 className="h-4 w-4" />
-            </Button>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Switch 
+                id={`percentage-switch-${debt.id}`}
+                checked={showPercentages}
+                onCheckedChange={setShowPercentages}
+              />
+              <Label htmlFor={`percentage-switch-${debt.id}`} className="text-sm text-muted-foreground">
+                Show %
+              </Label>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm">
+                <Edit className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="sm">
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </CardHeader>
@@ -145,15 +166,15 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-primary"></div>
-                <span>Principal: ${debt.principalPaid.toLocaleString()}</span>
+                <span>Principal: {showPercentages ? `${((debt.principalPaid / total) * 100).toFixed(1)}%` : `$${debt.principalPaid.toLocaleString()}`}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-orange-500"></div>
-                <span>Interest: ${debt.interestPaid.toLocaleString()}</span>
+                <span>Interest: {showPercentages ? `${((debt.interestPaid / total) * 100).toFixed(1)}%` : `$${debt.interestPaid.toLocaleString()}`}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-slate-300"></div>
-                <span>Remaining: ${remaining.toLocaleString()}</span>
+                <span>Remaining: {showPercentages ? `${((remaining / total) * 100).toFixed(1)}%` : `$${remaining.toLocaleString()}`}</span>
               </div>
             </div>
           </div>
