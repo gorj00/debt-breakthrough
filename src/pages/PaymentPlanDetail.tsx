@@ -116,15 +116,15 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         <div className="grid md:grid-cols-2 gap-6">
           {/* Chart Section */}
           <div className="flex flex-col items-center">
-            <div className="w-32 h-32 relative">
+            <div className="w-40 h-40 relative">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={chartData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={25}
-                    outerRadius={50}
+                    innerRadius={35}
+                    outerRadius={70}
                     dataKey="value"
                     strokeWidth={2}
                   >
@@ -136,13 +136,13 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               </ResponsiveContainer>
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center">
-                  <div className="text-lg font-bold text-foreground">{progressPercentage}%</div>
-                  <div className="text-xs text-muted-foreground">Paid</div>
+                  <div className="text-xl font-bold text-foreground">{progressPercentage}%</div>
+                  <div className="text-sm text-muted-foreground">Paid</div>
                 </div>
               </div>
             </div>
             
-            <div className="mt-4 space-y-2 text-sm">
+            <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-primary"></div>
                 <span>Principal: ${debt.principalPaid.toLocaleString()}</span>
