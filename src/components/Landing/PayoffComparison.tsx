@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, TrendingDown, AlertTriangle, Clock, DollarSign, Check, X } from "lucide-react";
+import happyProfessionals from "@/assets/happy-professionals.jpg";
 
 const PayoffComparison = () => {
   const [activeTab, setActiveTab] = useState("snowball");
@@ -81,6 +82,15 @@ const PayoffComparison = () => {
 
   const currentData = activeTab === "snowball" ? snowballData : avalancheData;
   const CurrentIcon = currentData.icon;
+
+  // Calculate monthly budget totals
+  const strategicMonthlyTotal = currentData.paymentPlan.reduce((sum, item) => {
+    return sum + parseInt(item.payment.replace('$', '').replace(',', ''));
+  }, 0);
+
+  const minimumMonthlyTotal = noStrategyData.paymentPlan.reduce((sum, item) => {
+    return sum + parseInt(item.payment.replace('$', '').replace(',', ''));
+  }, 0);
 
   return (
     <section className="py-20 bg-gradient-subtle">
@@ -177,6 +187,15 @@ const PayoffComparison = () => {
                       </div>
                     </div>
 
+                    {/* Monthly Budget Highlight */}
+                    <div className="mb-6 p-6 bg-primary/10 rounded-lg border-2 border-primary/30">
+                      <h4 className="font-semibold text-foreground mb-3 text-center">Monthly Budget Required</h4>
+                      <div className="text-center">
+                        <div className="text-3xl font-bold text-primary mb-1">${strategicMonthlyTotal.toLocaleString()}</div>
+                        <div className="text-sm text-muted-foreground">per month to eliminate debt strategically</div>
+                      </div>
+                    </div>
+
                     {/* Pros and Cons */}
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
@@ -212,6 +231,15 @@ const PayoffComparison = () => {
                 </Card>
               </TabsContent>
             </Tabs>
+
+            {/* Success Image */}
+            <div className="mt-8">
+              <img 
+                src={happyProfessionals} 
+                alt="Happy professionals celebrating debt freedom" 
+                className="w-full h-64 object-cover rounded-lg shadow-lg"
+              />
+            </div>
           </div>
 
           {/* No Strategy Side */}
@@ -285,6 +313,15 @@ const PayoffComparison = () => {
                         <span className="text-sm text-muted-foreground">{issue}</span>
                       </div>
                     ))}
+                  </div>
+                </div>
+
+                {/* Monthly Budget Highlight */}
+                <div className="mb-6 p-6 bg-destructive/10 rounded-lg border-2 border-destructive/30">
+                  <h4 className="font-semibold text-foreground mb-3 text-center">Monthly Budget Required</h4>
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-destructive mb-1">${minimumMonthlyTotal.toLocaleString()}</div>
+                    <div className="text-sm text-muted-foreground">per month for minimum payments only</div>
                   </div>
                 </div>
 
