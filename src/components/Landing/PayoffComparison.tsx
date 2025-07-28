@@ -183,16 +183,14 @@ const PayoffComparison = () => {
                               </tr>
                             ))}
                           </tbody>
+                          <tfoot className="bg-primary/10 border-t-2">
+                            <tr>
+                              <td className="p-3 font-semibold text-foreground" colSpan={2}>Monthly Budget Total</td>
+                              <td className="p-3 font-bold text-primary text-lg">${strategicMonthlyTotal.toLocaleString()}</td>
+                              <td className="p-3 text-sm text-muted-foreground">per month</td>
+                            </tr>
+                          </tfoot>
                         </table>
-                      </div>
-                    </div>
-
-                    {/* Monthly Budget Highlight */}
-                    <div className="mb-6 p-6 bg-primary/10 rounded-lg border-2 border-primary/30">
-                      <h4 className="font-semibold text-foreground mb-3 text-center">Monthly Budget Required</h4>
-                      <div className="text-center">
-                        <div className="text-3xl font-bold text-primary mb-1">${strategicMonthlyTotal.toLocaleString()}</div>
-                        <div className="text-sm text-muted-foreground">per month to eliminate debt strategically</div>
                       </div>
                     </div>
 
@@ -231,15 +229,6 @@ const PayoffComparison = () => {
                 </Card>
               </TabsContent>
             </Tabs>
-
-            {/* Financial Success Image */}
-            <div className="mt-8">
-              <img 
-                src={financialSuccess} 
-                alt="Financial success and debt elimination progress" 
-                className="w-full h-64 object-cover rounded-lg shadow-lg"
-              />
-            </div>
           </div>
 
           {/* No Strategy Side */}
@@ -299,10 +288,17 @@ const PayoffComparison = () => {
                             <td className="p-3 text-destructive">{item.months}</td>
                           </tr>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                          </tbody>
+                          <tfoot className="bg-destructive/10 border-t-2">
+                            <tr>
+                              <td className="p-3 font-semibold text-foreground" colSpan={2}>Monthly Budget Total</td>
+                              <td className="p-3 font-bold text-destructive text-lg">${minimumMonthlyTotal.toLocaleString()}</td>
+                              <td className="p-3 text-sm text-muted-foreground">per month</td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
 
                 <div className="mb-6">
                   <h4 className="font-semibold text-foreground mb-3">Why Minimum Payments Fall Short</h4>
@@ -313,15 +309,6 @@ const PayoffComparison = () => {
                         <span className="text-sm text-muted-foreground">{issue}</span>
                       </div>
                     ))}
-                  </div>
-                </div>
-
-                {/* Monthly Budget Highlight */}
-                <div className="mb-6 p-6 bg-destructive/10 rounded-lg border-2 border-destructive/30">
-                  <h4 className="font-semibold text-foreground mb-3 text-center">Monthly Budget Required</h4>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-destructive mb-1">${minimumMonthlyTotal.toLocaleString()}</div>
-                    <div className="text-sm text-muted-foreground">per month for minimum payments only</div>
                   </div>
                 </div>
 
