@@ -11,10 +11,9 @@ const PayoffComparison = () => {
     icon: Target,
     color: "text-blue-600",
     bgColor: "bg-blue-50",
-    description: "1. List all debts from smallest to largest balance 2. Pay minimums on all debts 3. Attack smallest balance with extra payments 4. Roll payments to next smallest debt",
+    description: "Pay minimum on all debts, then attack the smallest balance first. This builds momentum through quick wins.",
     totalTime: "24 months",
     totalDebt: "$22,000",
-    monthlyBudget: "$975",
     interestSaved: "$3,450",
     pros: [
       "Quick psychological wins",
@@ -39,10 +38,9 @@ const PayoffComparison = () => {
     icon: TrendingDown,
     color: "text-purple-600", 
     bgColor: "bg-purple-50",
-    description: "1. Sort all debts from highest to lowest interest rate 2. Pay minimums on all debts 3. Attack highest rate debt with extra payments 4. Roll payments to next highest rate debt",
+    description: "Pay minimum on all debts, then attack the highest interest rate first. This saves the most money mathematically.",
     totalTime: "22 months",
     totalDebt: "$22,000",
-    monthlyBudget: "$1,050",
     interestSaved: "$4,200",
     pros: [
       "Saves the most money",
@@ -65,7 +63,6 @@ const PayoffComparison = () => {
   const noStrategyData = {
     totalTime: "45+ months",
     totalDebt: "$22,000",
-    monthlyBudget: "$475",
     interestPaid: "$8,650",
     paymentPlan: [
       { debt: "Credit Card 1", balance: "$2,000", payment: "$50", months: "45+" },
@@ -130,7 +127,7 @@ const PayoffComparison = () => {
                     <p className="text-muted-foreground mt-2">{currentData.description}</p>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid md:grid-cols-5 gap-4 mb-6">
+                    <div className="grid md:grid-cols-4 gap-4 mb-6">
                       <div className="text-center p-4 bg-primary/5 rounded-lg">
                         <Clock className="h-8 w-8 text-primary mx-auto mb-2" />
                         <div className="font-bold text-xl text-foreground">{currentData.totalTime}</div>
@@ -145,11 +142,6 @@ const PayoffComparison = () => {
                         <Target className="h-8 w-8 text-primary mx-auto mb-2" />
                         <div className="font-bold text-xl text-foreground">{currentData.totalDebt}</div>
                         <div className="text-sm text-muted-foreground">total debt</div>
-                      </div>
-                      <div className="text-center p-4 bg-primary/5 rounded-lg">
-                        <DollarSign className="h-8 w-8 text-primary mx-auto mb-2" />
-                        <div className="font-bold text-xl text-foreground">{currentData.monthlyBudget}</div>
-                        <div className="text-sm text-muted-foreground">monthly budget</div>
                       </div>
                       <div className="text-center p-4 bg-primary/5 rounded-lg">
                         <Check className="h-8 w-8 text-primary mx-auto mb-2" />
@@ -220,18 +212,6 @@ const PayoffComparison = () => {
                 </Card>
               </TabsContent>
             </Tabs>
-
-            {/* Happy Professional People Image */}
-            <div className="mt-8">
-              <img 
-                src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
-                alt="Happy professionals working together"
-                className="w-full h-64 object-cover rounded-lg shadow-lg"
-              />
-              <p className="text-center text-sm text-muted-foreground mt-4">
-                Take control of your financial future with strategic debt management
-              </p>
-            </div>
           </div>
 
           {/* No Strategy Side */}
@@ -251,7 +231,7 @@ const PayoffComparison = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid md:grid-cols-4 gap-4 mb-6">
+                <div className="grid md:grid-cols-3 gap-4 mb-6">
                   <div className="text-center p-4 bg-destructive/10 rounded-lg">
                     <Clock className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.totalTime}</div>
@@ -261,11 +241,6 @@ const PayoffComparison = () => {
                     <Target className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.totalDebt}</div>
                     <div className="text-sm text-muted-foreground">total debt</div>
-                  </div>
-                  <div className="text-center p-4 bg-destructive/10 rounded-lg">
-                    <DollarSign className="h-8 w-8 text-destructive mx-auto mb-2" />
-                    <div className="font-bold text-xl text-destructive">{noStrategyData.monthlyBudget}</div>
-                    <div className="text-sm text-muted-foreground">monthly budget</div>
                   </div>
                   <div className="text-center p-4 bg-destructive/10 rounded-lg">
                     <DollarSign className="h-8 w-8 text-destructive mx-auto mb-2" />
