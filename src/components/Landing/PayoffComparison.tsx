@@ -11,7 +11,9 @@ const PayoffComparison = () => {
     icon: Target,
     color: "text-blue-600",
     bgColor: "bg-blue-50",
+    description: "Pay minimum on all debts, then attack the smallest balance first. This builds momentum through quick wins.",
     totalTime: "24 months",
+    totalDebt: "$22,000",
     interestSaved: "$3,450",
     pros: [
       "Quick psychological wins",
@@ -36,7 +38,9 @@ const PayoffComparison = () => {
     icon: TrendingDown,
     color: "text-purple-600", 
     bgColor: "bg-purple-50",
+    description: "Pay minimum on all debts, then attack the highest interest rate first. This saves the most money mathematically.",
     totalTime: "22 months",
+    totalDebt: "$22,000",
     interestSaved: "$4,200",
     pros: [
       "Saves the most money",
@@ -58,7 +62,13 @@ const PayoffComparison = () => {
 
   const noStrategyData = {
     totalTime: "45+ months",
+    totalDebt: "$22,000",
     interestPaid: "$8,650",
+    paymentPlan: [
+      { debt: "Credit Card 1", balance: "$2,000", payment: "$50", months: "45+" },
+      { debt: "Personal Loan", balance: "$5,000", payment: "$125", months: "45+" },
+      { debt: "Car Loan", balance: "$15,000", payment: "$300", months: "45+" },
+    ],
     issues: [
       "Paying only minimums extends debt indefinitely",
       "Interest compounds continuously",
@@ -114,9 +124,10 @@ const PayoffComparison = () => {
                       </div>
                       {currentData.method}
                     </CardTitle>
+                    <p className="text-muted-foreground mt-2">{currentData.description}</p>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid md:grid-cols-3 gap-4 mb-6">
+                    <div className="grid md:grid-cols-4 gap-4 mb-6">
                       <div className="text-center p-4 bg-primary/5 rounded-lg">
                         <Clock className="h-8 w-8 text-primary mx-auto mb-2" />
                         <div className="font-bold text-xl text-foreground">{currentData.totalTime}</div>
@@ -129,6 +140,11 @@ const PayoffComparison = () => {
                       </div>
                       <div className="text-center p-4 bg-primary/5 rounded-lg">
                         <Target className="h-8 w-8 text-primary mx-auto mb-2" />
+                        <div className="font-bold text-xl text-foreground">{currentData.totalDebt}</div>
+                        <div className="text-sm text-muted-foreground">total debt</div>
+                      </div>
+                      <div className="text-center p-4 bg-primary/5 rounded-lg">
+                        <Check className="h-8 w-8 text-primary mx-auto mb-2" />
                         <div className="font-bold text-xl text-foreground">100%</div>
                         <div className="text-sm text-muted-foreground">debt eliminated</div>
                       </div>
@@ -215,16 +231,48 @@ const PayoffComparison = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid md:grid-cols-2 gap-4 mb-6">
+                <div className="grid md:grid-cols-3 gap-4 mb-6">
                   <div className="text-center p-4 bg-destructive/10 rounded-lg">
                     <Clock className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.totalTime}</div>
                     <div className="text-sm text-muted-foreground">extended timeline</div>
                   </div>
                   <div className="text-center p-4 bg-destructive/10 rounded-lg">
+                    <Target className="h-8 w-8 text-destructive mx-auto mb-2" />
+                    <div className="font-bold text-xl text-destructive">{noStrategyData.totalDebt}</div>
+                    <div className="text-sm text-muted-foreground">total debt</div>
+                  </div>
+                  <div className="text-center p-4 bg-destructive/10 rounded-lg">
                     <DollarSign className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.interestPaid}</div>
                     <div className="text-sm text-muted-foreground">total interest paid</div>
+                  </div>
+                </div>
+
+                {/* Minimum Payment Plan Table */}
+                <div className="mb-6">
+                  <h4 className="font-semibold text-foreground mb-3">Minimum Payment Schedule</h4>
+                  <div className="overflow-hidden rounded-lg border border-destructive/20">
+                    <table className="w-full">
+                      <thead className="bg-destructive/10">
+                        <tr>
+                          <th className="text-left p-3 font-medium text-destructive">Debt</th>
+                          <th className="text-left p-3 font-medium text-destructive">Balance</th>
+                          <th className="text-left p-3 font-medium text-destructive">Min Payment</th>
+                          <th className="text-left p-3 font-medium text-destructive">Timeline</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {noStrategyData.paymentPlan.map((item, index) => (
+                          <tr key={index} className="border-t border-destructive/20">
+                            <td className="p-3 text-foreground">{item.debt}</td>
+                            <td className="p-3 text-muted-foreground">{item.balance}</td>
+                            <td className="p-3 font-medium text-destructive">{item.payment}</td>
+                            <td className="p-3 text-destructive">{item.months}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
 
