@@ -74,9 +74,7 @@ const PayoffComparison = () => {
       "Paying only minimums extends debt indefinitely",
       "Interest compounds continuously",
       "No clear payoff timeline",
-      "Higher total cost over time",
-      "Psychological burden persists",
-      "Missing opportunities for savings"
+      "Higher total cost over time"
     ]
   };
 
@@ -327,13 +325,6 @@ const PayoffComparison = () => {
                 </div>
               </CardContent>
             </Card>
-
-            <div className="text-center p-6 bg-primary/5 rounded-lg border-2 border-primary/20">
-              <h4 className="font-semibold text-primary mb-2">Ready to Take Control?</h4>
-              <p className="text-sm text-muted-foreground">
-                Strategic debt elimination can save you years of payments and thousands in interest.
-              </p>
-            </div>
           </div>
         </div>
       </div>
