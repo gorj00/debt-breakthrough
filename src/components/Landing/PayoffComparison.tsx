@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, TrendingDown, AlertTriangle, Clock, DollarSign, Check, X } from "lucide-react";
-import happyProfessionals from "@/assets/happy-professionals.jpg";
+import financialSuccess from "@/assets/financial-success.jpg";
 
 const PayoffComparison = () => {
   const [activeTab, setActiveTab] = useState("snowball");
@@ -232,11 +232,11 @@ const PayoffComparison = () => {
               </TabsContent>
             </Tabs>
 
-            {/* Success Image */}
+            {/* Financial Success Image */}
             <div className="mt-8">
               <img 
-                src={happyProfessionals} 
-                alt="Happy professionals celebrating debt freedom" 
+                src={financialSuccess} 
+                alt="Financial success and debt elimination progress" 
                 className="w-full h-64 object-cover rounded-lg shadow-lg"
               />
             </div>
