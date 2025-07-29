@@ -236,10 +236,10 @@ const PayoffComparison = () => {
               <p className="text-muted-foreground">Traditional debt management without strategy</p>
             </div>
 
-            <Card className="border-2 border-destructive/30 bg-white">
+            <Card className="border-2" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-destructive">
-                  <div className="p-2 rounded-lg bg-destructive/10">
+                  <div className="p-2 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
                     <AlertTriangle className="h-6 w-6 text-destructive" />
                   </div>
                   No Strategic Approach
@@ -247,17 +247,17 @@ const PayoffComparison = () => {
               </CardHeader>
               <CardContent>
                 <div className="grid md:grid-cols-3 gap-4 mb-6">
-                  <div className="text-center p-4 bg-destructive/10 rounded-lg">
+                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
                     <Clock className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.totalTime}</div>
                     <div className="text-sm text-muted-foreground">extended timeline</div>
                   </div>
-                  <div className="text-center p-4 bg-destructive/10 rounded-lg">
+                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
                     <Target className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.totalDebt}</div>
                     <div className="text-sm text-muted-foreground">total debt</div>
                   </div>
-                  <div className="text-center p-4 bg-destructive/10 rounded-lg">
+                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
                     <DollarSign className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.interestPaid}</div>
                     <div className="text-sm text-muted-foreground">total interest paid</div>
@@ -267,9 +267,9 @@ const PayoffComparison = () => {
                 {/* Minimum Payment Plan Table */}
                 <div className="mb-6">
                   <h4 className="font-semibold text-foreground mb-3">Minimum Payment Schedule</h4>
-                  <div className="overflow-hidden rounded-lg border border-destructive/20">
+                  <div className="overflow-hidden rounded-lg border" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
                     <table className="w-full">
-                      <thead className="bg-destructive/10">
+                      <thead style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
                         <tr>
                           <th className="text-left p-3 font-medium text-destructive">Debt</th>
                           <th className="text-left p-3 font-medium text-destructive">Balance</th>
@@ -279,7 +279,7 @@ const PayoffComparison = () => {
                       </thead>
                       <tbody>
                         {noStrategyData.paymentPlan.map((item, index) => (
-                          <tr key={index} className="border-t border-destructive/20">
+                          <tr key={index} className="border-t" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
                             <td className="p-3 text-foreground">{item.debt}</td>
                             <td className="p-3 text-muted-foreground">{item.balance}</td>
                             <td className="p-3 font-medium text-destructive">{item.payment}</td>
@@ -287,7 +287,7 @@ const PayoffComparison = () => {
                           </tr>
                         ))}
                           </tbody>
-                          <tfoot className="bg-white border-t border-destructive/20">
+                          <tfoot className="bg-white border-t" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
                             <tr>
                               <td className="p-3 font-semibold text-foreground" colSpan={2}>Monthly Budget Total</td>
                               <td className="p-3 font-bold text-destructive text-lg">${minimumMonthlyTotal.toLocaleString()}</td>
@@ -302,7 +302,7 @@ const PayoffComparison = () => {
                   <h4 className="font-semibold text-foreground mb-3">Why Minimum Payments Fall Short</h4>
                   <div className="space-y-3">
                     {noStrategyData.issues.map((issue, index) => (
-                      <div key={index} className="flex items-start gap-3 p-3 bg-destructive/5 rounded-lg">
+                      <div key={index} className="flex items-start gap-3 p-3 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
                         <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
                         <span className="text-sm text-muted-foreground">{issue}</span>
                       </div>
@@ -310,7 +310,7 @@ const PayoffComparison = () => {
                   </div>
                 </div>
 
-                <div className="bg-destructive/10 p-6 rounded-lg">
+                <div className="p-6 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
                   <h4 className="font-semibold text-destructive mb-3">The Hidden Costs</h4>
                   <div className="grid grid-cols-2 gap-4 text-center">
                     <div>
