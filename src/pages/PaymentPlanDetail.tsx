@@ -433,19 +433,209 @@ const PaymentPlanDetail = () => {
           </TabsContent>
 
           <TabsContent value="calculate" className="space-y-6">
-            <div className="text-center py-12">
-              <h2 className="text-2xl font-bold text-foreground mb-4">Calculate Your Plan</h2>
-              <p className="text-muted-foreground mb-8">
-                Use our calculator to find the optimal debt payoff strategy for your situation.
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-foreground mb-2">Debt Payoff Calculator</h2>
+              <p className="text-muted-foreground">
+                Month-by-month breakdown of your {paymentPlan.method === 'snowball' ? 'Snowball' : 'Avalanche'} strategy vs minimum payments
               </p>
-              <Card className="max-w-md mx-auto">
-                <CardContent className="p-8">
-                  <div className="text-muted-foreground">
-                    Calculator functionality coming soon...
+            </div>
+
+            {/* Calculation Table */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5" />
+                  Payment Schedule & Projections
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="border-b">
+                      <tr className="text-left">
+                        <th className="p-3 font-medium">#</th>
+                        <th className="p-3 font-medium">Month</th>
+                        <th className="p-3 font-medium">Credit Cards</th>
+                        <th className="p-3 font-medium">Student Loan</th>
+                        <th className="p-3 font-medium">Auto Loan</th>
+                        <th className="p-3 font-medium">Extra Payment</th>
+                        <th className="p-3 font-medium">Total Interest</th>
+                        <th className="p-3 font-medium">Remaining Balance</th>
+                        <th className="p-3 font-medium">Total Payments</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {/* Sample calculation rows - first few months */}
+                      <tr className="border-b hover:bg-muted/50">
+                        <td className="p-3">1</td>
+                        <td className="p-3">Jan 2025</td>
+                        <td className="p-3">$485.00</td>
+                        <td className="p-3">$180.00</td>
+                        <td className="p-3">$340.00</td>
+                        <td className="p-3 text-primary font-medium">$200.00</td>
+                        <td className="p-3">$89.23</td>
+                        <td className="p-3">$30,910.77</td>
+                        <td className="p-3">$1,205.00</td>
+                      </tr>
+                      <tr className="border-b hover:bg-muted/50">
+                        <td className="p-3">2</td>
+                        <td className="p-3">Feb 2025</td>
+                        <td className="p-3">$485.00</td>
+                        <td className="p-3">$180.00</td>
+                        <td className="p-3">$340.00</td>
+                        <td className="p-3 text-primary font-medium">$200.00</td>
+                        <td className="p-3">$86.45</td>
+                        <td className="p-3">$30,392.22</td>
+                        <td className="p-3">$1,205.00</td>
+                      </tr>
+                      <tr className="border-b hover:bg-muted/50">
+                        <td className="p-3">3</td>
+                        <td className="p-3">Mar 2025</td>
+                        <td className="p-3">$485.00</td>
+                        <td className="p-3">$180.00</td>
+                        <td className="p-3">$340.00</td>
+                        <td className="p-3 text-primary font-medium">$200.00</td>
+                        <td className="p-3">$83.62</td>
+                        <td className="p-3">$29,870.84</td>
+                        <td className="p-3">$1,205.00</td>
+                      </tr>
+                      <tr className="border-b hover:bg-muted/50">
+                        <td className="p-3">4</td>
+                        <td className="p-3">Apr 2025</td>
+                        <td className="p-3">$485.00</td>
+                        <td className="p-3">$180.00</td>
+                        <td className="p-3">$340.00</td>
+                        <td className="p-3 text-primary font-medium">$200.00</td>
+                        <td className="p-3">$80.74</td>
+                        <td className="p-3">$29,346.58</td>
+                        <td className="p-3">$1,205.00</td>
+                      </tr>
+                      <tr className="border-b hover:bg-muted/50">
+                        <td className="p-3">5</td>
+                        <td className="p-3">May 2025</td>
+                        <td className="p-3">$285.00</td>
+                        <td className="p-3">$180.00</td>
+                        <td className="p-3">$340.00</td>
+                        <td className="p-3 text-primary font-medium">$400.00</td>
+                        <td className="p-3">$77.81</td>
+                        <td className="p-3">$28,619.39</td>
+                        <td className="p-3">$1,205.00</td>
+                      </tr>
+                      <tr className="border-b hover:bg-muted/50 bg-green-50">
+                        <td className="p-3">6</td>
+                        <td className="p-3">Jun 2025</td>
+                        <td className="p-3 text-green-600 font-medium">Paid Off!</td>
+                        <td className="p-3">$180.00</td>
+                        <td className="p-3">$340.00</td>
+                        <td className="p-3 text-primary font-medium">$685.00</td>
+                        <td className="p-3">$74.83</td>
+                        <td className="p-3">$28,089.22</td>
+                        <td className="p-3">$1,205.00</td>
+                      </tr>
+                      <tr className="text-center text-muted-foreground">
+                        <td colSpan={9} className="p-4">... continuing monthly payments until debt free ...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Comparison Results */}
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Minimum Payment Approach */}
+              <Card className="border-destructive/30">
+                <CardHeader className="bg-destructive/5">
+                  <CardTitle className="flex items-center gap-2 text-destructive">
+                    <AlertTriangle className="h-5 w-5" />
+                    Paying Only Minimum Amounts
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total principal & interest:</span>
+                    <span className="font-bold text-destructive">$34,250</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total Interest:</span>
+                    <span className="font-bold text-destructive">$3,250</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Percentage paid in interest:</span>
+                    <span className="font-bold text-destructive">9.48%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Years until debt free:</span>
+                    <span className="font-bold text-destructive">4.2 <span className="text-sm">(50 Months)</span></span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t">
+                    <span className="text-muted-foreground">Debt free date:</span>
+                    <div className="text-center">
+                      <span className="inline-block bg-destructive text-white px-3 py-1 rounded text-sm font-medium">
+                        Feb 2029
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Strategic Approach */}
+              <Card className="border-primary/30">
+                <CardHeader className="bg-primary/5">
+                  <CardTitle className="flex items-center gap-2 text-primary">
+                    <CheckCircle className="h-5 w-5" />
+                    Your {paymentPlan.method === 'snowball' ? 'Snowball' : 'Avalanche'} Strategy
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total principal & interest:</span>
+                    <span className="font-bold text-primary">$32,890</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total Interest:</span>
+                    <span className="font-bold text-primary">$1,890</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Percentage paid in interest:</span>
+                    <span className="font-bold text-primary">5.75%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Years until debt free:</span>
+                    <span className="font-bold text-primary">2.3 <span className="text-sm">(28 Months)</span></span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t">
+                    <span className="text-muted-foreground">Debt free date:</span>
+                    <div className="text-center">
+                      <span className="inline-block bg-primary text-white px-3 py-1 rounded text-sm font-medium">
+                        Jun 2027
+                      </span>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
             </div>
+
+            {/* Savings Summary */}
+            <Card className="bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-primary mb-4 text-center">Your Potential Savings</h3>
+                <div className="grid md:grid-cols-3 gap-6 text-center">
+                  <div>
+                    <div className="text-3xl font-bold text-primary mb-2">$1,360</div>
+                    <div className="text-sm text-muted-foreground">Interest Saved</div>
+                  </div>
+                  <div>
+                    <div className="text-3xl font-bold text-primary mb-2">22 months</div>
+                    <div className="text-sm text-muted-foreground">Time Saved</div>
+                  </div>
+                  <div>
+                    <div className="text-3xl font-bold text-primary mb-2">3.73%</div>
+                    <div className="text-sm text-muted-foreground">Less Interest %</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
