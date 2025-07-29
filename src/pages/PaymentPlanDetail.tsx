@@ -343,6 +343,9 @@ const PaymentPlanDetail = () => {
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary">
                 {paymentPlan.method === 'snowball' ? '❄️ Snowball Method' : '🏔️ Avalanche Method'}
               </span>
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">
+                🎯 Debt Free Date: Jun 2027
+              </span>
               <span className="text-muted-foreground">
                 Created {new Date(paymentPlan.createdAt).toLocaleDateString()}
               </span>
