@@ -9,9 +9,9 @@ const Hero = () => {
     <section className="relative min-h-screen flex items-center justify-center bg-gradient-subtle overflow-hidden">
       {/* Background Image with Overlay */}
       <div 
-        className="absolute inset-0 bg-cover bg-left bg-no-repeat"
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: 'url("/lovable-uploads/0911edce-787d-4011-ba80-41f4c7b85731.png")',
+          backgroundImage: 'url("/lovable-uploads/c4ff0867-1767-472c-a076-95081cddc298.png")',
           mask: 'linear-gradient(135deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.1) 25%, rgba(0,0,0,0) 50%)',
           WebkitMask: 'linear-gradient(135deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.1) 25%, rgba(0,0,0,0) 50%)'
         }}
