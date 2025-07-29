@@ -562,11 +562,17 @@ const PaymentPlanDetail = () => {
           </TabsContent>
 
           <TabsContent value="calculate" className="space-y-6">
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-foreground mb-2">Debt Payoff Calculator</h2>
-              <p className="text-muted-foreground">
-                Month-by-month breakdown of your {paymentPlan.method === 'snowball' ? 'Snowball' : 'Avalanche'} strategy vs minimum payments
-              </p>
+            <div className="flex justify-between items-start mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-foreground mb-2">Debt Payoff Calculator</h2>
+                <p className="text-muted-foreground">
+                  Month-by-month breakdown of your {paymentPlan.method === 'snowball' ? 'Snowball' : 'Avalanche'} strategy vs minimum payments
+                </p>
+              </div>
+              <Button variant="outline">
+                <DollarSign className="h-4 w-4 mr-2" />
+                Export to CSV
+              </Button>
             </div>
 
             {/* Calculation Table */}
