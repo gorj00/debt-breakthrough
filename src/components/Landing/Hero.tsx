@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CreditCard, TrendingDown, Target } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-const heroImage = "/lovable-uploads/dbe5cb83-6781-460a-a8c1-57faa7239cce.png";
+const heroImage = "/lovable-uploads/41de47ed-b46e-4405-af99-a79202a87dde.png";
 
 const Hero = () => {
   const navigate = useNavigate();
