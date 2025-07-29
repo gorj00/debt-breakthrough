@@ -12,7 +12,7 @@ const PayoffComparison = () => {
     icon: Target,
     color: "text-blue-600",
     bgColor: "bg-blue-50",
-    description: "Pay minimum on all debts, then attack the smallest balance first. This builds momentum through quick wins.",
+    description: "Start small, build momentum. Like training for a marathon but for your wallet - and way less sweating.",
     totalTime: "24 months",
     totalDebt: "$22,000",
     interestSaved: "$3,450",
@@ -39,7 +39,7 @@ const PayoffComparison = () => {
     icon: TrendingDown,
     color: "text-purple-600", 
     bgColor: "bg-purple-50",
-    description: "Pay minimum on all debts, then attack the highest interest rate first. This saves the most money mathematically.",
+    description: "Go for the jugular - attack high interest rates first. The mathematician's choice for maximum savings.",
     totalTime: "22 months",
     totalDebt: "$22,000",
     interestSaved: "$4,200",
@@ -95,10 +95,11 @@ const PayoffComparison = () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-foreground mb-4">
-            Strategic vs. Standard Debt Payment
+            The Smart Way vs. The "Whatever" Way
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Compare the power of strategic debt elimination methods against traditional minimum payment approaches.
+            Choose your own adventure: strategic debt slaying or the scenic route to eternal payments. 
+            Spoiler alert: one of these is way more fun.
           </p>
         </div>
 
@@ -106,8 +107,8 @@ const PayoffComparison = () => {
           {/* Strategic Methods Side */}
           <div className="space-y-6">
             <div className="text-center">
-              <h3 className="text-2xl font-bold text-foreground mb-2">Strategic Debt Elimination</h3>
-              <p className="text-muted-foreground">Choose your approach for faster debt freedom</p>
+              <h3 className="text-2xl font-bold text-foreground mb-2">The Debt Destroyer Methods</h3>
+              <p className="text-muted-foreground">Pick your weapon of choice for financial victory</p>
             </div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -232,8 +233,8 @@ const PayoffComparison = () => {
           {/* No Strategy Side */}
           <div className="space-y-6">
             <div className="text-center">
-              <h3 className="text-2xl font-bold text-foreground mb-2">Minimum Payment Approach</h3>
-              <p className="text-muted-foreground">Traditional debt management without strategy</p>
+              <h3 className="text-2xl font-bold text-foreground mb-2">The "Wing It" Approach</h3>
+              <p className="text-muted-foreground">Also known as "how to stay in debt forever and ever"</p>
             </div>
 
             <Card className="border-2" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
@@ -242,7 +243,7 @@ const PayoffComparison = () => {
                   <div className="p-2 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
                     <AlertTriangle className="h-6 w-6 text-destructive" />
                   </div>
-                  No Strategic Approach
+                  The "I'll Deal With It Later" Strategy
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -266,7 +267,7 @@ const PayoffComparison = () => {
 
                 {/* Minimum Payment Plan Table */}
                 <div className="mb-6">
-                  <h4 className="font-semibold text-foreground mb-3">Minimum Payment Schedule</h4>
+                  <h4 className="font-semibold text-foreground mb-3">The Endless Payment Plan</h4>
                   <div className="overflow-hidden rounded-lg border" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
                     <table className="w-full">
                       <thead style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
@@ -299,7 +300,7 @@ const PayoffComparison = () => {
                     </div>
 
                 <div className="mb-6">
-                  <h4 className="font-semibold text-foreground mb-3">Why Minimum Payments Fall Short</h4>
+                  <h4 className="font-semibold text-foreground mb-3">Why This Method Is... Not Great</h4>
                   <div className="space-y-3">
                     {noStrategyData.issues.map((issue, index) => (
                       <div key={index} className="flex items-start gap-3 p-3 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
@@ -311,7 +312,7 @@ const PayoffComparison = () => {
                 </div>
 
                 <div className="p-6 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
-                  <h4 className="font-semibold text-destructive mb-3">The Hidden Costs</h4>
+                  <h4 className="font-semibold text-destructive mb-3">The Reality Check</h4>
                   <div className="grid grid-cols-2 gap-4 text-center">
                     <div>
                       <div className="text-2xl font-bold text-destructive mb-1">2x longer</div>

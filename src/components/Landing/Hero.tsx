@@ -13,12 +13,12 @@ const Hero = () => {
           <div className="space-y-8">
             <div className="space-y-4">
               <h1 className="text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-                Take Control of Your
-                <span className="text-primary block">Debt Journey</span>
+                Break Up with Your
+                <span className="text-primary block">Debt Drama</span>
               </h1>
               <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
-                Master your finances with intelligent debt payment strategies. 
-                Track progress, optimize payments, and achieve financial freedom faster.
+                Tired of your debt giving you the silent treatment? Let's help you ghost those bills 
+                for good with smart strategies that actually work (unlike your last relationship).
               </p>
             </div>
 
@@ -26,26 +26,26 @@ const Hero = () => {
             <div className="flex flex-wrap gap-3">
               <div className="flex items-center gap-2 bg-accent px-4 py-2 rounded-full">
                 <Target className="h-4 w-4 text-accent-foreground" />
-                <span className="text-sm font-medium text-accent-foreground">Snowball Method</span>
+                <span className="text-sm font-medium text-accent-foreground">Debt Snowball</span>
               </div>
               <div className="flex items-center gap-2 bg-accent px-4 py-2 rounded-full">
                 <TrendingDown className="h-4 w-4 text-accent-foreground" />
-                <span className="text-sm font-medium text-accent-foreground">Avalanche Strategy</span>
+                <span className="text-sm font-medium text-accent-foreground">Debt Avalanche</span>
               </div>
               <div className="flex items-center gap-2 bg-accent px-4 py-2 rounded-full">
                 <CreditCard className="h-4 w-4 text-accent-foreground" />
-                <span className="text-sm font-medium text-accent-foreground">Smart Tracking</span>
+                <span className="text-sm font-medium text-accent-foreground">Progress Tracking</span>
               </div>
             </div>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
               <Button variant="hero" size="lg" className="group" onClick={() => navigate('/payment-plan/1')}>
-                Start Your Journey
+                Start Your Glow-Up
                 <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Button>
               <Button variant="outline" size="lg">
-                Learn More
+                Show Me How
               </Button>
             </div>
 
@@ -53,15 +53,15 @@ const Hero = () => {
             <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border">
               <div className="text-center">
                 <div className="text-2xl font-bold text-primary">$500K+</div>
-                <div className="text-sm text-muted-foreground">Debt Eliminated</div>
+                <div className="text-sm text-muted-foreground">Debt Demolished</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-primary">1,000+</div>
-                <div className="text-sm text-muted-foreground">Success Stories</div>
+                <div className="text-sm text-muted-foreground">Happy Humans</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-primary">85%</div>
-                <div className="text-sm text-muted-foreground">Faster Payoff</div>
+                <div className="text-sm text-muted-foreground">Faster Freedom</div>
               </div>
             </div>
           </div>

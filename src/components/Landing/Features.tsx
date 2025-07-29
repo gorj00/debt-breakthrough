@@ -14,38 +14,38 @@ const Features = () => {
   const features = [
     {
       icon: Target,
-      title: "Snowball Method",
-      description: "Pay off smallest debts first for psychological wins and momentum building.",
+      title: "Debt Snowball",
+      description: "Start small and build momentum - like a snowball rolling downhill, but way more satisfying than winter sports.",
       color: "bg-blue-50 text-blue-600"
     },
     {
       icon: TrendingDown,
-      title: "Avalanche Strategy",
-      description: "Tackle highest interest rates first to minimize total interest paid.",
+      title: "Debt Avalanche",
+      description: "Attack high-interest debt first - like Marie Kondo, but for your finances. Does this debt spark joy? No? Gone!",
       color: "bg-purple-50 text-purple-600"
     },
     {
       icon: PieChart,
-      title: "Visual Progress Tracking",
-      description: "Beautiful charts and graphs to visualize your debt elimination journey.",
+      title: "Progress Eye Candy",
+      description: "Charts so pretty, you'll actually want to check your debt progress. Yes, we made math look good.",
       color: "bg-green-50 text-green-600"
     },
     {
       icon: Calculator,
-      title: "Payment Calculator",
-      description: "Smart calculations showing interest vs principal for each payment.",
+      title: "Smart Calculator",
+      description: "Does the math so you don't have to. Because let's be honest, you came here to escape numbers, not embrace them.",
       color: "bg-orange-50 text-orange-600"
     },
     {
       icon: Calendar,
-      title: "Automated Scheduling",
-      description: "Set up automatic payment reminders and due date tracking.",
+      title: "Never Miss a Beat",
+      description: "Automated reminders that are actually helpful, not like those 47 notifications from that fitness app you ignore.",
       color: "bg-red-50 text-red-600"
     },
     {
       icon: BarChart3,
-      title: "Detailed Analytics",
-      description: "Comprehensive reports on your payment history and projections.",
+      title: "Nerdy Analytics",
+      description: "Deep insights for the data lovers and simple summaries for everyone else. We don't judge your preference.",
       color: "bg-indigo-50 text-indigo-600"
     }
   ];
@@ -55,11 +55,11 @@ const Features = () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-foreground mb-4">
-            Powerful Tools for Debt Freedom
+            Tools That Actually Work
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Our comprehensive suite of features helps you create, track, and optimize 
-            your debt payment strategy for maximum efficiency.
+            No boring financial jargon here. Just simple, effective tools that help you 
+            kick debt to the curb faster than you can say "financial freedom."
           </p>
         </div>
 
@@ -90,20 +90,20 @@ const Features = () => {
           <div className="max-w-4xl mx-auto">
             <Zap className="h-16 w-16 text-primary-foreground mx-auto mb-6" />
             <h3 className="text-3xl font-bold text-primary-foreground mb-4">
-              Smart Automation Features
+              The Magic Happens Here
             </h3>
             <p className="text-xl text-primary-foreground/90 mb-8">
-              Let our intelligent system handle the calculations and tracking while you focus 
-              on achieving your financial goals.
+              Sit back, relax, and let our system do the heavy lifting. You focus on living your best life 
+              while we crunch the numbers and keep you on track.
             </p>
             <div className="grid md:grid-cols-3 gap-6 text-primary-foreground">
               <div className="flex items-center justify-center gap-3">
                 <Bell className="h-6 w-6" />
-                <span className="font-medium">Payment Reminders</span>
+                <span className="font-medium">Gentle Nudges</span>
               </div>
               <div className="flex items-center justify-center gap-3">
                 <Shield className="h-6 w-6" />
-                <span className="font-medium">Secure & Private</span>
+                <span className="font-medium">Fort Knox Level Security</span>
               </div>
               <div className="flex items-center justify-center gap-3">
                 <Zap className="h-6 w-6" />

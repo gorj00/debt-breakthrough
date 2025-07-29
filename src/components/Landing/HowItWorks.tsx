@@ -5,29 +5,29 @@ const HowItWorks = () => {
     {
       step: "01",
       icon: Plus,
-      title: "Add Your Debts",
-      description: "Enter all your debts with current balances, interest rates, and minimum payments.",
+      title: "Dump Your Debt Data",
+      description: "Spill the tea on all your debts. Don't worry, we've seen worse - no judgment here!",
       details: ["Credit cards", "Student loans", "Personal loans", "Medical debt"]
     },
     {
       step: "02",
       icon: Target,
-      title: "Choose Your Strategy",
-      description: "Select between snowball and avalanche methods, or let our AI recommend the best approach.",
+      title: "Pick Your Fighter",
+      description: "Snowball or avalanche? Or let our AI be your financial wingman and pick the best strategy for you.",
       details: ["Snowball method", "Avalanche strategy", "Custom approach", "AI recommendations"]
     },
     {
       step: "03",
       icon: BarChart3,
-      title: "Track Progress",
-      description: "Monitor your payments, visualize progress, and stay motivated with detailed analytics.",
+      title: "Watch the Magic",
+      description: "See your debt shrink in real-time with charts prettier than your Instagram feed. Seriously.",
       details: ["Payment tracking", "Progress charts", "Interest savings", "Completion timeline"]
     },
     {
       step: "04",
       icon: CheckCircle,
-      title: "Achieve Freedom",
-      description: "Celebrate milestones and enjoy financial freedom as you eliminate debt systematically.",
+      title: "Pop the Champagne",
+      description: "Celebrate being debt-free! Time to update your relationship status from 'complicated with debt' to 'single and ready to invest.'",
       details: ["Milestone rewards", "Freedom date", "Total savings", "Success celebration"]
     }
   ];
@@ -37,11 +37,11 @@ const HowItWorks = () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-foreground mb-4">
-            How It Works
+            How We Make Debt Disappear
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Get started on your debt-free journey in just four simple steps. 
-            Our proven process has helped thousands achieve financial freedom.
+            Four simple steps to financial freedom. No magic wands required, 
+            but we can't promise you won't feel like a wizard afterward.
           </p>
         </div>
 
@@ -90,10 +90,10 @@ const HowItWorks = () => {
               <div className="space-y-6">
                 <div className="text-center">
                   <h4 className="text-lg font-semibold text-card-foreground mb-2">
-                    Your Debt Freedom Timeline
+                    Your Debt-Free Countdown
                   </h4>
                   <p className="text-muted-foreground text-sm">
-                    Visualize your progress every step of the way
+                    Watch your progress like it's the New Year's Eve ball drop
                   </p>
                 </div>
 
@@ -132,14 +132,14 @@ const HowItWorks = () => {
 
                 <div className="bg-primary-light p-4 rounded-xl text-center">
                   <div className="text-2xl font-bold text-primary">8 months</div>
-                  <div className="text-sm text-primary">Until debt-free</div>
+                  <div className="text-sm text-primary">until freedom party!</div>
                 </div>
               </div>
             </div>
 
             {/* Floating Benefit Cards */}
             <div className="absolute -top-4 -right-4 bg-card p-3 rounded-xl shadow-elegant animate-float">
-              <div className="text-xs text-muted-foreground">Interest Saved</div>
+              <div className="text-xs text-muted-foreground">Money Saved</div>
               <div className="text-lg font-bold text-primary">$3,240</div>
             </div>
 
