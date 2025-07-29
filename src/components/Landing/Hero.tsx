@@ -11,10 +11,10 @@ const Hero = () => {
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20"
         style={{
-          backgroundImage: 'url("https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=2070&auto=format&fit=crop")'
+          backgroundImage: 'url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop")'
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-green-500/30 via-green-300/10 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-green-500/40 via-green-300/20 via-green-200/10 to-transparent"></div>
       </div>
       <div className="container mx-auto px-4 py-20">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
