@@ -105,9 +105,27 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Background Decorations */}
-      <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+      {/* Enhanced Background Decorations */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Primary gradient orbs */}
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/5 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }}></div>
+        
+        {/* Drifting orbs */}
+        <div className="absolute top-1/3 right-1/3 w-32 h-32 bg-primary-glow/10 rounded-full blur-2xl animate-drift"></div>
+        <div className="absolute bottom-1/3 left-1/2 w-48 h-48 bg-primary-light/8 rounded-full blur-3xl animate-drift" style={{ animationDelay: '10s' }}></div>
+        
+        {/* Rotating ring */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 opacity-30">
+          <div className="w-full h-full border border-primary/10 rounded-full animate-rotate-slow"></div>
+        </div>
+        
+        {/* Floating particles */}
+        <div className="absolute top-20 left-20 w-2 h-2 bg-primary/40 rounded-full animate-float" style={{ animationDelay: '0.5s' }}></div>
+        <div className="absolute top-40 right-32 w-1 h-1 bg-primary-glow/60 rounded-full animate-float" style={{ animationDelay: '1.5s' }}></div>
+        <div className="absolute bottom-32 left-1/3 w-1.5 h-1.5 bg-primary/50 rounded-full animate-float" style={{ animationDelay: '3s' }}></div>
+        <div className="absolute bottom-20 right-20 w-2 h-2 bg-primary-light/40 rounded-full animate-float" style={{ animationDelay: '4s' }}></div>
+      </div>
     </section>
   );
 };
