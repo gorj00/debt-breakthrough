@@ -13,8 +13,8 @@ const Hero = () => {
           <div className="space-y-8">
             <div className="space-y-4">
               <h1 className="text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-                Transform Your Financial
-                <span className="text-primary block">Future Today</span>
+                Take Control of Your
+                <span className="text-primary block">Debt Journey</span>
               </h1>
               <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
                 End the stress of overwhelming bills with proven debt management strategies. 
