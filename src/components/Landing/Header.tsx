@@ -11,7 +11,7 @@ const Header = () => {
             <div className="h-10 w-10 bg-gradient-primary rounded-xl flex items-center justify-center">
               <CreditCard className="h-6 w-6 text-primary-foreground" />
             </div>
-            <span className="text-xl font-bold text-foreground">DebtFree</span>
+            <span className="text-xl font-bold text-foreground">DebtWise</span>
           </div>
 
           {/* Navigation */}

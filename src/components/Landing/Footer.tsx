@@ -11,7 +11,7 @@ const Footer = () => {
               <div className="h-10 w-10 bg-primary rounded-xl flex items-center justify-center">
                 <CreditCard className="h-6 w-6 text-primary-foreground" />
               </div>
-              <span className="text-xl font-bold">DebtFree</span>
+              <span className="text-xl font-bold">DebtWise</span>
             </div>
             <p className="text-background/70 leading-relaxed">
               Empowering individuals to achieve financial freedom through smart debt management strategies.
@@ -64,7 +64,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-background/20 mt-12 pt-8 text-center text-background/70">
-          <p>&copy; 2024 DebtFree. All rights reserved.</p>
+          <p>&copy; 2024 DebtWise. All rights reserved.</p>
         </div>
       </div>
     </footer>
