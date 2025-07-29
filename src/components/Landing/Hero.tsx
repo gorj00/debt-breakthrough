@@ -107,9 +107,9 @@ const Hero = () => {
 
       {/* Large Background Animations */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Large floating currency symbols with proper colors */}
-        <div className="absolute top-20 -left-20 text-[200px] animate-drift font-bold select-none" style={{ color: 'hsl(145 63% 49% / 0.08)' }}>$</div>
-        <div className="absolute bottom-20 -right-20 text-[180px] animate-drift font-bold select-none" style={{ color: 'hsl(145 63% 65% / 0.08)', animationDelay: '10s' }}>$</div>
+        {/* Large floating currency symbols */}
+        <div className="absolute top-20 -left-20 text-[200px] text-primary/8 animate-drift font-bold select-none">$</div>
+        <div className="absolute bottom-20 -right-20 text-[180px] text-primary/8 animate-drift font-bold select-none" style={{ animationDelay: '10s' }}>$</div>
         
         {/* Large animated progress rings */}
         <div className="absolute top-1/3 left-1/4 w-80 h-80 animate-rotate-slow opacity-10">
