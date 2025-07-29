@@ -133,12 +133,12 @@ const Hero = () => {
         </div>
         
         {/* Large chart bars suggesting progress */}
-        <div className="absolute bottom-32 left-16 flex items-end space-x-4 animate-pulse-slow opacity-10" style={{ animationDelay: '4s' }}>
-          <div className="w-8 h-24 bg-primary/20 rounded-t"></div>
-          <div className="w-8 h-32 bg-primary-glow/20 rounded-t"></div>
-          <div className="w-8 h-40 bg-primary/25 rounded-t"></div>
-          <div className="w-8 h-48 bg-primary-light/20 rounded-t"></div>
-          <div className="w-8 h-56 bg-primary/30 rounded-t"></div>
+        <div className="absolute bottom-32 left-16 flex items-end space-x-4 animate-pulse-slow opacity-10 z-10" style={{ animationDelay: '4s' }}>
+          <div className="w-8 h-24 bg-primary/20 rounded-t animate-float"></div>
+          <div className="w-8 h-32 bg-primary-glow/20 rounded-t animate-float" style={{ animationDelay: '0.5s' }}></div>
+          <div className="w-8 h-40 bg-primary/25 rounded-t animate-float" style={{ animationDelay: '1s' }}></div>
+          <div className="w-8 h-48 bg-primary-light/20 rounded-t animate-float" style={{ animationDelay: '1.5s' }}></div>
+          <div className="w-8 h-56 bg-primary/30 rounded-t animate-float" style={{ animationDelay: '2s' }}></div>
         </div>
       </div>
     </section>
