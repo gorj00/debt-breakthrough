@@ -267,19 +267,19 @@ const PayoffComparison = () => {
                 {/* Minimum Payment Plan Table */}
                 <div className="mb-6">
                   <h4 className="font-semibold text-foreground mb-3">Minimum Payment Schedule</h4>
-                  <div className="overflow-hidden rounded-lg border" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
+                  <div className="overflow-hidden rounded-lg border">
                     <table className="w-full">
-                      <thead style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
+                      <thead className="bg-muted">
                         <tr>
-                          <th className="text-left p-3 font-medium text-destructive">Debt</th>
-                          <th className="text-left p-3 font-medium text-destructive">Balance</th>
-                          <th className="text-left p-3 font-medium text-destructive">Min Payment</th>
-                          <th className="text-left p-3 font-medium text-destructive">Timeline</th>
+                          <th className="text-left p-3 font-medium">Debt</th>
+                          <th className="text-left p-3 font-medium">Balance</th>
+                          <th className="text-left p-3 font-medium">Min Payment</th>
+                          <th className="text-left p-3 font-medium">Timeline</th>
                         </tr>
                       </thead>
                       <tbody>
                         {noStrategyData.paymentPlan.map((item, index) => (
-                          <tr key={index} className="border-t" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
+                          <tr key={index} className="border-t">
                             <td className="p-3 text-foreground">{item.debt}</td>
                             <td className="p-3 text-muted-foreground">{item.balance}</td>
                             <td className="p-3 font-medium text-destructive">{item.payment}</td>
@@ -287,7 +287,7 @@ const PayoffComparison = () => {
                           </tr>
                         ))}
                           </tbody>
-                          <tfoot className="bg-white border-t" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
+                          <tfoot className="bg-white border-t">
                             <tr>
                               <td className="p-3 font-semibold text-foreground" colSpan={2}>Monthly Budget Total</td>
                               <td className="p-3 font-bold text-destructive text-lg">${minimumMonthlyTotal.toLocaleString()}</td>
