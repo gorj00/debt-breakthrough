@@ -3,7 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -120,6 +123,9 @@ const mockPaymentPlan: PaymentPlan = {
 
 const DebtTile = ({ debt }: { debt: Debt }) => {
   const [showPercentages, setShowPercentages] = useState(false);
+  const [isPaymentsOpen, setIsPaymentsOpen] = useState(false);
+  const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split('T')[0]);
+  const [newPaymentAmount, setNewPaymentAmount] = useState('');
   
   const remaining = debt.balance;
   const paid = debt.principalPaid + debt.interestPaid;
@@ -311,6 +317,126 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               </Button>
             </div>
           </div>
+        </div>
+
+        {/* Payments Section */}
+        <div className="mt-6 pt-6 border-t border-border">
+          <Collapsible open={isPaymentsOpen} onOpenChange={setIsPaymentsOpen}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" className="w-full flex items-center justify-between p-0 h-auto">
+                <span className="text-lg font-semibold">Payments</span>
+                {isPaymentsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-4 mt-4">
+              {/* Add Payment Form */}
+              <Card className="bg-muted/30">
+                <CardContent className="p-4">
+                  <h4 className="font-medium mb-3">Add New Payment</h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor={`payment-date-${debt.id}`} className="text-sm">Date</Label>
+                      <Input
+                        id={`payment-date-${debt.id}`}
+                        type="date"
+                        value={newPaymentDate}
+                        max={new Date().toISOString().split('T')[0]}
+                        onChange={(e) => setNewPaymentDate(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor={`payment-amount-${debt.id}`} className="text-sm">Amount</Label>
+                      <Input
+                        id={`payment-amount-${debt.id}`}
+                        type="number"
+                        placeholder="0.00"
+                        value={newPaymentAmount}
+                        onChange={(e) => setNewPaymentAmount(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <Button className="w-full mt-3" size="sm">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Payment
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Payment History Table */}
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Original Balance</TableHead>
+                      <TableHead>New Balance</TableHead>
+                      <TableHead>Payment Amount</TableHead>
+                      <TableHead>Interest Paid</TableHead>
+                      <TableHead>Principal Paid</TableHead>
+                      <TableHead className="w-[100px]">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {/* Sample payment history - in real app this would come from props */}
+                    <TableRow>
+                      <TableCell>Jan 15, 2024</TableCell>
+                      <TableCell>$3,400</TableCell>
+                      <TableCell>$3,200</TableCell>
+                      <TableCell>$250</TableCell>
+                      <TableCell>$50</TableCell>
+                      <TableCell>$200</TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button variant="ghost" size="sm">
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                          <Button variant="ghost" size="sm">
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Dec 15, 2023</TableCell>
+                      <TableCell>$3,600</TableCell>
+                      <TableCell>$3,400</TableCell>
+                      <TableCell>$250</TableCell>
+                      <TableCell>$50</TableCell>
+                      <TableCell>$200</TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button variant="ghost" size="sm">
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                          <Button variant="ghost" size="sm">
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Nov 15, 2023</TableCell>
+                      <TableCell>$3,800</TableCell>
+                      <TableCell>$3,600</TableCell>
+                      <TableCell>$250</TableCell>
+                      <TableCell>$50</TableCell>
+                      <TableCell>$200</TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button variant="ghost" size="sm">
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                          <Button variant="ghost" size="sm">
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
       </CardContent>
     </Card>
