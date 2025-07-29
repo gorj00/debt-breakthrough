@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CreditCard, TrendingDown, Target } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import heroImage from "@/assets/hero-professional.jpg";
+const heroImage = "/lovable-uploads/dbe5cb83-6781-460a-a8c1-57faa7239cce.png";
 
 const Hero = () => {
   const navigate = useNavigate();
@@ -71,7 +71,7 @@ const Hero = () => {
             <div className="relative animate-float">
               <img
                 src={heroImage}
-                alt="Debt Management Dashboard"
+                alt="Woman stressed about debt and bills"
                 className="w-full h-auto rounded-2xl shadow-elegant"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent rounded-2xl"></div>
