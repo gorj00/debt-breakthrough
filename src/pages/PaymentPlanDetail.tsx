@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle } from "lucide-react";
@@ -408,20 +409,45 @@ const PaymentPlanDetail = () => {
           </Card>
         </div>
 
-        {/* Debts Section */}
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-foreground">Your Debts</h2>
-          <Button variant="hero">
-            <Plus className="h-4 w-4 mr-2" />
-            Add New Debt
-          </Button>
-        </div>
+        {/* Main Content Tabs */}
+        <Tabs defaultValue="debts" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="debts">Your Debts</TabsTrigger>
+            <TabsTrigger value="calculate">Calculate Plan</TabsTrigger>
+          </TabsList>
 
-        <div className="grid gap-6">
-          {paymentPlan.debts.map((debt) => (
-            <DebtTile key={debt.id} debt={debt} />
-          ))}
-        </div>
+          <TabsContent value="debts" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold text-foreground">Your Debts</h2>
+              <Button variant="hero">
+                <Plus className="h-4 w-4 mr-2" />
+                Add New Debt
+              </Button>
+            </div>
+
+            <div className="grid gap-6">
+              {paymentPlan.debts.map((debt) => (
+                <DebtTile key={debt.id} debt={debt} />
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="calculate" className="space-y-6">
+            <div className="text-center py-12">
+              <h2 className="text-2xl font-bold text-foreground mb-4">Calculate Your Plan</h2>
+              <p className="text-muted-foreground mb-8">
+                Use our calculator to find the optimal debt payoff strategy for your situation.
+              </p>
+              <Card className="max-w-md mx-auto">
+                <CardContent className="p-8">
+                  <div className="text-muted-foreground">
+                    Calculator functionality coming soon...
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
