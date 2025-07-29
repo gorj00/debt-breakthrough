@@ -17,7 +17,7 @@ const Hero = () => {
                 <span className="text-primary block">Future Today</span>
               </h1>
               <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
-                Smart debt management strategies that actually work. 
+                End the stress of overwhelming bills with proven debt management strategies. 
                 Track your progress, optimize payments, and build lasting financial confidence.
               </p>
             </div>
