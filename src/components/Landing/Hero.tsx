@@ -105,42 +105,6 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Large Background Animations */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Large floating currency symbols */}
-        <div className="absolute top-20 -left-20 text-[200px] text-primary/8 animate-drift font-bold select-none">$</div>
-        <div className="absolute bottom-20 -right-20 text-[180px] text-primary/8 animate-drift font-bold select-none" style={{ animationDelay: '10s' }}>$</div>
-        
-        {/* Large animated progress rings */}
-        <div className="absolute top-1/3 left-1/4 w-80 h-80 animate-rotate-slow opacity-10">
-          <div className="w-full h-full border-4 border-primary/20 border-dashed rounded-full"></div>
-          <div className="absolute inset-8 border-2 border-primary-glow/15 rounded-full"></div>
-          <div className="absolute inset-16 border border-primary-light/10 rounded-full"></div>
-        </div>
-        
-        {/* Large flowing wave */}
-        <div className="absolute top-0 left-0 w-full h-full opacity-5">
-          <svg className="w-full h-full animate-pulse-slow" viewBox="0 0 1200 800" style={{ animationDelay: '1s' }}>
-            <path d="M0,400 Q300,200 600,400 T1200,400 L1200,800 L0,800 Z" fill="url(#waveGradient)" />
-            <defs>
-              <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="hsl(145 63% 49%)" />
-                <stop offset="50%" stopColor="hsl(145 63% 65%)" />
-                <stop offset="100%" stopColor="hsl(145 48% 85%)" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-        
-        {/* Large chart bars suggesting progress */}
-        <div className="absolute bottom-32 left-16 flex items-end space-x-4 animate-pulse-slow opacity-10 z-10" style={{ animationDelay: '4s' }}>
-          <div className="w-8 h-24 bg-primary/20 rounded-t animate-float"></div>
-          <div className="w-8 h-32 bg-primary-glow/20 rounded-t animate-float" style={{ animationDelay: '0.5s' }}></div>
-          <div className="w-8 h-40 bg-primary/25 rounded-t animate-float" style={{ animationDelay: '1s' }}></div>
-          <div className="w-8 h-48 bg-primary-light/20 rounded-t animate-float" style={{ animationDelay: '1.5s' }}></div>
-          <div className="w-8 h-56 bg-primary/30 rounded-t animate-float" style={{ animationDelay: '2s' }}></div>
-        </div>
-      </div>
     </section>
   );
 };
