@@ -236,7 +236,7 @@ const PayoffComparison = () => {
               <p className="text-muted-foreground">Traditional debt management without strategy</p>
             </div>
 
-            <Card className="border-2 border-destructive/30 bg-destructive/5">
+            <Card className="border-2 border-destructive/30 bg-white">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-destructive">
                   <div className="p-2 rounded-lg bg-destructive/10">
