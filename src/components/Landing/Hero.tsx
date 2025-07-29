@@ -109,22 +109,13 @@ const Hero = () => {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {/* Large floating currency symbols */}
         <div className="absolute top-20 -left-20 text-[200px] text-primary/8 animate-drift font-bold select-none">$</div>
-        <div className="absolute bottom-20 -right-20 text-[180px] text-primary-glow/6 animate-drift font-bold select-none" style={{ animationDelay: '10s' }}>$</div>
+        <div className="absolute bottom-20 -right-20 text-[180px] text-primary-glow/8 animate-drift font-bold select-none" style={{ animationDelay: '10s' }}>$</div>
         
         {/* Large animated progress rings */}
         <div className="absolute top-1/3 left-1/4 w-80 h-80 animate-rotate-slow opacity-10">
           <div className="w-full h-full border-4 border-primary/20 border-dashed rounded-full"></div>
           <div className="absolute inset-8 border-2 border-primary-glow/15 rounded-full"></div>
           <div className="absolute inset-16 border border-primary-light/10 rounded-full"></div>
-        </div>
-        
-        {/* Large credit card shape */}
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-56 bg-gradient-to-r from-primary/5 to-primary-glow/5 rounded-2xl animate-float shadow-2xl border border-primary/10" style={{ animationDelay: '2s' }}>
-          <div className="absolute top-4 left-4 w-12 h-8 bg-primary/20 rounded"></div>
-          <div className="absolute bottom-4 left-4 space-y-1">
-            <div className="w-48 h-1 bg-primary/15 rounded"></div>
-            <div className="w-32 h-1 bg-primary/10 rounded"></div>
-          </div>
         </div>
         
         {/* Large flowing wave */}
@@ -141,9 +132,16 @@ const Hero = () => {
           </svg>
         </div>
         
-        {/* Large geometric shapes suggesting growth */}
-        <div className="absolute top-1/2 right-16 w-64 h-64 animate-pulse-slow opacity-8" style={{ animationDelay: '3s' }}>
-          <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary-glow/5 transform rotate-45 rounded-lg"></div>
+        {/* Large tilted credit card replacing the diamond */}
+        <div className="absolute top-1/2 right-16 w-80 h-48 animate-float opacity-8 transform rotate-12" style={{ animationDelay: '3s' }}>
+          <div className="w-full h-full bg-gradient-to-r from-primary/10 to-primary-glow/8 rounded-2xl shadow-2xl border border-primary/15">
+            <div className="absolute top-6 left-6 w-16 h-10 bg-primary/25 rounded"></div>
+            <div className="absolute bottom-6 left-6 space-y-2">
+              <div className="w-56 h-1.5 bg-primary/20 rounded"></div>
+              <div className="w-40 h-1.5 bg-primary/15 rounded"></div>
+            </div>
+            <div className="absolute top-6 right-6 text-primary/20 font-bold text-lg">CARD</div>
+          </div>
         </div>
         
         {/* Large chart bars suggesting progress */}
