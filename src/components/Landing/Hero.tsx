@@ -13,12 +13,12 @@ const Hero = () => {
           <div className="space-y-8">
             <div className="space-y-4">
               <h1 className="text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-                Take Control of Your
-                <span className="text-primary block">Debt Journey</span>
+                Turn Your Debt Drama Into a
+                <span className="text-primary block">Success Story</span>
               </h1>
               <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
-                Master your finances with intelligent debt payment strategies. 
-                Track progress, optimize payments, and achieve financial freedom faster.
+                Because staring at bills won't make them disappear (we tried). 
+                Smart strategies, clear progress tracking, and yes - actual results.
               </p>
             </div>
 
