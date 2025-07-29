@@ -105,32 +105,66 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Enhanced Background Decorations */}
+      {/* Large Background Animations */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Primary gradient orbs - more visible */}
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/15 rounded-full blur-3xl animate-pulse-slow"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/12 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }}></div>
+        {/* Large floating currency symbols */}
+        <div className="absolute top-20 -left-20 text-[200px] text-primary/8 animate-drift font-bold select-none">$</div>
+        <div className="absolute bottom-20 -right-20 text-[180px] text-primary-glow/6 animate-drift font-bold select-none" style={{ animationDelay: '10s' }}>$</div>
         
-        {/* Drifting orbs - more visible */}
-        <div className="absolute top-1/3 right-1/3 w-32 h-32 bg-primary-glow/20 rounded-full blur-2xl animate-drift"></div>
-        <div className="absolute bottom-1/3 left-1/2 w-48 h-48 bg-primary-light/15 rounded-full blur-3xl animate-drift" style={{ animationDelay: '10s' }}></div>
-        
-        {/* Additional colorful orbs */}
-        <div className="absolute top-16 right-16 w-24 h-24 bg-blue-400/10 rounded-full blur-xl animate-pulse-slow" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute bottom-16 left-16 w-36 h-36 bg-purple-400/8 rounded-full blur-2xl animate-pulse-slow" style={{ animationDelay: '3s' }}></div>
-        
-        {/* Rotating ring - more visible */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 opacity-20">
-          <div className="w-full h-full border border-primary/20 rounded-full animate-rotate-slow"></div>
+        {/* Large animated progress rings */}
+        <div className="absolute top-1/3 left-1/4 w-80 h-80 animate-rotate-slow opacity-10">
+          <div className="w-full h-full border-4 border-primary/20 border-dashed rounded-full"></div>
+          <div className="absolute inset-8 border-2 border-primary-glow/15 rounded-full"></div>
+          <div className="absolute inset-16 border border-primary-light/10 rounded-full"></div>
         </div>
         
-        {/* Floating particles - larger and more visible */}
-        <div className="absolute top-20 left-20 w-3 h-3 bg-primary/60 rounded-full animate-float" style={{ animationDelay: '0.5s' }}></div>
-        <div className="absolute top-40 right-32 w-2 h-2 bg-primary-glow/80 rounded-full animate-float" style={{ animationDelay: '1.5s' }}></div>
-        <div className="absolute bottom-32 left-1/3 w-2.5 h-2.5 bg-primary/70 rounded-full animate-float" style={{ animationDelay: '3s' }}></div>
-        <div className="absolute bottom-20 right-20 w-3 h-3 bg-primary-light/60 rounded-full animate-float" style={{ animationDelay: '4s' }}></div>
-        <div className="absolute top-1/2 left-16 w-2 h-2 bg-blue-400/60 rounded-full animate-float" style={{ animationDelay: '2.5s' }}></div>
-        <div className="absolute top-3/4 right-1/3 w-2 h-2 bg-purple-400/60 rounded-full animate-float" style={{ animationDelay: '5s' }}></div>
+        {/* Large credit card shape */}
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-56 bg-gradient-to-r from-primary/5 to-primary-glow/5 rounded-2xl animate-float shadow-2xl border border-primary/10" style={{ animationDelay: '2s' }}>
+          <div className="absolute top-4 left-4 w-12 h-8 bg-primary/20 rounded"></div>
+          <div className="absolute bottom-4 left-4 space-y-1">
+            <div className="w-48 h-1 bg-primary/15 rounded"></div>
+            <div className="w-32 h-1 bg-primary/10 rounded"></div>
+          </div>
+        </div>
+        
+        {/* Large flowing wave */}
+        <div className="absolute top-0 left-0 w-full h-full opacity-5">
+          <svg className="w-full h-full animate-pulse-slow" viewBox="0 0 1200 800" style={{ animationDelay: '1s' }}>
+            <path d="M0,400 Q300,200 600,400 T1200,400 L1200,800 L0,800 Z" fill="url(#waveGradient)" />
+            <defs>
+              <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="hsl(145 63% 49%)" />
+                <stop offset="50%" stopColor="hsl(145 63% 65%)" />
+                <stop offset="100%" stopColor="hsl(145 48% 85%)" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        
+        {/* Large geometric shapes suggesting growth */}
+        <div className="absolute top-1/2 right-16 w-64 h-64 animate-pulse-slow opacity-8" style={{ animationDelay: '3s' }}>
+          <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary-glow/5 transform rotate-45 rounded-lg"></div>
+        </div>
+        
+        {/* Large chart bars suggesting progress */}
+        <div className="absolute bottom-32 left-16 flex items-end space-x-4 animate-pulse-slow opacity-10" style={{ animationDelay: '4s' }}>
+          <div className="w-8 h-24 bg-primary/20 rounded-t"></div>
+          <div className="w-8 h-32 bg-primary-glow/20 rounded-t"></div>
+          <div className="w-8 h-40 bg-primary/25 rounded-t"></div>
+          <div className="w-8 h-48 bg-primary-light/20 rounded-t"></div>
+          <div className="w-8 h-56 bg-primary/30 rounded-t"></div>
+        </div>
+        
+        {/* Large target/goal symbol */}
+        <div className="absolute top-16 right-1/3 w-48 h-48 animate-rotate-slow opacity-8">
+          <div className="w-full h-full border-8 border-primary/15 rounded-full relative">
+            <div className="absolute inset-8 border-4 border-primary-glow/15 rounded-full">
+              <div className="absolute inset-8 border-2 border-primary/20 rounded-full">
+                <div className="absolute inset-8 w-4 h-4 bg-primary/30 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
