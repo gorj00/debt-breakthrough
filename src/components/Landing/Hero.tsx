@@ -107,9 +107,9 @@ const Hero = () => {
 
       {/* Large Background Animations */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Large floating currency symbols with proper colors */}
-        <div className="absolute top-20 -left-20 text-[200px] animate-drift font-bold select-none" style={{ color: 'hsl(145 63% 49% / 0.08)' }}>$</div>
-        <div className="absolute bottom-20 -right-20 text-[180px] animate-drift font-bold select-none" style={{ color: 'hsl(145 63% 65% / 0.08)', animationDelay: '10s' }}>$</div>
+        {/* Large floating currency symbols */}
+        <div className="absolute top-20 -left-20 text-[200px] text-primary/8 animate-drift font-bold select-none">$</div>
+        <div className="absolute bottom-20 -right-20 text-[180px] text-primary-glow/8 animate-drift font-bold select-none" style={{ animationDelay: '10s' }}>$</div>
         
         {/* Large animated progress rings */}
         <div className="absolute top-1/3 left-1/4 w-80 h-80 animate-rotate-slow opacity-10">
@@ -132,6 +132,18 @@ const Hero = () => {
           </svg>
         </div>
         
+        {/* Large tilted credit card replacing the diamond */}
+        <div className="absolute top-1/2 right-16 w-80 h-48 animate-float opacity-8 transform rotate-12" style={{ animationDelay: '3s' }}>
+          <div className="w-full h-full bg-gradient-to-r from-primary/10 to-primary-glow/8 rounded-2xl shadow-2xl border border-primary/15">
+            <div className="absolute top-6 left-6 w-16 h-10 bg-primary/25 rounded"></div>
+            <div className="absolute bottom-6 left-6 space-y-2">
+              <div className="w-56 h-1.5 bg-primary/20 rounded"></div>
+              <div className="w-40 h-1.5 bg-primary/15 rounded"></div>
+            </div>
+            <div className="absolute top-6 right-6 text-primary/20 font-bold text-lg">CARD</div>
+          </div>
+        </div>
+        
         {/* Large chart bars suggesting progress */}
         <div className="absolute bottom-32 left-16 flex items-end space-x-4 animate-pulse-slow opacity-10" style={{ animationDelay: '4s' }}>
           <div className="w-8 h-24 bg-primary/20 rounded-t"></div>
@@ -139,6 +151,17 @@ const Hero = () => {
           <div className="w-8 h-40 bg-primary/25 rounded-t"></div>
           <div className="w-8 h-48 bg-primary-light/20 rounded-t"></div>
           <div className="w-8 h-56 bg-primary/30 rounded-t"></div>
+        </div>
+        
+        {/* Large target/goal symbol */}
+        <div className="absolute top-16 right-1/3 w-48 h-48 animate-rotate-slow opacity-8">
+          <div className="w-full h-full border-8 border-primary/15 rounded-full relative">
+            <div className="absolute inset-8 border-4 border-primary-glow/15 rounded-full">
+              <div className="absolute inset-8 border-2 border-primary/20 rounded-full">
+                <div className="absolute inset-8 w-4 h-4 bg-primary/30 rounded-full"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
