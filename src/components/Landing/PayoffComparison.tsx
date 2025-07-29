@@ -181,7 +181,7 @@ const PayoffComparison = () => {
                               </tr>
                             ))}
                           </tbody>
-                          <tfoot className="bg-white border-t-2">
+                           <tfoot className="bg-white border-t">
                             <tr>
                               <td className="p-3 font-semibold text-foreground" colSpan={2}>Monthly Budget Total</td>
                               <td className="p-3 font-bold text-primary text-lg">${strategicMonthlyTotal.toLocaleString()}</td>
@@ -287,7 +287,7 @@ const PayoffComparison = () => {
                           </tr>
                         ))}
                           </tbody>
-                          <tfoot className="bg-white border-t-2">
+                          <tfoot className="bg-white border-t border-destructive/20">
                             <tr>
                               <td className="p-3 font-semibold text-foreground" colSpan={2}>Monthly Budget Total</td>
                               <td className="p-3 font-bold text-destructive text-lg">${minimumMonthlyTotal.toLocaleString()}</td>
