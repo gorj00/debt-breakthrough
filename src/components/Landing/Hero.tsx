@@ -15,7 +15,7 @@ const Hero = () => {
         }}
       >
         <div className="absolute inset-0" style={{
-          background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.6) 0%, rgba(34, 197, 94, 0.3) 25%, transparent 50%)'
+          background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.3) 0%, rgba(34, 197, 94, 0.8) 20%, rgba(34, 197, 94, 1) 40%)'
         }}></div>
       </div>
       <div className="container mx-auto px-4 py-20">
