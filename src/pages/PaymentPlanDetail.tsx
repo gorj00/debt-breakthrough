@@ -334,12 +334,10 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                 <span className="text-muted-foreground">Original Balance</span>
                 <span className="font-medium">${debt.originalBalance.toLocaleString()}</span>
               </div>
-              {debt.lumpSumFee && debt.lumpSumFee > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Lump-sum Fee</span>
-                  <span className="font-medium">{debt.lumpSumFee}%</span>
-                </div>
-              )}
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Lump-sum Fee</span>
+                <span className="font-medium">{debt.lumpSumFee || 0}%</span>
+              </div>
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Autopay</span>
                 <div className="flex items-center gap-2">
