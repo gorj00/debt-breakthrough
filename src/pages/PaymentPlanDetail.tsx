@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, FileText, Banknote } from "lucide-react";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -611,10 +611,16 @@ const PaymentPlanDetail = () => {
                   Month-by-month breakdown of your {paymentPlan.method === 'snowball' ? 'Snowball' : 'Avalanche'} strategy vs minimum payments
                 </p>
               </div>
-              <Button variant="outline">
-                <FileText className="h-4 w-4 mr-2" />
-                Export to CSV
-              </Button>
+              <div className="flex gap-2">
+                <Button variant="outline">
+                  <Share2 className="h-4 w-4 mr-2" />
+                  Share
+                </Button>
+                <Button variant="outline">
+                  <FileText className="h-4 w-4 mr-2" />
+                  Export to CSV
+                </Button>
+              </div>
             </div>
 
             {/* Calculation Table */}
