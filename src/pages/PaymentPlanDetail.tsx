@@ -33,6 +33,7 @@ interface Debt {
   lumpSumFee?: number; // Percentage
   autopay?: boolean;
   status?: "behind" | "paid" | "current";
+  chartType?: "donut" | "linear" | "circular" | "cards" | "vertical" | "gauge";
 }
 
 interface PaymentPlan {
@@ -64,6 +65,7 @@ const mockPaymentPlan: PaymentPlan = {
       interestPaid: 300,
       lumpSumFee: 0,
       autopay: true,
+      chartType: "donut",
     },
     {
       id: "2", 
@@ -78,6 +80,7 @@ const mockPaymentPlan: PaymentPlan = {
       interestPaid: 300,
       lumpSumFee: 0,
       autopay: false,
+      chartType: "linear",
     },
     {
       id: "3",
@@ -92,6 +95,7 @@ const mockPaymentPlan: PaymentPlan = {
       interestPaid: 3000,
       lumpSumFee: 0,
       autopay: true,
+      chartType: "circular",
     },
     {
       id: "4",
@@ -106,6 +110,7 @@ const mockPaymentPlan: PaymentPlan = {
       interestPaid: 700,
       lumpSumFee: 0,
       autopay: true,
+      chartType: "cards",
     },
     {
       id: "5",
@@ -121,6 +126,7 @@ const mockPaymentPlan: PaymentPlan = {
       lumpSumFee: 3.5,
       autopay: false,
       status: "behind",
+      chartType: "vertical",
     },
     {
       id: "6",
@@ -136,6 +142,7 @@ const mockPaymentPlan: PaymentPlan = {
       lumpSumFee: 0,
       autopay: true,
       status: "paid",
+      chartType: "gauge",
     }
   ],
   totalDebt: 216200,
@@ -163,7 +170,8 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
     { name: 'Interest Paid', value: debt.interestPaid, color: 'hsl(25 95% 53%)' }
   ];
 
-  const progressPercentage = ((paid / total) * 100).toFixed(1);
+  const progressPercentage = ((paid / total) * 100);
+  const progressPercentageString = progressPercentage.toFixed(1);
 
   // Icon mapping for debt types
   const getDebtIcon = () => {
@@ -277,46 +285,181 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         <div className="grid md:grid-cols-2 gap-6">
           {/* Chart Section */}
           <div className="flex flex-col items-center">
-            <div className="w-40 h-40 relative">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={chartData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={35}
-                    outerRadius={70}
-                    dataKey="value"
-                    strokeWidth={2}
-                  >
-                    {chartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="text-xl font-bold text-foreground">{progressPercentage}%</div>
-                  <div className="text-sm text-muted-foreground">Paid</div>
+            {debt.chartType === "donut" && (
+              <>
+                <div className="w-40 h-40 relative">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={chartData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={35}
+                        outerRadius={70}
+                        dataKey="value"
+                        strokeWidth={2}
+                      >
+                        {chartData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-center">
+                      <div className="text-xl font-bold text-foreground">{progressPercentageString}%</div>
+                      <div className="text-sm text-muted-foreground">Paid</div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {debt.chartType === "linear" && (
+              <div className="w-full">
+                <div className="text-center mb-3">
+                  <div className="text-xl font-bold text-foreground">{progressPercentageString}% Paid</div>
+                </div>
+                <div className="w-full h-6 bg-slate-300 rounded-full overflow-hidden">
+                  <div className="h-full flex">
+                    <div 
+                      className="bg-green-500" 
+                      style={{ width: `${(debt.principalPaid / total) * 100}%` }}
+                    ></div>
+                    <div 
+                      className="bg-orange-500" 
+                      style={{ width: `${(debt.interestPaid / total) * 100}%` }}
+                    ></div>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
+
+            {debt.chartType === "circular" && (
+              <div className="relative w-32 h-32">
+                <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 36 36">
+                  <path
+                    className="text-slate-300"
+                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                  <path
+                    className="text-primary"
+                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeDasharray={`${progressPercentage}, 100`}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-lg font-bold text-foreground">{progressPercentageString}%</div>
+                    <div className="text-xs text-muted-foreground">Paid</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {debt.chartType === "cards" && (
+              <div className="w-full grid grid-cols-3 gap-3">
+                <div className="bg-green-100 p-3 rounded-lg text-center">
+                  <div className="text-sm font-medium text-green-800">Principal</div>
+                  <div className="text-lg font-bold text-green-900">${debt.principalPaid.toLocaleString()}</div>
+                </div>
+                <div className="bg-orange-100 p-3 rounded-lg text-center">
+                  <div className="text-sm font-medium text-orange-800">Interest</div>
+                  <div className="text-lg font-bold text-orange-900">${debt.interestPaid.toLocaleString()}</div>
+                </div>
+                <div className="bg-slate-100 p-3 rounded-lg text-center">
+                  <div className="text-sm font-medium text-slate-700">Remaining</div>
+                  <div className="text-lg font-bold text-slate-900">${remaining.toLocaleString()}</div>
+                </div>
+              </div>
+            )}
+
+            {debt.chartType === "vertical" && (
+              <div className="w-full">
+                <div className="text-center mb-3">
+                  <div className="text-xl font-bold text-foreground">{progressPercentageString}% Paid</div>
+                </div>
+                <div className="flex justify-center gap-4">
+                  <div className="text-center">
+                    <div className="w-8 h-20 bg-slate-200 rounded-full overflow-hidden flex flex-col-reverse">
+                      <div 
+                        className="bg-green-500 transition-all duration-500"
+                        style={{ height: `${(debt.principalPaid / total) * 100}%` }}
+                      ></div>
+                    </div>
+                    <div className="text-xs mt-2">Principal</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="w-8 h-20 bg-slate-200 rounded-full overflow-hidden flex flex-col-reverse">
+                      <div 
+                        className="bg-orange-500 transition-all duration-500"
+                        style={{ height: `${(debt.interestPaid / total) * 100}%` }}
+                      ></div>
+                    </div>
+                    <div className="text-xs mt-2">Interest</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="w-8 h-20 bg-slate-200 rounded-full overflow-hidden flex flex-col-reverse">
+                      <div 
+                        className="bg-slate-400 transition-all duration-500"
+                        style={{ height: `${(remaining / total) * 100}%` }}
+                      ></div>
+                    </div>
+                    <div className="text-xs mt-2">Remaining</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {debt.chartType === "gauge" && (
+              <div className="relative w-40 h-24">
+                <svg className="w-40 h-24" viewBox="0 0 100 50">
+                  <path
+                    d="M 10 40 A 30 30 0 0 1 90 40"
+                    fill="none"
+                    stroke="rgb(226, 232, 240)"
+                    strokeWidth="6"
+                  />
+                  <path
+                    d="M 10 40 A 30 30 0 0 1 90 40"
+                    fill="none"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth="6"
+                    strokeDasharray={`${(progressPercentage / 100) * 125.66}, 125.66`}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2">
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-foreground">{progressPercentageString}%</div>
+                    <div className="text-sm text-muted-foreground">Paid</div>
+                  </div>
+                </div>
+              </div>
+            )}
             
-            <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-primary"></div>
-                <span>Principal: {showPercentages ? `${((debt.principalPaid / total) * 100).toFixed(1)}%` : `$${debt.principalPaid.toLocaleString()}`}</span>
+            {debt.chartType !== "cards" && (
+              <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-primary"></div>
+                  <span>Principal: {showPercentages ? `${((debt.principalPaid / total) * 100).toFixed(1)}%` : `$${debt.principalPaid.toLocaleString()}`}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-orange-500"></div>
+                  <span>Interest: {showPercentages ? `${((debt.interestPaid / total) * 100).toFixed(1)}%` : `$${debt.interestPaid.toLocaleString()}`}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-slate-300"></div>
+                  <span>Remaining: {showPercentages ? `${((remaining / total) * 100).toFixed(1)}%` : `$${remaining.toLocaleString()}`}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-orange-500"></div>
-                <span>Interest: {showPercentages ? `${((debt.interestPaid / total) * 100).toFixed(1)}%` : `$${debt.interestPaid.toLocaleString()}`}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-slate-300"></div>
-                <span>Remaining: {showPercentages ? `${((remaining / total) * 100).toFixed(1)}%` : `$${remaining.toLocaleString()}`}</span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Details Section */}
