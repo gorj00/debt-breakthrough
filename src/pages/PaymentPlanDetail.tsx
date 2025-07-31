@@ -612,15 +612,15 @@ const PaymentPlanDetail = () => {
                 </p>
               </div>
               <div className="flex gap-2">
-                <Button variant="outline">
+                <Button variant="secondary">
                   <Share2 className="h-4 w-4 mr-2" />
                   Share
                 </Button>
-                <Button variant="outline">
+                <Button variant="secondary">
                   <Mail className="h-4 w-4 mr-2" />
                   Send in email
                 </Button>
-                <Button variant="outline">
+                <Button variant="secondary">
                   <FileText className="h-4 w-4 mr-2" />
                   Export to CSV
                 </Button>
