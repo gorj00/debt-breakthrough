@@ -6,22 +6,32 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, FileText } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, FileText, Banknote } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { toast } from "@/hooks/use-toast";
+import { AddNewDebtModal } from "@/components/AddDebtModal";
 
 interface Debt {
   id: string;
   name: string;
-  type: "credit-card" | "student-loan" | "mortgage" | "auto-loan";
+  type: "loan" | "student-loan" | "credit-card" | "mortgage" | "auto-loan";
   balance: number;
   originalBalance: number;
   interestRate: number;
   minimumPayment: number;
-  dueDate: string;
+  dueDate: number; // Day of month (1-31)
   principalPaid: number;
   interestPaid: number;
+  lumpSumFee?: number; // Percentage
+  autopay?: boolean;
   status?: "behind" | "paid" | "current";
 }
 
@@ -49,9 +59,11 @@ const mockPaymentPlan: PaymentPlan = {
       originalBalance: 5000,
       interestRate: 18.5,
       minimumPayment: 85,
-      dueDate: "2024-02-15",
+      dueDate: 15,
       principalPaid: 1500,
       interestPaid: 300,
+      lumpSumFee: 0,
+      autopay: true,
     },
     {
       id: "2", 
@@ -61,9 +73,11 @@ const mockPaymentPlan: PaymentPlan = {
       originalBalance: 15000,
       interestRate: 4.2,
       minimumPayment: 180,
-      dueDate: "2024-02-20",
+      dueDate: 20,
       principalPaid: 2200,
       interestPaid: 300,
+      lumpSumFee: 0,
+      autopay: false,
     },
     {
       id: "3",
@@ -73,9 +87,11 @@ const mockPaymentPlan: PaymentPlan = {
       originalBalance: 200000,
       interestRate: 3.5,
       minimumPayment: 1200,
-      dueDate: "2024-02-01",
+      dueDate: 1,
       principalPaid: 12000,
       interestPaid: 3000,
+      lumpSumFee: 0,
+      autopay: true,
     },
     {
       id: "4",
@@ -85,21 +101,25 @@ const mockPaymentPlan: PaymentPlan = {
       originalBalance: 22000,
       interestRate: 5.8,
       minimumPayment: 340,
-      dueDate: "2024-02-12",
+      dueDate: 12,
       principalPaid: 5800,
       interestPaid: 700,
+      lumpSumFee: 0,
+      autopay: true,
     },
     {
       id: "5",
       name: "Personal Loan - Behind",
-      type: "credit-card",
+      type: "loan",
       balance: 2800,
       originalBalance: 4000,
       interestRate: 15.2,
       minimumPayment: 120,
-      dueDate: "2024-01-25",
+      dueDate: 25,
       principalPaid: 1000,
       interestPaid: 200,
+      lumpSumFee: 3.5,
+      autopay: false,
       status: "behind",
     },
     {
@@ -110,9 +130,11 @@ const mockPaymentPlan: PaymentPlan = {
       originalBalance: 18000,
       interestRate: 4.5,
       minimumPayment: 0,
-      dueDate: "2024-01-15",
+      dueDate: 15,
       principalPaid: 16500,
       interestPaid: 1500,
+      lumpSumFee: 0,
+      autopay: true,
       status: "paid",
     }
   ],
@@ -154,6 +176,8 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         return Home;
       case 'auto-loan':
         return Car;
+      case 'loan':
+        return Banknote;
       default:
         return DollarSign;
     }
@@ -169,6 +193,8 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         return 'Mortgage';
       case 'auto-loan':
         return 'Auto Loan';
+      case 'loan':
+        return 'Loan';
       default:
         return 'Debt';
     }
@@ -203,7 +229,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               </div>
               <div className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                <span>Due {new Date(debt.dueDate).toLocaleDateString()}</span>
+                <span>Due on {debt.dueDate}{debt.dueDate === 1 ? 'st' : debt.dueDate === 2 ? 'nd' : debt.dueDate === 3 ? 'rd' : 'th'}</span>
               </div>
             </div>
           </div>
@@ -307,6 +333,19 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Original Balance</span>
                 <span className="font-medium">${debt.originalBalance.toLocaleString()}</span>
+              </div>
+              {debt.lumpSumFee && debt.lumpSumFee > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Lump-sum Fee</span>
+                  <span className="font-medium">{debt.lumpSumFee}%</span>
+                </div>
+              )}
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">Autopay</span>
+                <div className="flex items-center gap-2">
+                  <Switch checked={debt.autopay} disabled className="scale-75" />
+                  <span className="text-sm">{debt.autopay ? 'On' : 'Off'}</span>
+                </div>
               </div>
             </div>
             
@@ -443,6 +482,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
   );
 };
 
+
 const PaymentPlanDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -548,10 +588,12 @@ const PaymentPlanDetail = () => {
           <TabsContent value="debts" className="space-y-6">
             <div className="flex justify-between items-center">
               <h2 className="text-2xl font-bold text-foreground">Your Debts</h2>
-              <Button variant="hero">
-                <Plus className="h-4 w-4 mr-2" />
-                Add New Debt
-              </Button>
+              <AddNewDebtModal>
+                <Button variant="hero">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add New Debt
+                </Button>
+              </AddNewDebtModal>
             </div>
 
             <div className="grid gap-6">
