@@ -222,8 +222,8 @@ const Pricing = () => {
               <CardContent className="p-8 text-center">
                 <h3 className="text-2xl font-bold text-foreground mb-3">Need a Custom Solution?</h3>
                 <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-                  For financial advisors, enterprises, or unique requirements, we offer tailored plans with custom
-                  limits, dedicated support, and advanced integrations.
+                  For financial advisors needing more than 20 new plans monthly, enterprises, or unique requirements, we
+                  offer tailored plans with custom limits, dedicated support, and advanced integrations.
                 </p>
                 <Button variant="outline" size="lg" className="gap-2">
                   <Mail className="h-4 w-4" />
