@@ -1,0 +1,201 @@
+import Header from "@/components/Landing/Header";
+import Footer from "@/components/Landing/Footer";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Check, X, Sparkles, Mail } from "lucide-react";
+
+interface PricingFeature {
+  name: string;
+  free: string | boolean;
+  plus: string | boolean;
+  pro: string | boolean;
+}
+
+const features: PricingFeature[] = [
+  { name: "Lifetime Plans", free: "1", plus: "3", pro: "Unlimited" },
+  { name: "Monthly Plans", free: "1", plus: "3", pro: "20" },
+  { name: "Debts per Plan", free: "3", plus: "7", pro: "40" },
+  { name: "Max Plan Size (USD)", free: "$15,000", plus: "$50,000", pro: "Unlimited" },
+  { name: "Custom Payments", free: false, plus: true, pro: true },
+  { name: "Plan Snapshots", free: false, plus: true, pro: true },
+  { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
+  { name: "Milestone Rewards", free: false, plus: false, pro: true },
+  { name: "AI Dynamic Strategy", free: false, plus: false, pro: true },
+];
+
+const PricingTier = ({
+  name,
+  price,
+  description,
+  tierKey,
+  popular = false,
+}: {
+  name: string;
+  price: string;
+  description: string;
+  tierKey: "free" | "plus" | "pro";
+  popular?: boolean;
+}) => {
+  return (
+    <Card
+      className={`relative flex flex-col h-full transition-all duration-300 hover:shadow-lg ${
+        popular
+          ? "border-primary shadow-elegant ring-2 ring-primary/20"
+          : "border-border hover:border-primary/50"
+      }`}
+    >
+      {popular && (
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+          <span className="bg-gradient-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
+            Most Popular
+          </span>
+        </div>
+      )}
+      <CardHeader className="text-center pb-4">
+        <CardTitle className="text-xl font-bold text-foreground">{name}</CardTitle>
+        <div className="mt-4">
+          <span className="text-4xl font-bold text-foreground">{price}</span>
+          {price !== "Free" && (
+            <span className="text-muted-foreground ml-1">/month</span>
+          )}
+        </div>
+        <CardDescription className="mt-2">{description}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex-1 flex flex-col">
+        <ul className="space-y-3 flex-1">
+          {features.map((feature) => {
+            const value = feature[tierKey];
+            const isIncluded = value === true || (typeof value === "string" && value !== "false");
+            const isBoolean = typeof value === "boolean";
+
+            return (
+              <li key={feature.name} className="flex items-center gap-3">
+                {isIncluded ? (
+                  <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <Check className="h-3 w-3 text-primary" />
+                  </div>
+                ) : (
+                  <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                    <X className="h-3 w-3 text-muted-foreground" />
+                  </div>
+                )}
+                <span className={`text-sm ${isIncluded ? "text-foreground" : "text-muted-foreground"}`}>
+                  {feature.name}
+                  {!isBoolean && typeof value === "string" && (
+                    <span className="ml-1 font-medium text-primary">({value})</span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <Button
+          className={`w-full mt-6 ${
+            popular ? "bg-gradient-primary hover:opacity-90" : ""
+          }`}
+          variant={popular ? "default" : "outline"}
+        >
+          {tierKey === "free" ? "Get Started Free" : "Subscribe Now"}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
+const Pricing = () => {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      
+      <main className="flex-1 pt-24 pb-16">
+        {/* Hero Section */}
+        <section className="container mx-auto px-4 text-center mb-16">
+          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+            <Sparkles className="h-4 w-4" />
+            Simple, Transparent Pricing
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+            Choose Your Path to{" "}
+            <span className="bg-gradient-primary bg-clip-text text-transparent">
+              Financial Freedom
+            </span>
+          </h1>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Start for free and upgrade as you grow. All plans include our core debt management features.
+          </p>
+        </section>
+
+        {/* Pricing Cards */}
+        <section className="container mx-auto px-4 mb-20">
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            <PricingTier
+              name="Free"
+              price="Free"
+              description="Perfect for getting started with debt management"
+              tierKey="free"
+            />
+            <PricingTier
+              name="Plus"
+              price="$15"
+              description="For those serious about paying off debt faster"
+              tierKey="plus"
+              popular
+            />
+            <PricingTier
+              name="Pro"
+              price="$100"
+              description="Maximum power for complex financial situations"
+              tierKey="pro"
+            />
+          </div>
+        </section>
+
+        {/* Pro AI Feature Highlight */}
+        <section className="container mx-auto px-4 mb-20">
+          <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary/5 via-accent to-primary/5 rounded-2xl p-8 border border-primary/20">
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 bg-gradient-primary rounded-xl flex items-center justify-center flex-shrink-0">
+                <Sparkles className="h-6 w-6 text-primary-foreground" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-foreground mb-2">
+                  AI-Powered Dynamic Strategy
+                </h3>
+                <p className="text-muted-foreground">
+                  Pro subscribers get access to our advanced AI that creates personalized debt payoff strategies 
+                  that surpass traditional snowball and avalanche methods. Our algorithm analyzes your unique 
+                  financial situation to optimize your payoff timeline and save you more money.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Enterprise/Custom Section */}
+        <section className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto">
+            <Card className="border-2 border-dashed border-border bg-muted/30">
+              <CardContent className="p-8 text-center">
+                <h3 className="text-2xl font-bold text-foreground mb-3">
+                  Need a Custom Solution?
+                </h3>
+                <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
+                  For financial advisors, enterprises, or unique requirements, we offer tailored plans 
+                  with custom limits, dedicated support, and advanced integrations.
+                </p>
+                <Button variant="outline" size="lg" className="gap-2">
+                  <Mail className="h-4 w-4" />
+                  Contact Us
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Pricing;
