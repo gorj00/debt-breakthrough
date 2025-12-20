@@ -15,10 +15,11 @@ const features: PricingFeature[] = [
   { name: "Lifetime Plans", free: "1", plus: "3", pro: "Unlimited" },
   { name: "Monthly Plans", free: "1", plus: "3", pro: "20" },
   { name: "Debts per Plan", free: "3", plus: "7", pro: "40" },
-  { name: "Max Plan Size (USD)", free: "$15,000", plus: "$50,000", pro: "Unlimited" },
+  { name: "Max Plan Size", free: "$25,000", plus: "$150,000", pro: "Unlimited" },
   { name: "Custom Payments", free: false, plus: true, pro: true },
   { name: "Plan Snapshots", free: false, plus: true, pro: true },
   { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
+  { name: "Export", free: "CSV", plus: "CSV, Excel, Google Sheet", pro: "CSV, Excel, Google Sheet" },
   { name: "Milestone Rewards", free: false, plus: false, pro: true },
   { name: "AI Dynamic Strategy", free: false, plus: false, pro: true },
 ];
@@ -39,9 +40,7 @@ const PricingTier = ({
   return (
     <Card
       className={`relative flex flex-col h-full transition-all duration-300 hover:shadow-lg ${
-        popular
-          ? "border-primary shadow-elegant ring-2 ring-primary/20"
-          : "border-border hover:border-primary/50"
+        popular ? "border-primary shadow-elegant ring-2 ring-primary/20" : "border-border hover:border-primary/50"
       }`}
     >
       {popular && (
@@ -55,9 +54,7 @@ const PricingTier = ({
         <CardTitle className="text-xl font-bold text-foreground">{name}</CardTitle>
         <div className="mt-4">
           <span className="text-4xl font-bold text-foreground">{price}</span>
-          {price !== "Free" && (
-            <span className="text-muted-foreground ml-1">/month</span>
-          )}
+          {price !== "Free" && <span className="text-muted-foreground ml-1">/month</span>}
         </div>
         <CardDescription className="mt-2">{description}</CardDescription>
       </CardHeader>
@@ -90,9 +87,7 @@ const PricingTier = ({
           })}
         </ul>
         <Button
-          className={`w-full mt-6 ${
-            popular ? "bg-gradient-primary hover:opacity-90" : ""
-          }`}
+          className={`w-full mt-6 ${popular ? "bg-gradient-primary hover:opacity-90" : ""}`}
           variant={popular ? "default" : "outline"}
         >
           {tierKey === "free" ? "Get Started Free" : "Subscribe Now"}
@@ -106,7 +101,7 @@ const Pricing = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-1 pt-24 pb-16">
         {/* Hero Section */}
         <section className="container mx-auto px-4 text-center mb-16">
@@ -116,9 +111,7 @@ const Pricing = () => {
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
             Choose Your Path to{" "}
-            <span className="bg-gradient-primary bg-clip-text text-transparent">
-              Financial Freedom
-            </span>
+            <span className="bg-gradient-primary bg-clip-text text-transparent">Financial Freedom</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Start for free and upgrade as you grow. All plans include our core debt management features.
@@ -158,13 +151,11 @@ const Pricing = () => {
                 <Sparkles className="h-6 w-6 text-primary-foreground" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-foreground mb-2">
-                  AI-Powered Dynamic Strategy
-                </h3>
+                <h3 className="text-xl font-bold text-foreground mb-2">AI-Powered Dynamic Strategy</h3>
                 <p className="text-muted-foreground">
-                  Pro subscribers get access to our advanced AI that creates personalized debt payoff strategies 
-                  that surpass traditional snowball and avalanche methods. Our algorithm analyzes your unique 
-                  financial situation to optimize your payoff timeline and save you more money.
+                  Pro subscribers get access to our advanced AI that creates personalized debt payoff strategies that
+                  surpass traditional snowball and avalanche methods. Our algorithm analyzes your unique financial
+                  situation to optimize your payoff timeline and save you more money.
                 </p>
               </div>
             </div>
@@ -176,12 +167,10 @@ const Pricing = () => {
           <div className="max-w-3xl mx-auto">
             <Card className="border-2 border-dashed border-border bg-muted/30">
               <CardContent className="p-8 text-center">
-                <h3 className="text-2xl font-bold text-foreground mb-3">
-                  Need a Custom Solution?
-                </h3>
+                <h3 className="text-2xl font-bold text-foreground mb-3">Need a Custom Solution?</h3>
                 <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-                  For financial advisors, enterprises, or unique requirements, we offer tailored plans 
-                  with custom limits, dedicated support, and advanced integrations.
+                  For financial advisors, enterprises, or unique requirements, we offer tailored plans with custom
+                  limits, dedicated support, and advanced integrations.
                 </p>
                 <Button variant="outline" size="lg" className="gap-2">
                   <Mail className="h-4 w-4" />
