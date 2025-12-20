@@ -176,12 +176,10 @@ const Pricing = () => {
               <div>
                 <h3 className="text-xl font-bold text-foreground mb-2">Milestone Rewards</h3>
                 <p className="text-muted-foreground mb-4">
-                  Pro subscribers with a payoff strategy plan of at least $50,000 are eligible for cash rewards as they
-                  hit key milestones on their debt-free journey. Rewards are received after 12 months of continuous Pro
-                  subscription. Simply prove you're following your plan by submitting payment confirmations to claim
-                  your rewards.
+                  Pro subscribers are eligible for cash rewards as they hit key milestones on their debt-free journey.
+                  Simply prove you're following your plan by submitting payment confirmations to claim your rewards.
                 </p>
-                <div className="flex flex-wrap gap-4">
+                <div className="flex flex-wrap gap-4 mb-6">
                   <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
                     <span className="text-sm text-muted-foreground">6 months</span>
                     <p className="font-bold text-amber-600">$50 USD</p>
@@ -194,6 +192,23 @@ const Pricing = () => {
                     <span className="text-sm text-muted-foreground">12 months</span>
                     <p className="font-bold text-amber-600">$150 USD</p>
                   </div>
+                </div>
+                <div className="bg-background/60 rounded-lg p-4 border border-amber-500/10">
+                  <p className="text-sm font-medium text-foreground mb-2">Requirements</p>
+                  <ul className="space-y-1 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3.5 w-3.5 text-amber-600" />
+                      Active Pro subscription for at least 12 months
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3.5 w-3.5 text-amber-600" />
+                      Minimum of 2 debts in your payoff plan
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3.5 w-3.5 text-amber-600" />
+                      Original plan size of at least $50,000
+                    </li>
+                  </ul>
                 </div>
               </div>
             </div>
