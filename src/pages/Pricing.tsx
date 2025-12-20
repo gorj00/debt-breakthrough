@@ -16,10 +16,10 @@ const features: PricingFeature[] = [
   { name: "Monthly Plans", free: "1", plus: "3", pro: "20" },
   { name: "Debts per Plan", free: "3", plus: "7", pro: "40" },
   { name: "Max Plan Size", free: "$25,000", plus: "$150,000", pro: "Unlimited" },
+  { name: "Export", free: "CSV", plus: "CSV, Excel, Google Sheet", pro: "CSV, Excel, Google Sheet" },
   { name: "Custom Payments", free: false, plus: true, pro: true },
   { name: "Plan Snapshots", free: false, plus: true, pro: true },
   { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
-  { name: "Export", free: "CSV", plus: "CSV, Excel, Google Sheet", pro: "CSV, Excel, Google Sheet" },
   { name: "Milestone Rewards", free: false, plus: false, pro: true },
   { name: "AI Dynamic Strategy", free: false, plus: false, pro: true },
 ];
@@ -130,14 +130,14 @@ const Pricing = () => {
             <PricingTier
               name="Plus"
               price="$15"
-              description="For those serious about paying off debt faster"
+              description="For those serious about paying off larger debt faster"
               tierKey="plus"
               popular
             />
             <PricingTier
               name="Pro"
               price="$100"
-              description="Maximum power for complex financial situations"
+              description="Complex financial situations or for financial advisors creating many plans for their clients"
               tierKey="pro"
             />
           </div>
