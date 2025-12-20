@@ -81,6 +81,10 @@ const SuccessStories = () => {
             </div>
           ))}
         </div>
+        
+        <p className="text-center text-sm text-muted-foreground mt-8">
+          Stories are real, names and photos are illustrative.
+        </p>
       </div>
     </section>
   );
