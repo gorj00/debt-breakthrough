@@ -193,6 +193,14 @@ const Pricing = () => {
                     <span className="text-sm text-muted-foreground">12 months</span>
                     <p className="font-bold text-amber-600">$150 USD</p>
                   </div>
+                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
+                    <span className="text-sm text-muted-foreground">24 months</span>
+                    <p className="font-bold text-amber-600">200 USD</p>
+                  </div>
+                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
+                    <span className="text-sm text-muted-foreground">36 months</span>
+                    <p className="font-bold text-amber-600">$300 USD</p>
+                  </div>
                 </div>
                 <div className="bg-background/60 rounded-lg p-4 border border-amber-500/10">
                   <p className="text-sm font-medium text-foreground mb-2">Requirements</p>
