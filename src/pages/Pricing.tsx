@@ -24,6 +24,7 @@ const features: PricingFeature[] = [
   { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
   { name: "Email notifications", free: false, plus: true, pro: true },
   { name: "SMS/Whatsapp notifications", free: false, plus: false, pro: true },
+  { name: "Monthly expert consultation", free: false, plus: false, pro: true },
   { name: "Milestone Rewards", free: false, plus: false, pro: true },
   { name: "AI Dynamic Strategy", free: false, plus: false, pro: true },
 ];
