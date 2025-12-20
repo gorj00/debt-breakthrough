@@ -1,4 +1,5 @@
-import { CreditCard, Github, Twitter, Mail } from "lucide-react";
+import { Github, Twitter, Mail } from "lucide-react";
+import owinoLogo from "@/assets/owino-logo.png";
 
 const Footer = () => {
   return (
@@ -7,11 +8,8 @@ const Footer = () => {
         <div className="grid md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 bg-primary rounded-xl flex items-center justify-center">
-                <CreditCard className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-bold">DebtWise</span>
+            <div className="flex items-center">
+              <img src={owinoLogo} alt="Owino" className="h-8" />
             </div>
             <p className="text-background/70 leading-relaxed">
               Empowering individuals to achieve financial freedom through smart debt management strategies.
@@ -64,7 +62,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-background/20 mt-12 pt-8 text-center text-background/70">
-          <p>&copy; 2024 DebtWise. All rights reserved.</p>
+          <p>&copy; 2024 Owino. All rights reserved.</p>
         </div>
       </div>
     </footer>

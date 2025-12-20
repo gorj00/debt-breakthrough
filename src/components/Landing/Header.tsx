@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { CreditCard, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Link } from "react-router-dom";
+import owinoLogo from "@/assets/owino-logo.png";
 
 const Header = () => {
   return (
@@ -8,11 +9,8 @@ const Header = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-gradient-primary rounded-xl flex items-center justify-center">
-              <CreditCard className="h-6 w-6 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">DebtWise</span>
+          <Link to="/" className="flex items-center">
+            <img src={owinoLogo} alt="Owino" className="h-8" />
           </Link>
 
           {/* Navigation */}
