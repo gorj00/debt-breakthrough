@@ -1,4 +1,7 @@
 import { Quote } from "lucide-react";
+import testimonialSarah from "@/assets/testimonial-sarah.jpg";
+import testimonialMarcusLisa from "@/assets/testimonial-marcus-lisa.jpg";
+import testimonialJennifer from "@/assets/testimonial-jennifer.jpg";
 
 const SuccessStories = () => {
   const stories = [
@@ -8,7 +11,7 @@ const SuccessStories = () => {
       amount: "$47,000",
       timeframe: "18 months",
       quote: "Owino's avalanche method helped me prioritize my high-interest credit cards. I saved over $8,000 in interest alone!",
-      avatar: "SM"
+      image: testimonialSarah
     },
     {
       name: "Marcus & Lisa T.",
@@ -16,7 +19,7 @@ const SuccessStories = () => {
       amount: "$82,500",
       timeframe: "3 years",
       quote: "We were drowning in student loans and car payments. The visual progress tracking kept us motivated every single day.",
-      avatar: "MT"
+      image: testimonialMarcusLisa
     },
     {
       name: "Jennifer K.",
@@ -24,7 +27,7 @@ const SuccessStories = () => {
       amount: "$31,200",
       timeframe: "14 months",
       quote: "The payment reminders and automated scheduling made it impossible to miss a payment. I'm finally debt-free!",
-      avatar: "JK"
+      image: testimonialJennifer
     }
   ];
 
@@ -50,9 +53,11 @@ const SuccessStories = () => {
               <Quote className="absolute top-6 right-6 h-8 w-8 text-primary/20" />
               
               <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-full bg-gradient-primary flex items-center justify-center text-primary-foreground font-bold text-lg">
-                  {story.avatar}
-                </div>
+                <img 
+                  src={story.image} 
+                  alt={story.name}
+                  className="w-14 h-14 rounded-full object-cover border-2 border-primary/20"
+                />
                 <div>
                   <h4 className="font-semibold text-card-foreground">{story.name}</h4>
                   <p className="text-sm text-muted-foreground">{story.location}</p>
