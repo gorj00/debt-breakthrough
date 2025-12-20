@@ -176,7 +176,7 @@ const Pricing = () => {
               <div>
                 <h3 className="text-xl font-bold text-foreground mb-2">Milestone Rewards</h3>
                 <p className="text-muted-foreground mb-4">
-                  Pro subscribers with a payoff strategy plan of at least $50,000 are eligible for cash rewards as they hit key milestones on their debt-free journey.
+                  Pro subscribers with a payoff strategy plan of at least $50,000 are eligible for cash rewards as they hit key milestones on their debt-free journey. Simply prove you're following your plan by submitting payment confirmations to claim your rewards.
                 </p>
                 <div className="flex flex-wrap gap-4">
                   <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
