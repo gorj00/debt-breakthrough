@@ -13,7 +13,7 @@ interface PricingFeature {
 
 const features: PricingFeature[] = [
   { name: "Snowball and Avalanche Strategy", free: true, plus: true, pro: true },
-  { name: "Lifetime Plans", free: "1", plus: "3", pro: "Unlimited (20 per month)" },
+  { name: "Lifetime Plans", free: "1", plus: "3", pro: "Unlimited - 20/month" },
   { name: "Debts per Plan", free: "3", plus: "7", pro: "40" },
   { name: "Max Plan Size", free: "$25,000", plus: "$150,000", pro: "Unlimited" },
   { name: "Export", free: "CSV", plus: "CSV, Excel, Google Sheet", pro: "CSV, Excel, Google Sheet" },
