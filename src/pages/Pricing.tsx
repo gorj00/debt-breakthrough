@@ -176,12 +176,14 @@ const Pricing = () => {
               <div>
                 <h3 className="text-xl font-bold text-foreground mb-2">Milestone Rewards</h3>
                 <p className="text-muted-foreground mb-4">
-                  Pro subscribers with a payoff strategy plan of at least $50,000 are eligible for cash rewards as they hit key milestones on their debt-free journey. Simply prove you're following your plan by submitting payment confirmations to claim your rewards.
+                  Pro subscribers with a payoff strategy plan of at least $50,000 are eligible for cash rewards as they
+                  hit key milestones on their debt-free journey. Simply prove you're following your plan by submitting
+                  payment confirmations to claim your rewards.
                 </p>
                 <div className="flex flex-wrap gap-4">
                   <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
                     <span className="text-sm text-muted-foreground">6 months</span>
-                    <p className="font-bold text-amber-600">$100 USD</p>
+                    <p className="font-bold text-amber-600">$50 USD</p>
                   </div>
                   <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
                     <span className="text-sm text-muted-foreground">9 months</span>
@@ -189,7 +191,7 @@ const Pricing = () => {
                   </div>
                   <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
                     <span className="text-sm text-muted-foreground">12 months</span>
-                    <p className="font-bold text-amber-600">$100 USD</p>
+                    <p className="font-bold text-amber-600">$150 USD</p>
                   </div>
                 </div>
               </div>
