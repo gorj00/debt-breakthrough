@@ -168,10 +168,10 @@ const Pricing = () => {
 
         {/* Milestone Rewards Highlight */}
         <section className="container mx-auto px-4 mb-20">
-          <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary/5 via-accent to-primary/5 rounded-2xl p-8 border border-primary/20">
+          <div className="max-w-3xl mx-auto bg-gradient-to-br from-amber-500/5 via-background to-amber-500/5 rounded-2xl p-8 border border-amber-500/20">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 bg-gradient-primary rounded-xl flex items-center justify-center flex-shrink-0">
-                <Trophy className="h-6 w-6 text-primary-foreground" />
+              <div className="h-12 w-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                <Trophy className="h-6 w-6 text-white" />
               </div>
               <div>
                 <h3 className="text-xl font-bold text-foreground mb-2">Milestone Rewards</h3>
@@ -179,17 +179,17 @@ const Pricing = () => {
                   Pro subscribers with a payoff strategy plan of at least $50,000 are eligible for cash rewards as they hit key milestones on their debt-free journey. Simply prove you're following your plan by submitting payment confirmations to claim your rewards.
                 </p>
                 <div className="flex flex-wrap gap-4">
-                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-primary/20">
+                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
                     <span className="text-sm text-muted-foreground">6 months</span>
-                    <p className="font-bold text-primary">$100 USD</p>
+                    <p className="font-bold text-amber-600">$100 USD</p>
                   </div>
-                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-primary/20">
+                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
                     <span className="text-sm text-muted-foreground">9 months</span>
-                    <p className="font-bold text-primary">$100 USD</p>
+                    <p className="font-bold text-amber-600">$100 USD</p>
                   </div>
-                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-primary/20">
+                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
                     <span className="text-sm text-muted-foreground">12 months</span>
-                    <p className="font-bold text-primary">$100 USD</p>
+                    <p className="font-bold text-amber-600">$100 USD</p>
                   </div>
                 </div>
               </div>
