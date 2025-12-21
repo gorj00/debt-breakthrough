@@ -217,7 +217,7 @@ const Pricing = () => {
                     </li>
                   </ul>
                 </div>
-                <p className="text-muted-foreground text-sm mb-4">
+                <p className="text-muted-foreground text-sm mt-4">
                   <em>
                     In case of financial advisors, milestone rewards are applied in a form of Owino subscription
                     discount.
