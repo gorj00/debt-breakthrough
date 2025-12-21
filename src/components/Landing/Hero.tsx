@@ -20,6 +20,9 @@ const Hero = () => {
                 End the stress of overwhelming bills with proven debt management strategies. 
                 Track your progress, optimize payments, and build lasting financial confidence.
               </p>
+              <p className="text-lg font-medium text-primary italic">
+                This is Owino — stop owing others, you owe it to yourself to be free!
+              </p>
             </div>
 
             {/* Feature Pills */}
