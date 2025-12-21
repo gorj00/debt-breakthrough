@@ -49,11 +49,6 @@ const Hero = () => {
               </Button>
             </div>
 
-            {/* Tagline */}
-            <p className="text-base font-medium text-primary">
-              This is Owino — stop owing others, you owe it to yourself to be free!
-            </p>
-
             {/* Stats */}
             <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border">
               <div className="text-center">
@@ -110,6 +105,16 @@ const Hero = () => {
         </div>
       </div>
 
+      {/* Tagline Banner */}
+      <div className="absolute bottom-0 left-0 right-0 bg-primary/5 backdrop-blur-sm border-t border-primary/10">
+        <div className="container mx-auto px-4 py-4">
+          <p className="text-center text-sm md:text-base font-medium text-foreground/80">
+            <span className="text-primary font-semibold">This is Owino</span>
+            <span className="mx-2 text-primary/40">—</span>
+            stop owing others, you owe it to yourself to be free!
+          </p>
+        </div>
+      </div>
     </section>
   );
 };
