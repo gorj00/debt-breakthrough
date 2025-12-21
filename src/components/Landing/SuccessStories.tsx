@@ -42,9 +42,9 @@ const SuccessStories = () => {
       name: "Robert Chen, CFP®",
       role: "Certified Financial Planner",
       company: "Chen Wealth Advisors",
-      metric: "400+ clients served",
+      metric: "120+ client plans created",
       quote:
-        "I recommend Owino to every client with debt over $10k. It does the math I used to do manually in spreadsheets, and my clients actually stick with the plan because they can see their progress.",
+        "I build debt payoff plans with my clients right in our sessions, then share them so they can track progress between meetings. It's replaced my spreadsheets entirely and clients actually follow through because they own the plan.",
       image: testimonialAdvisor,
       icon: Briefcase,
     },
