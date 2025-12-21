@@ -87,7 +87,7 @@ const Hero = () => {
                   <TrendingDown className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold">Want to save on interest?</div>
+                  <div className="text-sm font-semibold">Save on interest</div>
                   <div className="text-lg font-bold text-primary">+$2,340</div>
                 </div>
               </div>
@@ -102,7 +102,7 @@ const Hero = () => {
                   <Target className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold">Want to know payoff progress?</div>
+                  <div className="text-sm font-semibold">Track progress</div>
                   <div className="text-lg font-bold text-primary">67%</div>
                 </div>
               </div>
