@@ -161,7 +161,7 @@ const Pricing = () => {
             <PricingTier
               name="Pro"
               price="$100"
-              description="Complex financial situations or for financial advisors creating many plans"
+              description="Complex financial situations or for financial advisors creating many plans for others"
               tierKey="pro"
             />
           </div>
