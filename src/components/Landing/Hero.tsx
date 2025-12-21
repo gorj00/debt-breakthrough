@@ -17,8 +17,8 @@ const Hero = () => {
                 <span className="text-primary block">Debt Journey</span>
               </h1>
               <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
-                End the stress of overwhelming bills with proven debt management strategies. 
-                Track your progress, optimize payments, and build lasting financial confidence.
+                End the stress of overwhelming bills with proven debt management strategies. Track your progress,
+                optimize payments, and build lasting financial confidence.
               </p>
             </div>
 
@@ -40,7 +40,7 @@ const Hero = () => {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button variant="hero" size="lg" className="group" onClick={() => navigate('/payment-plan/1')}>
+              <Button variant="hero" size="lg" className="group" onClick={() => navigate("/payment-plan/1")}>
                 Start Your Journey
                 <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Button>
@@ -76,27 +76,33 @@ const Hero = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent rounded-2xl"></div>
             </div>
-            
+
             {/* Floating Elements */}
-            <div className="absolute -top-6 -right-6 bg-card p-4 rounded-xl shadow-elegant animate-float" style={{ animationDelay: '1s' }}>
+            <div
+              className="absolute -top-6 -right-6 bg-card p-4 rounded-xl shadow-elegant animate-float"
+              style={{ animationDelay: "1s" }}
+            >
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 bg-primary-light rounded-lg flex items-center justify-center">
                   <TrendingDown className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold">Interest Saved</div>
-                  <div className="text-lg font-bold text-primary">$2,340</div>
+                  <div className="text-sm font-semibold">Want to save on interest?</div>
+                  <div className="text-lg font-bold text-primary">+$2,340</div>
                 </div>
               </div>
             </div>
 
-            <div className="absolute -bottom-6 -left-6 bg-card p-4 rounded-xl shadow-elegant animate-float" style={{ animationDelay: '2s' }}>
+            <div
+              className="absolute -bottom-6 -left-6 bg-card p-4 rounded-xl shadow-elegant animate-float"
+              style={{ animationDelay: "2s" }}
+            >
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 bg-primary-light rounded-lg flex items-center justify-center">
                   <Target className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold">Progress</div>
+                  <div className="text-sm font-semibold">Want to know payoff progress?</div>
                   <div className="text-lg font-bold text-primary">67%</div>
                 </div>
               </div>
@@ -104,7 +110,6 @@ const Hero = () => {
           </div>
         </div>
       </div>
-
     </section>
   );
 };
