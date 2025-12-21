@@ -33,7 +33,9 @@ const features: PricingFeature[] = [
   { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
   { name: "Email notifications", free: false, plus: true, pro: true },
   { name: "SMS/Whatsapp notifications", free: false, plus: false, pro: true },
-  { name: "Sharable plan public link", free: false, plus: false, pro: true },
+  { name: "Multi-currency plan", free: false, plus: false, pro: true },
+  { name: "Milestone Rewards", free: false, plus: false, pro: true },
+  { name: "Share plan via password", free: false, plus: false, pro: true },
   { name: "Monthly expert consultation", free: false, plus: false, pro: true },
   { name: "Milestone Rewards", free: false, plus: false, pro: true },
   { name: "AI Dynamic Strategy", free: false, plus: false, pro: true },
@@ -100,10 +102,7 @@ const PricingTier = ({
                   </span>
                   {progressFeatures[feature.name] && (
                     <div className="mt-1.5">
-                      <Progress 
-                        value={progressFeatures[feature.name][tierKey]} 
-                        className="h-2"
-                      />
+                      <Progress value={progressFeatures[feature.name][tierKey]} className="h-2" />
                     </div>
                   )}
                 </div>
