@@ -2,7 +2,15 @@ import Header from "@/components/Landing/Header";
 import Footer from "@/components/Landing/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Check, X, Sparkles, Mail, Trophy } from "lucide-react";
+
+// Features that should show progress bars with their max values for percentage calculation
+const progressFeatures: Record<string, { free: number; plus: number; pro: number }> = {
+  "Lifetime Plans": { free: 1, plus: 3, pro: 20 },
+  "Debts per Plan": { free: 3, plus: 7, pro: 40 },
+  "Max Plan Size": { free: 25000, plus: 150000, pro: 1000000 }, // Pro is "unlimited", using high value
+};
 
 interface PricingFeature {
   name: string;
@@ -73,22 +81,32 @@ const PricingTier = ({
             const isBoolean = typeof value === "boolean";
 
             return (
-              <li key={feature.name} className="flex items-center gap-3">
+              <li key={feature.name} className="flex items-start gap-3">
                 {isIncluded ? (
-                  <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                     <Check className="h-3 w-3 text-primary" />
                   </div>
                 ) : (
-                  <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                  <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center flex-shrink-0 mt-0.5">
                     <X className="h-3 w-3 text-muted-foreground" />
                   </div>
                 )}
-                <span className={`text-sm ${isIncluded ? "text-foreground" : "text-muted-foreground"}`}>
-                  {feature.name}
-                  {!isBoolean && typeof value === "string" && (
-                    <span className="ml-1 font-medium text-primary">({value})</span>
+                <div className="flex-1">
+                  <span className={`text-sm ${isIncluded ? "text-foreground" : "text-muted-foreground"}`}>
+                    {feature.name}
+                    {!isBoolean && typeof value === "string" && (
+                      <span className="ml-1 font-medium text-primary">({value})</span>
+                    )}
+                  </span>
+                  {progressFeatures[feature.name] && (
+                    <div className="mt-1.5">
+                      <Progress 
+                        value={(progressFeatures[feature.name][tierKey] / progressFeatures[feature.name].pro) * 100} 
+                        className="h-2"
+                      />
+                    </div>
                   )}
-                </span>
+                </div>
               </li>
             );
           })}
