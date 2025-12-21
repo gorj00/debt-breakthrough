@@ -2,6 +2,8 @@ import { Quote } from "lucide-react";
 import testimonialSarah from "@/assets/testimonial-sarah.jpg";
 import testimonialMarcusLisa from "@/assets/testimonial-marcus-lisa.jpg";
 import testimonialJennifer from "@/assets/testimonial-jennifer.jpg";
+import testimonialAdvisor from "@/assets/testimonial-advisor.jpg";
+import testimonialEnterprise from "@/assets/testimonial-enterprise.jpg";
 
 const SuccessStories = () => {
   const stories = [
@@ -11,7 +13,7 @@ const SuccessStories = () => {
       amount: "$47,000",
       timeframe: "18 months",
       quote:
-        "Owino's avalanche method helped me prioritize my high-interest credit cards. I saved over $8,000 in interest alone!",
+        "When I started, I had no idea which card to pay first. Owino showed me exactly how much I'd save by targeting my 24% APR card first. Seeing that interest savings number grow each month kept me going.",
       image: testimonialSarah,
     },
     {
@@ -20,7 +22,7 @@ const SuccessStories = () => {
       amount: "$82,500",
       timeframe: "3 years",
       quote:
-        "We were drowning in student loans and car payments. The visual progress tracking kept us motivated every single day.",
+        "Between two car loans and Lisa's student debt, we felt stuck. What helped most was the progress bar - even small payments moved the needle, and that visibility made budgeting conversations so much easier.",
       image: testimonialMarcusLisa,
     },
     {
@@ -29,8 +31,26 @@ const SuccessStories = () => {
       amount: "$31,200",
       timeframe: "14 months",
       quote:
-        "The payment reminders and automated scheduling made it impossible to miss a payment. I'm finally debt-free!",
+        "I kept forgetting payment dates and getting hit with late fees. The calendar sync and reminders solved that completely. Haven't missed one in 14 months.",
       image: testimonialJennifer,
+    },
+    {
+      name: "Robert Chen, CFP®",
+      location: "Chicago, IL",
+      amount: "400+ clients",
+      timeframe: "2 years using",
+      quote:
+        "I recommend Owino to every client with debt over $10k. It does the math I used to do manually in spreadsheets, and my clients actually stick with the plan because they can see their progress.",
+      image: testimonialAdvisor,
+    },
+    {
+      name: "Amanda Foster",
+      location: "HR Director, TechFlow Inc.",
+      amount: "230 employees",
+      timeframe: "Enterprise plan",
+      quote:
+        "We added Owino to our financial wellness benefits last year. Employee survey showed 67% of users felt less stressed about money. It's become one of our most-used perks.",
+      image: testimonialEnterprise,
     },
   ];
 
