@@ -155,7 +155,8 @@ const SuccessStories = () => {
 
         <p className="text-center text-sm text-muted-foreground mt-12">
           <em>
-            * Stories and figures are real, names and photos are illustrative to respect real users debt-free journeys.
+            * Stories and figures are real, names and photos are illustrative to respect real users debt-free journeys
+            and privacy.
           </em>
         </p>
       </div>
