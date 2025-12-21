@@ -16,7 +16,7 @@ const features: PricingFeature[] = [
   { name: "Lifetime Plans", free: "1", plus: "3", pro: "Unlimited - 20/month" },
   { name: "Debts per Plan", free: "3", plus: "7", pro: "40" },
   { name: "Max Plan Size", free: "$25,000", plus: "$150,000", pro: "Unlimited" },
-  { name: "Export", free: "CSV", plus: "CSV, Excel, Google Sheet", pro: "CSV, Excel, Google Sheet" },
+  { name: "Export", free: false, plus: "CSV, PDF", pro: "CSV, PDF, Excel, Google Sheet" },
   { name: "Auto-payment", free: false, plus: true, pro: true },
   { name: "Changing Plan Strategy", free: false, plus: true, pro: true },
   { name: "Custom Payments", free: false, plus: true, pro: true },
