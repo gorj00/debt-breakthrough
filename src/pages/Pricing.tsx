@@ -21,9 +21,11 @@ const features: PricingFeature[] = [
   { name: "Changing Plan Strategy", free: false, plus: true, pro: true },
   { name: "Custom Payments", free: false, plus: true, pro: true },
   { name: "Plan Snapshots", free: false, plus: true, pro: true },
+  { name: "Calendar Sync", free: false, plus: true, pro: true },
   { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
   { name: "Email notifications", free: false, plus: true, pro: true },
   { name: "SMS/Whatsapp notifications", free: false, plus: false, pro: true },
+  { name: "Sharable plan public link", free: false, plus: false, pro: true },
   { name: "Monthly expert consultation", free: false, plus: false, pro: true },
   { name: "Milestone Rewards", free: false, plus: false, pro: true },
   { name: "AI Dynamic Strategy", free: false, plus: false, pro: true },
@@ -227,8 +229,9 @@ const Pricing = () => {
               <CardContent className="p-8 text-center">
                 <h3 className="text-2xl font-bold text-foreground mb-3">Need a Custom Solution?</h3>
                 <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-                  For financial advisors needing more than 20 new plans monthly, enterprises, or unique requirements, we
-                  offer tailored plans with custom limits, dedicated support, and advanced integrations.
+                  For financial advisors needing more than 20 new plans monthly, enterprises, or unique requirements
+                  (auto-sync with banks, enrolling employees, handling the actual monetary transactions, etc.), we offer
+                  tailored plans with custom limits, dedicated support, and advanced integrations.
                 </p>
                 <Button variant="outline" size="lg" className="gap-2">
                   <Mail className="h-4 w-4" />
