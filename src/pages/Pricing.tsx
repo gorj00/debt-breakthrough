@@ -5,11 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Check, X, Sparkles, Mail, Trophy } from "lucide-react";
 
-// Features that should show progress bars with their max values for percentage calculation
+// Features that should show progress bars with percentage values for visual display
 const progressFeatures: Record<string, { free: number; plus: number; pro: number }> = {
-  "Lifetime Plans": { free: 1, plus: 3, pro: 20 },
-  "Debts per Plan": { free: 3, plus: 7, pro: 40 },
-  "Max Plan Size": { free: 25000, plus: 150000, pro: 1000000 }, // Pro is "unlimited", using high value
+  "Lifetime Plans": { free: 20, plus: 50, pro: 100 },
+  "Debts per Plan": { free: 25, plus: 55, pro: 100 },
+  "Max Plan Size": { free: 30, plus: 60, pro: 100 },
 };
 
 interface PricingFeature {
@@ -101,7 +101,7 @@ const PricingTier = ({
                   {progressFeatures[feature.name] && (
                     <div className="mt-1.5">
                       <Progress 
-                        value={(progressFeatures[feature.name][tierKey] / progressFeatures[feature.name].pro) * 100} 
+                        value={progressFeatures[feature.name][tierKey]} 
                         className="h-2"
                       />
                     </div>
