@@ -1,13 +1,15 @@
 import * as React from "react";
+import owinoLogo from "@/assets/owino-logo.png";
 
 // Email Template - Can be used with React Email + Resend
-// To use: render this component to HTML and send via Resend edge function
+// Colors from design system: primary: hsl(145 63% 49%) = #22c55e area
 
 interface WelcomeEmailProps {
   userName?: string;
   planName?: string;
   totalDebt?: string;
   projectedPayoffDate?: string;
+  interestSaved?: string;
 }
 
 export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
@@ -15,6 +17,7 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
   planName = "My Debt Freedom Plan",
   totalDebt = "$47,500",
   projectedPayoffDate = "March 2027",
+  interestSaved = "$8,420",
 }) => {
   return (
     <html>
@@ -34,34 +37,60 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                     {/* Header */}
                     <tr>
                       <td style={styles.header}>
-                        <table cellPadding="0" cellSpacing="0" role="presentation" style={{ width: "100%" }}>
-                          <tbody>
-                            <tr>
-                              <td style={styles.logoContainer}>
-                                {/* Logo - replace with your hosted logo URL */}
-                                <img
-                                  src="https://your-domain.com/owino-logo.png"
-                                  alt="Owino"
-                                  style={styles.logo}
-                                />
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
+                        <img
+                          src={owinoLogo}
+                          alt="Owino"
+                          style={styles.logo}
+                        />
                       </td>
                     </tr>
 
-                    {/* Hero Section with Gradient */}
+                    {/* Hero Section - Sophisticated Design */}
                     <tr>
-                      <td style={styles.hero}>
-                        <table cellPadding="0" cellSpacing="0" role="presentation" style={{ width: "100%" }}>
+                      <td style={styles.heroWrapper}>
+                        {/* Decorative Background Pattern */}
+                        <div style={styles.heroPattern}>
+                          {/* Geometric shapes */}
+                          <div style={styles.heroCircle1}></div>
+                          <div style={styles.heroCircle2}></div>
+                          <div style={styles.heroCircle3}></div>
+                          <div style={styles.heroDiagonal}></div>
+                        </div>
+                        
+                        {/* Hero Content */}
+                        <table cellPadding="0" cellSpacing="0" role="presentation" style={styles.heroTable}>
                           <tbody>
                             <tr>
-                              <td style={styles.heroContent}>
-                                <h1 style={styles.heroTitle}>Your Debt-Free Journey Starts Now</h1>
+                              <td style={styles.heroLeft}>
+                                <div style={styles.heroTagline}>
+                                  <span style={styles.heroTaglineIcon}>✦</span>
+                                  <span>YOUR JOURNEY BEGINS</span>
+                                </div>
+                                <h1 style={styles.heroTitle}>
+                                  Take Control of Your
+                                  <span style={styles.heroTitleAccent}> Financial Future</span>
+                                </h1>
                                 <p style={styles.heroSubtitle}>
-                                  Welcome to Owino, {userName}! We're thrilled to help you take control of your finances.
+                                  Welcome aboard, {userName}. Your personalized debt payoff strategy is ready.
                                 </p>
+                              </td>
+                              <td style={styles.heroRight}>
+                                {/* Stats Preview Card */}
+                                <div style={styles.heroCard}>
+                                  <div style={styles.heroCardHeader}>
+                                    <span style={styles.heroCardDot}></span>
+                                    <span style={styles.heroCardDot}></span>
+                                    <span style={styles.heroCardDot}></span>
+                                  </div>
+                                  <div style={styles.heroCardStat}>
+                                    <span style={styles.heroCardLabel}>Projected Savings</span>
+                                    <span style={styles.heroCardValue}>{interestSaved}</span>
+                                  </div>
+                                  <div style={styles.heroCardProgress}>
+                                    <div style={styles.heroCardProgressBar}></div>
+                                  </div>
+                                  <span style={styles.heroCardCaption}>in interest avoided</span>
+                                </div>
                               </td>
                             </tr>
                           </tbody>
@@ -77,8 +106,13 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                           <tbody>
                             <tr>
                               <td style={styles.cardHeader}>
-                                <span style={styles.cardIcon}>📊</span>
-                                <span style={styles.cardTitle}>Your Plan Summary</span>
+                                <div style={styles.cardHeaderLeft}>
+                                  <div style={styles.cardIconWrapper}>
+                                    <span style={styles.cardIcon}>📊</span>
+                                  </div>
+                                  <span style={styles.cardTitle}>Your Plan Summary</span>
+                                </div>
+                                <span style={styles.cardBadge}>ACTIVE</span>
                               </td>
                             </tr>
                             <tr>
@@ -86,21 +120,21 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                                 <table cellPadding="0" cellSpacing="0" role="presentation" style={{ width: "100%" }}>
                                   <tbody>
                                     <tr>
-                                      <td style={styles.statItem}>
-                                        <span style={styles.statLabel}>Plan Name</span>
-                                        <span style={styles.statValue}>{planName}</span>
-                                      </td>
-                                    </tr>
-                                    <tr>
-                                      <td style={styles.statItem}>
-                                        <span style={styles.statLabel}>Total Debt</span>
-                                        <span style={styles.statValue}>{totalDebt}</span>
-                                      </td>
-                                    </tr>
-                                    <tr>
-                                      <td style={styles.statItem}>
-                                        <span style={styles.statLabel}>Projected Payoff</span>
-                                        <span style={styles.statValueHighlight}>{projectedPayoffDate}</span>
+                                      <td style={styles.statRow}>
+                                        <div style={styles.statItem}>
+                                          <span style={styles.statLabel}>Plan Name</span>
+                                          <span style={styles.statValue}>{planName}</span>
+                                        </div>
+                                        <div style={styles.statDivider}></div>
+                                        <div style={styles.statItem}>
+                                          <span style={styles.statLabel}>Total Debt</span>
+                                          <span style={styles.statValue}>{totalDebt}</span>
+                                        </div>
+                                        <div style={styles.statDivider}></div>
+                                        <div style={styles.statItem}>
+                                          <span style={styles.statLabel}>Debt-Free By</span>
+                                          <span style={styles.statValueHighlight}>{projectedPayoffDate}</span>
+                                        </div>
                                       </td>
                                     </tr>
                                   </tbody>
@@ -116,6 +150,7 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                             <tr>
                               <td align="center">
                                 <a href="https://owino.app/dashboard" style={styles.ctaButton}>
+                                  <span style={styles.ctaIcon}>→</span>
                                   View Your Dashboard
                                 </a>
                               </td>
@@ -123,12 +158,16 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                           </tbody>
                         </table>
 
-                        {/* Features Grid */}
-                        <table cellPadding="0" cellSpacing="0" role="presentation" style={{ width: "100%", marginTop: "40px" }}>
+                        {/* Features Section */}
+                        <table cellPadding="0" cellSpacing="0" role="presentation" style={{ width: "100%", marginTop: "48px" }}>
                           <tbody>
                             <tr>
                               <td>
-                                <h2 style={styles.sectionTitle}>What's Next?</h2>
+                                <h2 style={styles.sectionTitle}>
+                                  <span style={styles.sectionTitleLine}></span>
+                                  Next Steps
+                                  <span style={styles.sectionTitleLine}></span>
+                                </h2>
                               </td>
                             </tr>
                             <tr>
@@ -136,34 +175,37 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                                 <table cellPadding="0" cellSpacing="0" role="presentation" style={{ width: "100%" }}>
                                   <tbody>
                                     <tr>
-                                      <td style={styles.featureItem}>
-                                        <span style={styles.featureIcon}>✨</span>
-                                        <div>
-                                          <strong style={styles.featureTitle}>Optimize Your Strategy</strong>
+                                      <td style={styles.featureGrid}>
+                                        {/* Feature 1 */}
+                                        <div style={styles.featureCard}>
+                                          <div style={styles.featureIconBg}>
+                                            <span style={styles.featureEmoji}>⚡</span>
+                                          </div>
+                                          <strong style={styles.featureTitle}>Optimize Strategy</strong>
                                           <p style={styles.featureText}>
-                                            Compare avalanche vs snowball methods to find your fastest path to freedom.
+                                            Compare methods to maximize savings
                                           </p>
                                         </div>
-                                      </td>
-                                    </tr>
-                                    <tr>
-                                      <td style={styles.featureItem}>
-                                        <span style={styles.featureIcon}>📈</span>
-                                        <div>
-                                          <strong style={styles.featureTitle}>Track Your Progress</strong>
+                                        
+                                        {/* Feature 2 */}
+                                        <div style={styles.featureCard}>
+                                          <div style={styles.featureIconBg}>
+                                            <span style={styles.featureEmoji}>📈</span>
+                                          </div>
+                                          <strong style={styles.featureTitle}>Track Progress</strong>
                                           <p style={styles.featureText}>
-                                            Watch your debt melt away with visual charts and milestone celebrations.
+                                            Visual charts & milestone rewards
                                           </p>
                                         </div>
-                                      </td>
-                                    </tr>
-                                    <tr>
-                                      <td style={styles.featureItem}>
-                                        <span style={styles.featureIcon}>💡</span>
-                                        <div>
-                                          <strong style={styles.featureTitle}>Stay Motivated</strong>
+                                        
+                                        {/* Feature 3 */}
+                                        <div style={styles.featureCard}>
+                                          <div style={styles.featureIconBg}>
+                                            <span style={styles.featureEmoji}>🎯</span>
+                                          </div>
+                                          <strong style={styles.featureTitle}>Stay On Track</strong>
                                           <p style={styles.featureText}>
-                                            Get personalized tips and reminders to keep you on track.
+                                            Smart reminders & insights
                                           </p>
                                         </div>
                                       </td>
@@ -177,13 +219,6 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                       </td>
                     </tr>
 
-                    {/* Divider */}
-                    <tr>
-                      <td style={styles.divider}>
-                        <div style={styles.dividerLine}></div>
-                      </td>
-                    </tr>
-
                     {/* Footer */}
                     <tr>
                       <td style={styles.footer}>
@@ -192,24 +227,27 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                             <tr>
                               <td align="center">
                                 <img
-                                  src="https://your-domain.com/owino-logo.png"
+                                  src={owinoLogo}
                                   alt="Owino"
                                   style={styles.footerLogo}
                                 />
                               </td>
                             </tr>
                             <tr>
-                              <td align="center" style={styles.footerText}>
-                                Your trusted companion on the journey to financial freedom.
+                              <td align="center" style={styles.footerTagline}>
+                                Your path to financial freedom
                               </td>
                             </tr>
                             <tr>
                               <td align="center" style={styles.socialLinks}>
-                                <a href="#" style={styles.socialLink}>Twitter</a>
-                                <span style={styles.socialDivider}>•</span>
-                                <a href="#" style={styles.socialLink}>LinkedIn</a>
-                                <span style={styles.socialDivider}>•</span>
-                                <a href="#" style={styles.socialLink}>Help Center</a>
+                                <a href="#" style={styles.socialButton}>Twitter</a>
+                                <a href="#" style={styles.socialButton}>LinkedIn</a>
+                                <a href="#" style={styles.socialButton}>Help</a>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td align="center" style={styles.footerDivider}>
+                                <div style={styles.footerDividerLine}></div>
                               </td>
                             </tr>
                             <tr>
@@ -218,10 +256,12 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
                               </td>
                             </tr>
                             <tr>
-                              <td align="center" style={styles.unsubscribe}>
-                                <a href="#" style={styles.unsubscribeLink}>Unsubscribe</a>
-                                {" "}•{" "}
-                                <a href="#" style={styles.unsubscribeLink}>Manage Preferences</a>
+                              <td align="center" style={styles.legalLinks}>
+                                <a href="#" style={styles.legalLink}>Privacy Policy</a>
+                                <span style={styles.legalDivider}>•</span>
+                                <a href="#" style={styles.legalLink}>Unsubscribe</a>
+                                <span style={styles.legalDivider}>•</span>
+                                <a href="#" style={styles.legalLink}>Preferences</a>
                               </td>
                             </tr>
                           </tbody>
@@ -239,7 +279,15 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
   );
 };
 
-// Inline styles for email compatibility
+// Design system colors - hsl(145 63% 49%) converted to hex
+const primaryColor = "#22c55e"; // Primary green
+const primaryDark = "#16a34a"; // Darker green
+const primaryLight = "#4ade80"; // Lighter green
+const primaryBg = "#f0fdf4"; // Very light green background
+const foreground = "#1e293b"; // Dark text
+const mutedForeground = "#64748b"; // Muted text
+const border = "#e2e8f0"; // Border color
+
 const styles: Record<string, React.CSSProperties> = {
   body: {
     margin: 0,
@@ -255,184 +303,405 @@ const styles: Record<string, React.CSSProperties> = {
   },
   container: {
     width: "100%",
-    maxWidth: "600px",
+    maxWidth: "640px",
     backgroundColor: "#ffffff",
     borderRadius: "16px",
     overflow: "hidden",
     boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
   },
+  
+  // Header
   header: {
     padding: "24px 32px",
     backgroundColor: "#ffffff",
-    borderBottom: "1px solid #e2e8f0",
-  },
-  logoContainer: {
+    borderBottom: `1px solid ${border}`,
     textAlign: "center" as const,
   },
   logo: {
-    height: "36px",
+    height: "32px",
     width: "auto",
   },
-  hero: {
-    background: "linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #2dd4bf 100%)",
+  
+  // Hero Section
+  heroWrapper: {
+    position: "relative" as const,
+    background: `linear-gradient(135deg, ${primaryDark} 0%, ${primaryColor} 50%, ${primaryLight} 100%)`,
     padding: "48px 32px",
-    textAlign: "center" as const,
+    overflow: "hidden",
   },
-  heroContent: {
-    textAlign: "center" as const,
+  heroPattern: {
+    position: "absolute" as const,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflow: "hidden",
+    opacity: 0.15,
+  },
+  heroCircle1: {
+    position: "absolute" as const,
+    top: "-60px",
+    right: "-40px",
+    width: "200px",
+    height: "200px",
+    borderRadius: "50%",
+    border: "40px solid white",
+  },
+  heroCircle2: {
+    position: "absolute" as const,
+    bottom: "-80px",
+    left: "-60px",
+    width: "180px",
+    height: "180px",
+    borderRadius: "50%",
+    backgroundColor: "white",
+  },
+  heroCircle3: {
+    position: "absolute" as const,
+    top: "40%",
+    left: "30%",
+    width: "60px",
+    height: "60px",
+    borderRadius: "50%",
+    border: "8px solid white",
+  },
+  heroDiagonal: {
+    position: "absolute" as const,
+    top: "-100px",
+    right: "20%",
+    width: "300px",
+    height: "400px",
+    background: "white",
+    transform: "rotate(25deg)",
+    opacity: 0.1,
+  },
+  heroTable: {
+    width: "100%",
+    position: "relative" as const,
+    zIndex: 1,
+  },
+  heroLeft: {
+    verticalAlign: "middle",
+    paddingRight: "24px",
+    width: "60%",
+  },
+  heroRight: {
+    verticalAlign: "middle",
+    width: "40%",
+  },
+  heroTagline: {
+    display: "inline-block",
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    padding: "6px 12px",
+    borderRadius: "20px",
+    fontSize: "11px",
+    fontWeight: 600,
+    color: "white",
+    letterSpacing: "1px",
+    marginBottom: "16px",
+  },
+  heroTaglineIcon: {
+    marginRight: "6px",
   },
   heroTitle: {
     margin: "0 0 16px 0",
-    fontSize: "28px",
+    fontSize: "26px",
     fontWeight: 700,
     color: "#ffffff",
-    lineHeight: 1.3,
+    lineHeight: 1.2,
+  },
+  heroTitleAccent: {
+    display: "block",
+    color: primaryBg,
   },
   heroSubtitle: {
     margin: 0,
-    fontSize: "16px",
+    fontSize: "15px",
     color: "rgba(255, 255, 255, 0.9)",
-    lineHeight: 1.6,
+    lineHeight: 1.5,
   },
+  heroCard: {
+    backgroundColor: "rgba(255, 255, 255, 0.95)",
+    borderRadius: "12px",
+    padding: "20px",
+    boxShadow: "0 20px 40px -10px rgba(0, 0, 0, 0.2)",
+  },
+  heroCardHeader: {
+    display: "flex",
+    gap: "4px",
+    marginBottom: "16px",
+  },
+  heroCardDot: {
+    width: "8px",
+    height: "8px",
+    borderRadius: "50%",
+    backgroundColor: primaryColor,
+    display: "inline-block",
+    marginRight: "4px",
+    opacity: 0.6,
+  },
+  heroCardStat: {
+    textAlign: "center" as const,
+    marginBottom: "12px",
+  },
+  heroCardLabel: {
+    display: "block",
+    fontSize: "11px",
+    color: mutedForeground,
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.5px",
+    marginBottom: "4px",
+  },
+  heroCardValue: {
+    display: "block",
+    fontSize: "28px",
+    fontWeight: 700,
+    color: primaryDark,
+  },
+  heroCardProgress: {
+    height: "6px",
+    backgroundColor: "#e2e8f0",
+    borderRadius: "3px",
+    overflow: "hidden",
+    marginBottom: "8px",
+  },
+  heroCardProgressBar: {
+    height: "100%",
+    width: "75%",
+    background: `linear-gradient(90deg, ${primaryColor}, ${primaryLight})`,
+    borderRadius: "3px",
+  },
+  heroCardCaption: {
+    display: "block",
+    textAlign: "center" as const,
+    fontSize: "12px",
+    color: mutedForeground,
+  },
+
+  // Content
   content: {
     padding: "40px 32px",
   },
+  
+  // Card
   card: {
     width: "100%",
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#ffffff",
     borderRadius: "12px",
     overflow: "hidden",
-    border: "1px solid #e2e8f0",
+    border: `1px solid ${border}`,
+    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
   },
   cardHeader: {
     padding: "16px 20px",
-    backgroundColor: "#f1f5f9",
-    borderBottom: "1px solid #e2e8f0",
+    backgroundColor: primaryBg,
+    borderBottom: `1px solid ${border}`,
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  cardHeaderLeft: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+  },
+  cardIconWrapper: {
+    width: "32px",
+    height: "32px",
+    borderRadius: "8px",
+    backgroundColor: "white",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)",
   },
   cardIcon: {
-    marginRight: "8px",
+    fontSize: "16px",
   },
   cardTitle: {
     fontSize: "14px",
     fontWeight: 600,
-    color: "#334155",
-    textTransform: "uppercase" as const,
+    color: foreground,
+  },
+  cardBadge: {
+    fontSize: "10px",
+    fontWeight: 600,
+    color: primaryDark,
+    backgroundColor: "white",
+    padding: "4px 10px",
+    borderRadius: "12px",
     letterSpacing: "0.5px",
   },
   cardBody: {
-    padding: "20px",
+    padding: "24px 20px",
+  },
+  statRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "16px",
   },
   statItem: {
-    display: "block",
-    padding: "12px 0",
-    borderBottom: "1px solid #e2e8f0",
+    flex: 1,
+    textAlign: "center" as const,
+  },
+  statDivider: {
+    width: "1px",
+    height: "40px",
+    backgroundColor: border,
   },
   statLabel: {
     display: "block",
-    fontSize: "13px",
-    color: "#64748b",
-    marginBottom: "4px",
+    fontSize: "12px",
+    color: mutedForeground,
+    marginBottom: "6px",
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.3px",
   },
   statValue: {
     display: "block",
-    fontSize: "18px",
+    fontSize: "16px",
     fontWeight: 600,
-    color: "#1e293b",
+    color: foreground,
   },
   statValueHighlight: {
     display: "block",
-    fontSize: "18px",
-    fontWeight: 700,
-    color: "#0d9488",
-  },
-  ctaButton: {
-    display: "inline-block",
-    padding: "16px 32px",
-    backgroundColor: "#0d9488",
-    color: "#ffffff",
     fontSize: "16px",
+    fontWeight: 700,
+    color: primaryColor,
+  },
+
+  // CTA Button
+  ctaButton: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "8px",
+    padding: "16px 32px",
+    background: `linear-gradient(135deg, ${primaryDark}, ${primaryColor})`,
+    color: "#ffffff",
+    fontSize: "15px",
     fontWeight: 600,
     textDecoration: "none",
-    borderRadius: "8px",
-    boxShadow: "0 4px 14px 0 rgba(13, 148, 136, 0.4)",
+    borderRadius: "10px",
+    boxShadow: `0 8px 24px -4px ${primaryColor}66`,
   },
+  ctaIcon: {
+    fontSize: "16px",
+    fontWeight: 700,
+  },
+
+  // Section Title
   sectionTitle: {
-    margin: "0 0 24px 0",
-    fontSize: "20px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "16px",
+    margin: "0 0 28px 0",
+    fontSize: "13px",
     fontWeight: 600,
-    color: "#1e293b",
+    color: mutedForeground,
+    textTransform: "uppercase" as const,
+    letterSpacing: "1px",
   },
-  featureItem: {
-    display: "block",
-    padding: "16px 0",
-    borderBottom: "1px solid #f1f5f9",
+  sectionTitleLine: {
+    flex: 1,
+    height: "1px",
+    backgroundColor: border,
+    maxWidth: "60px",
   },
-  featureIcon: {
-    display: "inline-block",
-    width: "32px",
-    height: "32px",
-    marginRight: "12px",
+
+  // Features
+  featureGrid: {
+    display: "flex",
+    gap: "16px",
+  },
+  featureCard: {
+    flex: 1,
+    textAlign: "center" as const,
+    padding: "20px 16px",
+    backgroundColor: "#f8fafc",
+    borderRadius: "12px",
+    border: `1px solid ${border}`,
+  },
+  featureIconBg: {
+    width: "48px",
+    height: "48px",
+    borderRadius: "12px",
+    backgroundColor: primaryBg,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    margin: "0 auto 12px",
+  },
+  featureEmoji: {
     fontSize: "20px",
-    verticalAlign: "top",
   },
   featureTitle: {
     display: "block",
-    fontSize: "15px",
-    color: "#1e293b",
-    marginBottom: "4px",
+    fontSize: "14px",
+    color: foreground,
+    marginBottom: "6px",
   },
   featureText: {
     margin: 0,
-    fontSize: "14px",
-    color: "#64748b",
-    lineHeight: 1.5,
+    fontSize: "12px",
+    color: mutedForeground,
+    lineHeight: 1.4,
   },
-  divider: {
-    padding: "0 32px",
-  },
-  dividerLine: {
-    height: "1px",
-    backgroundColor: "#e2e8f0",
-  },
+
+  // Footer
   footer: {
-    padding: "32px",
-    backgroundColor: "#1e293b",
+    padding: "40px 32px",
+    backgroundColor: foreground,
+    textAlign: "center" as const,
   },
   footerLogo: {
     height: "28px",
     width: "auto",
-    marginBottom: "16px",
+    marginBottom: "12px",
     filter: "brightness(0) invert(1)",
   },
-  footerText: {
+  footerTagline: {
     fontSize: "14px",
-    color: "#94a3b8",
-    marginBottom: "20px",
-    lineHeight: 1.5,
+    color: "rgba(255, 255, 255, 0.7)",
+    marginBottom: "24px",
   },
   socialLinks: {
+    marginBottom: "24px",
+  },
+  socialButton: {
+    display: "inline-block",
+    fontSize: "12px",
+    color: "rgba(255, 255, 255, 0.8)",
+    textDecoration: "none",
+    padding: "8px 16px",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    borderRadius: "6px",
+    margin: "0 4px",
+  },
+  footerDivider: {
+    padding: "0 60px",
     marginBottom: "20px",
   },
-  socialLink: {
-    color: "#94a3b8",
-    fontSize: "13px",
-    textDecoration: "none",
-  },
-  socialDivider: {
-    color: "#475569",
-    margin: "0 8px",
+  footerDividerLine: {
+    height: "1px",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
   },
   copyright: {
     fontSize: "12px",
-    color: "#64748b",
+    color: "rgba(255, 255, 255, 0.5)",
     marginBottom: "12px",
   },
-  unsubscribe: {
+  legalLinks: {
     fontSize: "12px",
   },
-  unsubscribeLink: {
-    color: "#64748b",
-    textDecoration: "underline",
+  legalLink: {
+    color: "rgba(255, 255, 255, 0.5)",
+    textDecoration: "none",
+  },
+  legalDivider: {
+    color: "rgba(255, 255, 255, 0.3)",
+    margin: "0 8px",
   },
 };
 
