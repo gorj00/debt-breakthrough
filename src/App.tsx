@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PaymentPlanDetail from "./pages/PaymentPlanDetail";
 import Pricing from "./pages/Pricing";
+import EmailPreview from "./email-templates/EmailPreview";
 
 const queryClient = new QueryClient();
 
@@ -19,6 +20,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/pricing" element={<Pricing />} />
+          <Route path="/email-preview" element={<EmailPreview />} />
           <Route path="/payment-plan/:id" element={<PaymentPlanDetail />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
