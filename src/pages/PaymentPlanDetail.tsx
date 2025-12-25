@@ -830,20 +830,25 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
         {/* Payments Sheet */}
         <Sheet open={paymentsSheetOpen} onOpenChange={setPaymentsSheetOpen}>
-          <SheetContent side="right" className="w-[90vw] sm:max-w-[90vw] p-0 overflow-hidden">
+          <SheetContent side="right" className="w-[90vw] sm:max-w-[90vw] p-0 overflow-hidden [&>button]:hidden">
             <div className="h-full flex flex-col">
               {/* Header */}
               <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-muted/50 to-background">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <Banknote className="h-5 w-5 text-primary" />
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-primary/10">
+                      <Banknote className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
+                        {getDebtTypeLabel()}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
-                      {getDebtTypeLabel()}
-                    </span>
-                  </div>
+                  <Button variant="ghost" size="icon" onClick={() => setPaymentsSheetOpen(false)} className="rounded-full">
+                    <X className="h-5 w-5" />
+                  </Button>
                 </div>
               </div>
               
@@ -964,20 +969,25 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
         {/* Plan Tracking Sheet */}
         <Sheet open={planTrackingSheetOpen} onOpenChange={setPlanTrackingSheetOpen}>
-          <SheetContent side="right" className="w-[90vw] sm:max-w-[90vw] p-0 overflow-hidden">
+          <SheetContent side="right" className="w-[90vw] sm:max-w-[90vw] p-0 overflow-hidden [&>button]:hidden">
             <div className="h-full flex flex-col">
               {/* Header */}
               <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-muted/50 to-background">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <FileText className="h-5 w-5 text-primary" />
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-primary/10">
+                      <FileText className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
+                        {getDebtTypeLabel()}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
-                      {getDebtTypeLabel()}
-                    </span>
-                  </div>
+                  <Button variant="ghost" size="icon" onClick={() => setPlanTrackingSheetOpen(false)} className="rounded-full">
+                    <X className="h-5 w-5" />
+                  </Button>
                 </div>
               </div>
               
