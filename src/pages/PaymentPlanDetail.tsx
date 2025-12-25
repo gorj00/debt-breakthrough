@@ -834,7 +834,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         </div>
 
         {/* Payments & Plan Tracking Section */}
-        <div className="mt-6 pt-6 border-t border-border">
+        <div className="mt-6 pt-6 border-t border-border -mb-6">
           <Tabs value={activeTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="payments" onClick={() => handleTabClick("payments")} className="flex items-center gap-2">
