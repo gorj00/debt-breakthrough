@@ -458,11 +458,36 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
 const DebtTile = ({ debt }: { debt: Debt }) => {
   const [showPercentages, setShowPercentages] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("");
+  const [isAnimatingOut, setIsAnimatingOut] = useState(false);
+  const [displayedTab, setDisplayedTab] = useState<string>("");
   const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split('T')[0]);
   const [newPaymentAmount, setNewPaymentAmount] = useState('');
   
   const handleTabClick = (value: string) => {
-    setActiveTab(prev => prev === value ? "" : value);
+    if (activeTab === value) {
+      // Closing - animate out then clear
+      setIsAnimatingOut(true);
+      setTimeout(() => {
+        setActiveTab("");
+        setDisplayedTab("");
+        setIsAnimatingOut(false);
+      }, 200);
+    } else {
+      // Opening new tab
+      if (activeTab) {
+        // Switch tabs with animation
+        setIsAnimatingOut(true);
+        setTimeout(() => {
+          setActiveTab(value);
+          setDisplayedTab(value);
+          setIsAnimatingOut(false);
+        }, 200);
+      } else {
+        // Opening fresh
+        setActiveTab(value);
+        setDisplayedTab(value);
+      }
+    }
   };
   
   const remaining = debt.balance;
@@ -812,11 +837,17 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         <div className="mt-6 pt-6 border-t border-border">
           <Tabs value={activeTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="payments" onClick={() => handleTabClick("payments")}>Payments</TabsTrigger>
-              <TabsTrigger value="plan-tracking" onClick={() => handleTabClick("plan-tracking")}>Plan Tracking</TabsTrigger>
+              <TabsTrigger value="payments" onClick={() => handleTabClick("payments")} className="flex items-center gap-2">
+                <Banknote className="h-4 w-4" />
+                Payments
+              </TabsTrigger>
+              <TabsTrigger value="plan-tracking" onClick={() => handleTabClick("plan-tracking")} className="flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Plan Tracking
+              </TabsTrigger>
             </TabsList>
                 
-                <TabsContent value="payments" className="space-y-4 animate-slide-down">
+                <TabsContent value="payments" className={`space-y-4 ${isAnimatingOut ? 'animate-slide-up' : 'animate-slide-down'}`}>
                   {/* Add Payment Form */}
                   <Card className="bg-muted/30">
                     <CardContent className="p-4">
@@ -924,7 +955,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   </div>
                 </TabsContent>
                 
-                <TabsContent value="plan-tracking" className="animate-slide-down">
+                <TabsContent value="plan-tracking" className={isAnimatingOut ? 'animate-slide-up' : 'animate-slide-down'}>
                   <PlanTrackingTable debtId={debt.id} />
                 </TabsContent>
               </Tabs>
