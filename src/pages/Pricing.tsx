@@ -122,7 +122,7 @@ const PricingTier = ({
 };
 
 // BACKGROUND OPTION: Set to 1 for image background, 2 for graphics background
-const BACKGROUND_OPTION = 2 as number;
+const BACKGROUND_OPTION = 1 as number;
 
 const BackgroundOption1 = () => (
   <div className="absolute inset-0 z-0">
