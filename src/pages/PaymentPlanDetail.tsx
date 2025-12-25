@@ -150,7 +150,7 @@ const mockPaymentPlan: PaymentPlan = {
   createdAt: "2024-01-01"
 };
 
-type PlanTrackingStatus = 'paid-auto' | 'paid' | 'extra' | 'missed' | 'unpaid';
+type PlanTrackingStatus = 'paid-auto' | 'paid' | 'extra' | 'missed' | 'unpaid' | 'paid-extra';
 type PlanTrackingRowType = 'normal' | 'filler-extra' | 'filler-missed' | 'filler-plan-change';
 
 interface PlanTrackingRow {
@@ -172,6 +172,8 @@ const getStatusIcon = (status: PlanTrackingStatus) => {
       return <CircleCheck className="h-4 w-4" />;
     case 'extra':
       return <Plus className="h-4 w-4" />;
+    case 'paid-extra':
+      return <Plus className="h-4 w-4" />;
     case 'missed':
       return <XCircle className="h-4 w-4" />;
     case 'unpaid':
@@ -186,6 +188,8 @@ const getStatusStyles = (status: PlanTrackingStatus) => {
     case 'paid':
       return 'bg-green-100 text-green-700 border-green-200';
     case 'extra':
+      return 'bg-purple-100 text-purple-700 border-purple-200';
+    case 'paid-extra':
       return 'bg-purple-100 text-purple-700 border-purple-200';
     case 'missed':
       return 'bg-red-100 text-red-700 border-red-200';
@@ -202,6 +206,8 @@ const getStatusLabel = (status: PlanTrackingStatus) => {
       return 'Paid';
     case 'extra':
       return 'Extra';
+    case 'paid-extra':
+      return 'Paid + Extra';
     case 'missed':
       return 'Missed';
     case 'unpaid':
@@ -227,60 +233,55 @@ const generatePlanTrackingData = (): PlanTrackingRow[] => {
   balance -= principal;
   rows.push({ id: 'row-2', month: 'Feb 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
   
-  // Row 3: Mar 2024 - Paid (regular payment)
+  // Row 3: Mar 2024 - Paid + Extra (combined: regular $250 + extra $500)
   date.setMonth(date.getMonth() + 1);
-  payment = 250; interest = 35; principal = payment - interest;
+  payment = 750; interest = 35; principal = payment - interest;
   balance -= principal;
-  rows.push({ id: 'row-3', month: 'Mar 2024', payment, principal, interest, balance, status: 'paid', rowType: 'normal' });
+  rows.push({ id: 'row-3', month: 'Mar 2024', payment, principal, interest, balance, status: 'paid-extra', rowType: 'normal' });
   
-  // Row 4: Mar 2024 - Extra (same month, extra payment)
-  payment = 500; interest = 0; principal = payment;
-  balance -= principal;
-  rows.push({ id: 'row-4', month: 'Mar 2024', payment, principal, interest, balance, status: 'extra', rowType: 'normal' });
+  // Row 4: Filler - Extra payment recalculation
+  rows.push({ id: 'row-4', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'extra', rowType: 'filler-extra' });
   
-  // Row 5: Filler - Extra payment recalculation
-  rows.push({ id: 'row-5', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'extra', rowType: 'filler-extra' });
-  
-  // Row 6: Apr 2024 - Paid auto
+  // Row 5: Apr 2024 - Paid auto
   date.setMonth(date.getMonth() + 1);
   payment = 250; interest = 30; principal = payment - interest;
   balance -= principal;
-  rows.push({ id: 'row-6', month: 'Apr 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
+  rows.push({ id: 'row-5', month: 'Apr 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
   
-  // Row 7: May 2024 - Paid auto
+  // Row 6: May 2024 - Paid auto
   date.setMonth(date.getMonth() + 1);
   payment = 250; interest = 28; principal = payment - interest;
   balance -= principal;
-  rows.push({ id: 'row-7', month: 'May 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
+  rows.push({ id: 'row-6', month: 'May 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
   
-  // Row 8: Jun 2024 - Missed
+  // Row 7: Jun 2024 - Missed
   date.setMonth(date.getMonth() + 1);
   payment = 0; interest = 40; principal = 0;
   balance += interest; // Interest accrues
-  rows.push({ id: 'row-8', month: 'Jun 2024', payment, principal, interest, balance, status: 'missed', rowType: 'normal' });
+  rows.push({ id: 'row-7', month: 'Jun 2024', payment, principal, interest, balance, status: 'missed', rowType: 'normal' });
   
-  // Row 9: Filler - Missed payment recalculation
-  rows.push({ id: 'row-9', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'missed', rowType: 'filler-missed' });
+  // Row 8: Filler - Missed payment recalculation
+  rows.push({ id: 'row-8', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'missed', rowType: 'filler-missed' });
   
-  // Row 10: Jul 2024 - Paid
+  // Row 9: Jul 2024 - Paid
   date.setMonth(date.getMonth() + 1);
   payment = 250; interest = 35; principal = payment - interest;
   balance -= principal;
-  rows.push({ id: 'row-10', month: 'Jul 2024', payment, principal, interest, balance, status: 'paid', rowType: 'normal' });
+  rows.push({ id: 'row-9', month: 'Jul 2024', payment, principal, interest, balance, status: 'paid', rowType: 'normal' });
   
-  // Row 11: Filler - Plan change recalculation
-  rows.push({ id: 'row-11', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'paid', rowType: 'filler-plan-change' });
+  // Row 10: Filler - Plan change recalculation
+  rows.push({ id: 'row-10', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'paid', rowType: 'filler-plan-change' });
   
-  // Row 12: Aug 2024 - Paid auto
+  // Row 11: Aug 2024 - Paid auto
   date.setMonth(date.getMonth() + 1);
   payment = 250; interest = 32; principal = payment - interest;
   balance -= principal;
-  rows.push({ id: 'row-12', month: 'Aug 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
+  rows.push({ id: 'row-11', month: 'Aug 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
   
-  // Row 13-15: Sep, Oct, Nov 2024 - Unpaid
+  // Row 12-14: Sep, Oct, Nov 2024 - Unpaid
   const unpaidMonths = ['Sep 2024', 'Oct 2024', 'Nov 2024'];
   unpaidMonths.forEach((month, i) => {
-    rows.push({ id: `row-${13 + i}`, month, payment: 250, principal: 215, interest: 35, balance, status: 'unpaid', rowType: 'normal' });
+    rows.push({ id: `row-${12 + i}`, month, payment: 250, principal: 215, interest: 35, balance, status: 'unpaid', rowType: 'normal' });
   });
   
   return rows;
