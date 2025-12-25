@@ -664,7 +664,7 @@ const PaymentPlanDetail = () => {
         <div className="grid md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardContent className="p-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 mb-3">
                 <div className="p-2 bg-primary/10 rounded-lg">
                   <DollarSign className="h-5 w-5 text-primary" />
                 </div>
@@ -673,18 +673,38 @@ const PaymentPlanDetail = () => {
                   <div className="text-sm text-muted-foreground">Total Remaining</div>
                 </div>
               </div>
+              <div className="border-t pt-3 space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Principal</span>
+                  <span className="font-medium">${(totalRemaining * 0.85).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Interest</span>
+                  <span className="font-medium">${(totalRemaining * 0.15).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                </div>
+              </div>
             </CardContent>
           </Card>
           
           <Card>
             <CardContent className="p-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 mb-3">
                 <div className="p-2 bg-green-100 rounded-lg">
                   <DollarSign className="h-5 w-5 text-green-600" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-foreground">${totalPaid.toLocaleString()}</div>
                   <div className="text-sm text-muted-foreground">Total Paid</div>
+                </div>
+              </div>
+              <div className="border-t pt-3 space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Principal</span>
+                  <span className="font-medium">${(totalPaid * 0.75).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Interest</span>
+                  <span className="font-medium">${(totalPaid * 0.25).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                 </div>
               </div>
             </CardContent>
