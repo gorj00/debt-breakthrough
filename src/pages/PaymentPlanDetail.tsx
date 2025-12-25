@@ -378,27 +378,33 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
               
               // Render parent row with merged month cell spanning subrows
               if (isParent && row.subRows && row.subRows.length > 0) {
+                // Calculate running balance for subrows
+                let runningBalance = row.balance + row.subRows.reduce((sum, sr) => sum + sr.principal, 0);
+                
                 return (
                   <React.Fragment key={row.id}>
-                    {row.subRows.map((subRow, index) => (
-                      <TableRow key={subRow.id} className="hover:bg-muted/30 transition-colors">
-                        {index === 0 && (
-                          <TableCell rowSpan={row.subRows!.length} className="font-medium align-middle border-r border-border/50">
-                            {row.month}
+                    {row.subRows.map((subRow, index) => {
+                      runningBalance -= subRow.principal;
+                      return (
+                        <TableRow key={subRow.id} className="hover:bg-muted/30 transition-colors">
+                          {index === 0 && (
+                            <TableCell rowSpan={row.subRows!.length} className="font-medium align-middle">
+                              {row.month}
+                            </TableCell>
+                          )}
+                          <TableCell className="text-right">${subRow.payment.toLocaleString()}</TableCell>
+                          <TableCell className="text-right text-green-600">${subRow.principal.toLocaleString()}</TableCell>
+                          <TableCell className="text-right text-orange-500">${subRow.interest.toLocaleString()}</TableCell>
+                          <TableCell className="text-right font-medium">${runningBalance.toLocaleString()}</TableCell>
+                          <TableCell className="text-center">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(subRow.status)}`}>
+                              {getStatusIcon(subRow.status)}
+                              {getStatusLabel(subRow.status)}
+                            </span>
                           </TableCell>
-                        )}
-                        <TableCell className="text-right">${subRow.payment.toLocaleString()}</TableCell>
-                        <TableCell className="text-right text-green-600">${subRow.principal.toLocaleString()}</TableCell>
-                        <TableCell className="text-right text-orange-500">${subRow.interest.toLocaleString()}</TableCell>
-                        <TableCell className="text-right font-medium">{index === row.subRows!.length - 1 ? `$${row.balance.toLocaleString()}` : '-'}</TableCell>
-                        <TableCell className="text-center">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(subRow.status)}`}>
-                            {getStatusIcon(subRow.status)}
-                            {getStatusLabel(subRow.status)}
-                          </span>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                        </TableRow>
+                      );
+                    })}
                   </React.Fragment>
                 );
               }
