@@ -1,7 +1,6 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -10,7 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail, Zap, Clock, CircleCheck, CircleMinus, CircleDot, RotateCcw, Loader2 } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail, Zap, Clock, CircleCheck, CircleMinus, CircleDot, RotateCcw, Loader2, X } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -457,38 +458,10 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
 
 const DebtTile = ({ debt }: { debt: Debt }) => {
   const [showPercentages, setShowPercentages] = useState(false);
-  const [activeTab, setActiveTab] = useState<string>("");
-  const [isAnimatingOut, setIsAnimatingOut] = useState(false);
-  const [displayedTab, setDisplayedTab] = useState<string>("");
+  const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
+  const [planTrackingSheetOpen, setPlanTrackingSheetOpen] = useState(false);
   const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split('T')[0]);
   const [newPaymentAmount, setNewPaymentAmount] = useState('');
-  
-  const handleTabClick = (value: string) => {
-    if (activeTab === value) {
-      // Closing - animate out then clear
-      setIsAnimatingOut(true);
-      setTimeout(() => {
-        setDisplayedTab("");
-        setActiveTab("");
-        setIsAnimatingOut(false);
-      }, 200);
-    } else {
-      // Opening new tab
-      if (activeTab) {
-        // Switch tabs with animation
-        setIsAnimatingOut(true);
-        setTimeout(() => {
-          setDisplayedTab(value);
-          setActiveTab(value);
-          setIsAnimatingOut(false);
-        }, 200);
-      } else {
-        // Opening fresh
-        setDisplayedTab(value);
-        setActiveTab(value);
-      }
-    }
-  };
   
   const remaining = debt.balance;
   const paid = debt.principalPaid + debt.interestPaid;
@@ -833,69 +806,94 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
           </div>
         </div>
 
-        {/* Payments & Plan Tracking Section */}
-        <div className="mt-6 pt-6 border-t border-border -mb-6">
-          <Tabs value={displayedTab} className="w-full">
-            <TabsList className="grid grid-cols-2 gap-2 bg-transparent p-0 mb-4 w-full">
-              <TabsTrigger 
-                value="payments" 
-                onClick={() => handleTabClick("payments")} 
-                className="flex items-center justify-center gap-2 rounded-md border border-border bg-muted/50 text-muted-foreground px-4 py-2 hover:bg-muted data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-border"
-                data-state={activeTab === "payments" ? "active" : "inactive"}
-              >
-                <Banknote className="h-4 w-4" />
-                Payments
-              </TabsTrigger>
-              <TabsTrigger 
-                value="plan-tracking" 
-                onClick={() => handleTabClick("plan-tracking")} 
-                className="flex items-center justify-center gap-2 rounded-md border border-border bg-muted/50 text-muted-foreground px-4 py-2 hover:bg-muted data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-border"
-                data-state={activeTab === "plan-tracking" ? "active" : "inactive"}
-              >
-                <FileText className="h-4 w-4" />
-                Plan Tracking
-              </TabsTrigger>
-            </TabsList>
-                
-                <TabsContent value="payments" className={`space-y-4 pb-6 ${isAnimatingOut ? 'animate-slide-up' : 'animate-slide-down'}`}>
-                  {/* Add Payment Form */}
-                  <Card className="bg-muted/30">
-                    <CardContent className="p-4">
-                      <h4 className="font-medium mb-3">Add New Payment</h4>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <Label htmlFor={`payment-date-${debt.id}`} className="text-sm">Date</Label>
-                          <Input
-                            id={`payment-date-${debt.id}`}
-                            type="date"
-                            value={newPaymentDate}
-                            max={new Date().toISOString().split('T')[0]}
-                            onChange={(e) => setNewPaymentDate(e.target.value)}
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor={`payment-amount-${debt.id}`} className="text-sm">Amount</Label>
-                          <Input
-                            id={`payment-amount-${debt.id}`}
-                            type="number"
-                            placeholder="0.00"
-                            value={newPaymentAmount}
-                            onChange={(e) => setNewPaymentAmount(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                      <Button className="w-full mt-3" size="sm">
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add Payment
-                      </Button>
-                    </CardContent>
-                  </Card>
+        {/* Payments & Plan Tracking Buttons */}
+        <div className="mt-6 pt-6 border-t border-border -mb-6 pb-6">
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <Button 
+              variant="outline"
+              onClick={() => setPaymentsSheetOpen(true)} 
+              className="flex items-center justify-center gap-2 rounded-md border border-border bg-muted/50 text-muted-foreground px-4 py-2 hover:bg-muted hover:text-foreground"
+            >
+              <Banknote className="h-4 w-4" />
+              Payments
+            </Button>
+            <Button 
+              variant="outline"
+              onClick={() => setPlanTrackingSheetOpen(true)} 
+              className="flex items-center justify-center gap-2 rounded-md border border-border bg-muted/50 text-muted-foreground px-4 py-2 hover:bg-muted hover:text-foreground"
+            >
+              <FileText className="h-4 w-4" />
+              Plan Tracking
+            </Button>
+          </div>
+        </div>
 
-                  {/* Payment History Table */}
-                  <div className="rounded-md border">
+        {/* Payments Sheet */}
+        <Sheet open={paymentsSheetOpen} onOpenChange={setPaymentsSheetOpen}>
+          <SheetContent side="right" className="w-[90vw] sm:max-w-[90vw] p-0 overflow-hidden">
+            <div className="h-full flex flex-col">
+              {/* Header */}
+              <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-muted/50 to-background">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-primary/10">
+                      <Banknote className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
+                        {getDebtTypeLabel()}
+                      </span>
+                    </div>
+                  </div>
+                  <Button variant="ghost" size="icon" onClick={() => setPaymentsSheetOpen(false)} className="rounded-full">
+                    <X className="h-5 w-5" />
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Content */}
+              <div className="flex-1 overflow-auto p-6 space-y-6">
+                {/* Add Payment Form */}
+                <Card className="bg-muted/30 border-dashed">
+                  <CardContent className="p-5">
+                    <h4 className="font-semibold mb-4 text-lg">Add New Payment</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor={`payment-date-${debt.id}`}>Date</Label>
+                        <Input
+                          id={`payment-date-${debt.id}`}
+                          type="date"
+                          value={newPaymentDate}
+                          max={new Date().toISOString().split('T')[0]}
+                          onChange={(e) => setNewPaymentDate(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor={`payment-amount-${debt.id}`}>Amount</Label>
+                        <Input
+                          id={`payment-amount-${debt.id}`}
+                          type="number"
+                          placeholder="0.00"
+                          value={newPaymentAmount}
+                          onChange={(e) => setNewPaymentAmount(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <Button className="w-full mt-4" size="lg">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Payment
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* Payment History Table */}
+                <div>
+                  <h4 className="font-semibold mb-4 text-lg">Payment History</h4>
+                  <div className="rounded-lg border bg-card overflow-hidden">
                     <Table>
                       <TableHeader>
-                        <TableRow>
+                        <TableRow className="bg-muted/50">
                           <TableHead>Date</TableHead>
                           <TableHead>Original Balance</TableHead>
                           <TableHead>New Balance</TableHead>
@@ -906,56 +904,56 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        <TableRow>
+                        <TableRow className="hover:bg-muted/30 transition-colors">
                           <TableCell>Jan 15, 2024</TableCell>
                           <TableCell>$3,400</TableCell>
                           <TableCell>$3,200</TableCell>
-                          <TableCell>$250</TableCell>
-                          <TableCell>$50</TableCell>
-                          <TableCell>$200</TableCell>
+                          <TableCell className="font-medium">$250</TableCell>
+                          <TableCell className="text-orange-500">$50</TableCell>
+                          <TableCell className="text-green-600">$200</TableCell>
                           <TableCell>
                             <div className="flex gap-1">
-                              <Button variant="ghost" size="sm">
-                                <Edit className="h-3 w-3" />
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <Edit className="h-4 w-4" />
                               </Button>
-                              <Button variant="ghost" size="sm">
-                                <Trash2 className="h-3 w-3" />
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             </div>
                           </TableCell>
                         </TableRow>
-                        <TableRow>
+                        <TableRow className="hover:bg-muted/30 transition-colors">
                           <TableCell>Dec 15, 2023</TableCell>
                           <TableCell>$3,600</TableCell>
                           <TableCell>$3,400</TableCell>
-                          <TableCell>$250</TableCell>
-                          <TableCell>$50</TableCell>
-                          <TableCell>$200</TableCell>
+                          <TableCell className="font-medium">$250</TableCell>
+                          <TableCell className="text-orange-500">$50</TableCell>
+                          <TableCell className="text-green-600">$200</TableCell>
                           <TableCell>
                             <div className="flex gap-1">
-                              <Button variant="ghost" size="sm">
-                                <Edit className="h-3 w-3" />
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <Edit className="h-4 w-4" />
                               </Button>
-                              <Button variant="ghost" size="sm">
-                                <Trash2 className="h-3 w-3" />
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             </div>
                           </TableCell>
                         </TableRow>
-                        <TableRow>
+                        <TableRow className="hover:bg-muted/30 transition-colors">
                           <TableCell>Nov 15, 2023</TableCell>
                           <TableCell>$3,800</TableCell>
                           <TableCell>$3,600</TableCell>
-                          <TableCell>$250</TableCell>
-                          <TableCell>$50</TableCell>
-                          <TableCell>$200</TableCell>
+                          <TableCell className="font-medium">$250</TableCell>
+                          <TableCell className="text-orange-500">$50</TableCell>
+                          <TableCell className="text-green-600">$200</TableCell>
                           <TableCell>
                             <div className="flex gap-1">
-                              <Button variant="ghost" size="sm">
-                                <Edit className="h-3 w-3" />
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <Edit className="h-4 w-4" />
                               </Button>
-                              <Button variant="ghost" size="sm">
-                                <Trash2 className="h-3 w-3" />
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             </div>
                           </TableCell>
@@ -963,13 +961,43 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                       </TableBody>
                     </Table>
                   </div>
-                </TabsContent>
-                
-                <TabsContent value="plan-tracking" className={`pb-6 ${isAnimatingOut ? 'animate-slide-up' : 'animate-slide-down'}`}>
-                  <PlanTrackingTable debtId={debt.id} />
-                </TabsContent>
-              </Tabs>
-          </div>
+                </div>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        {/* Plan Tracking Sheet */}
+        <Sheet open={planTrackingSheetOpen} onOpenChange={setPlanTrackingSheetOpen}>
+          <SheetContent side="right" className="w-[90vw] sm:max-w-[90vw] p-0 overflow-hidden">
+            <div className="h-full flex flex-col">
+              {/* Header */}
+              <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-muted/50 to-background">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-primary/10">
+                      <FileText className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
+                        {getDebtTypeLabel()}
+                      </span>
+                    </div>
+                  </div>
+                  <Button variant="ghost" size="icon" onClick={() => setPlanTrackingSheetOpen(false)} className="rounded-full">
+                    <X className="h-5 w-5" />
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Content */}
+              <div className="flex-1 overflow-auto p-6">
+                <PlanTrackingTable debtId={debt.id} />
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
       </CardContent>
     </Card>
   );
