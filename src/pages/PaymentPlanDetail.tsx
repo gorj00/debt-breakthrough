@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail } from "lucide-react";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -694,15 +694,30 @@ const PaymentPlanDetail = () => {
             <CardContent className="p-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Active Debts</span>
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 bg-blue-100 rounded-md">
+                      <CreditCard className="h-3.5 w-3.5 text-blue-600" />
+                    </div>
+                    <span className="text-sm text-muted-foreground">Active Debts</span>
+                  </div>
                   <span className="text-lg font-bold text-foreground">{paymentPlan.debts.length}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Paid-off Debts</span>
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 bg-green-100 rounded-md">
+                      <CheckCircle className="h-3.5 w-3.5 text-green-600" />
+                    </div>
+                    <span className="text-sm text-muted-foreground">Paid-off Debts</span>
+                  </div>
                   <span className="text-lg font-bold text-green-600">0</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Closed Debts</span>
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 bg-gray-100 rounded-md">
+                      <XCircle className="h-3.5 w-3.5 text-gray-500" />
+                    </div>
+                    <span className="text-sm text-muted-foreground">Closed Debts</span>
+                  </div>
                   <span className="text-lg font-bold text-foreground">0</span>
                 </div>
               </div>
