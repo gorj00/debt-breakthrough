@@ -847,7 +847,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               </TabsTrigger>
             </TabsList>
                 
-                <TabsContent value="payments" className={`space-y-4 ${isAnimatingOut ? 'animate-slide-up' : 'animate-slide-down'}`}>
+                <TabsContent value="payments" className={`space-y-4 pb-6 ${isAnimatingOut ? 'animate-slide-up' : 'animate-slide-down'}`}>
                   {/* Add Payment Form */}
                   <Card className="bg-muted/30">
                     <CardContent className="p-4">
@@ -955,7 +955,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   </div>
                 </TabsContent>
                 
-                <TabsContent value="plan-tracking" className={isAnimatingOut ? 'animate-slide-up' : 'animate-slide-down'}>
+                <TabsContent value="plan-tracking" className={`pb-6 ${isAnimatingOut ? 'animate-slide-up' : 'animate-slide-down'}`}>
                   <PlanTrackingTable debtId={debt.id} />
                 </TabsContent>
               </Tabs>
