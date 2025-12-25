@@ -788,13 +788,22 @@ const PaymentPlanDetail = () => {
           
           <Card>
             <CardContent className="p-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 mb-3">
                 <div className="p-2 bg-purple-100 rounded-lg">
                   <Percent className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-foreground">{overallProgress}%</div>
                   <div className="text-sm text-muted-foreground">Progress</div>
+                </div>
+              </div>
+              <div className="border-t pt-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Current Monthly Snowball</span>
+                  <div className="text-right">
+                    <span className="text-sm font-bold text-primary">${(Number(monthlyBudget) * 0.32).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                    <span className="text-xs text-muted-foreground ml-1">(32%)</span>
+                  </div>
                 </div>
               </div>
             </CardContent>
