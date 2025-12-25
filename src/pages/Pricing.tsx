@@ -185,7 +185,7 @@ const Pricing = () => {
           <section className="container mx-auto px-4 mb-20">
             <div className="max-w-3xl mx-auto relative group">
               {/* Gradient border effect */}
-              <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[hsl(145,60%,60%)] to-primary rounded-2xl opacity-70 blur-sm group-hover:opacity-100 transition-opacity" />
+              <div className="absolute -inset-[1px] bg-gradient-to-r from-[hsl(145,40%,25%)] via-[hsl(145,50%,40%)] to-[hsl(145,40%,25%)] rounded-2xl opacity-50 blur-sm group-hover:opacity-80 transition-opacity" />
               <div className="relative bg-gradient-to-br from-white via-white to-primary/5 rounded-2xl p-8 shadow-2xl overflow-hidden">
                 {/* Decorative elements */}
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-bl-full" />
