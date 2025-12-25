@@ -798,7 +798,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             </div>
             
             <div className="pt-4 border-t border-border">
-              <Button className="w-full" variant="default">
+              <Button className="w-full" variant="hero">
                 <Plus className="h-4 w-4 mr-2" />
                 Add Payment
               </Button>
