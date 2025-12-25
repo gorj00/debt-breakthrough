@@ -109,6 +109,10 @@ export default {
 				'rotate-slow': {
 					'0%': { transform: 'rotate(0deg)' },
 					'100%': { transform: 'rotate(360deg)' }
+				},
+				'slide-down': {
+					'0%': { opacity: '0', transform: 'translateY(-10px)' },
+					'100%': { opacity: '1', transform: 'translateY(0)' }
 				}
 			},
 			animation: {
@@ -118,7 +122,8 @@ export default {
 				'glow': 'glow 2s ease-in-out infinite alternate',
 				'drift': 'drift 20s ease-in-out infinite',
 				'pulse-slow': 'pulse-slow 4s ease-in-out infinite',
-				'rotate-slow': 'rotate-slow 30s linear infinite'
+				'rotate-slow': 'rotate-slow 30s linear infinite',
+				'slide-down': 'slide-down 0.3s ease-out'
 			},
 			backgroundImage: {
 				'gradient-primary': 'var(--gradient-primary)',
