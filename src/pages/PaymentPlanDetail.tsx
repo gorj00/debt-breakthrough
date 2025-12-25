@@ -692,13 +692,18 @@ const PaymentPlanDetail = () => {
           
           <Card>
             <CardContent className="p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <DollarSign className="h-5 w-5 text-blue-600" />
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Active Debts</span>
+                  <span className="text-lg font-bold text-foreground">{paymentPlan.debts.length}</span>
                 </div>
-                <div>
-                  <div className="text-2xl font-bold text-foreground">{paymentPlan.debts.length}</div>
-                  <div className="text-sm text-muted-foreground">Active Debts</div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Paid-off Debts</span>
+                  <span className="text-lg font-bold text-green-600">0</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Closed Debts</span>
+                  <span className="text-lg font-bold text-foreground">0</span>
                 </div>
               </div>
             </CardContent>
