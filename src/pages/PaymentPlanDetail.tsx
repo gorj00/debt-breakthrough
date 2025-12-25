@@ -816,7 +816,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               <TabsTrigger value="plan-tracking" onClick={() => handleTabClick("plan-tracking")}>Plan Tracking</TabsTrigger>
             </TabsList>
                 
-                <TabsContent value="payments" className="space-y-4">
+                <TabsContent value="payments" className="space-y-4 animate-slide-down">
                   {/* Add Payment Form */}
                   <Card className="bg-muted/30">
                     <CardContent className="p-4">
@@ -924,7 +924,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   </div>
                 </TabsContent>
                 
-                <TabsContent value="plan-tracking">
+                <TabsContent value="plan-tracking" className="animate-slide-down">
                   <PlanTrackingTable debtId={debt.id} />
                 </TabsContent>
               </Tabs>
