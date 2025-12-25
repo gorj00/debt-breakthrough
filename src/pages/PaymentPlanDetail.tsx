@@ -1001,8 +1001,8 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                         key={period}
                         variant="ghost"
                         size="sm"
-                        className="px-3 py-1.5 h-8 text-xs font-medium data-[active=true]:bg-primary data-[active=true]:text-primary-foreground rounded-md transition-all"
-                        data-active={period === 'All'}
+                        className="px-3 py-1.5 h-8 text-xs font-medium data-[active=true]:bg-accent data-[active=true]:text-accent-foreground rounded-md transition-all"
+                        data-active={period === '3M'}
                       >
                         {period === '3M' ? 'Last 3 months' : 
                          period === '6M' ? 'Last 6 months' : 
