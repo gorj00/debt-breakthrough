@@ -121,8 +121,9 @@ const PricingTier = ({
   );
 };
 
-// BACKGROUND OPTION: Set to 1 for image background, 2 for graphics background
-const BACKGROUND_OPTION = 1 as number;
+// BACKGROUND OPTION: Set to 1 for image background, 2 for clean white + graphics
+// (typed as number to keep TS happy while you toggle it manually)
+const BACKGROUND_OPTION: number = 2;
 
 const BackgroundOption1 = () => (
   <div className="absolute inset-0 z-0">
@@ -138,51 +139,58 @@ const BackgroundOption1 = () => (
 );
 
 const BackgroundOption2 = () => (
-  <div className="absolute inset-0 z-0 overflow-hidden">
-    {/* Base gradient - rich green tones */}
-    <div className="absolute inset-0 bg-gradient-to-br from-[hsl(145,45%,25%)] via-[hsl(150,40%,22%)] to-[hsl(155,35%,18%)]" />
-    
-    {/* Mesh gradient orbs for depth */}
-    <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-[hsl(145,50%,35%)]/40 rounded-full blur-[120px]" />
-    <div className="absolute -bottom-60 -right-40 w-[700px] h-[700px] bg-[hsl(155,45%,28%)]/50 rounded-full blur-[140px]" />
-    <div className="absolute top-1/3 right-1/4 w-[400px] h-[400px] bg-[hsl(140,55%,40%)]/20 rounded-full blur-[100px]" />
-    
-    {/* Subtle noise texture overlay */}
-    <div 
-      className="absolute inset-0 opacity-[0.15]"
-      style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-      }}
-    />
-    
-    {/* Elegant thin lines pattern */}
-    <div 
-      className="absolute inset-0 opacity-[0.04]"
-      style={{
-        backgroundImage: `
-          linear-gradient(135deg, transparent 45%, hsl(145,60%,60%) 45%, hsl(145,60%,60%) 46%, transparent 46%),
-          linear-gradient(45deg, transparent 45%, hsl(145,60%,60%) 45%, hsl(145,60%,60%) 46%, transparent 46%)
-        `,
-        backgroundSize: '80px 80px'
-      }}
-    />
-    
-    {/* Floating geometric elements */}
-    <div className="absolute top-[15%] left-[8%] w-1 h-32 bg-gradient-to-b from-[hsl(145,60%,55%)]/30 to-transparent rounded-full" />
-    <div className="absolute top-[25%] right-[12%] w-1 h-48 bg-gradient-to-b from-[hsl(145,60%,55%)]/20 to-transparent rounded-full" />
-    <div className="absolute bottom-[20%] left-[15%] w-1 h-40 bg-gradient-to-t from-[hsl(145,60%,55%)]/25 to-transparent rounded-full" />
-    
-    {/* Subtle ring accents */}
-    <div className="absolute top-[20%] right-[20%] w-64 h-64 border border-[hsl(145,50%,50%)]/10 rounded-full" />
-    <div className="absolute bottom-[25%] left-[10%] w-48 h-48 border border-[hsl(145,50%,50%)]/8 rounded-full" />
-    <div className="absolute top-[60%] right-[8%] w-32 h-32 border border-[hsl(145,50%,50%)]/12 rounded-full" />
-    
-    {/* Corner accent gradients */}
-    <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-gradient-to-br from-[hsl(145,55%,45%)]/15 to-transparent" />
-    <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-gradient-to-tl from-[hsl(150,50%,30%)]/20 to-transparent" />
-    
-    {/* Subtle highlight line at top */}
-    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(145,60%,60%)]/30 to-transparent" />
+  <div className="absolute inset-0 z-0 overflow-hidden bg-background pointer-events-none">
+    {/* Clean base (like the original white version), with a subtle green wash */}
+    <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background" />
+
+    {/* Soft “brand glow” orbs */}
+    <div className="absolute -top-40 -left-40 h-[560px] w-[560px] rounded-full bg-primary/10 blur-3xl" />
+    <div className="absolute -bottom-56 -right-40 h-[720px] w-[720px] rounded-full bg-primary/10 blur-3xl" />
+    <div className="absolute top-24 right-[10%] h-[420px] w-[420px] rounded-full bg-primary/5 blur-3xl" />
+
+    {/* Sophisticated line art overlay */}
+    <svg
+      className="absolute inset-0 h-full w-full opacity-[0.35]"
+      viewBox="0 0 1200 700"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M0,160 C240,110 360,260 600,210 C840,160 960,40 1200,90"
+        fill="none"
+        stroke="hsl(var(--primary) / 0.16)"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M0,260 C220,210 410,340 640,290 C860,240 980,150 1200,200"
+        fill="none"
+        stroke="hsl(var(--primary) / 0.12)"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M0,380 C240,330 420,470 660,420 C900,370 980,260 1200,320"
+        fill="none"
+        stroke="hsl(var(--primary) / 0.10)"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M0,520 C260,470 420,610 680,560 C940,510 980,410 1200,460"
+        fill="none"
+        stroke="hsl(var(--primary) / 0.08)"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+    </svg>
+
+    {/* Subtle rings (keep it modern + simple) */}
+    <div className="absolute -top-24 right-[-140px] h-[520px] w-[520px] rounded-full border border-primary/20 opacity-30" />
+    <div className="absolute bottom-[-160px] left-[8%] h-[520px] w-[520px] rounded-full border border-primary/20 opacity-25" />
+
+    {/* Tiny highlight line at the very top */}
+    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
   </div>
 );
 
@@ -202,7 +210,7 @@ const Pricing = () => {
             <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 border ${
               BACKGROUND_OPTION === 1 
                 ? "bg-white/10 backdrop-blur-sm text-white border-white/20" 
-                : "bg-[hsl(145,50%,35%)]/10 text-[hsl(145,50%,30%)] border-[hsl(145,50%,35%)]/20"
+                : "bg-background/70 backdrop-blur-sm text-primary border-primary/20 shadow-sm"
             }`}>
               <Sparkles className="h-4 w-4" />
               Simple, Transparent Pricing
