@@ -457,9 +457,13 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
 
 const DebtTile = ({ debt }: { debt: Debt }) => {
   const [showPercentages, setShowPercentages] = useState(false);
-  const [isPaymentsOpen, setIsPaymentsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>("");
   const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split('T')[0]);
   const [newPaymentAmount, setNewPaymentAmount] = useState('');
+  
+  const handleTabClick = (value: string) => {
+    setActiveTab(prev => prev === value ? "" : value);
+  };
   
   const remaining = debt.balance;
   const paid = debt.principalPaid + debt.interestPaid;
@@ -806,10 +810,10 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
         {/* Payments & Plan Tracking Section */}
         <div className="mt-6 pt-6 border-t border-border">
-          <Tabs defaultValue="" className="w-full">
+          <Tabs value={activeTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="payments">Payments</TabsTrigger>
-              <TabsTrigger value="plan-tracking">Plan Tracking</TabsTrigger>
+              <TabsTrigger value="payments" onClick={() => handleTabClick("payments")}>Payments</TabsTrigger>
+              <TabsTrigger value="plan-tracking" onClick={() => handleTabClick("plan-tracking")}>Plan Tracking</TabsTrigger>
             </TabsList>
                 
                 <TabsContent value="payments" className="space-y-4">
