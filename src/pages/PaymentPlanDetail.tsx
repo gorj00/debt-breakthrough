@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail } from "lucide-react";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail, Zap, Clock, CircleCheck, CircleMinus, CircleDot, RotateCcw, Loader2 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -148,6 +148,241 @@ const mockPaymentPlan: PaymentPlan = {
   totalDebt: 216200,
   totalPaid: 22800,
   createdAt: "2024-01-01"
+};
+
+type PlanTrackingStatus = 'paid-auto' | 'paid' | 'extra' | 'missed' | 'unpaid';
+type PlanTrackingRowType = 'normal' | 'filler-extra' | 'filler-missed' | 'filler-plan-change';
+
+interface PlanTrackingRow {
+  id: string;
+  month: string;
+  payment: number;
+  principal: number;
+  interest: number;
+  balance: number;
+  status: PlanTrackingStatus;
+  rowType: PlanTrackingRowType;
+}
+
+const getStatusIcon = (status: PlanTrackingStatus) => {
+  switch (status) {
+    case 'paid-auto':
+      return <Zap className="h-4 w-4" />;
+    case 'paid':
+      return <CircleCheck className="h-4 w-4" />;
+    case 'extra':
+      return <Plus className="h-4 w-4" />;
+    case 'missed':
+      return <XCircle className="h-4 w-4" />;
+    case 'unpaid':
+      return <Clock className="h-4 w-4" />;
+  }
+};
+
+const getStatusStyles = (status: PlanTrackingStatus) => {
+  switch (status) {
+    case 'paid-auto':
+      return 'bg-blue-100 text-blue-700 border-blue-200';
+    case 'paid':
+      return 'bg-green-100 text-green-700 border-green-200';
+    case 'extra':
+      return 'bg-purple-100 text-purple-700 border-purple-200';
+    case 'missed':
+      return 'bg-red-100 text-red-700 border-red-200';
+    case 'unpaid':
+      return 'bg-muted text-muted-foreground border-border';
+  }
+};
+
+const getStatusLabel = (status: PlanTrackingStatus) => {
+  switch (status) {
+    case 'paid-auto':
+      return 'Paid auto';
+    case 'paid':
+      return 'Paid';
+    case 'extra':
+      return 'Extra';
+    case 'missed':
+      return 'Missed';
+    case 'unpaid':
+      return 'Unpaid';
+  }
+};
+
+// Generate sample data with specific sequence: Paid auto, paid auto, paid, Extra, filler-extra, Paid auto, paid auto, Missed, filler-missed, Paid, filler-plan-change, Paid auto, Unpaid, Unpaid, Unpaid
+const generatePlanTrackingData = (): PlanTrackingRow[] => {
+  const statuses: { status: PlanTrackingStatus; rowType: PlanTrackingRowType }[] = [
+    { status: 'paid-auto', rowType: 'normal' },
+    { status: 'paid-auto', rowType: 'normal' },
+    { status: 'paid', rowType: 'normal' },
+    { status: 'extra', rowType: 'normal' },
+    { status: 'extra', rowType: 'filler-extra' },
+    { status: 'paid-auto', rowType: 'normal' },
+    { status: 'paid-auto', rowType: 'normal' },
+    { status: 'missed', rowType: 'normal' },
+    { status: 'missed', rowType: 'filler-missed' },
+    { status: 'paid', rowType: 'normal' },
+    { status: 'paid', rowType: 'filler-plan-change' },
+    { status: 'paid-auto', rowType: 'normal' },
+    { status: 'unpaid', rowType: 'normal' },
+    { status: 'unpaid', rowType: 'normal' },
+    { status: 'unpaid', rowType: 'normal' },
+  ];
+  
+  const baseDate = new Date('2024-01-15');
+  let balance = 5000;
+  let monthIndex = 0;
+  
+  return statuses.map((item, idx) => {
+    if (item.rowType !== 'normal') {
+      return {
+        id: `row-${idx}`,
+        month: '',
+        payment: 0,
+        principal: 0,
+        interest: 0,
+        balance: 0,
+        status: item.status,
+        rowType: item.rowType,
+      };
+    }
+    
+    const date = new Date(baseDate);
+    date.setMonth(date.getMonth() + monthIndex);
+    monthIndex++;
+    
+    const payment = item.status === 'extra' ? 500 : item.status === 'missed' ? 0 : 250;
+    const interest = item.status === 'missed' ? 40 : 35;
+    const principal = payment - interest;
+    balance = Math.max(0, balance - principal);
+    
+    return {
+      id: `row-${idx}`,
+      month: date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+      payment,
+      principal: Math.max(0, principal),
+      interest,
+      balance,
+      status: item.status,
+      rowType: item.rowType,
+    };
+  });
+};
+
+const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
+  const [visibleRows, setVisibleRows] = useState(10);
+  const [isLoading, setIsLoading] = useState(false);
+  const allRows = generatePlanTrackingData();
+  const displayedRows = allRows.slice(0, visibleRows);
+  const hasMore = visibleRows < allRows.length;
+  
+  const loadMore = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setVisibleRows(prev => Math.min(prev + 10, allRows.length));
+      setIsLoading(false);
+    }, 500);
+  };
+  
+  return (
+    <div className="space-y-4">
+      <div className="rounded-lg border border-border overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/50">
+              <TableHead className="font-semibold">Month</TableHead>
+              <TableHead className="font-semibold text-right">Payment</TableHead>
+              <TableHead className="font-semibold text-right">Principal</TableHead>
+              <TableHead className="font-semibold text-right">Interest</TableHead>
+              <TableHead className="font-semibold text-right">Balance</TableHead>
+              <TableHead className="font-semibold text-center">Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {displayedRows.map((row) => {
+              if (row.rowType === 'filler-extra') {
+                return (
+                  <TableRow key={row.id} className="bg-purple-50/50 border-purple-100">
+                    <TableCell colSpan={6} className="text-center py-2">
+                      <div className="flex items-center justify-center gap-2 text-sm text-purple-600">
+                        <RotateCcw className="h-4 w-4" />
+                        <span className="font-medium">Debt recalculated due to extra payment</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              }
+              
+              if (row.rowType === 'filler-missed') {
+                return (
+                  <TableRow key={row.id} className="bg-red-50/50 border-red-100">
+                    <TableCell colSpan={6} className="text-center py-2">
+                      <div className="flex items-center justify-center gap-2 text-sm text-red-600">
+                        <RotateCcw className="h-4 w-4" />
+                        <span className="font-medium">Debt recalculated due to missed payment</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              }
+              
+              if (row.rowType === 'filler-plan-change') {
+                return (
+                  <TableRow key={row.id} className="bg-amber-50/50 border-amber-100">
+                    <TableCell colSpan={6} className="text-center py-2">
+                      <div className="flex items-center justify-center gap-2 text-sm text-amber-600">
+                        <RotateCcw className="h-4 w-4" />
+                        <span className="font-medium">Debt recalculated due to plan change</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              }
+              
+              return (
+                <TableRow key={row.id} className="hover:bg-muted/30 transition-colors">
+                  <TableCell className="font-medium">{row.month}</TableCell>
+                  <TableCell className="text-right">${row.payment.toLocaleString()}</TableCell>
+                  <TableCell className="text-right text-green-600">${row.principal.toLocaleString()}</TableCell>
+                  <TableCell className="text-right text-orange-500">${row.interest.toLocaleString()}</TableCell>
+                  <TableCell className="text-right font-medium">${row.balance.toLocaleString()}</TableCell>
+                  <TableCell className="text-center">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(row.status)}`}>
+                      {getStatusIcon(row.status)}
+                      {getStatusLabel(row.status)}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+      
+      {hasMore && (
+        <div className="flex justify-center">
+          <Button 
+            variant="outline" 
+            onClick={loadMore}
+            disabled={isLoading}
+            className="min-w-[200px]"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Loading...
+              </>
+            ) : (
+              <>
+                <Plus className="h-4 w-4 mr-2" />
+                Load More
+              </>
+            )}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
 };
 
 const DebtTile = ({ debt }: { debt: Debt }) => {
@@ -499,122 +734,134 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
           </div>
         </div>
 
-        {/* Payments Section */}
+        {/* Payments & Plan Tracking Section */}
         <div className="mt-6 pt-6 border-t border-border">
           <Collapsible open={isPaymentsOpen} onOpenChange={setIsPaymentsOpen}>
             <CollapsibleTrigger asChild>
               <Button variant="ghost" className="w-full flex items-center justify-between p-0 h-auto">
-                <span className="text-lg font-semibold">Payments</span>
+                <span className="text-lg font-semibold">Payments & Tracking</span>
                 {isPaymentsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </Button>
             </CollapsibleTrigger>
-            <CollapsibleContent className="space-y-4 mt-4">
-              {/* Add Payment Form */}
-              <Card className="bg-muted/30">
-                <CardContent className="p-4">
-                  <h4 className="font-medium mb-3">Add New Payment</h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label htmlFor={`payment-date-${debt.id}`} className="text-sm">Date</Label>
-                      <Input
-                        id={`payment-date-${debt.id}`}
-                        type="date"
-                        value={newPaymentDate}
-                        max={new Date().toISOString().split('T')[0]}
-                        onChange={(e) => setNewPaymentDate(e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor={`payment-amount-${debt.id}`} className="text-sm">Amount</Label>
-                      <Input
-                        id={`payment-amount-${debt.id}`}
-                        type="number"
-                        placeholder="0.00"
-                        value={newPaymentAmount}
-                        onChange={(e) => setNewPaymentAmount(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <Button className="w-full mt-3" size="sm">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Payment
-                  </Button>
-                </CardContent>
-              </Card>
+            <CollapsibleContent className="mt-4">
+              <Tabs defaultValue="payments" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 mb-4">
+                  <TabsTrigger value="payments">Payments</TabsTrigger>
+                  <TabsTrigger value="plan-tracking">Plan Tracking</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="payments" className="space-y-4">
+                  {/* Add Payment Form */}
+                  <Card className="bg-muted/30">
+                    <CardContent className="p-4">
+                      <h4 className="font-medium mb-3">Add New Payment</h4>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label htmlFor={`payment-date-${debt.id}`} className="text-sm">Date</Label>
+                          <Input
+                            id={`payment-date-${debt.id}`}
+                            type="date"
+                            value={newPaymentDate}
+                            max={new Date().toISOString().split('T')[0]}
+                            onChange={(e) => setNewPaymentDate(e.target.value)}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor={`payment-amount-${debt.id}`} className="text-sm">Amount</Label>
+                          <Input
+                            id={`payment-amount-${debt.id}`}
+                            type="number"
+                            placeholder="0.00"
+                            value={newPaymentAmount}
+                            onChange={(e) => setNewPaymentAmount(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <Button className="w-full mt-3" size="sm">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Payment
+                      </Button>
+                    </CardContent>
+                  </Card>
 
-              {/* Payment History Table */}
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Original Balance</TableHead>
-                      <TableHead>New Balance</TableHead>
-                      <TableHead>Payment Amount</TableHead>
-                      <TableHead>Interest Paid</TableHead>
-                      <TableHead>Principal Paid</TableHead>
-                      <TableHead className="w-[100px]">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {/* Sample payment history - in real app this would come from props */}
-                    <TableRow>
-                      <TableCell>Jan 15, 2024</TableCell>
-                      <TableCell>$3,400</TableCell>
-                      <TableCell>$3,200</TableCell>
-                      <TableCell>$250</TableCell>
-                      <TableCell>$50</TableCell>
-                      <TableCell>$200</TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button variant="ghost" size="sm">
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                          <Button variant="ghost" size="sm">
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
-                      <TableCell>Dec 15, 2023</TableCell>
-                      <TableCell>$3,600</TableCell>
-                      <TableCell>$3,400</TableCell>
-                      <TableCell>$250</TableCell>
-                      <TableCell>$50</TableCell>
-                      <TableCell>$200</TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button variant="ghost" size="sm">
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                          <Button variant="ghost" size="sm">
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
-                      <TableCell>Nov 15, 2023</TableCell>
-                      <TableCell>$3,800</TableCell>
-                      <TableCell>$3,600</TableCell>
-                      <TableCell>$250</TableCell>
-                      <TableCell>$50</TableCell>
-                      <TableCell>$200</TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button variant="ghost" size="sm">
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                          <Button variant="ghost" size="sm">
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
-              </div>
+                  {/* Payment History Table */}
+                  <div className="rounded-md border">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Date</TableHead>
+                          <TableHead>Original Balance</TableHead>
+                          <TableHead>New Balance</TableHead>
+                          <TableHead>Payment Amount</TableHead>
+                          <TableHead>Interest Paid</TableHead>
+                          <TableHead>Principal Paid</TableHead>
+                          <TableHead className="w-[100px]">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell>Jan 15, 2024</TableCell>
+                          <TableCell>$3,400</TableCell>
+                          <TableCell>$3,200</TableCell>
+                          <TableCell>$250</TableCell>
+                          <TableCell>$50</TableCell>
+                          <TableCell>$200</TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              <Button variant="ghost" size="sm">
+                                <Edit className="h-3 w-3" />
+                              </Button>
+                              <Button variant="ghost" size="sm">
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell>Dec 15, 2023</TableCell>
+                          <TableCell>$3,600</TableCell>
+                          <TableCell>$3,400</TableCell>
+                          <TableCell>$250</TableCell>
+                          <TableCell>$50</TableCell>
+                          <TableCell>$200</TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              <Button variant="ghost" size="sm">
+                                <Edit className="h-3 w-3" />
+                              </Button>
+                              <Button variant="ghost" size="sm">
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell>Nov 15, 2023</TableCell>
+                          <TableCell>$3,800</TableCell>
+                          <TableCell>$3,600</TableCell>
+                          <TableCell>$250</TableCell>
+                          <TableCell>$50</TableCell>
+                          <TableCell>$200</TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              <Button variant="ghost" size="sm">
+                                <Edit className="h-3 w-3" />
+                              </Button>
+                              <Button variant="ghost" size="sm">
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="plan-tracking">
+                  <PlanTrackingTable debtId={debt.id} />
+                </TabsContent>
+              </Tabs>
             </CollapsibleContent>
           </Collapsible>
         </div>
