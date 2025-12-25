@@ -836,11 +836,11 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         {/* Payments & Plan Tracking Section */}
         <div className="mt-6 pt-6 border-t border-border -mb-6">
           <Tabs value={displayedTab} className="w-full">
-            <TabsList className="flex gap-2 bg-transparent p-0 mb-4">
+            <TabsList className="grid grid-cols-2 gap-2 bg-transparent p-0 mb-4 w-full">
               <TabsTrigger 
                 value="payments" 
                 onClick={() => handleTabClick("payments")} 
-                className="flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2 shadow-sm hover:bg-accent data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary"
+                className="flex items-center justify-center gap-2 rounded-md border border-border bg-muted/50 text-muted-foreground px-4 py-2 hover:bg-muted data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-border"
                 data-state={activeTab === "payments" ? "active" : "inactive"}
               >
                 <Banknote className="h-4 w-4" />
@@ -849,7 +849,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               <TabsTrigger 
                 value="plan-tracking" 
                 onClick={() => handleTabClick("plan-tracking")} 
-                className="flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2 shadow-sm hover:bg-accent data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary"
+                className="flex items-center justify-center gap-2 rounded-md border border-border bg-muted/50 text-muted-foreground px-4 py-2 hover:bg-muted data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:border-border"
                 data-state={activeTab === "plan-tracking" ? "active" : "inactive"}
               >
                 <FileText className="h-4 w-4" />
