@@ -468,8 +468,8 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
       // Closing - animate out then clear
       setIsAnimatingOut(true);
       setTimeout(() => {
-        setActiveTab("");
         setDisplayedTab("");
+        setActiveTab("");
         setIsAnimatingOut(false);
       }, 200);
     } else {
@@ -478,14 +478,14 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         // Switch tabs with animation
         setIsAnimatingOut(true);
         setTimeout(() => {
-          setActiveTab(value);
           setDisplayedTab(value);
+          setActiveTab(value);
           setIsAnimatingOut(false);
         }, 200);
       } else {
         // Opening fresh
-        setActiveTab(value);
         setDisplayedTab(value);
+        setActiveTab(value);
       }
     }
   };
@@ -835,13 +835,23 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
         {/* Payments & Plan Tracking Section */}
         <div className="mt-6 pt-6 border-t border-border -mb-6">
-          <Tabs value={activeTab} className="w-full">
+          <Tabs value={displayedTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="payments" onClick={() => handleTabClick("payments")} className="flex items-center gap-2">
+              <TabsTrigger 
+                value="payments" 
+                onClick={() => handleTabClick("payments")} 
+                className="flex items-center gap-2"
+                data-state={activeTab === "payments" ? "active" : "inactive"}
+              >
                 <Banknote className="h-4 w-4" />
                 Payments
               </TabsTrigger>
-              <TabsTrigger value="plan-tracking" onClick={() => handleTabClick("plan-tracking")} className="flex items-center gap-2">
+              <TabsTrigger 
+                value="plan-tracking" 
+                onClick={() => handleTabClick("plan-tracking")} 
+                className="flex items-center gap-2"
+                data-state={activeTab === "plan-tracking" ? "active" : "inactive"}
+              >
                 <FileText className="h-4 w-4" />
                 Plan Tracking
               </TabsTrigger>
