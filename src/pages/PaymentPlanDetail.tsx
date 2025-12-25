@@ -996,17 +996,15 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                 <div className="flex items-center justify-between">
                   {/* Time Period Filter */}
                   <div className="flex items-center gap-1 bg-background rounded-lg p-1 border border-border">
-                    {['3M', '6M', '1Y', '3Y', '5Y', 'All'].map((period) => (
+                    {['1Y', '3Y', '5Y', 'All'].map((period) => (
                       <Button
                         key={period}
                         variant="ghost"
                         size="sm"
                         className="px-3 py-1.5 h-8 text-xs font-medium data-[active=true]:bg-accent data-[active=true]:text-accent-foreground rounded-md transition-all"
-                        data-active={period === '3M'}
+                        data-active={period === '1Y'}
                       >
-                        {period === '3M' ? 'Last 3 months' : 
-                         period === '6M' ? 'Last 6 months' : 
-                         period === '1Y' ? '1 year' : 
+                        {period === '1Y' ? '1 year' : 
                          period === '3Y' ? '3 years' : 
                          period === '5Y' ? '5 years' : 'All'}
                       </Button>
