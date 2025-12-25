@@ -15,6 +15,9 @@ const Header = () => {
 
           {/* Navigation */}
           <nav className="hidden md:flex items-center gap-8">
+            <Link to="/dashboard" className="text-muted-foreground hover:text-primary transition-colors">
+              Dashboard
+            </Link>
             <a href="/#features" className="text-muted-foreground hover:text-primary transition-colors">
               Features
             </a>
