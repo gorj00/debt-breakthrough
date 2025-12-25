@@ -1,3 +1,4 @@
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -151,7 +152,7 @@ const mockPaymentPlan: PaymentPlan = {
 };
 
 type PlanTrackingStatus = 'paid-auto' | 'paid' | 'extra' | 'missed' | 'unpaid' | 'paid-extra';
-type PlanTrackingRowType = 'normal' | 'filler-extra' | 'filler-missed' | 'filler-plan-change';
+type PlanTrackingRowType = 'normal' | 'filler-extra' | 'filler-missed' | 'filler-plan-change' | 'parent' | 'subrow';
 
 interface PlanTrackingRow {
   id: string;
@@ -162,6 +163,7 @@ interface PlanTrackingRow {
   balance: number;
   status: PlanTrackingStatus;
   rowType: PlanTrackingRowType;
+  subRows?: PlanTrackingRow[];
 }
 
 const getStatusIcon = (status: PlanTrackingStatus) => {
@@ -233,11 +235,25 @@ const generatePlanTrackingData = (): PlanTrackingRow[] => {
   balance -= principal;
   rows.push({ id: 'row-2', month: 'Feb 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
   
-  // Row 3: Mar 2024 - Paid + Extra (combined: regular $250 + extra $500)
+  // Row 3: Mar 2024 - Parent row with subrows for Paid and Extra
   date.setMonth(date.getMonth() + 1);
-  payment = 750; interest = 35; principal = payment - interest;
-  balance -= principal;
-  rows.push({ id: 'row-3', month: 'Mar 2024', payment, principal, interest, balance, status: 'paid-extra', rowType: 'normal' });
+  const paidPayment = 250; const paidInterest = 35; const paidPrincipal = paidPayment - paidInterest;
+  const extraPayment = 500; const extraInterest = 0; const extraPrincipal = extraPayment;
+  balance -= (paidPrincipal + extraPrincipal);
+  rows.push({ 
+    id: 'row-3', 
+    month: 'Mar 2024', 
+    payment: paidPayment + extraPayment, 
+    principal: paidPrincipal + extraPrincipal, 
+    interest: paidInterest, 
+    balance, 
+    status: 'paid-extra', 
+    rowType: 'parent',
+    subRows: [
+      { id: 'row-3-sub-1', month: '', payment: paidPayment, principal: paidPrincipal, interest: paidInterest, balance: 0, status: 'paid', rowType: 'subrow' },
+      { id: 'row-3-sub-2', month: '', payment: extraPayment, principal: extraPrincipal, interest: extraInterest, balance: 0, status: 'extra', rowType: 'subrow' }
+    ]
+  });
   
   // Row 4: Filler - Extra payment recalculation
   rows.push({ id: 'row-4', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'extra', rowType: 'filler-extra' });
@@ -358,6 +374,45 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
               }
               
               const isUnpaid = row.status === 'unpaid';
+              const isParent = row.rowType === 'parent';
+              
+              // Render parent row with subrows
+              if (isParent && row.subRows) {
+                return (
+                  <React.Fragment key={row.id}>
+                    {/* Parent row */}
+                    <TableRow className="hover:bg-muted/30 transition-colors">
+                      <TableCell className="font-medium">{row.month}</TableCell>
+                      <TableCell className="text-right">${row.payment.toLocaleString()}</TableCell>
+                      <TableCell className="text-right text-green-600">${row.principal.toLocaleString()}</TableCell>
+                      <TableCell className="text-right text-orange-500">${row.interest.toLocaleString()}</TableCell>
+                      <TableCell className="text-right font-medium">${row.balance.toLocaleString()}</TableCell>
+                      <TableCell className="text-center">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(row.status)}`}>
+                          {getStatusIcon(row.status)}
+                          {getStatusLabel(row.status)}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                    {/* Subrows */}
+                    {row.subRows.map((subRow) => (
+                      <TableRow key={subRow.id} className="bg-muted/20 border-l-2 border-l-primary/30">
+                        <TableCell className="pl-8 text-muted-foreground text-sm">└</TableCell>
+                        <TableCell className="text-right text-sm">${subRow.payment.toLocaleString()}</TableCell>
+                        <TableCell className="text-right text-green-600 text-sm">${subRow.principal.toLocaleString()}</TableCell>
+                        <TableCell className="text-right text-orange-500 text-sm">${subRow.interest.toLocaleString()}</TableCell>
+                        <TableCell className="text-right text-sm">-</TableCell>
+                        <TableCell className="text-center">
+                          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusStyles(subRow.status)}`}>
+                            {getStatusIcon(subRow.status)}
+                            {getStatusLabel(subRow.status)}
+                          </span>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </React.Fragment>
+                );
+              }
               
               return (
                 <TableRow key={row.id} className={`transition-colors ${isUnpaid ? 'bg-muted/40' : 'hover:bg-muted/30'}`}>
