@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail, Zap, Clock, CircleCheck, CircleMinus, CircleDot, RotateCcw, Loader2, X } from "lucide-react";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail, Zap, Clock, CircleCheck, CircleMinus, CircleDot, RotateCcw, Loader2, X, Printer, FileDown } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -988,6 +988,42 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   <Button variant="ghost" size="icon" onClick={() => setPlanTrackingSheetOpen(false)} className="rounded-full">
                     <X className="h-5 w-5" />
                   </Button>
+                </div>
+              </div>
+              
+              {/* Toolbar */}
+              <div className="px-6 py-4 border-b border-border bg-muted/30">
+                <div className="flex items-center justify-between">
+                  {/* Time Period Filter */}
+                  <div className="flex items-center gap-1 bg-background rounded-lg p-1 border border-border">
+                    {['3M', '6M', '1Y', '3Y', '5Y', 'All'].map((period) => (
+                      <Button
+                        key={period}
+                        variant="ghost"
+                        size="sm"
+                        className="px-3 py-1.5 h-8 text-xs font-medium data-[active=true]:bg-primary data-[active=true]:text-primary-foreground rounded-md transition-all"
+                        data-active={period === 'All'}
+                      >
+                        {period === '3M' ? 'Last 3 months' : 
+                         period === '6M' ? 'Last 6 months' : 
+                         period === '1Y' ? '1 year' : 
+                         period === '3Y' ? '3 years' : 
+                         period === '5Y' ? '5 years' : 'All'}
+                      </Button>
+                    ))}
+                  </div>
+                  
+                  {/* Export Buttons */}
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" className="gap-2">
+                      <Printer className="h-4 w-4" />
+                      Print
+                    </Button>
+                    <Button variant="outline" size="sm" className="gap-2">
+                      <FileDown className="h-4 w-4" />
+                      PDF
+                    </Button>
+                  </div>
                 </div>
               </div>
               
