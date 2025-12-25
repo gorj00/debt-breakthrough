@@ -806,19 +806,11 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
         {/* Payments & Plan Tracking Section */}
         <div className="mt-6 pt-6 border-t border-border">
-          <Collapsible open={isPaymentsOpen} onOpenChange={setIsPaymentsOpen}>
-            <CollapsibleTrigger asChild>
-              <Button variant="ghost" className="w-full flex items-center justify-between p-0 h-auto">
-                <span className="text-lg font-semibold">Payments & Tracking</span>
-                {isPaymentsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="mt-4">
-              <Tabs defaultValue="payments" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-4">
-                  <TabsTrigger value="payments">Payments</TabsTrigger>
-                  <TabsTrigger value="plan-tracking">Plan Tracking</TabsTrigger>
-                </TabsList>
+          <Tabs defaultValue="" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsTrigger value="payments">Payments</TabsTrigger>
+              <TabsTrigger value="plan-tracking">Plan Tracking</TabsTrigger>
+            </TabsList>
                 
                 <TabsContent value="payments" className="space-y-4">
                   {/* Add Payment Form */}
@@ -932,9 +924,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   <PlanTrackingTable debtId={debt.id} />
                 </TabsContent>
               </Tabs>
-            </CollapsibleContent>
-          </Collapsible>
-        </div>
+          </div>
       </CardContent>
     </Card>
   );
