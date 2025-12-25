@@ -137,7 +137,7 @@ const Pricing = () => {
             }}
           />
           {/* Green gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-[hsl(145,63%,32%)]/80 via-[hsl(145,50%,30%)]/75 to-[hsl(145,40%,25%)]/80" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[hsl(145,65%,42%)]/80 via-[hsl(145,55%,38%)]/75 to-[hsl(145,50%,35%)]/80" />
         </div>
 
         <main className="pt-24 pb-16 relative z-10">
