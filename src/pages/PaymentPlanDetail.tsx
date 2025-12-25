@@ -209,64 +209,81 @@ const getStatusLabel = (status: PlanTrackingStatus) => {
   }
 };
 
-// Generate sample data with specific sequence: Paid auto, paid auto, paid, Extra, filler-extra, Paid auto, paid auto, Missed, filler-missed, Paid, filler-plan-change, Paid auto, Unpaid, Unpaid, Unpaid
+// Generate sample data with specific sequence: Paid auto, paid auto, paid + Extra (same month), filler-extra, Paid auto, paid auto, Missed, filler-missed, Paid, filler-plan-change, Paid auto, Unpaid, Unpaid, Unpaid
 const generatePlanTrackingData = (): PlanTrackingRow[] => {
-  const statuses: { status: PlanTrackingStatus; rowType: PlanTrackingRowType }[] = [
-    { status: 'paid-auto', rowType: 'normal' },
-    { status: 'paid-auto', rowType: 'normal' },
-    { status: 'paid', rowType: 'normal' },
-    { status: 'extra', rowType: 'normal' },
-    { status: 'extra', rowType: 'filler-extra' },
-    { status: 'paid-auto', rowType: 'normal' },
-    { status: 'paid-auto', rowType: 'normal' },
-    { status: 'missed', rowType: 'normal' },
-    { status: 'missed', rowType: 'filler-missed' },
-    { status: 'paid', rowType: 'normal' },
-    { status: 'paid', rowType: 'filler-plan-change' },
-    { status: 'paid-auto', rowType: 'normal' },
-    { status: 'unpaid', rowType: 'normal' },
-    { status: 'unpaid', rowType: 'normal' },
-    { status: 'unpaid', rowType: 'normal' },
-  ];
-  
+  const rows: PlanTrackingRow[] = [];
   const baseDate = new Date('2024-01-15');
   let balance = 5000;
-  let monthIndex = 0;
   
-  return statuses.map((item, idx) => {
-    if (item.rowType !== 'normal') {
-      return {
-        id: `row-${idx}`,
-        month: '',
-        payment: 0,
-        principal: 0,
-        interest: 0,
-        balance: 0,
-        status: item.status,
-        rowType: item.rowType,
-      };
-    }
-    
-    const date = new Date(baseDate);
-    date.setMonth(date.getMonth() + monthIndex);
-    monthIndex++;
-    
-    const payment = item.status === 'extra' ? 500 : item.status === 'missed' ? 0 : 250;
-    const interest = item.status === 'missed' ? 40 : 35;
-    const principal = payment - interest;
-    balance = Math.max(0, balance - principal);
-    
-    return {
-      id: `row-${idx}`,
-      month: date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-      payment,
-      principal: Math.max(0, principal),
-      interest,
-      balance,
-      status: item.status,
-      rowType: item.rowType,
-    };
+  // Row 1: Jan 2024 - Paid auto
+  let date = new Date(baseDate);
+  let payment = 250, interest = 35, principal = payment - interest;
+  balance -= principal;
+  rows.push({ id: 'row-1', month: 'Jan 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
+  
+  // Row 2: Feb 2024 - Paid auto
+  date.setMonth(date.getMonth() + 1);
+  payment = 250; interest = 35; principal = payment - interest;
+  balance -= principal;
+  rows.push({ id: 'row-2', month: 'Feb 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
+  
+  // Row 3: Mar 2024 - Paid (regular payment)
+  date.setMonth(date.getMonth() + 1);
+  payment = 250; interest = 35; principal = payment - interest;
+  balance -= principal;
+  rows.push({ id: 'row-3', month: 'Mar 2024', payment, principal, interest, balance, status: 'paid', rowType: 'normal' });
+  
+  // Row 4: Mar 2024 - Extra (same month, extra payment)
+  payment = 500; interest = 0; principal = payment;
+  balance -= principal;
+  rows.push({ id: 'row-4', month: 'Mar 2024', payment, principal, interest, balance, status: 'extra', rowType: 'normal' });
+  
+  // Row 5: Filler - Extra payment recalculation
+  rows.push({ id: 'row-5', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'extra', rowType: 'filler-extra' });
+  
+  // Row 6: Apr 2024 - Paid auto
+  date.setMonth(date.getMonth() + 1);
+  payment = 250; interest = 30; principal = payment - interest;
+  balance -= principal;
+  rows.push({ id: 'row-6', month: 'Apr 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
+  
+  // Row 7: May 2024 - Paid auto
+  date.setMonth(date.getMonth() + 1);
+  payment = 250; interest = 28; principal = payment - interest;
+  balance -= principal;
+  rows.push({ id: 'row-7', month: 'May 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
+  
+  // Row 8: Jun 2024 - Missed
+  date.setMonth(date.getMonth() + 1);
+  payment = 0; interest = 40; principal = 0;
+  balance += interest; // Interest accrues
+  rows.push({ id: 'row-8', month: 'Jun 2024', payment, principal, interest, balance, status: 'missed', rowType: 'normal' });
+  
+  // Row 9: Filler - Missed payment recalculation
+  rows.push({ id: 'row-9', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'missed', rowType: 'filler-missed' });
+  
+  // Row 10: Jul 2024 - Paid
+  date.setMonth(date.getMonth() + 1);
+  payment = 250; interest = 35; principal = payment - interest;
+  balance -= principal;
+  rows.push({ id: 'row-10', month: 'Jul 2024', payment, principal, interest, balance, status: 'paid', rowType: 'normal' });
+  
+  // Row 11: Filler - Plan change recalculation
+  rows.push({ id: 'row-11', month: '', payment: 0, principal: 0, interest: 0, balance: 0, status: 'paid', rowType: 'filler-plan-change' });
+  
+  // Row 12: Aug 2024 - Paid auto
+  date.setMonth(date.getMonth() + 1);
+  payment = 250; interest = 32; principal = payment - interest;
+  balance -= principal;
+  rows.push({ id: 'row-12', month: 'Aug 2024', payment, principal, interest, balance, status: 'paid-auto', rowType: 'normal' });
+  
+  // Row 13-15: Sep, Oct, Nov 2024 - Unpaid
+  const unpaidMonths = ['Sep 2024', 'Oct 2024', 'Nov 2024'];
+  unpaidMonths.forEach((month, i) => {
+    rows.push({ id: `row-${13 + i}`, month, payment: 250, principal: 215, interest: 35, balance, status: 'unpaid', rowType: 'normal' });
   });
+  
+  return rows;
 };
 
 const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
@@ -328,9 +345,9 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
               
               if (row.rowType === 'filler-plan-change') {
                 return (
-                  <TableRow key={row.id} className="bg-amber-50/50 border-amber-100">
+                  <TableRow key={row.id} className="bg-muted/50 border-border">
                     <TableCell colSpan={6} className="text-center py-2">
-                      <div className="flex items-center justify-center gap-2 text-sm text-amber-600">
+                      <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                         <RotateCcw className="h-4 w-4" />
                         <span className="font-medium">Debt recalculated due to plan change</span>
                       </div>
@@ -339,8 +356,10 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                 );
               }
               
+              const isUnpaid = row.status === 'unpaid';
+              
               return (
-                <TableRow key={row.id} className="hover:bg-muted/30 transition-colors">
+                <TableRow key={row.id} className={`transition-colors ${isUnpaid ? 'bg-muted/40' : 'hover:bg-muted/30'}`}>
                   <TableCell className="font-medium">{row.month}</TableCell>
                   <TableCell className="text-right">${row.payment.toLocaleString()}</TableCell>
                   <TableCell className="text-right text-green-600">${row.principal.toLocaleString()}</TableCell>
