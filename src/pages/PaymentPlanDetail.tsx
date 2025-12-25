@@ -376,34 +376,23 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
               const isUnpaid = row.status === 'unpaid';
               const isParent = row.rowType === 'parent';
               
-              // Render parent row with subrows
-              if (isParent && row.subRows) {
+              // Render parent row with merged month cell spanning subrows
+              if (isParent && row.subRows && row.subRows.length > 0) {
                 return (
                   <React.Fragment key={row.id}>
-                    {/* Parent row */}
-                    <TableRow className="hover:bg-muted/30 transition-colors">
-                      <TableCell className="font-medium">{row.month}</TableCell>
-                      <TableCell className="text-right">${row.payment.toLocaleString()}</TableCell>
-                      <TableCell className="text-right text-green-600">${row.principal.toLocaleString()}</TableCell>
-                      <TableCell className="text-right text-orange-500">${row.interest.toLocaleString()}</TableCell>
-                      <TableCell className="text-right font-medium">${row.balance.toLocaleString()}</TableCell>
-                      <TableCell className="text-center">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(row.status)}`}>
-                          {getStatusIcon(row.status)}
-                          {getStatusLabel(row.status)}
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                    {/* Subrows */}
-                    {row.subRows.map((subRow) => (
-                      <TableRow key={subRow.id} className="bg-muted/20 border-l-2 border-l-primary/30">
-                        <TableCell className="pl-8 text-muted-foreground text-sm">└</TableCell>
-                        <TableCell className="text-right text-sm">${subRow.payment.toLocaleString()}</TableCell>
-                        <TableCell className="text-right text-green-600 text-sm">${subRow.principal.toLocaleString()}</TableCell>
-                        <TableCell className="text-right text-orange-500 text-sm">${subRow.interest.toLocaleString()}</TableCell>
-                        <TableCell className="text-right text-sm">-</TableCell>
+                    {row.subRows.map((subRow, index) => (
+                      <TableRow key={subRow.id} className="hover:bg-muted/30 transition-colors">
+                        {index === 0 && (
+                          <TableCell rowSpan={row.subRows!.length} className="font-medium align-middle border-r border-border/50">
+                            {row.month}
+                          </TableCell>
+                        )}
+                        <TableCell className="text-right">${subRow.payment.toLocaleString()}</TableCell>
+                        <TableCell className="text-right text-green-600">${subRow.principal.toLocaleString()}</TableCell>
+                        <TableCell className="text-right text-orange-500">${subRow.interest.toLocaleString()}</TableCell>
+                        <TableCell className="text-right font-medium">{index === row.subRows!.length - 1 ? `$${row.balance.toLocaleString()}` : '-'}</TableCell>
                         <TableCell className="text-center">
-                          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusStyles(subRow.status)}`}>
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(subRow.status)}`}>
                             {getStatusIcon(subRow.status)}
                             {getStatusLabel(subRow.status)}
                           </span>
