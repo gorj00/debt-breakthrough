@@ -627,6 +627,8 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 const PaymentPlanDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [isEditingBudget, setIsEditingBudget] = useState(false);
+  const [monthlyBudget, setMonthlyBudget] = useState("2500");
   
   // In real app, fetch data based on id
   const paymentPlan = mockPaymentPlan;
@@ -640,23 +642,63 @@ const PaymentPlanDetail = () => {
     <div className="min-h-screen bg-gradient-subtle">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <Button variant="outline" onClick={() => navigate(-1)}>
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
-            <div className="flex items-center gap-4 mt-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary">
-                {paymentPlan.method === 'snowball' ? '❄️ Snowball Method' : '🏔️ Avalanche Method'}
-              </span>
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">
-                🎯 Debt Free Date: Jun 2027
-              </span>
-              <span className="text-muted-foreground">
-                Created {new Date(paymentPlan.createdAt).toLocaleDateString()}
-              </span>
+        <div className="flex items-center justify-between gap-4 mb-8">
+          <div className="flex items-center gap-4">
+            <Button variant="outline" onClick={() => navigate(-1)}>
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
+              <div className="flex items-center gap-4 mt-2">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary">
+                  {paymentPlan.method === 'snowball' ? '❄️ Snowball Method' : '🏔️ Avalanche Method'}
+                </span>
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">
+                  🎯 Debt Free Date: Jun 2027
+                </span>
+                <span className="text-muted-foreground">
+                  Created {new Date(paymentPlan.createdAt).toLocaleDateString()}
+                </span>
+              </div>
             </div>
+          </div>
+          
+          {/* Monthly Budget */}
+          <div className="flex items-center gap-2 bg-card border rounded-lg px-4 py-3">
+            <Banknote className="h-5 w-5 text-primary" />
+            <div className="flex flex-col">
+              <span className="text-xs text-muted-foreground">Monthly Budget</span>
+              {isEditingBudget ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium">$</span>
+                  <Input
+                    type="number"
+                    value={monthlyBudget}
+                    onChange={(e) => setMonthlyBudget(e.target.value)}
+                    className="h-7 w-24 text-sm font-bold"
+                    autoFocus
+                    onBlur={() => setIsEditingBudget(false)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') setIsEditingBudget(false);
+                    }}
+                  />
+                </div>
+              ) : (
+                <span className="text-lg font-bold text-foreground">
+                  ${Number(monthlyBudget).toLocaleString()}
+                </span>
+              )}
+            </div>
+            {!isEditingBudget && (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="h-7 w-7 p-0 ml-2"
+                onClick={() => setIsEditingBudget(true)}
+              >
+                <Edit className="h-3.5 w-3.5 text-muted-foreground" />
+              </Button>
+            )}
           </div>
         </div>
 
