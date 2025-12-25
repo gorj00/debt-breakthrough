@@ -56,8 +56,8 @@ const PricingTier = ({
 }) => {
   return (
     <Card
-      className={`relative flex flex-col h-full transition-all duration-300 hover:shadow-lg ${
-        popular ? "border-primary shadow-elegant ring-2 ring-primary/20" : "border-border hover:border-primary/50"
+      className={`relative flex flex-col h-full transition-all duration-300 hover:shadow-xl bg-white/95 backdrop-blur-md ${
+        popular ? "border-primary shadow-elegant ring-2 ring-primary/20" : "border-white/50 hover:border-primary/50"
       }`}
     >
       {popular && (
@@ -123,21 +123,40 @@ const PricingTier = ({
 
 const Pricing = () => {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col relative">
+      {/* Background Image with Green Filter */}
+      <div className="fixed inset-0 z-0">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-fixed"
+          style={{
+            backgroundImage: `url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070')`,
+          }}
+        />
+        {/* Green gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(145,63%,32%)]/90 via-[hsl(145,50%,25%)]/85 to-[hsl(145,40%,20%)]/90" />
+        {/* Subtle pattern overlay */}
+        <div 
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }}
+        />
+      </div>
+
       <Header />
 
-      <main className="flex-1 pt-24 pb-16">
+      <main className="flex-1 pt-24 pb-16 relative z-10">
         {/* Hero Section */}
         <section className="container mx-auto px-4 text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-medium mb-6 border border-white/20">
             <Sparkles className="h-4 w-4" />
             Simple, Transparent Pricing
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
             Choose Your Path to{" "}
-            <span className="bg-gradient-primary bg-clip-text text-transparent">Financial Freedom</span>
+            <span className="text-[hsl(145,70%,70%)]">Financial Freedom</span>
           </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-lg text-white/80 max-w-2xl mx-auto">
             Start for free and upgrade as you grow. All plans include our core debt management features.
           </p>
         </section>
@@ -169,14 +188,14 @@ const Pricing = () => {
 
         {/* Pro AI Feature Highlight */}
         <section className="container mx-auto px-4 mb-20">
-          <div className="max-w-3xl mx-auto bg-gradient-to-br from-primary/5 via-accent to-primary/5 rounded-2xl p-8 border border-primary/20">
+          <div className="max-w-3xl mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/20">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 bg-gradient-primary rounded-xl flex items-center justify-center flex-shrink-0">
-                <Sparkles className="h-6 w-6 text-primary-foreground" />
+              <div className="h-12 w-12 bg-gradient-to-br from-[hsl(145,60%,50%)] to-[hsl(145,60%,35%)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <Sparkles className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-foreground mb-2">AI-Powered Dynamic Strategy</h3>
-                <p className="text-muted-foreground">
+                <h3 className="text-xl font-bold text-white mb-2">AI-Powered Dynamic Strategy</h3>
+                <p className="text-white/80">
                   Pro subscribers get access to our advanced AI that creates personalized debt payoff strategies that
                   surpass traditional snowball and avalanche methods. Our algorithm analyzes your unique financial
                   situation to optimize your payoff timeline and save you more money.
@@ -188,53 +207,53 @@ const Pricing = () => {
 
         {/* Milestone Rewards Highlight */}
         <section className="container mx-auto px-4 mb-20">
-          <div className="max-w-3xl mx-auto bg-gradient-to-br from-amber-500/5 via-background to-amber-500/5 rounded-2xl p-8 border border-amber-500/20">
+          <div className="max-w-3xl mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-8 border border-white/20">
             <div className="flex items-start gap-4">
               <div className="h-12 w-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <Trophy className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-foreground mb-2">Milestone Rewards</h3>
-                <p className="text-muted-foreground mb-4">
+                <h3 className="text-xl font-bold text-white mb-2">Milestone Rewards</h3>
+                <p className="text-white/80 mb-4">
                   Pro subscribers are eligible for cash rewards as they hit key milestones on their debt-free journey.
                   Simply prove you're following your plan by submitting payment confirmations to claim your rewards.
                 </p>
                 <div className="flex flex-wrap gap-4 mb-6">
-                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
-                    <span className="text-sm text-muted-foreground">6 months</span>
-                    <p className="font-bold text-amber-600">$50 USD</p>
+                  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-amber-500/30">
+                    <span className="text-sm text-white/70">6 months</span>
+                    <p className="font-bold text-amber-400">$50 USD</p>
                   </div>
-                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
-                    <span className="text-sm text-muted-foreground">9 months</span>
-                    <p className="font-bold text-amber-600">$100 USD</p>
+                  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-amber-500/30">
+                    <span className="text-sm text-white/70">9 months</span>
+                    <p className="font-bold text-amber-400">$100 USD</p>
                   </div>
-                  <div className="bg-background/80 rounded-lg px-4 py-2 border border-amber-500/20">
-                    <span className="text-sm text-muted-foreground">12 months</span>
-                    <p className="font-bold text-amber-600">$150 USD</p>
+                  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-amber-500/30">
+                    <span className="text-sm text-white/70">12 months</span>
+                    <p className="font-bold text-amber-400">$150 USD</p>
                   </div>
                 </div>
-                <div className="bg-background/60 rounded-lg p-4 border border-amber-500/10">
-                  <p className="text-sm font-medium text-foreground mb-2">Requirements</p>
-                  <ul className="space-y-1 text-sm text-muted-foreground">
+                <div className="bg-white/5 backdrop-blur-sm rounded-lg p-4 border border-white/10">
+                  <p className="text-sm font-medium text-white mb-2">Requirements</p>
+                  <ul className="space-y-1 text-sm text-white/70">
                     <li className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-amber-600" />
+                      <Check className="h-3.5 w-3.5 text-amber-400" />
                       Active Pro subscription for at least 12 months
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-amber-600" />
+                      <Check className="h-3.5 w-3.5 text-amber-400" />
                       Applicable each year
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-amber-600" />
+                      <Check className="h-3.5 w-3.5 text-amber-400" />
                       Minimum of 2 debts in your payoff plan
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-amber-600" />
+                      <Check className="h-3.5 w-3.5 text-amber-400" />
                       Original plan size of at least $50,000
                     </li>
                   </ul>
                 </div>
-                <p className="text-muted-foreground text-sm mt-4">
+                <p className="text-white/60 text-sm mt-4">
                   <em>
                     In case of financial advisors, milestone rewards are applied in a form of Owino subscription
                     discount.
@@ -248,20 +267,18 @@ const Pricing = () => {
         {/* Enterprise/Custom Section */}
         <section className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
-            <Card className="border-2 border-dashed border-border bg-muted/30">
-              <CardContent className="p-8 text-center">
-                <h3 className="text-2xl font-bold text-foreground mb-3">Need a Custom Solution?</h3>
-                <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-                  For financial advisors needing more than 20 new plans monthly, enterprises, or unique requirements
-                  (auto-sync with banks, enrolling employees, handling the actual monetary transactions, etc.), we offer
-                  tailored plans with custom limits, dedicated support, and advanced integrations.
-                </p>
-                <Button variant="outline" size="lg" className="gap-2">
-                  <Mail className="h-4 w-4" />
-                  Contact Us
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="bg-white/10 backdrop-blur-md rounded-2xl border-2 border-dashed border-white/30 p-8 text-center">
+              <h3 className="text-2xl font-bold text-white mb-3">Need a Custom Solution?</h3>
+              <p className="text-white/80 mb-6 max-w-lg mx-auto">
+                For financial advisors needing more than 20 new plans monthly, enterprises, or unique requirements
+                (auto-sync with banks, enrolling employees, handling the actual monetary transactions, etc.), we offer
+                tailored plans with custom limits, dedicated support, and advanced integrations.
+              </p>
+              <Button variant="outline" size="lg" className="gap-2 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">
+                <Mail className="h-4 w-4" />
+                Contact Us
+              </Button>
+            </div>
           </div>
         </section>
       </main>
