@@ -549,7 +549,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
   const BackgroundIcon = getDebtIcon();
 
   return (
-    <Card className="hover:shadow-elegant transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
+    <Card className="hover:shadow-elegant transition-all duration-300 relative overflow-hidden">
       {/* Background Icon */}
       <div className="absolute top-4 right-1/4 pointer-events-none z-0 transform -rotate-12">
         <BackgroundIcon className={`h-96 w-96 ${getIconColor()} opacity-10`} />
