@@ -799,14 +799,14 @@ const PaymentPlanDetail = () => {
               </div>
               <div className="border-t pt-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Current Monthly Snowball</span>
+                  <span className="text-sm text-muted-foreground">Strategy Effect</span>
                   <div className="text-right">
                     <span className="text-sm font-bold text-primary">${(Number(monthlyBudget) * 0.32).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                     <span className="text-xs text-muted-foreground ml-1">(32%)</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Strategy Saved Interest</span>
+                  <span className="text-sm text-muted-foreground">Saved Interest</span>
                   <div className="text-right">
                     <span className="text-sm font-bold text-green-600">$4,280</span>
                     <span className="text-xs text-muted-foreground ml-1">(18%)</span>
