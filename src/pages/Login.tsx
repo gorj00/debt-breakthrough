@@ -3,12 +3,14 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import owinoLogo from "@/assets/owino-logo.png";
 import loginBgOption3 from "@/assets/login-bg-option3.jpg";
+import loginBgOption4 from "@/assets/login-bg-option4.jpg";
 
-// BACKGROUND OPTION: Set to 1, 2, or 3 to change background image
+// BACKGROUND OPTION: Set to 1, 2, 3, or 4 to change background image
 // Option 1: Original - older professionals in conversation
 // Option 2: Young professionals collaborating (flipped)
 // Option 3: Male and female colleagues communicating in office
-const BACKGROUND_OPTION: number = 3;
+// Option 4: Person using financial calculator planning savings
+const BACKGROUND_OPTION: number = 4;
 
 const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: boolean }> = {
   1: {
@@ -21,6 +23,11 @@ const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: 
   },
   3: {
     url: loginBgOption3,
+    flip: false,
+    isImport: true,
+  },
+  4: {
+    url: loginBgOption4,
     flip: false,
     isImport: true,
   },
