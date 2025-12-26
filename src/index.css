@@ -113,3 +113,28 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+/* Ultra-wide screen sheet behavior - bottom center on 2000px+ */
+@media (min-width: 2000px) {
+  .sheet-ultra-wide[data-state="open"] {
+    inset: auto !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    height: 90vh !important;
+    max-height: 90vh !important;
+    border-radius: 1rem 1rem 0 0 !important;
+    border-left: 1px solid hsl(var(--border)) !important;
+    border-right: 1px solid hsl(var(--border)) !important;
+    border-top: 1px solid hsl(var(--border)) !important;
+  }
+  
+  .sheet-ultra-wide[data-state="closed"] {
+    inset: auto !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) translateY(100%) !important;
+  }
+}
