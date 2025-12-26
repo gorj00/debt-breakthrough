@@ -457,7 +457,6 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
 };
 
 const DebtTile = ({ debt }: { debt: Debt }) => {
-  const [showPercentages, setShowPercentages] = useState(false);
   const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
   const [planTrackingSheetOpen, setPlanTrackingSheetOpen] = useState(false);
   const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split('T')[0]);
@@ -466,19 +465,11 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
   const remaining = debt.balance;
   const paid = debt.principalPaid + debt.interestPaid;
   const total = debt.originalBalance;
-  
-  const chartData = showPercentages ? [
-    { name: 'Remaining', value: ((remaining / total) * 100), color: '#e2e8f0' },
-    { name: 'Principal Paid', value: ((debt.principalPaid / total) * 100), color: 'hsl(145 63% 49%)' },
-    { name: 'Interest Paid', value: ((debt.interestPaid / total) * 100), color: 'hsl(25 95% 53%)' }
-  ] : [
-    { name: 'Remaining', value: remaining, color: '#e2e8f0' },
-    { name: 'Principal Paid', value: debt.principalPaid, color: 'hsl(145 63% 49%)' },
-    { name: 'Interest Paid', value: debt.interestPaid, color: 'hsl(25 95% 53%)' }
-  ];
 
   const progressPercentage = ((paid / total) * 100);
   const progressPercentageString = progressPercentage.toFixed(1);
+  const principalPercent = ((debt.principalPaid / total) * 100);
+  const interestPercent = ((debt.interestPaid / total) * 100);
 
   // Icon mapping for debt types
   const getDebtIcon = () => {
@@ -515,318 +506,149 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
     }
   };
 
-  const getIconColor = () => {
-    return 'text-blue-200';
-  };
-
-  const BackgroundIcon = getDebtIcon();
+  const DebtIcon = getDebtIcon();
 
   return (
-    <Card className="hover:shadow-elegant transition-all duration-300 relative overflow-hidden">
-      {/* Background Icon */}
-      <div className="absolute top-4 right-1/4 pointer-events-none z-0 transform -rotate-12">
-        <BackgroundIcon className={`h-96 w-96 ${getIconColor()} opacity-10`} />
-      </div>
-      
-      <CardHeader className="pb-4 relative z-20">
-        <div className="flex justify-between items-start">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <CardTitle className="text-lg font-semibold text-card-foreground">{debt.name}</CardTitle>
-              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground">
-                {getDebtTypeLabel()}
-              </span>
+    <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden">
+      {/* Header Row */}
+      <div className="p-4 pb-3">
+        <div className="flex items-start justify-between gap-3">
+          {/* Left: Icon, Name, Type Badge */}
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+              <DebtIcon className="h-5 w-5 text-primary" />
             </div>
-            <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <Percent className="h-4 w-4" />
-                <span>{debt.interestRate}% APR</span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-semibold text-foreground truncate">{debt.name}</h3>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground shrink-0">
+                  {getDebtTypeLabel()}
+                </span>
+                {debt.status === 'behind' && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-destructive/50 text-destructive bg-destructive/10 shrink-0">
+                    <AlertTriangle className="h-3 w-3" />
+                    Behind
+                  </span>
+                )}
+                {debt.status === 'paid' && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-green-500/50 text-green-600 bg-green-500/10 shrink-0">
+                    <CheckCircle className="h-3 w-3" />
+                    Paid
+                  </span>
+                )}
               </div>
-              <div className="flex items-center gap-1">
-                <Calendar className="h-4 w-4" />
-                <span>Due on {debt.dueDate}{debt.dueDate === 1 ? 'st' : debt.dueDate === 2 ? 'nd' : debt.dueDate === 3 ? 'rd' : 'th'}</span>
+              <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <Percent className="h-3 w-3" />
+                  {debt.interestRate}% APR
+                </span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3" />
+                  Due {debt.dueDate}{debt.dueDate === 1 ? 'st' : debt.dueDate === 2 ? 'nd' : debt.dueDate === 3 ? 'rd' : 'th'}
+                </span>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Switch 
-                id={`percentage-switch-${debt.id}`}
-                checked={showPercentages}
-                onCheckedChange={setShowPercentages}
+          
+          {/* Right: Actions */}
+          <div className="flex items-center gap-1 shrink-0">
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Edit className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Balance & Progress */}
+        <div className="mt-4">
+          <div className="flex items-baseline justify-between mb-2">
+            <div>
+              <span className="text-2xl font-bold text-foreground">${remaining.toLocaleString()}</span>
+              <span className="text-sm text-muted-foreground ml-2">remaining</span>
+            </div>
+            <span className="text-sm font-medium text-primary">{progressPercentageString}% paid</span>
+          </div>
+          
+          {/* Progress Bar */}
+          <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+            <div className="h-full flex">
+              <div 
+                className="bg-primary transition-all duration-500" 
+                style={{ width: `${principalPercent}%` }}
               />
-              <Label htmlFor={`percentage-switch-${debt.id}`} className="text-sm text-muted-foreground">
-                Show %
-              </Label>
+              <div 
+                className="bg-orange-500 transition-all duration-500" 
+                style={{ width: `${interestPercent}%` }}
+              />
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm">
-                <Edit className="h-4 w-4" />
-              </Button>
-              <Button variant="outline" size="sm">
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
+          </div>
+          
+          {/* Legend */}
+          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-primary" />
+              Principal: ${debt.principalPaid.toLocaleString()}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-orange-500" />
+              Interest: ${debt.interestPaid.toLocaleString()}
+            </span>
           </div>
         </div>
-      </CardHeader>
-      
-      <CardContent className="relative z-20">
-        {/* Status Badge */}
-        {debt.status && (
-          <div className="absolute top-4 left-4">
-            {debt.status === 'behind' && (
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-red-500 text-red-500 bg-white text-sm font-medium">
-                <AlertTriangle className="h-4 w-4" />
-                Behind due date
-              </div>
-            )}
-            {debt.status === 'paid' && (
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-green-500 text-green-500 bg-white text-sm font-medium">
-                <CheckCircle className="h-4 w-4" />
-                Already paid
-              </div>
-            )}
+      </div>
+
+      {/* Details Grid */}
+      <div className="px-4 py-3 bg-muted/30 border-t border-border">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-2 text-sm">
+          <div>
+            <span className="text-muted-foreground text-xs">Min. Payment</span>
+            <p className="font-medium">${debt.minimumPayment}</p>
           </div>
-        )}
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Chart Section */}
-          <div className="flex flex-col items-center">
-            {debt.chartType === "donut" && (
-              <>
-                <div className="w-40 h-40 relative">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={chartData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={35}
-                        outerRadius={70}
-                        dataKey="value"
-                        strokeWidth={2}
-                      >
-                        {chartData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-xl font-bold text-foreground">{progressPercentageString}%</div>
-                      <div className="text-sm text-muted-foreground">Paid</div>
-                    </div>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {debt.chartType === "linear" && (
-              <div className="w-full">
-                <div className="text-center mb-3">
-                  <div className="text-xl font-bold text-foreground">{progressPercentageString}% Paid</div>
-                </div>
-                <div className="w-full h-6 bg-slate-300 rounded-full overflow-hidden">
-                  <div className="h-full flex">
-                    <div 
-                      className="bg-green-500" 
-                      style={{ width: `${(debt.principalPaid / total) * 100}%` }}
-                    ></div>
-                    <div 
-                      className="bg-orange-500" 
-                      style={{ width: `${(debt.interestPaid / total) * 100}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {debt.chartType === "circular" && (
-              <div className="relative w-32 h-32">
-                <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 36 36">
-                  <path
-                    className="text-slate-300"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  />
-                  <path
-                    className="text-primary"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeDasharray={`${progressPercentage}, 100`}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-foreground">{progressPercentageString}%</div>
-                    <div className="text-xs text-muted-foreground">Paid</div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {debt.chartType === "cards" && (
-              <div className="w-full grid grid-cols-3 gap-3">
-                <div className="bg-green-100 p-3 rounded-lg text-center">
-                  <div className="text-sm font-medium text-green-800">Principal</div>
-                  <div className="text-lg font-bold text-green-900">${debt.principalPaid.toLocaleString()}</div>
-                </div>
-                <div className="bg-orange-100 p-3 rounded-lg text-center">
-                  <div className="text-sm font-medium text-orange-800">Interest</div>
-                  <div className="text-lg font-bold text-orange-900">${debt.interestPaid.toLocaleString()}</div>
-                </div>
-                <div className="bg-slate-100 p-3 rounded-lg text-center">
-                  <div className="text-sm font-medium text-slate-700">Remaining</div>
-                  <div className="text-lg font-bold text-slate-900">${remaining.toLocaleString()}</div>
-                </div>
-              </div>
-            )}
-
-            {debt.chartType === "vertical" && (
-              <div className="w-full">
-                <div className="text-center mb-3">
-                  <div className="text-xl font-bold text-foreground">{progressPercentageString}% Paid</div>
-                </div>
-                <div className="flex justify-center gap-4">
-                  <div className="text-center">
-                    <div className="w-8 h-20 bg-slate-200 rounded-full overflow-hidden flex flex-col-reverse">
-                      <div 
-                        className="bg-green-500 transition-all duration-500"
-                        style={{ height: `${(debt.principalPaid / total) * 100}%` }}
-                      ></div>
-                    </div>
-                    <div className="text-xs mt-2">Principal</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-8 h-20 bg-slate-200 rounded-full overflow-hidden flex flex-col-reverse">
-                      <div 
-                        className="bg-orange-500 transition-all duration-500"
-                        style={{ height: `${(debt.interestPaid / total) * 100}%` }}
-                      ></div>
-                    </div>
-                    <div className="text-xs mt-2">Interest</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-8 h-20 bg-slate-200 rounded-full overflow-hidden flex flex-col-reverse">
-                      <div 
-                        className="bg-slate-400 transition-all duration-500"
-                        style={{ height: `${(remaining / total) * 100}%` }}
-                      ></div>
-                    </div>
-                    <div className="text-xs mt-2">Remaining</div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {debt.chartType === "gauge" && (
-              <div className="relative w-40 h-24">
-                <svg className="w-40 h-24" viewBox="0 0 100 50">
-                  <path
-                    d="M 10 40 A 30 30 0 0 1 90 40"
-                    fill="none"
-                    stroke="rgb(226, 232, 240)"
-                    strokeWidth="6"
-                  />
-                  <path
-                    d="M 10 40 A 30 30 0 0 1 90 40"
-                    fill="none"
-                    stroke="hsl(var(--primary))"
-                    strokeWidth="6"
-                    strokeDasharray={`${(progressPercentage / 100) * 125.66}, 125.66`}
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2">
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-foreground">{progressPercentageString}%</div>
-                    <div className="text-sm text-muted-foreground">Paid</div>
-                  </div>
-                </div>
-              </div>
-            )}
-            
-            {debt.chartType !== "cards" && (
-              <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-primary"></div>
-                  <span>Principal: {showPercentages ? `${((debt.principalPaid / total) * 100).toFixed(1)}%` : `$${debt.principalPaid.toLocaleString()}`}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-orange-500"></div>
-                  <span>Interest: {showPercentages ? `${((debt.interestPaid / total) * 100).toFixed(1)}%` : `$${debt.interestPaid.toLocaleString()}`}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-slate-300"></div>
-                  <span>Remaining: {showPercentages ? `${((remaining / total) * 100).toFixed(1)}%` : `$${remaining.toLocaleString()}`}</span>
-                </div>
-              </div>
-            )}
+          <div>
+            <span className="text-muted-foreground text-xs">Original</span>
+            <p className="font-medium">${debt.originalBalance.toLocaleString()}</p>
           </div>
-
-          {/* Details Section */}
-          <div className="space-y-4">
-            <div className="space-y-3">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Current Balance</span>
-                <span className="font-semibold text-lg">${remaining.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Minimum Payment</span>
-                <span className="font-medium">${debt.minimumPayment}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Original Balance</span>
-                <span className="font-medium">${debt.originalBalance.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Lump-sum Fee</span>
-                <span className="font-medium">{debt.lumpSumFee || 0}%</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Autopay</span>
-                <div className="flex items-center gap-2">
-                  <Switch checked={debt.autopay} disabled className="scale-75" />
-                  <span className="text-sm">{debt.autopay ? 'On' : 'Off'}</span>
-                </div>
-              </div>
-            </div>
-            
-            <div className="pt-4 border-t border-border">
-              <Button className="w-full" variant="hero">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Payment
-              </Button>
-            </div>
+          <div>
+            <span className="text-muted-foreground text-xs">Lump-sum Fee</span>
+            <p className="font-medium">{debt.lumpSumFee || 0}%</p>
           </div>
-        </div>
-
-        {/* Payments & Plan Tracking Buttons */}
-        <div className="mt-6 pt-6 border-t border-border -mb-6 pb-6">
-          <div className="grid grid-cols-2 gap-2 w-full">
-            <Button 
-              variant="outline"
-              onClick={() => setPaymentsSheetOpen(true)} 
-              className="flex items-center justify-center gap-2 rounded-md border border-border bg-muted/50 text-muted-foreground px-4 py-2 hover:bg-muted hover:text-foreground"
-            >
-              <Banknote className="h-4 w-4" />
-              Payments
-            </Button>
-            <Button 
-              variant="outline"
-              onClick={() => setPlanTrackingSheetOpen(true)} 
-              className="flex items-center justify-center gap-2 rounded-md border border-border bg-muted/50 text-muted-foreground px-4 py-2 hover:bg-muted hover:text-foreground"
-            >
-              <FileText className="h-4 w-4" />
-              Plan Tracking
+          <div>
+            <span className="text-muted-foreground text-xs">Autopay</span>
+            <p className="font-medium flex items-center gap-1.5">
+              <span className={`w-2 h-2 rounded-full ${debt.autopay ? 'bg-green-500' : 'bg-muted-foreground/30'}`} />
+              {debt.autopay ? 'On' : 'Off'}
+            </p>
+          </div>
+          <div className="col-span-2 sm:col-span-1 flex items-end">
+            <Button size="sm" variant="hero" className="w-full sm:w-auto">
+              <Plus className="h-3 w-3 mr-1" />
+              Add Payment
             </Button>
           </div>
         </div>
+      </div>
+
+      {/* Footer Actions */}
+      <div className="grid grid-cols-2 border-t border-border">
+        <Button 
+          variant="ghost"
+          onClick={() => setPaymentsSheetOpen(true)} 
+          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 border-r border-border"
+        >
+          <Banknote className="h-4 w-4" />
+          Payments
+        </Button>
+        <Button 
+          variant="ghost"
+          onClick={() => setPlanTrackingSheetOpen(true)} 
+          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50"
+        >
+          <FileText className="h-4 w-4" />
+          Plan Tracking
+        </Button>
+      </div>
 
         {/* Payments Sheet */}
         <Sheet open={paymentsSheetOpen} onOpenChange={setPaymentsSheetOpen}>
@@ -851,116 +673,86 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   </Button>
                 </div>
               </div>
-              
-              {/* Content */}
-              <div className="flex-1 overflow-auto p-6 space-y-6">
-                {/* Add Payment Form */}
-                <Card className="bg-muted/30 border-dashed">
-                  <CardContent className="p-5">
-                    <h4 className="font-semibold mb-4 text-lg">Add New Payment</h4>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor={`payment-date-${debt.id}`}>Date</Label>
-                        <Input
-                          id={`payment-date-${debt.id}`}
-                          type="date"
-                          value={newPaymentDate}
-                          max={new Date().toISOString().split('T')[0]}
-                          onChange={(e) => setNewPaymentDate(e.target.value)}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor={`payment-amount-${debt.id}`}>Amount</Label>
-                        <Input
-                          id={`payment-amount-${debt.id}`}
-                          type="number"
-                          placeholder="0.00"
-                          value={newPaymentAmount}
-                          onChange={(e) => setNewPaymentAmount(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                    <Button className="w-full mt-4" size="lg">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add Payment
-                    </Button>
-                  </CardContent>
-                </Card>
 
-                {/* Payment History Table */}
-                <div>
-                  <h4 className="font-semibold mb-4 text-lg">Payment History</h4>
-                  <div className="rounded-lg border bg-card overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="bg-muted/50">
-                          <TableHead>Date</TableHead>
-                          <TableHead>Original Balance</TableHead>
-                          <TableHead>New Balance</TableHead>
-                          <TableHead>Payment Amount</TableHead>
-                          <TableHead>Interest Paid</TableHead>
-                          <TableHead>Principal Paid</TableHead>
-                          <TableHead className="w-[100px]">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        <TableRow className="hover:bg-muted/30 transition-colors">
-                          <TableCell>Jan 15, 2024</TableCell>
-                          <TableCell>$3,400</TableCell>
-                          <TableCell>$3,200</TableCell>
-                          <TableCell className="font-medium">$250</TableCell>
-                          <TableCell className="text-orange-500">$50</TableCell>
-                          <TableCell className="text-green-600">$200</TableCell>
-                          <TableCell>
-                            <div className="flex gap-1">
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                        <TableRow className="hover:bg-muted/30 transition-colors">
-                          <TableCell>Dec 15, 2023</TableCell>
-                          <TableCell>$3,600</TableCell>
-                          <TableCell>$3,400</TableCell>
-                          <TableCell className="font-medium">$250</TableCell>
-                          <TableCell className="text-orange-500">$50</TableCell>
-                          <TableCell className="text-green-600">$200</TableCell>
-                          <TableCell>
-                            <div className="flex gap-1">
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                        <TableRow className="hover:bg-muted/30 transition-colors">
-                          <TableCell>Nov 15, 2023</TableCell>
-                          <TableCell>$3,800</TableCell>
-                          <TableCell>$3,600</TableCell>
-                          <TableCell className="font-medium">$250</TableCell>
-                          <TableCell className="text-orange-500">$50</TableCell>
-                          <TableCell className="text-green-600">$200</TableCell>
-                          <TableCell>
-                            <div className="flex gap-1">
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      </TableBody>
-                    </Table>
-                  </div>
+              {/* Content */}
+              <div className="flex-1 overflow-auto p-6 animate-slide-down">
+                <div className="space-y-6">
+                  {/* Add Payment Form */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">Add New Payment</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="paymentDate">Payment Date</Label>
+                          <Input 
+                            id="paymentDate" 
+                            type="date" 
+                            value={newPaymentDate}
+                            onChange={(e) => setNewPaymentDate(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="paymentAmount">Amount</Label>
+                          <Input 
+                            id="paymentAmount" 
+                            type="number" 
+                            placeholder="0.00"
+                            value={newPaymentAmount}
+                            onChange={(e) => setNewPaymentAmount(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <Button className="w-full" variant="hero">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Payment
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  {/* Payment History */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">Payment History</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Date</TableHead>
+                            <TableHead>Amount</TableHead>
+                            <TableHead>Type</TableHead>
+                            <TableHead>Status</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          <TableRow>
+                            <TableCell>Dec 15, 2024</TableCell>
+                            <TableCell>$85.00</TableCell>
+                            <TableCell>Minimum</TableCell>
+                            <TableCell>
+                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                                <CheckCircle className="h-3 w-3" />
+                                Paid
+                              </span>
+                            </TableCell>
+                          </TableRow>
+                          <TableRow>
+                            <TableCell>Nov 15, 2024</TableCell>
+                            <TableCell>$150.00</TableCell>
+                            <TableCell>Extra</TableCell>
+                            <TableCell>
+                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                                <CheckCircle className="h-3 w-3" />
+                                Paid
+                              </span>
+                            </TableCell>
+                          </TableRow>
+                        </TableBody>
+                      </Table>
+                    </CardContent>
+                  </Card>
                 </div>
               </div>
             </div>
@@ -990,129 +782,92 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   </Button>
                 </div>
               </div>
-              
-              {/* Toolbar */}
-              <div className="px-6 py-4 border-b border-border bg-muted/30">
-                <div className="flex items-center justify-between">
-                  {/* Time Period Filter */}
-                  <div className="flex items-center gap-1 bg-background rounded-lg p-1 border border-border">
-                    {['1Y', '3Y', '5Y', 'All'].map((period) => (
-                      <Button
-                        key={period}
-                        variant="ghost"
-                        size="sm"
-                        className="px-3 py-1.5 h-8 text-xs font-medium data-[active=true]:bg-accent data-[active=true]:text-accent-foreground rounded-md transition-all"
-                        data-active={period === '1Y'}
-                      >
-                        {period === '1Y' ? '1 year' : 
-                         period === '3Y' ? '3 years' : 
-                         period === '5Y' ? '5 years' : 'All'}
-                      </Button>
-                    ))}
-                  </div>
-                  
-                  {/* Export Buttons */}
-                  <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" className="gap-2">
-                      <Printer className="h-4 w-4" />
-                      Print
-                    </Button>
-                    <Button variant="outline" size="sm" className="gap-2">
-                      <FileDown className="h-4 w-4" />
-                      PDF
-                    </Button>
-                  </div>
-                </div>
-              </div>
-              
+
               {/* Content */}
-              <div className="flex-1 overflow-auto p-6">
+              <div className="flex-1 overflow-auto p-6 animate-slide-down">
                 <PlanTrackingTable debtId={debt.id} />
               </div>
             </div>
           </SheetContent>
         </Sheet>
-      </CardContent>
     </Card>
   );
 };
 
-
 const PaymentPlanDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [paymentPlan] = useState<PaymentPlan>(mockPaymentPlan);
   const [isEditingBudget, setIsEditingBudget] = useState(false);
-  const [monthlyBudget, setMonthlyBudget] = useState("2500");
-  
-  // In real app, fetch data based on id
-  const paymentPlan = mockPaymentPlan;
-  
-  const totalRemaining = paymentPlan.debts.reduce((sum, debt) => sum + debt.balance, 0);
-  const totalOriginal = paymentPlan.debts.reduce((sum, debt) => sum + debt.originalBalance, 0);
-  const totalPaid = totalOriginal - totalRemaining;
-  const overallProgress = ((totalPaid / totalOriginal) * 100).toFixed(1);
+  const [monthlyBudget, setMonthlyBudget] = useState("1,200");
+  const [tempBudget, setTempBudget] = useState("1,200");
+
+  const totalRemaining = paymentPlan.debts.reduce((acc, debt) => acc + debt.balance, 0);
+  const totalPaid = paymentPlan.debts.reduce((acc, debt) => acc + debt.principalPaid + debt.interestPaid, 0);
+  const overallProgress = Math.round((totalPaid / (totalRemaining + totalPaid)) * 100);
+
+  const handleBudgetSave = () => {
+    setMonthlyBudget(tempBudget);
+    setIsEditingBudget(false);
+    toast({
+      title: "Budget Updated",
+      description: `Monthly budget set to $${tempBudget}`,
+    });
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-subtle">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+      <div className="container max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 mb-8">
+        <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={() => navigate(-1)}>
-              <ArrowLeft className="h-4 w-4" />
+            <Button variant="ghost" size="icon" onClick={() => navigate('/dashboard')}>
+              <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
               <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
-              <div className="flex items-center gap-4 mt-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary">
-                  {paymentPlan.method === 'snowball' ? '❄️ Snowball Method' : '🏔️ Avalanche Method'}
-                </span>
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">
-                  🎯 Debt Free Date: Jun 2027
-                </span>
-                <span className="text-muted-foreground">
-                  Created {new Date(paymentPlan.createdAt).toLocaleDateString()}
-                </span>
+              <div className="flex items-center gap-4 mt-1">
+                <p className="text-muted-foreground">
+                  {paymentPlan.method === 'snowball' ? 'Snowball' : 'Avalanche'} Strategy
+                </p>
+                <div className="flex items-center gap-2">
+                  {isEditingBudget ? (
+                    <>
+                      <span className="text-sm text-muted-foreground">Monthly budget:</span>
+                      <Input
+                        className="w-24 h-7 text-sm"
+                        value={tempBudget}
+                        onChange={(e) => setTempBudget(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleBudgetSave()}
+                        autoFocus
+                      />
+                      <Button size="sm" variant="ghost" className="h-7 px-2" onClick={handleBudgetSave}>
+                        <CheckCircle className="h-4 w-4 text-green-500" />
+                      </Button>
+                      <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => {
+                        setIsEditingBudget(false);
+                        setTempBudget(monthlyBudget);
+                      }}>
+                        <XCircle className="h-4 w-4 text-muted-foreground" />
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-sm text-muted-foreground">Monthly budget:</span>
+                      <span className="text-sm font-medium">${monthlyBudget}</span>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-7 w-7 p-0" 
+                        onClick={() => setIsEditingBudget(true)}
+                      >
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-          
-          {/* Monthly Budget */}
-          <div className="flex items-center gap-2 bg-card border rounded-lg px-4 py-3">
-            <Banknote className="h-5 w-5 text-primary" />
-            <div className="flex flex-col">
-              <span className="text-xs text-muted-foreground">Monthly Budget</span>
-              {isEditingBudget ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium">$</span>
-                  <Input
-                    type="number"
-                    value={monthlyBudget}
-                    onChange={(e) => setMonthlyBudget(e.target.value)}
-                    className="h-7 w-24 text-sm font-bold"
-                    autoFocus
-                    onBlur={() => setIsEditingBudget(false)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') setIsEditingBudget(false);
-                    }}
-                  />
-                </div>
-              ) : (
-                <span className="text-lg font-bold text-foreground">
-                  ${Number(monthlyBudget).toLocaleString()}
-                </span>
-              )}
-            </div>
-            {!isEditingBudget && (
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="h-7 w-7 p-0 ml-2"
-                onClick={() => setIsEditingBudget(true)}
-              >
-                <Edit className="h-3.5 w-3.5 text-muted-foreground" />
-              </Button>
-            )}
           </div>
         </div>
 
@@ -1121,8 +876,8 @@ const PaymentPlanDetail = () => {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <DollarSign className="h-5 w-5 text-primary" />
+                <div className="p-2 bg-red-100 rounded-lg">
+                  <DollarSign className="h-5 w-5 text-red-600" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-foreground">${totalRemaining.toLocaleString()}</div>
@@ -1215,7 +970,7 @@ const PaymentPlanDetail = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Strategy Effect</span>
                   <div className="text-right">
-                    <span className="text-sm font-bold text-primary">${(Number(monthlyBudget) * 0.32).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                    <span className="text-sm font-bold text-primary">${(Number(monthlyBudget.replace(',', '')) * 0.32).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                     <span className="text-xs text-muted-foreground ml-1">(32%)</span>
                   </div>
                 </div>
