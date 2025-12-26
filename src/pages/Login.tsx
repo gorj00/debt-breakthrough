@@ -12,7 +12,7 @@ import loginBgOption5 from "@/assets/login-bg-option5.jpg";
 // Option 3: Male and female colleagues communicating in office
 // Option 4: Person using financial calculator planning savings
 // Option 5: Couple stressed about unpaid bills
-const BACKGROUND_OPTION: number = 3;
+const BACKGROUND_OPTION: number = 2;
 
 const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: boolean }> = {
   1: {
