@@ -12,7 +12,7 @@ import loginBgOption5 from "@/assets/login-bg-option5.jpg";
 // Option 3: Male and female colleagues communicating in office
 // Option 4: Person using financial calculator planning savings
 // Option 5: Couple stressed about unpaid bills
-const BACKGROUND_OPTION: number = 5;
+const BACKGROUND_OPTION: number = 3;
 
 const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: boolean }> = {
   1: {
@@ -70,7 +70,7 @@ const Login = () => {
         />
         {/* Green gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(145,65%,42%)]/85 via-[hsl(145,55%,38%)]/80 to-[hsl(145,50%,35%)]/85" />
-        
+
         {/* Decorative elements */}
         <div className="absolute top-20 left-20 w-64 h-64 bg-white/5 rounded-full blur-3xl" />
         <div className="absolute bottom-20 right-20 w-80 h-80 bg-white/5 rounded-full blur-3xl" />
@@ -81,23 +81,15 @@ const Login = () => {
       <Card className="relative z-10 w-full max-w-md mx-4 bg-white/95 backdrop-blur-xl shadow-2xl border-0 overflow-hidden">
         {/* Top accent line */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-[hsl(145,70%,50%)] to-primary" />
-        
+
         <CardHeader className="text-center pt-10 pb-6">
           {/* Logo */}
           <Link to="/" className="inline-flex justify-center mb-6 group">
-            <img 
-              src={owinoLogo} 
-              alt="Owino" 
-              className="h-10 transition-transform duration-300 group-hover:scale-105"
-            />
+            <img src={owinoLogo} alt="Owino" className="h-10 transition-transform duration-300 group-hover:scale-105" />
           </Link>
-          
-          <h1 className="text-2xl font-bold text-foreground mb-2">
-            Welcome Back
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Sign in to continue your debt-free journey
-          </p>
+
+          <h1 className="text-2xl font-bold text-foreground mb-2">Welcome Back</h1>
+          <p className="text-muted-foreground text-sm">Sign in to continue your debt-free journey</p>
         </CardHeader>
 
         <CardContent className="pb-10 px-8">
@@ -137,7 +129,7 @@ const Login = () => {
               className="w-full h-12 text-foreground bg-white hover:bg-gray-50 border-gray-200 hover:border-gray-300 shadow-sm hover:shadow transition-all duration-200 group"
             >
               <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24" fill="#1877F2">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
               </svg>
               <span className="font-medium">Continue with Facebook</span>
             </Button>
@@ -149,7 +141,7 @@ const Login = () => {
               className="w-full h-12 text-foreground bg-white hover:bg-gray-50 border-gray-200 hover:border-gray-300 shadow-sm hover:shadow transition-all duration-200 group"
             >
               <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
               <span className="font-medium">Continue with X</span>
             </Button>
@@ -161,9 +153,7 @@ const Login = () => {
               <div className="w-full border-t border-gray-200" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-4 text-muted-foreground">
-                Secure authentication
-              </span>
+              <span className="bg-white px-4 text-muted-foreground">Secure authentication</span>
             </div>
           </div>
 
@@ -181,8 +171,8 @@ const Login = () => {
 
           {/* Back to home link */}
           <div className="mt-8 text-center">
-            <Link 
-              to="/" 
+            <Link
+              to="/"
               className="text-sm text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -196,9 +186,7 @@ const Login = () => {
 
       {/* Bottom attribution */}
       <div className="absolute bottom-6 left-0 right-0 text-center z-10">
-        <p className="text-white/60 text-xs">
-          © 2024 Owino. All rights reserved.
-        </p>
+        <p className="text-white/60 text-xs">© 2024 Owino. All rights reserved.</p>
       </div>
     </div>
   );
