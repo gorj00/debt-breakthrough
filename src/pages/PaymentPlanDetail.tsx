@@ -830,7 +830,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
         {/* Payments Sheet */}
         <Sheet open={paymentsSheetOpen} onOpenChange={setPaymentsSheetOpen}>
-          <SheetContent side="right" className="w-[90vw] max-w-[1280px] p-0 overflow-hidden [&>button]:hidden sheet-ultra-wide">
+          <SheetContent side="right" className="!w-[90vw] !max-w-[90vw] p-0 overflow-hidden [&>button]:hidden sheet-ultra-wide">
             <div className="h-full flex flex-col">
               {/* Header */}
               <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-muted/50 to-background">
@@ -969,7 +969,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
         {/* Plan Tracking Sheet */}
         <Sheet open={planTrackingSheetOpen} onOpenChange={setPlanTrackingSheetOpen}>
-          <SheetContent side="right" className="w-[90vw] max-w-[1280px] p-0 overflow-hidden [&>button]:hidden sheet-ultra-wide">
+          <SheetContent side="right" className="!w-[90vw] !max-w-[90vw] p-0 overflow-hidden [&>button]:hidden sheet-ultra-wide">
             <div className="h-full flex flex-col">
               {/* Header */}
               <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-muted/50 to-background">
