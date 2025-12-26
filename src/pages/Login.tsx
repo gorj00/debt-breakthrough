@@ -24,7 +24,7 @@ const Login = () => {
       {/* Background with green overlay */}
       <div className="absolute inset-0 z-0">
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center scale-x-[-1]"
           style={{
             backgroundImage: `url('https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=2070')`,
           }}
