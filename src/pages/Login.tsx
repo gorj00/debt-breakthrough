@@ -19,7 +19,7 @@ const backgroundImages: Record<number, { url: string; flip: boolean }> = {
     flip: true,
   },
   3: {
-    url: "https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=2074",
+    url: "https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=2070",
     flip: false,
   },
 };
