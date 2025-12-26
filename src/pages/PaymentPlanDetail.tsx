@@ -53,6 +53,7 @@ import {
   FileDown,
   TrendingUp,
   Target,
+  ExternalLink,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
@@ -518,10 +519,15 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                   return (
                     <TableRow key={row.id} className="bg-purple-50/50 border-purple-100">
                       <TableCell colSpan={6} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-2 text-sm text-purple-600">
-                          <RotateCcw className="h-4 w-4" />
-                          <span className="font-medium">Debt recalculated due to an extra payment</span>
-                          <a href="#" target="_blank" rel="noopener noreferrer" className="underline hover:no-underline ml-2">View snapshot</a>
+                        <div className="flex items-center justify-center gap-4 text-sm text-purple-600">
+                          <div className="flex items-center gap-2">
+                            <RotateCcw className="h-4 w-4" />
+                            <span className="font-medium">Debt recalculated due to an extra payment</span>
+                          </div>
+                          <a href="#" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-purple-600/80 hover:text-purple-700 transition-colors">
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+                          </a>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -532,10 +538,15 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                   return (
                     <TableRow key={row.id} className="bg-red-50/50 border-red-100">
                       <TableCell colSpan={6} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-2 text-sm text-red-600">
-                          <RotateCcw className="h-4 w-4" />
-                          <span className="font-medium">Debt recalculated due to a missed payment</span>
-                          <a href="#" target="_blank" rel="noopener noreferrer" className="underline hover:no-underline ml-2">View snapshot</a>
+                        <div className="flex items-center justify-center gap-4 text-sm text-red-600">
+                          <div className="flex items-center gap-2">
+                            <RotateCcw className="h-4 w-4" />
+                            <span className="font-medium">Debt recalculated due to a missed payment</span>
+                          </div>
+                          <a href="#" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-red-600/80 hover:text-red-700 transition-colors">
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+                          </a>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -546,10 +557,15 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                   return (
                     <TableRow key={row.id} className="bg-muted/50 border-border">
                       <TableCell colSpan={6} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                          <RotateCcw className="h-4 w-4" />
-                          <span className="font-medium">Debt recalculated due to a plan change</span>
-                          <a href="#" target="_blank" rel="noopener noreferrer" className="underline hover:no-underline ml-2">View snapshot</a>
+                        <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-2">
+                            <RotateCcw className="h-4 w-4" />
+                            <span className="font-medium">Debt recalculated due to a plan change</span>
+                          </div>
+                          <a href="#" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity">
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+                          </a>
                         </div>
                       </TableCell>
                     </TableRow>
