@@ -4,13 +4,15 @@ import { Link } from "react-router-dom";
 import owinoLogo from "@/assets/owino-logo.png";
 import loginBgOption3 from "@/assets/login-bg-option3.jpg";
 import loginBgOption4 from "@/assets/login-bg-option4.jpg";
+import loginBgOption5 from "@/assets/login-bg-option5.jpg";
 
-// BACKGROUND OPTION: Set to 1, 2, 3, or 4 to change background image
+// BACKGROUND OPTION: Set to 1, 2, 3, 4, or 5 to change background image
 // Option 1: Original - older professionals in conversation
 // Option 2: Young professionals collaborating (flipped)
 // Option 3: Male and female colleagues communicating in office
 // Option 4: Person using financial calculator planning savings
-const BACKGROUND_OPTION: number = 4;
+// Option 5: Couple stressed about unpaid bills
+const BACKGROUND_OPTION: number = 5;
 
 const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: boolean }> = {
   1: {
@@ -28,6 +30,11 @@ const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: 
   },
   4: {
     url: loginBgOption4,
+    flip: false,
+    isImport: true,
+  },
+  5: {
+    url: loginBgOption5,
     flip: false,
     isImport: true,
   },
