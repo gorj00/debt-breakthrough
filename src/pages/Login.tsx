@@ -2,14 +2,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import owinoLogo from "@/assets/owino-logo.png";
+import loginBgOption3 from "@/assets/login-bg-option3.jpg";
 
 // BACKGROUND OPTION: Set to 1, 2, or 3 to change background image
 // Option 1: Original - older professionals in conversation
 // Option 2: Young professionals collaborating (flipped)
-// Option 3: Young professionals in meeting discussion
+// Option 3: Male and female colleagues communicating in office
 const BACKGROUND_OPTION: number = 3;
 
-const backgroundImages: Record<number, { url: string; flip: boolean }> = {
+const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: boolean }> = {
   1: {
     url: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=2070",
     flip: false,
@@ -19,8 +20,9 @@ const backgroundImages: Record<number, { url: string; flip: boolean }> = {
     flip: true,
   },
   3: {
-    url: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=2070",
+    url: loginBgOption3,
     flip: false,
+    isImport: true,
   },
 };
 
