@@ -335,7 +335,9 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {displayedRows.map((row) => {
+            {(() => {
+              const firstUnpaidIndex = displayedRows.findIndex(r => r.status === 'unpaid');
+              return displayedRows.map((row, index) => {
               if (row.rowType === 'filler-extra') {
                 return (
                   <TableRow key={row.id} className="bg-purple-50/50 border-purple-100">
@@ -376,6 +378,7 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
               }
               
               const isUnpaid = row.status === 'unpaid';
+              const isFirstUnpaid = index === firstUnpaidIndex;
               const isParent = row.rowType === 'parent';
               
               // Render parent row with merged month cell spanning subrows
@@ -411,13 +414,15 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                 );
               }
               
+              const unpaidTextClass = isUnpaid ? 'text-muted-foreground/70' : '';
+              
               return (
-                <TableRow key={row.id} className={`transition-colors ${isUnpaid ? 'bg-muted/40' : 'hover:bg-muted/30'}`}>
-                  <TableCell className="font-medium">{row.month}</TableCell>
-                  <TableCell className="text-right">${row.payment.toLocaleString()}</TableCell>
-                  <TableCell className="text-right text-green-600">${row.principal.toLocaleString()}</TableCell>
-                  <TableCell className="text-right text-orange-500">${row.interest.toLocaleString()}</TableCell>
-                  <TableCell className="text-right font-medium">${row.balance.toLocaleString()}</TableCell>
+                <TableRow key={row.id} className={`transition-colors ${isUnpaid ? 'bg-muted/40' : 'hover:bg-muted/30'} ${isFirstUnpaid ? 'border-t-2 border-t-border' : ''}`}>
+                  <TableCell className={`font-medium ${unpaidTextClass}`}>{row.month}</TableCell>
+                  <TableCell className={`text-right ${unpaidTextClass || ''}`}>${row.payment.toLocaleString()}</TableCell>
+                  <TableCell className={`text-right ${isUnpaid ? 'text-muted-foreground/70' : 'text-green-600'}`}>${row.principal.toLocaleString()}</TableCell>
+                  <TableCell className={`text-right ${isUnpaid ? 'text-muted-foreground/70' : 'text-orange-500'}`}>${row.interest.toLocaleString()}</TableCell>
+                  <TableCell className={`text-right ${isUnpaid ? 'text-muted-foreground/70' : 'font-medium'}`}>${row.balance.toLocaleString()}</TableCell>
                   <TableCell className="text-center">
                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(row.status)}`}>
                       {getStatusIcon(row.status)}
@@ -426,7 +431,8 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                   </TableCell>
                 </TableRow>
               );
-            })}
+            });
+            })()}
           </TableBody>
         </Table>
       </div>
