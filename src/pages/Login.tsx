@@ -3,6 +3,27 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import owinoLogo from "@/assets/owino-logo.png";
 
+// BACKGROUND OPTION: Set to 1, 2, or 3 to change background image
+// Option 1: Original - older professionals in conversation
+// Option 2: Young professionals collaborating (flipped)
+// Option 3: Young professionals in meeting discussion
+const BACKGROUND_OPTION: number = 3;
+
+const backgroundImages: Record<number, { url: string; flip: boolean }> = {
+  1: {
+    url: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=2070",
+    flip: false,
+  },
+  2: {
+    url: "https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=2070",
+    flip: true,
+  },
+  3: {
+    url: "https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=2074",
+    flip: false,
+  },
+};
+
 const Login = () => {
   const handleGoogleLogin = () => {
     console.log("Google login clicked");
@@ -19,14 +40,16 @@ const Login = () => {
     // TODO: Implement X OAuth
   };
 
+  const currentBg = backgroundImages[BACKGROUND_OPTION] || backgroundImages[3];
+
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
       {/* Background with green overlay */}
       <div className="absolute inset-0 z-0">
         <div
-          className="absolute inset-0 bg-cover bg-center scale-x-[-1]"
+          className={`absolute inset-0 bg-cover bg-center ${currentBg.flip ? "scale-x-[-1]" : ""}`}
           style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=2070')`,
+            backgroundImage: `url('${currentBg.url}')`,
           }}
         />
         {/* Green gradient overlay */}
