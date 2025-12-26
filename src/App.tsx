@@ -8,6 +8,7 @@ import NotFound from "./pages/NotFound";
 import PaymentPlanDetail from "./pages/PaymentPlanDetail";
 import Pricing from "./pages/Pricing";
 import Dashboard from "./pages/Dashboard";
+import Login from "./pages/Login";
 import EmailPreview from "./email-templates/EmailPreview";
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/email-preview" element={<EmailPreview />} />
