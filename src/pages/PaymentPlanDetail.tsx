@@ -11,7 +11,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail, Zap, Clock, CircleCheck, CircleMinus, CircleDot, RotateCcw, Loader2, X, Printer, FileDown } from "lucide-react";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { ArrowLeft, Plus, Edit, Trash2, DollarSign, Calendar, Percent, CreditCard, GraduationCap, Home, Car, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, FileText, Banknote, Share2, Mail, Zap, Clock, CircleCheck, CircleMinus, CircleDot, RotateCcw, Loader2, X, Printer, FileDown, TrendingUp, Target } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
@@ -515,9 +516,66 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         <div className="flex items-start justify-between gap-3">
           {/* Left: Icon, Name, Type Badge */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="p-2 rounded-lg bg-primary/10 shrink-0">
-              <DebtIcon className="h-5 w-5 text-primary" />
-            </div>
+            <HoverCard openDelay={200} closeDelay={100}>
+              <HoverCardTrigger asChild>
+                <div className="p-2 rounded-lg bg-primary/10 shrink-0 cursor-pointer hover:bg-primary/20 transition-colors">
+                  <DebtIcon className="h-5 w-5 text-primary" />
+                </div>
+              </HoverCardTrigger>
+              <HoverCardContent side="right" align="start" className="w-72 p-0 overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-3 border-b border-border">
+                  <div className="flex items-center gap-2">
+                    <DebtIcon className="h-4 w-4 text-primary" />
+                    <span className="font-semibold text-sm">{debt.name}</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">{getDebtTypeLabel()}</span>
+                </div>
+                <div className="p-3 space-y-2.5">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-muted-foreground">Current Balance</span>
+                      <p className="text-sm font-bold text-foreground">${remaining.toLocaleString()}</p>
+                    </div>
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-muted-foreground">Original</span>
+                      <p className="text-sm font-medium text-foreground">${total.toLocaleString()}</p>
+                    </div>
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-muted-foreground">Interest Rate</span>
+                      <p className="text-sm font-medium text-foreground">{debt.interestRate}% APR</p>
+                    </div>
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-muted-foreground">Min. Payment</span>
+                      <p className="text-sm font-medium text-foreground">${debt.minimumPayment}</p>
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-border">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs text-muted-foreground">Progress</span>
+                      <span className="text-xs font-medium text-primary">{progressPercentageString}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-primary transition-all duration-500" 
+                        style={{ width: `${progressPercentage}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <TrendingUp className="h-3 w-3 text-primary" />
+                      <span className="text-muted-foreground">Principal:</span>
+                      <span className="font-medium">${debt.principalPaid.toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <Target className="h-3 w-3 text-orange-500" />
+                      <span className="text-muted-foreground">Interest:</span>
+                      <span className="font-medium">${debt.interestPaid.toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-semibold text-foreground truncate">{debt.name}</h3>
