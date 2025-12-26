@@ -123,7 +123,7 @@ const PricingTier = ({
 
 // BACKGROUND OPTION: Set to 1 for image background, 2 for clean white + graphics
 // (typed as number to keep TS happy while you toggle it manually)
-const BACKGROUND_OPTION: number = 1;
+const BACKGROUND_OPTION: number = 2;
 
 const BackgroundOption1 = () => (
   <div className="absolute inset-0 z-0">
