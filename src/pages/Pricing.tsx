@@ -123,11 +123,11 @@ const PricingTier = ({
 
 // BACKGROUND OPTION: Set to 1 for image background, 2 for clean white + graphics
 // (typed as number to keep TS happy while you toggle it manually)
-const BACKGROUND_OPTION: number = 2;
+const BACKGROUND_OPTION: number = 1;
 
 const BackgroundOption1 = () => (
   <div className="absolute inset-0 z-0">
-    <div 
+    <div
       className="absolute inset-0 bg-cover bg-center opacity-60"
       style={{
         backgroundImage: `url('https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=2070')`,
@@ -207,23 +207,31 @@ const Pricing = () => {
         <main className="pt-24 pb-16 relative z-10">
           {/* Hero Section */}
           <section className="container mx-auto px-4 text-center mb-16">
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 border ${
-              BACKGROUND_OPTION === 1 
-                ? "bg-white/10 backdrop-blur-sm text-white border-white/20" 
-                : "bg-background/70 backdrop-blur-sm text-primary border-primary/20 shadow-sm"
-            }`}>
+            <div
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 border ${
+                BACKGROUND_OPTION === 1
+                  ? "bg-white/10 backdrop-blur-sm text-white border-white/20"
+                  : "bg-background/70 backdrop-blur-sm text-primary border-primary/20 shadow-sm"
+              }`}
+            >
               <Sparkles className="h-4 w-4" />
               Simple, Transparent Pricing
             </div>
-            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${
-              BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
-            }`}>
+            <h1
+              className={`text-4xl md:text-5xl font-bold mb-4 ${
+                BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
+              }`}
+            >
               Choose Your Path to{" "}
-              <span className={BACKGROUND_OPTION === 1 ? "text-[hsl(145,70%,70%)]" : "text-primary"}>Financial Freedom</span>
+              <span className={BACKGROUND_OPTION === 1 ? "text-[hsl(145,70%,70%)]" : "text-primary"}>
+                Financial Freedom
+              </span>
             </h1>
-            <p className={`text-lg max-w-2xl mx-auto ${
-              BACKGROUND_OPTION === 1 ? "text-white/80" : "text-muted-foreground"
-            }`}>
+            <p
+              className={`text-lg max-w-2xl mx-auto ${
+                BACKGROUND_OPTION === 1 ? "text-white/80" : "text-muted-foreground"
+              }`}
+            >
               Start for free and upgrade as you grow. All plans include our core debt management features.
             </p>
           </section>
@@ -262,7 +270,7 @@ const Pricing = () => {
                 {/* Decorative elements */}
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-bl-full" />
                 <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-primary/5 to-transparent rounded-tr-full" />
-                
+
                 <div className="flex items-start gap-5 relative z-10">
                   <div className="h-14 w-14 bg-gradient-to-br from-primary to-[hsl(145,60%,30%)] rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-primary/30">
                     <Sparkles className="h-7 w-7 text-white" />
@@ -270,9 +278,9 @@ const Pricing = () => {
                   <div>
                     <h3 className="text-2xl font-bold text-foreground mb-3">AI-Powered Dynamic Strategy</h3>
                     <p className="text-muted-foreground leading-relaxed">
-                      Pro subscribers get access to our advanced AI that creates personalized debt payoff strategies that
-                      surpass traditional snowball and avalanche methods. Our algorithm analyzes your unique financial
-                      situation to optimize your payoff timeline and save you more money.
+                      Pro subscribers get access to our advanced AI that creates personalized debt payoff strategies
+                      that surpass traditional snowball and avalanche methods. Our algorithm analyzes your unique
+                      financial situation to optimize your payoff timeline and save you more money.
                     </p>
                   </div>
                 </div>
@@ -289,7 +297,7 @@ const Pricing = () => {
                 {/* Decorative elements */}
                 <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-amber-100/50 to-transparent rounded-bl-full" />
                 <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-amber-50 to-transparent rounded-tr-full" />
-                
+
                 <div className="flex items-start gap-5 relative z-10">
                   <div className="h-14 w-14 bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/30">
                     <Trophy className="h-7 w-7 text-white" />
@@ -297,8 +305,9 @@ const Pricing = () => {
                   <div>
                     <h3 className="text-2xl font-bold text-foreground mb-3">Milestone Rewards</h3>
                     <p className="text-muted-foreground mb-5 leading-relaxed">
-                      Pro subscribers are eligible for cash rewards as they hit key milestones on their debt-free journey.
-                      Simply prove you're following your plan by submitting payment confirmations to claim your rewards.
+                      Pro subscribers are eligible for cash rewards as they hit key milestones on their debt-free
+                      journey. Simply prove you're following your plan by submitting payment confirmations to claim your
+                      rewards.
                     </p>
                     <div className="flex flex-wrap gap-4 mb-6">
                       <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl px-5 py-3 border border-amber-200/50 shadow-sm">
@@ -344,7 +353,8 @@ const Pricing = () => {
                       </ul>
                     </div>
                     <p className="text-muted-foreground text-sm mt-4 italic">
-                      In case of financial advisors, milestone rewards are applied in a form of Owino subscription discount.
+                      In case of financial advisors, milestone rewards are applied in a form of Owino subscription
+                      discount.
                     </p>
                   </div>
                 </div>
@@ -362,7 +372,7 @@ const Pricing = () => {
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-gradient-to-b from-primary/5 to-transparent rounded-b-full" />
                 <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-gradient-to-tl from-slate-100 to-transparent rounded-full" />
                 <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-gradient-to-tr from-slate-100 to-transparent rounded-full" />
-                
+
                 <div className="relative z-10">
                   <div className="h-16 w-16 bg-gradient-to-br from-slate-600 to-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
                     <Mail className="h-8 w-8 text-white" />
@@ -370,10 +380,13 @@ const Pricing = () => {
                   <h3 className="text-2xl font-bold text-foreground mb-3">Need a Custom Solution?</h3>
                   <p className="text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
                     For financial advisors needing more than 20 new plans monthly, enterprises, or unique requirements
-                    (auto-sync with banks, enrolling employees, handling the actual monetary transactions, etc.), we offer
-                    tailored plans with custom limits, dedicated support, and advanced integrations.
+                    (auto-sync with banks, enrolling employees, handling the actual monetary transactions, etc.), we
+                    offer tailored plans with custom limits, dedicated support, and advanced integrations.
                   </p>
-                  <Button size="lg" className="gap-2 bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-slate-950 text-white shadow-lg shadow-slate-500/20">
+                  <Button
+                    size="lg"
+                    className="gap-2 bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-slate-950 text-white shadow-lg shadow-slate-500/20"
+                  >
                     <Mail className="h-4 w-4" />
                     Contact Us
                   </Button>
