@@ -841,6 +841,32 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                 </div>
               </div>
 
+              {/* Filter Bar */}
+              <div className="px-6 py-3 border-b border-border bg-background flex items-center justify-between">
+                <div className="flex items-center gap-1">
+                  {['1 year', '3 years', '5 years', 'All'].map((period) => (
+                    <Button
+                      key={period}
+                      variant="ghost"
+                      size="sm"
+                      className={`text-sm ${period === '1 year' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted'}`}
+                    >
+                      {period}
+                    </Button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" className="gap-1.5">
+                    <Printer className="h-4 w-4" />
+                    Print
+                  </Button>
+                  <Button variant="outline" size="sm" className="gap-1.5">
+                    <FileDown className="h-4 w-4" />
+                    PDF
+                  </Button>
+                </div>
+              </div>
+
               {/* Content */}
               <div className="flex-1 overflow-auto p-6 animate-slide-down">
                 <PlanTrackingTable debtId={debt.id} />
