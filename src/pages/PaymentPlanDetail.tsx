@@ -521,6 +521,7 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                         <div className="flex items-center justify-center gap-2 text-sm text-purple-600">
                           <RotateCcw className="h-4 w-4" />
                           <span className="font-medium">Debt recalculated due to an extra payment</span>
+                          <a href="#" target="_blank" rel="noopener noreferrer" className="underline hover:no-underline ml-2">View snapshot</a>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -534,6 +535,7 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                         <div className="flex items-center justify-center gap-2 text-sm text-red-600">
                           <RotateCcw className="h-4 w-4" />
                           <span className="font-medium">Debt recalculated due to a missed payment</span>
+                          <a href="#" target="_blank" rel="noopener noreferrer" className="underline hover:no-underline ml-2">View snapshot</a>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -547,6 +549,7 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                         <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                           <RotateCcw className="h-4 w-4" />
                           <span className="font-medium">Debt recalculated due to a plan change</span>
+                          <a href="#" target="_blank" rel="noopener noreferrer" className="underline hover:no-underline ml-2">View snapshot</a>
                         </div>
                       </TableCell>
                     </TableRow>
