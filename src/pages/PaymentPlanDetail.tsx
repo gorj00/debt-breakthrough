@@ -1075,7 +1075,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                     key={period}
                     variant="ghost"
                     size="sm"
-                    className={`text-sm hover:bg-muted hover:text-foreground ${period === "1 year" ? "bg-muted text-foreground" : "text-muted-foreground"}`}
+                    className={`text-sm ${period === "1 year" ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}
                   >
                     {period}
                   </Button>
