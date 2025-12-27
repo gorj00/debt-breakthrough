@@ -10,6 +10,7 @@ import Pricing from "./pages/Pricing";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import EmailPreview from "./email-templates/EmailPreview";
+import Billing from "./pages/settings/Billing";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/email-preview" element={<EmailPreview />} />
           <Route path="/payment-plan/:id" element={<PaymentPlanDetail />} />
+          <Route path="/settings/billing" element={<Billing />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
