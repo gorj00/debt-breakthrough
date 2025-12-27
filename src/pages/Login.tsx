@@ -14,7 +14,7 @@ import loginBgOption6 from "@/assets/login-bg-option6.jpg";
 // Option 4: Person using financial calculator planning savings
 // Option 5: Couple stressed about unpaid bills
 // Option 6: Couple facing financial troubles in kitchen
-const BACKGROUND_OPTION: number = 1;
+const BACKGROUND_OPTION: number = 6;
 
 const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: boolean }> = {
   1: {
