@@ -5,13 +5,15 @@ import owinoLogo from "@/assets/owino-logo.png";
 import loginBgOption3 from "@/assets/login-bg-option3.jpg";
 import loginBgOption4 from "@/assets/login-bg-option4.jpg";
 import loginBgOption5 from "@/assets/login-bg-option5.jpg";
+import loginBgOption6 from "@/assets/login-bg-option6.jpg";
 
-// BACKGROUND OPTION: Set to 1, 2, 3, 4, or 5 to change background image
+// BACKGROUND OPTION: Set to 1, 2, 3, 4, 5, or 6 to change background image
 // Option 1: Original - older professionals in conversation
 // Option 2: Young professionals collaborating (flipped)
 // Option 3: Male and female colleagues communicating in office
 // Option 4: Person using financial calculator planning savings
 // Option 5: Couple stressed about unpaid bills
+// Option 6: Couple facing financial troubles in kitchen
 const BACKGROUND_OPTION: number = 1;
 
 const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: boolean }> = {
@@ -35,6 +37,11 @@ const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: 
   },
   5: {
     url: loginBgOption5,
+    flip: false,
+    isImport: true,
+  },
+  6: {
+    url: loginBgOption6,
     flip: false,
     isImport: true,
   },
