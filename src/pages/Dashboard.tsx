@@ -32,7 +32,7 @@ interface PaymentPlan {
   id: string;
   name: string;
   method: "snowball" | "avalanche";
-  status: "active" | "completed" | "paused";
+  status: "active" | "completed" | "paused" | "initiated";
   totalDebt: number;
   totalPaid: number;
   debtCount: number;
@@ -90,6 +90,18 @@ const mockPlans: PaymentPlan[] = [
     monthlyBudget: 400,
     createdAt: "2024-02-20",
     estimatedPayoff: "TBD",
+  },
+  {
+    id: "5",
+    name: "Fresh Start Plan",
+    method: "snowball",
+    status: "initiated",
+    totalDebt: 0,
+    totalPaid: 0,
+    debtCount: 0,
+    monthlyBudget: 0,
+    createdAt: "2024-12-28",
+    estimatedPayoff: "—",
   },
 ];
 
@@ -166,6 +178,8 @@ const Dashboard = () => {
         return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Completed</Badge>;
       case "paused":
         return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Paused</Badge>;
+      case "initiated":
+        return <Badge className="bg-violet-500/10 text-violet-600 border-violet-500/20">Initiated</Badge>;
     }
   };
 
@@ -294,6 +308,7 @@ const Dashboard = () => {
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="initiated">Initiated</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
                   <SelectItem value="paused">Paused</SelectItem>
                 </SelectContent>
@@ -320,12 +335,13 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredPlans.map((plan) => {
               const remaining = plan.totalDebt - plan.totalPaid;
-              const progress = (plan.totalPaid / plan.totalDebt) * 100;
+              const progress = plan.totalDebt > 0 ? (plan.totalPaid / plan.totalDebt) * 100 : 0;
+              const isInitiated = plan.status === "initiated";
 
               return (
                 <Card 
                   key={plan.id} 
-                  className="group hover:shadow-lg hover:border-primary/30 transition-all duration-300 cursor-pointer"
+                  className={`group hover:shadow-lg hover:border-primary/30 transition-all duration-300 cursor-pointer ${isInitiated ? 'border-dashed border-2' : ''}`}
                   onClick={() => navigate(`/payment-plan/${plan.id}`)}
                 >
                   <CardContent className="p-6">
@@ -343,38 +359,66 @@ const Dashboard = () => {
                       <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
                     </div>
 
-                    {/* Progress */}
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between text-sm mb-2">
-                        <span className="text-muted-foreground">Progress</span>
-                        <span className="font-medium text-foreground">{progress.toFixed(1)}%</span>
-                      </div>
-                      <Progress value={progress} className="h-2" />
-                    </div>
+                    {isInitiated ? (
+                      <>
+                        {/* Initiated State Content */}
+                        <div className="flex flex-col items-center justify-center py-6 text-center">
+                          <div className="w-12 h-12 rounded-full bg-violet-500/10 flex items-center justify-center mb-3">
+                            <Plus className="h-6 w-6 text-violet-500" />
+                          </div>
+                          <p className="text-sm text-muted-foreground mb-4">
+                            Add your debts and set a monthly budget to start tracking your payoff journey.
+                          </p>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="gap-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/payment-plan/${plan.id}`);
+                            }}
+                          >
+                            Set Up Plan
+                            <ArrowRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* Progress */}
+                        <div className="mb-4">
+                          <div className="flex items-center justify-between text-sm mb-2">
+                            <span className="text-muted-foreground">Progress</span>
+                            <span className="font-medium text-foreground">{progress.toFixed(1)}%</span>
+                          </div>
+                          <Progress value={progress} className="h-2" />
+                        </div>
 
-                    {/* Stats Grid */}
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div className="bg-muted/50 rounded-lg p-3">
-                        <p className="text-xs text-muted-foreground mb-1">Remaining</p>
-                        <p className="font-semibold text-foreground">{formatCurrency(remaining)}</p>
-                      </div>
-                      <div className="bg-muted/50 rounded-lg p-3">
-                        <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
-                        <p className="font-semibold text-foreground">{formatCurrency(plan.monthlyBudget)}</p>
-                      </div>
-                    </div>
+                        {/* Stats Grid */}
+                        <div className="grid grid-cols-2 gap-4 mb-4">
+                          <div className="bg-muted/50 rounded-lg p-3">
+                            <p className="text-xs text-muted-foreground mb-1">Remaining</p>
+                            <p className="font-semibold text-foreground">{formatCurrency(remaining)}</p>
+                          </div>
+                          <div className="bg-muted/50 rounded-lg p-3">
+                            <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
+                            <p className="font-semibold text-foreground">{formatCurrency(plan.monthlyBudget)}</p>
+                          </div>
+                        </div>
 
-                    {/* Footer */}
-                    <div className="flex items-center justify-between pt-4 border-t border-border">
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <CreditCard className="h-4 w-4" />
-                        <span>{plan.debtCount} debts</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <Clock className="h-4 w-4" />
-                        <span>{plan.estimatedPayoff}</span>
-                      </div>
-                    </div>
+                        {/* Footer */}
+                        <div className="flex items-center justify-between pt-4 border-t border-border">
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <CreditCard className="h-4 w-4" />
+                            <span>{plan.debtCount} debts</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <Clock className="h-4 w-4" />
+                            <span>{plan.estimatedPayoff}</span>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </CardContent>
                 </Card>
               );
