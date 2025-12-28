@@ -83,13 +83,13 @@ const mockPlans: PaymentPlan[] = [
     id: "4",
     name: "Emergency Fund First",
     method: "avalanche",
-    status: "paused",
+    status: "initiated",
     totalDebt: 8500,
-    totalPaid: 2100,
+    totalPaid: 0,
     debtCount: 2,
-    monthlyBudget: 400,
+    monthlyBudget: 0,
     createdAt: "2024-02-20",
-    estimatedPayoff: "TBD",
+    estimatedPayoff: "—",
   },
   {
     id: "5",
@@ -337,6 +337,8 @@ const Dashboard = () => {
               const remaining = plan.totalDebt - plan.totalPaid;
               const progress = plan.totalDebt > 0 ? (plan.totalPaid / plan.totalDebt) * 100 : 0;
               const isInitiated = plan.status === "initiated";
+              const hasNoDebts = plan.debtCount === 0;
+              const needsBudget = isInitiated && plan.debtCount > 0 && plan.monthlyBudget === 0;
 
               return (
                 <Card 
@@ -359,15 +361,15 @@ const Dashboard = () => {
                       <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
                     </div>
 
-                    {isInitiated ? (
+                    {isInitiated && hasNoDebts ? (
                       <>
-                        {/* Initiated State Content */}
+                        {/* No Debts State */}
                         <div className="flex flex-col items-center justify-center py-6 text-center">
                           <div className="w-12 h-12 rounded-full bg-violet-500/10 flex items-center justify-center mb-3">
                             <Plus className="h-6 w-6 text-violet-500" />
                           </div>
                           <p className="text-sm text-muted-foreground mb-4">
-                            Add your debts and set a monthly budget to start tracking your payoff journey.
+                            Start by adding your debts to begin tracking your payoff journey.
                           </p>
                           <Button 
                             variant="outline" 
@@ -378,14 +380,41 @@ const Dashboard = () => {
                               navigate(`/payment-plan/${plan.id}`);
                             }}
                           >
-                            Set Up Plan
+                            Add Debts
+                            <ArrowRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </>
+                    ) : needsBudget ? (
+                      <>
+                        {/* Has Debts, Needs Budget State */}
+                        <div className="flex flex-col items-center justify-center py-6 text-center">
+                          <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center mb-3">
+                            <DollarSign className="h-6 w-6 text-amber-500" />
+                          </div>
+                          <p className="text-sm text-muted-foreground mb-2">
+                            <span className="font-medium text-foreground">{plan.debtCount} debts</span> added • {formatCurrency(plan.totalDebt)} total
+                          </p>
+                          <p className="text-sm text-muted-foreground mb-4">
+                            Set your monthly budget to activate the plan.
+                          </p>
+                          <Button 
+                            variant="hero" 
+                            size="sm" 
+                            className="gap-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/payment-plan/${plan.id}`);
+                            }}
+                          >
+                            Set Budget & Activate
                             <ArrowRight className="h-4 w-4" />
                           </Button>
                         </div>
                       </>
                     ) : (
                       <>
-                        {/* Progress */}
+                        {/* Active/Completed/Paused Plan */}
                         <div className="mb-4">
                           <div className="flex items-center justify-between text-sm mb-2">
                             <span className="text-muted-foreground">Progress</span>
@@ -394,7 +423,6 @@ const Dashboard = () => {
                           <Progress value={progress} className="h-2" />
                         </div>
 
-                        {/* Stats Grid */}
                         <div className="grid grid-cols-2 gap-4 mb-4">
                           <div className="bg-muted/50 rounded-lg p-3">
                             <p className="text-xs text-muted-foreground mb-1">Remaining</p>
@@ -406,7 +434,6 @@ const Dashboard = () => {
                           </div>
                         </div>
 
-                        {/* Footer */}
                         <div className="flex items-center justify-between pt-4 border-t border-border">
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
                             <CreditCard className="h-4 w-4" />

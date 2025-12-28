@@ -86,114 +86,171 @@ interface PaymentPlan {
   id: string;
   name: string;
   method: "snowball" | "avalanche";
+  status: "active" | "initiated" | "completed" | "paused";
   debts: Debt[];
   totalDebt: number;
   totalPaid: number;
+  monthlyBudget: number;
   createdAt: string;
 }
 
-// Mock data
-const mockPaymentPlan: PaymentPlan = {
-  id: "1",
-  name: "Debt Freedom Journey",
-  method: "snowball",
-  debts: [
-    {
-      id: "1",
-      name: "Chase Freedom Card",
-      type: "credit-card",
-      balance: 3200,
-      originalBalance: 5000,
-      interestRate: 18.5,
-      minimumPayment: 85,
-      dueDate: 15,
-      principalPaid: 1500,
-      interestPaid: 300,
-      lumpSumFee: 0,
-      autopay: true,
-      chartType: "donut",
-    },
-    {
-      id: "2",
-      name: "Federal Student Loan",
-      type: "student-loan",
-      balance: 12500,
-      originalBalance: 15000,
-      interestRate: 4.2,
-      minimumPayment: 180,
-      dueDate: 20,
-      principalPaid: 2200,
-      interestPaid: 300,
-      lumpSumFee: 0,
-      autopay: false,
-      chartType: "linear",
-    },
-    {
-      id: "3",
-      name: "Home Mortgage",
-      type: "mortgage",
-      balance: 185000,
-      originalBalance: 200000,
-      interestRate: 3.5,
-      minimumPayment: 1200,
-      dueDate: 1,
-      principalPaid: 12000,
-      interestPaid: 3000,
-      lumpSumFee: 0,
-      autopay: true,
-      chartType: "circular",
-    },
-    {
-      id: "4",
-      name: "Auto Loan - Honda",
-      type: "auto-loan",
-      balance: 15500,
-      originalBalance: 22000,
-      interestRate: 5.8,
-      minimumPayment: 340,
-      dueDate: 12,
-      principalPaid: 5800,
-      interestPaid: 700,
-      lumpSumFee: 0,
-      autopay: true,
-      chartType: "cards",
-    },
-    {
-      id: "5",
-      name: "Personal Loan - Behind",
-      type: "loan",
-      balance: 2800,
-      originalBalance: 4000,
-      interestRate: 15.2,
-      minimumPayment: 120,
-      dueDate: 25,
-      principalPaid: 1000,
-      interestPaid: 200,
-      lumpSumFee: 3.5,
-      autopay: false,
-      status: "behind",
-      chartType: "vertical",
-    },
-    {
-      id: "6",
-      name: "Car Loan - Paid Off",
-      type: "auto-loan",
-      balance: 0,
-      originalBalance: 18000,
-      interestRate: 4.5,
-      minimumPayment: 0,
-      dueDate: 15,
-      principalPaid: 16500,
-      interestPaid: 1500,
-      lumpSumFee: 0,
-      autopay: true,
-      status: "paid",
-      chartType: "gauge",
-    },
-  ],
-  totalDebt: 216200,
-  totalPaid: 22800,
-  createdAt: "2024-01-01",
+// Mock data for different plan states
+const mockPaymentPlans: Record<string, PaymentPlan> = {
+  "1": {
+    id: "1",
+    name: "Debt Freedom Journey",
+    method: "snowball",
+    status: "active",
+    debts: [
+      {
+        id: "1",
+        name: "Chase Freedom Card",
+        type: "credit-card",
+        balance: 3200,
+        originalBalance: 5000,
+        interestRate: 18.5,
+        minimumPayment: 85,
+        dueDate: 15,
+        principalPaid: 1500,
+        interestPaid: 300,
+        lumpSumFee: 0,
+        autopay: true,
+        chartType: "donut",
+      },
+      {
+        id: "2",
+        name: "Federal Student Loan",
+        type: "student-loan",
+        balance: 12500,
+        originalBalance: 15000,
+        interestRate: 4.2,
+        minimumPayment: 180,
+        dueDate: 20,
+        principalPaid: 2200,
+        interestPaid: 300,
+        lumpSumFee: 0,
+        autopay: false,
+        chartType: "linear",
+      },
+      {
+        id: "3",
+        name: "Home Mortgage",
+        type: "mortgage",
+        balance: 185000,
+        originalBalance: 200000,
+        interestRate: 3.5,
+        minimumPayment: 1200,
+        dueDate: 1,
+        principalPaid: 12000,
+        interestPaid: 3000,
+        lumpSumFee: 0,
+        autopay: true,
+        chartType: "circular",
+      },
+      {
+        id: "4",
+        name: "Auto Loan - Honda",
+        type: "auto-loan",
+        balance: 15500,
+        originalBalance: 22000,
+        interestRate: 5.8,
+        minimumPayment: 340,
+        dueDate: 12,
+        principalPaid: 5800,
+        interestPaid: 700,
+        lumpSumFee: 0,
+        autopay: true,
+        chartType: "cards",
+      },
+      {
+        id: "5",
+        name: "Personal Loan - Behind",
+        type: "loan",
+        balance: 2800,
+        originalBalance: 4000,
+        interestRate: 15.2,
+        minimumPayment: 120,
+        dueDate: 25,
+        principalPaid: 1000,
+        interestPaid: 200,
+        lumpSumFee: 3.5,
+        autopay: false,
+        status: "behind",
+        chartType: "vertical",
+      },
+      {
+        id: "6",
+        name: "Car Loan - Paid Off",
+        type: "auto-loan",
+        balance: 0,
+        originalBalance: 18000,
+        interestRate: 4.5,
+        minimumPayment: 0,
+        dueDate: 15,
+        principalPaid: 16500,
+        interestPaid: 1500,
+        lumpSumFee: 0,
+        autopay: true,
+        status: "paid",
+        chartType: "gauge",
+      },
+    ],
+    totalDebt: 216200,
+    totalPaid: 22800,
+    monthlyBudget: 1200,
+    createdAt: "2024-01-01",
+  },
+  "4": {
+    id: "4",
+    name: "Emergency Fund First",
+    method: "avalanche",
+    status: "initiated",
+    debts: [
+      {
+        id: "1",
+        name: "Visa Platinum Card",
+        type: "credit-card",
+        balance: 4500,
+        originalBalance: 4500,
+        interestRate: 22.9,
+        minimumPayment: 135,
+        dueDate: 10,
+        principalPaid: 0,
+        interestPaid: 0,
+        lumpSumFee: 0,
+        autopay: false,
+      },
+      {
+        id: "2",
+        name: "Personal Line of Credit",
+        type: "loan",
+        balance: 4000,
+        originalBalance: 4000,
+        interestRate: 12.5,
+        minimumPayment: 100,
+        dueDate: 25,
+        principalPaid: 0,
+        interestPaid: 0,
+        lumpSumFee: 0,
+        autopay: false,
+      },
+    ],
+    totalDebt: 8500,
+    totalPaid: 0,
+    monthlyBudget: 0,
+    createdAt: "2024-02-20",
+  },
+  "5": {
+    id: "5",
+    name: "Fresh Start Plan",
+    method: "snowball",
+    status: "initiated",
+    debts: [],
+    totalDebt: 0,
+    totalPaid: 0,
+    monthlyBudget: 0,
+    createdAt: "2024-12-28",
+  },
 };
 
 type PlanTrackingStatus = "paid-auto" | "paid" | "extra" | "missed" | "unpaid" | "paid-extra";
@@ -1116,22 +1173,62 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 const PaymentPlanDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const [paymentPlan] = useState<PaymentPlan>(mockPaymentPlan);
+  
+  // Get the plan based on ID, default to plan "1" if not found
+  const currentPlan = mockPaymentPlans[id || "1"] || mockPaymentPlans["1"];
+  const [paymentPlan] = useState<PaymentPlan>(currentPlan);
   const [isEditingBudget, setIsEditingBudget] = useState(false);
-  const [monthlyBudget, setMonthlyBudget] = useState("1,200");
-  const [tempBudget, setTempBudget] = useState("1,200");
+  const [monthlyBudget, setMonthlyBudget] = useState(
+    paymentPlan.monthlyBudget > 0 ? paymentPlan.monthlyBudget.toLocaleString() : ""
+  );
+  const [tempBudget, setTempBudget] = useState(monthlyBudget);
+
+  // Determine plan state
+  const isInitiated = paymentPlan.status === "initiated";
+  const hasNoDebts = paymentPlan.debts.length === 0;
+  const needsBudget = isInitiated && paymentPlan.debts.length > 0 && paymentPlan.monthlyBudget === 0;
+  const isActivePlan = !isInitiated;
+
+  // Calculate minimum required budget
+  const minimumBudget = paymentPlan.debts.reduce((sum, debt) => sum + debt.minimumPayment, 0);
 
   const totalRemaining = paymentPlan.debts.reduce((acc, debt) => acc + debt.balance, 0);
   const totalPaid = paymentPlan.debts.reduce((acc, debt) => acc + debt.principalPaid + debt.interestPaid, 0);
-  const overallProgress = Math.round((totalPaid / (totalRemaining + totalPaid)) * 100);
+  const overallProgress = totalRemaining + totalPaid > 0 ? Math.round((totalPaid / (totalRemaining + totalPaid)) * 100) : 0;
 
   const handleBudgetSave = () => {
+    const budgetValue = parseInt(tempBudget.replace(/,/g, "")) || 0;
+    if (budgetValue < minimumBudget) {
+      toast({
+        title: "Budget Too Low",
+        description: `Your budget must be at least $${minimumBudget.toLocaleString()} to cover minimum payments.`,
+        variant: "destructive",
+      });
+      return;
+    }
     setMonthlyBudget(tempBudget);
     setIsEditingBudget(false);
     toast({
       title: "Budget Updated",
       description: `Monthly budget set to $${tempBudget}`,
     });
+  };
+
+  const handleActivatePlan = () => {
+    const budgetValue = parseInt(monthlyBudget.replace(/,/g, "")) || 0;
+    if (budgetValue < minimumBudget) {
+      toast({
+        title: "Budget Required",
+        description: `Please set a budget of at least $${minimumBudget.toLocaleString()} to activate the plan.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({
+      title: "Plan Activated!",
+      description: "Your debt payoff plan is now active. Start tracking your progress!",
+    });
+    navigate("/dashboard");
   };
 
   return (
@@ -1150,53 +1247,190 @@ const PaymentPlanDetail = () => {
                 <p className="text-muted-foreground">
                   {paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Strategy
                 </p>
-                <div className="flex items-center gap-2">
-                  {isEditingBudget ? (
-                    <>
-                      <span className="text-sm text-muted-foreground">Monthly budget:</span>
-                      <Input
-                        className="w-24 h-7 text-sm"
-                        value={tempBudget}
-                        onChange={(e) => setTempBudget(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && handleBudgetSave()}
-                        autoFocus
-                      />
-                      <Button size="sm" variant="ghost" className="h-7 px-2" onClick={handleBudgetSave}>
-                        <CheckCircle className="h-4 w-4 text-green-500" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-7 px-2"
-                        onClick={() => {
-                          setIsEditingBudget(false);
-                          setTempBudget(monthlyBudget);
-                        }}
-                      >
-                        <XCircle className="h-4 w-4 text-muted-foreground" />
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-sm text-muted-foreground">Monthly budget:</span>
-                      <span className="text-sm font-medium">${monthlyBudget}</span>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-7 w-7 p-0"
-                        onClick={() => setIsEditingBudget(true)}
-                      >
-                        <Edit className="h-3 w-3" />
-                      </Button>
-                    </>
-                  )}
-                </div>
+                {isActivePlan && (
+                  <div className="flex items-center gap-2">
+                    {isEditingBudget ? (
+                      <>
+                        <span className="text-sm text-muted-foreground">Monthly budget:</span>
+                        <Input
+                          className="w-24 h-7 text-sm"
+                          value={tempBudget}
+                          onChange={(e) => setTempBudget(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleBudgetSave()}
+                          autoFocus
+                        />
+                        <Button size="sm" variant="ghost" className="h-7 px-2" onClick={handleBudgetSave}>
+                          <CheckCircle className="h-4 w-4 text-green-500" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2"
+                          onClick={() => {
+                            setIsEditingBudget(false);
+                            setTempBudget(monthlyBudget);
+                          }}
+                        >
+                          <XCircle className="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-sm text-muted-foreground">Monthly budget:</span>
+                        <span className="text-sm font-medium">${monthlyBudget}</span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 w-7 p-0"
+                          onClick={() => setIsEditingBudget(true)}
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Summary Cards */}
+        {/* STATE 1: No Debts - Prompt to add debts */}
+        {hasNoDebts && (
+          <div className="flex flex-col items-center justify-center py-16">
+            <div className="max-w-md text-center">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-500/20 to-violet-500/10 flex items-center justify-center">
+                <CreditCard className="h-10 w-10 text-violet-500" />
+              </div>
+              <h2 className="text-2xl font-bold text-foreground mb-3">Add Your First Debt</h2>
+              <p className="text-muted-foreground mb-8">
+                Start your debt-free journey by adding the debts you want to pay off. We'll help you create a personalized payoff strategy.
+              </p>
+              <AddNewDebtModal>
+                <Button variant="hero" size="lg" className="gap-2">
+                  <Plus className="h-5 w-5" />
+                  Add Your First Debt
+                </Button>
+              </AddNewDebtModal>
+            </div>
+          </div>
+        )}
+
+        {/* STATE 2: Has Debts, Needs Budget */}
+        {needsBudget && (
+          <>
+            {/* Budget Setup Banner */}
+            <Card className="mb-8 border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/5 via-amber-500/10 to-amber-500/5 overflow-hidden">
+              <CardContent className="p-0">
+                <div className="flex flex-col lg:flex-row items-stretch">
+                  {/* Left: Info */}
+                  <div className="flex-1 p-6 lg:p-8">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="p-2 rounded-lg bg-amber-500/20">
+                        <DollarSign className="h-6 w-6 text-amber-600" />
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-bold text-foreground">Set Your Monthly Budget</h2>
+                        <p className="text-sm text-muted-foreground">One step away from activating your plan</p>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-4 mb-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="text-xs font-bold text-amber-600">1</span>
+                        </div>
+                        <div>
+                          <p className="font-medium text-foreground">Minimum required: ${minimumBudget.toLocaleString()}/month</p>
+                          <p className="text-sm text-muted-foreground">This covers all your minimum payments</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="text-xs font-bold text-primary">2</span>
+                        </div>
+                        <div>
+                          <p className="font-medium text-foreground">Add extra to accelerate payoff</p>
+                          <p className="text-sm text-muted-foreground">
+                            Every dollar above minimum goes toward your {paymentPlan.method === "snowball" ? "smallest balance" : "highest interest"} debt, 
+                            helping you become debt-free faster
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Budget Input */}
+                    <div className="flex items-center gap-4">
+                      <div className="relative flex-1 max-w-xs">
+                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input
+                          type="text"
+                          placeholder={minimumBudget.toLocaleString()}
+                          value={monthlyBudget}
+                          onChange={(e) => setMonthlyBudget(e.target.value)}
+                          className="pl-10 h-12 text-lg font-semibold"
+                        />
+                      </div>
+                      <Button 
+                        variant="hero" 
+                        size="lg" 
+                        className="gap-2 h-12"
+                        onClick={handleActivatePlan}
+                      >
+                        <Zap className="h-5 w-5" />
+                        Activate Plan
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Right: Debt Summary */}
+                  <div className="lg:w-80 bg-background/50 border-t lg:border-t-0 lg:border-l border-border p-6">
+                    <h3 className="font-semibold text-foreground mb-4">Your Debts</h3>
+                    <div className="space-y-3">
+                      {paymentPlan.debts.map((debt) => (
+                        <div key={debt.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                          <div className="flex items-center gap-3">
+                            <div className="p-1.5 rounded-md bg-primary/10">
+                              <CreditCard className="h-4 w-4 text-primary" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-foreground line-clamp-1">{debt.name}</p>
+                              <p className="text-xs text-muted-foreground">{debt.interestRate}% APR</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-semibold text-foreground">${debt.balance.toLocaleString()}</p>
+                            <p className="text-xs text-muted-foreground">${debt.minimumPayment}/mo min</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4 pt-4 border-t border-border">
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-muted-foreground">Total Debt</span>
+                        <span className="text-lg font-bold text-foreground">${totalRemaining.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between items-center mt-1">
+                        <span className="text-sm text-muted-foreground">Min. Payment</span>
+                        <span className="text-sm font-medium text-foreground">${minimumBudget.toLocaleString()}/mo</span>
+                      </div>
+                    </div>
+                    <AddNewDebtModal>
+                      <Button variant="outline" size="sm" className="w-full mt-4 gap-2">
+                        <Plus className="h-4 w-4" />
+                        Add Another Debt
+                      </Button>
+                    </AddNewDebtModal>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        )}
+
+        {/* STATE 3: Active Plan - Full Dashboard */}
+        {isActivePlan && (
+          <>
         <div className="grid md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardContent className="p-6">
@@ -1578,6 +1812,8 @@ const PaymentPlanDetail = () => {
             </Card>
           </TabsContent>
         </Tabs>
+        </>
+        )}
       </div>
     </div>
   );
