@@ -55,12 +55,11 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
       label: "Snowball",
       icon: Snowflake,
       description: "Pay off smallest debts first for quick wins and motivation.",
-      highlight: "Best for staying motivated",
       gradient: "from-blue-500/10 to-cyan-500/10",
       borderActive: "border-blue-500",
       iconColor: "text-blue-500",
       pros: ["Quick wins boost motivation", "Simple to follow"],
-      cons: ["May pay more interest overall"],
+      cons: ["May pay more interest than Avalanche"],
       disabled: false,
     },
     {
@@ -68,7 +67,6 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
       label: "Avalanche",
       icon: TrendingDown,
       description: "Pay off highest interest debts first to save the most money.",
-      highlight: "Best for saving money",
       gradient: "from-emerald-500/10 to-teal-500/10",
       borderActive: "border-emerald-500",
       iconColor: "text-emerald-500",
@@ -81,12 +79,11 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
       label: "AI Dynamic",
       icon: Sparkles,
       description: "AI analyzes your situation and dynamically adjusts strategy.",
-      highlight: "Best for optimization",
-      gradient: "from-violet-500/5 to-purple-500/5",
-      borderActive: "border-violet-500",
-      iconColor: "text-violet-400",
-      pros: ["Adapts to your behavior", "Personalized approach"],
-      cons: ["Requires Pro subscription"],
+      gradient: "",
+      borderActive: "border-muted-foreground/50",
+      iconColor: "text-muted-foreground",
+      pros: ["Outperforms Snowball & Avalanche", "Maximizes overall savings", "Adjusts monthly for best results"],
+      cons: [],
       disabled: true,
     },
   ];
@@ -142,7 +139,7 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                               className={cn(
                                 "relative flex items-start gap-4 p-4 rounded-xl border-2 transition-all duration-200 text-left",
                                 method.disabled 
-                                  ? "opacity-50 cursor-not-allowed bg-muted/30 border-border/30" 
+                                  ? "opacity-70 cursor-not-allowed bg-muted/50 border-muted-foreground/20" 
                                   : "hover:shadow-md hover:scale-[1.01] cursor-pointer",
                                 !method.disabled && `bg-gradient-to-br ${method.gradient}`,
                                 !method.disabled && isSelected 
@@ -152,7 +149,7 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                             >
                               {/* PRO badge for disabled */}
                               {method.disabled && (
-                                <Badge className="absolute top-3 right-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white border-0 gap-1">
+                                <Badge className="absolute top-3 right-3 bg-muted-foreground/80 text-background border-0 gap-1">
                                   <Lock className="h-3 w-3" />
                                   PRO
                                 </Badge>
@@ -193,7 +190,7 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                                 {/* Pros & Cons */}
                                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
                                   {method.pros.map((pro, i) => (
-                                    <span key={i} className="text-emerald-600">+ {pro}</span>
+                                    <span key={i} className={method.disabled ? "text-muted-foreground" : "text-emerald-600"}>+ {pro}</span>
                                   ))}
                                   {method.cons.map((con, i) => (
                                     <span key={i} className="text-amber-600">− {con}</span>
