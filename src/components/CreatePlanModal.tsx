@@ -70,8 +70,8 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
       gradient: "from-emerald-500/10 to-teal-500/10",
       borderActive: "border-emerald-500",
       iconColor: "text-emerald-500",
-      pros: ["Saves most on interest", "Mathematically optimal"],
-      cons: ["Results take longer to see"],
+      pros: ["Saves more in interest", "Mathematically optimal"],
+      cons: ["Results take longer to see than Snowball"],
       disabled: false,
     },
     {
