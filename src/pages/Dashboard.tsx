@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
+import { CreatePlanModal } from "@/components/CreatePlanModal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -198,10 +199,12 @@ const Dashboard = () => {
               <h1 className="text-3xl font-bold text-foreground">My Plans</h1>
               <p className="text-muted-foreground mt-1">Manage and track all your debt payoff plans</p>
             </div>
-            <Button variant="hero" className="gap-2">
-              <Plus className="h-4 w-4" />
-              Create New Plan
-            </Button>
+            <CreatePlanModal>
+              <Button variant="hero" className="gap-2">
+                <Plus className="h-4 w-4" />
+                Create New Plan
+              </Button>
+            </CreatePlanModal>
           </div>
 
           {/* Quick Stats */}
