@@ -3,11 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Badge } from "@/components/ui/badge";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "@/hooks/use-toast";
-import { Snowflake, TrendingDown, Check } from "lucide-react";
+import { Snowflake, TrendingDown, Check, Sparkles, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Form validation schema
@@ -57,6 +59,9 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
       gradient: "from-blue-500/10 to-cyan-500/10",
       borderActive: "border-blue-500",
       iconColor: "text-blue-500",
+      pros: ["Quick wins boost motivation", "Simple to follow"],
+      cons: ["May pay more interest overall"],
+      disabled: false,
     },
     {
       value: "avalanche" as const,
@@ -67,6 +72,22 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
       gradient: "from-emerald-500/10 to-teal-500/10",
       borderActive: "border-emerald-500",
       iconColor: "text-emerald-500",
+      pros: ["Saves most on interest", "Mathematically optimal"],
+      cons: ["Results take longer to see"],
+      disabled: false,
+    },
+    {
+      value: "ai-dynamic" as const,
+      label: "AI Dynamic",
+      icon: Sparkles,
+      description: "AI analyzes your situation and dynamically adjusts strategy.",
+      highlight: "Best for optimization",
+      gradient: "from-violet-500/5 to-purple-500/5",
+      borderActive: "border-violet-500",
+      iconColor: "text-violet-400",
+      pros: ["Adapts to your behavior", "Personalized approach"],
+      cons: ["Requires Pro subscription"],
+      disabled: true,
     },
   ];
 
@@ -110,66 +131,102 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                 <FormItem className="space-y-4">
                   <FormLabel className="text-base">Payoff Method</FormLabel>
                   <FormControl>
-                    <div className="grid grid-cols-1 gap-4">
-                      {methods.map((method) => {
-                        const isSelected = field.value === method.value;
-                        const Icon = method.icon;
-                        
-                        return (
-                          <button
-                            key={method.value}
-                            type="button"
-                            onClick={() => field.onChange(method.value)}
-                            className={cn(
-                              "relative flex items-start gap-4 p-4 rounded-xl border-2 transition-all duration-200 text-left",
-                              "hover:shadow-md hover:scale-[1.01]",
-                              `bg-gradient-to-br ${method.gradient}`,
-                              isSelected 
-                                ? `${method.borderActive} shadow-md` 
-                                : "border-border/50 hover:border-border"
-                            )}
-                          >
-                            {/* Selection indicator */}
-                            <div className={cn(
-                              "absolute top-3 right-3 h-5 w-5 rounded-full border-2 flex items-center justify-center transition-all",
-                              isSelected 
-                                ? `${method.borderActive} bg-background` 
-                                : "border-muted-foreground/30"
-                            )}>
-                              {isSelected && (
-                                <Check className={cn("h-3 w-3", method.iconColor)} />
+                    <div className="grid grid-cols-1 gap-3">
+                      <TooltipProvider delayDuration={0}>
+                        {methods.map((method) => {
+                          const isSelected = field.value === method.value;
+                          const Icon = method.icon;
+                          
+                          const cardContent = (
+                            <div
+                              className={cn(
+                                "relative flex items-start gap-4 p-4 rounded-xl border-2 transition-all duration-200 text-left",
+                                method.disabled 
+                                  ? "opacity-50 cursor-not-allowed bg-muted/30 border-border/30" 
+                                  : "hover:shadow-md hover:scale-[1.01] cursor-pointer",
+                                !method.disabled && `bg-gradient-to-br ${method.gradient}`,
+                                !method.disabled && isSelected 
+                                  ? `${method.borderActive} shadow-md` 
+                                  : !method.disabled && "border-border/50 hover:border-border"
                               )}
-                            </div>
-                            
-                            {/* Icon */}
-                            <div className={cn(
-                              "flex-shrink-0 p-2.5 rounded-lg bg-background/80 backdrop-blur-sm",
-                              isSelected && "ring-2 ring-offset-2 ring-offset-transparent",
-                              isSelected && method.borderActive.replace("border-", "ring-")
-                            )}>
-                              <Icon className={cn("h-6 w-6", method.iconColor)} />
-                            </div>
-                            
-                            {/* Content */}
-                            <div className="flex-1 pr-6">
-                              <div className="flex items-center gap-2 mb-1">
-                                <span className="font-semibold text-foreground">{method.label}</span>
-                                <span className={cn(
-                                  "text-xs px-2 py-0.5 rounded-full font-medium",
-                                  method.value === "snowball" 
-                                    ? "bg-blue-500/20 text-blue-600" 
-                                    : "bg-emerald-500/20 text-emerald-600"
+                            >
+                              {/* PRO badge for disabled */}
+                              {method.disabled && (
+                                <Badge className="absolute top-3 right-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white border-0 gap-1">
+                                  <Lock className="h-3 w-3" />
+                                  PRO
+                                </Badge>
+                              )}
+                              
+                              {/* Selection indicator for enabled options */}
+                              {!method.disabled && (
+                                <div className={cn(
+                                  "absolute top-3 right-3 h-5 w-5 rounded-full border-2 flex items-center justify-center transition-all",
+                                  isSelected 
+                                    ? `${method.borderActive} bg-background` 
+                                    : "border-muted-foreground/30"
                                 )}>
-                                  {method.highlight}
-                                </span>
+                                  {isSelected && (
+                                    <Check className={cn("h-3 w-3", method.iconColor)} />
+                                  )}
+                                </div>
+                              )}
+                              
+                              {/* Icon */}
+                              <div className={cn(
+                                "flex-shrink-0 p-2.5 rounded-lg bg-background/80 backdrop-blur-sm",
+                                !method.disabled && isSelected && "ring-2 ring-offset-2 ring-offset-transparent",
+                                !method.disabled && isSelected && method.borderActive.replace("border-", "ring-")
+                              )}>
+                                <Icon className={cn("h-5 w-5", method.iconColor)} />
                               </div>
-                              <p className="text-sm text-muted-foreground leading-relaxed">
-                                {method.description}
-                              </p>
+                              
+                              {/* Content */}
+                              <div className="flex-1 pr-8">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span className="font-semibold text-foreground">{method.label}</span>
+                                </div>
+                                <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+                                  {method.description}
+                                </p>
+                                
+                                {/* Pros & Cons */}
+                                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                                  {method.pros.map((pro, i) => (
+                                    <span key={i} className="text-emerald-600">+ {pro}</span>
+                                  ))}
+                                  {method.cons.map((con, i) => (
+                                    <span key={i} className="text-amber-600">− {con}</span>
+                                  ))}
+                                </div>
+                              </div>
                             </div>
-                          </button>
-                        );
-                      })}
+                          );
+                          
+                          if (method.disabled) {
+                            return (
+                              <Tooltip key={method.value}>
+                                <TooltipTrigger asChild>
+                                  <div>{cardContent}</div>
+                                </TooltipTrigger>
+                                <TooltipContent side="top" className="max-w-[200px]">
+                                  <p>Upgrade to Pro to unlock AI-powered dynamic debt optimization</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          }
+                          
+                          return (
+                            <button
+                              key={method.value}
+                              type="button"
+                              onClick={() => field.onChange(method.value)}
+                            >
+                              {cardContent}
+                            </button>
+                          );
+                        })}
+                      </TooltipProvider>
                     </div>
                   </FormControl>
                   <FormMessage />
