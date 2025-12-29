@@ -103,6 +103,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [strategyFilter, setStrategyFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("created-desc");
 
   // Calculate quick stats
@@ -137,6 +138,11 @@ const Dashboard = () => {
       result = result.filter((plan) => plan.status === statusFilter);
     }
 
+    // Strategy filter
+    if (strategyFilter !== "all") {
+      result = result.filter((plan) => plan.method === strategyFilter);
+    }
+
     // Sort
     switch (sortBy) {
       case "created-desc":
@@ -160,7 +166,7 @@ const Dashboard = () => {
     }
 
     return result;
-  }, [searchQuery, statusFilter, sortBy]);
+  }, [searchQuery, statusFilter, strategyFilter, sortBy]);
 
   const getStatusBadge = (status: PaymentPlan["status"]) => {
     switch (status) {
@@ -289,7 +295,7 @@ const Dashboard = () => {
             </div>
 
             <div className="flex gap-3">
-              <Select value={strategyFilter} onValueChange={setStatusFilter}>
+              <Select value={strategyFilter} onValueChange={setStrategyFilter}>
                 <SelectTrigger className="w-[140px]">
                   <SelectValue placeholder="Strategy" />
                 </SelectTrigger>
