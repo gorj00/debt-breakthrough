@@ -1351,10 +1351,10 @@ const PaymentPlanDetail = () => {
                           <span className="text-xs font-bold text-primary">2</span>
                         </div>
                         <div>
-                          <p className="font-medium text-foreground">Add extra to accelerate payoff</p>
+                          <p className="font-medium text-foreground">Add extra to power your strategy</p>
                           <p className="text-sm text-muted-foreground">
-                            Every dollar above minimum is strategically applied based on your chosen method, 
-                            helping you become debt-free faster
+                            Every dollar above minimum activates your payoff strategy — the more you add, 
+                            the faster you become debt-free
                           </p>
                         </div>
                       </div>
