@@ -1148,11 +1148,11 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   </Label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" className="gap-1.5">
+                  <Button variant="secondary" size="sm" className="gap-1.5">
                     <Printer className="h-4 w-4" />
                     Print
                   </Button>
-                  <Button variant="outline" size="sm" className="gap-1.5">
+                  <Button variant="secondary" size="sm" className="gap-1.5">
                     <FileDown className="h-4 w-4" />
                     PDF
                   </Button>
