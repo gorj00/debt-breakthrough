@@ -1353,7 +1353,7 @@ const PaymentPlanDetail = () => {
                         <div>
                           <p className="font-medium text-foreground">Add extra to accelerate payoff</p>
                           <p className="text-sm text-muted-foreground">
-                            Every dollar above minimum goes toward your {paymentPlan.method === "snowball" ? "smallest balance" : "highest interest"} debt, 
+                            Every dollar above minimum is strategically applied based on your chosen method, 
                             helping you become debt-free faster
                           </p>
                         </div>
