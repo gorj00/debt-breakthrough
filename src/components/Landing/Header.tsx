@@ -37,7 +37,7 @@ const Header = () => {
             <Button variant="ghost" className="hidden sm:inline-flex">
               Sign In
             </Button>
-            <Button variant="default">
+            <Button variant="hero">
               Get Started
             </Button>
             <Button variant="ghost" size="icon" className="md:hidden">
