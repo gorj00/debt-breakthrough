@@ -55,6 +55,7 @@ import {
   TrendingUp,
   Target,
   ExternalLink,
+  Info,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
@@ -1423,8 +1424,34 @@ const PaymentPlanDetail = () => {
                     </AddNewDebtModal>
                   </div>
                 </div>
-              </CardContent>
+            </CardContent>
             </Card>
+
+            {/* Info Boxes */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-muted/50 border border-border">
+                <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+                  <Info className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-foreground">Flexible Budget</p>
+                  <p className="text-sm text-muted-foreground">
+                    You can adjust your monthly budget anytime. Life changes, and your plan can adapt with you.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-muted/50 border border-border">
+                <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+                  <Info className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-foreground">Dynamic Plan Updates</p>
+                  <p className="text-sm text-muted-foreground">
+                    Add new debts or update existing ones anytime. Your payoff strategy will automatically recalculate.
+                  </p>
+                </div>
+              </div>
+            </div>
           </>
         )}
 
