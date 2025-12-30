@@ -54,8 +54,8 @@ const HowItWorks = () => {
                 <div key={index} className="flex gap-6 group">
                   <div className="flex-shrink-0">
                     <div className="relative">
-                      <div className="h-16 w-16 bg-primary rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                        <IconComponent className="h-8 w-8 text-primary-foreground" />
+                                      <div className="h-16 w-16 bg-gradient-primary rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                        <IconComponent className="h-8 w-8 text-primary-foreground" />
                       </div>
                       <div className="absolute -top-2 -right-2 h-8 w-8 bg-accent rounded-full flex items-center justify-center border-2 border-background">
                         <span className="text-xs font-bold text-accent-foreground">{item.step}</span>
