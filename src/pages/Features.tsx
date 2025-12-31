@@ -17,12 +17,453 @@ import {
   Shield,
   Clock,
   Users,
-  Smartphone
+  Smartphone,
+  ChevronDown,
+  Info,
+  ListOrdered,
+  DollarSign,
+  Percent,
+  ArrowDownUp
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import Header from "@/components/Landing/Header";
 import Footer from "@/components/Landing/Footer";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { useState } from "react";
+// Snowball Section Component with Expandable Algorithm Explanation
+const SnowballSection = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  
+  return (
+    <section className="py-24 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/20 dark:to-indigo-950/10 relative overflow-hidden">
+      <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-200/30 dark:bg-blue-800/10 rounded-full blur-3xl" />
+      
+      <div className="container mx-auto px-4 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div className="order-2 lg:order-1">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/30 mb-6">
+              <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Strategy #1</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
+              Snowball Method
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
+              Build unstoppable momentum by tackling your smallest debts first. Watch each victory fuel your motivation as you roll payments into larger debts, creating an avalanche of progress.
+            </p>
+            <div className="space-y-4 mb-8">
+              {[
+                "Quick wins boost psychological motivation",
+                "Simple to understand and execute",
+                "Perfect for staying motivated long-term",
+                "Reduces number of debts faster"
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
+                    <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <span className="text-foreground">{item}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Expandable Algorithm Explanation */}
+            <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+              <CollapsibleTrigger className="w-full">
+                <div className="flex items-center justify-between p-4 bg-blue-100/50 dark:bg-blue-900/20 rounded-xl border border-blue-200/50 dark:border-blue-800/30 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors cursor-pointer group">
+                  <div className="flex items-center gap-3">
+                    <Info className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    <span className="font-medium text-blue-800 dark:text-blue-300">How the Snowball Algorithm Works</span>
+                  </div>
+                  <ChevronDown className={`h-5 w-5 text-blue-600 dark:text-blue-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-4">
+                <div className="p-6 bg-card border border-border rounded-2xl shadow-sm space-y-6">
+                  {/* Step 1: Sorting */}
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                      1
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <ArrowDownUp className="h-4 w-4 text-blue-600" />
+                        Sort by Balance (Smallest First)
+                      </h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        All your debts are automatically sorted from <strong>smallest balance to largest</strong>, regardless of interest rate. This creates your payoff order.
+                      </p>
+                      <div className="mt-3 p-3 bg-muted/50 rounded-lg">
+                        <p className="text-xs text-muted-foreground mb-2">Example sorting:</p>
+                        <div className="space-y-1.5 font-mono text-sm">
+                          <div className="flex justify-between text-foreground">
+                            <span>1. Store Card</span>
+                            <span className="text-blue-600 font-semibold">$450</span>
+                          </div>
+                          <div className="flex justify-between text-foreground">
+                            <span>2. Medical Bill</span>
+                            <span className="text-blue-600 font-semibold">$1,200</span>
+                          </div>
+                          <div className="flex justify-between text-foreground">
+                            <span>3. Credit Card</span>
+                            <span className="text-blue-600 font-semibold">$3,800</span>
+                          </div>
+                          <div className="flex justify-between text-foreground">
+                            <span>4. Car Loan</span>
+                            <span className="text-blue-600 font-semibold">$12,000</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Step 2: Payment Focus */}
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                      2
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <DollarSign className="h-4 w-4 text-blue-600" />
+                        Focus Extra Payments on #1
+                      </h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        Pay minimum payments on all debts, but direct any <strong>extra money toward the smallest debt</strong>. This accelerates its payoff dramatically.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Step 3: The Snowball Effect */}
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                      3
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <Zap className="h-4 w-4 text-blue-600" />
+                        The Snowball Effect
+                      </h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        When the smallest debt is paid off, take <strong>its entire payment amount</strong> and add it to the next debt's minimum payment. Your payment power grows like a snowball rolling downhill!
+                      </p>
+                      <div className="mt-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50 rounded-xl border border-blue-200/50 dark:border-blue-800/30">
+                        <p className="text-sm text-blue-800 dark:text-blue-200 font-medium mb-2">Example Snowball Growth:</p>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-blue-400"></div>
+                            <span className="text-foreground">Debt 1: $150/mo → <span className="text-green-600 font-medium">PAID OFF!</span></span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-4 h-4 rounded-full bg-blue-500"></div>
+                            <span className="text-foreground">Debt 2: $75 min + $150 = <span className="text-blue-600 font-semibold">$225/mo</span></span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 rounded-full bg-blue-600"></div>
+                            <span className="text-foreground">Debt 3: $100 min + $225 = <span className="text-blue-600 font-semibold">$325/mo</span></span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-6 h-6 rounded-full bg-indigo-600"></div>
+                            <span className="text-foreground">Debt 4: $200 min + $325 = <span className="text-blue-600 font-semibold">$525/mo</span></span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* What You'll See in the App */}
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                      4
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <LineChart className="h-4 w-4 text-blue-600" />
+                        What You'll See in the App
+                      </h4>
+                      <ul className="text-muted-foreground text-sm leading-relaxed space-y-2">
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <span>Your debts automatically ordered by balance in the payment schedule</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <span>Month-by-month amortization showing exact payment breakdowns</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <span>Visual progress bars celebrating each debt elimination</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <span>Projected payoff dates that update as you make progress</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Trade-off Note */}
+                  <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200/50 dark:border-amber-800/30">
+                    <p className="text-sm text-amber-800 dark:text-amber-200">
+                      <strong>Note:</strong> The Snowball method may cost slightly more in total interest compared to Avalanche, but research shows people are more likely to stick with it due to the psychological wins from quick debt eliminations.
+                    </p>
+                  </div>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+          <div className="order-1 lg:order-2">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-3xl blur-2xl opacity-20 scale-105" />
+              <div className="relative bg-card border border-border rounded-3xl p-8 shadow-xl">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
+                    <Target className="h-7 w-7 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground">Debt Snowball</h3>
+                    <p className="text-sm text-muted-foreground">Active Strategy</p>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  {[
+                    { name: "Credit Card A", amount: "$500", progress: 95 },
+                    { name: "Medical Bill", amount: "$1,200", progress: 60 },
+                    { name: "Personal Loan", amount: "$5,000", progress: 25 },
+                    { name: "Car Loan", amount: "$12,000", progress: 10 },
+                  ].map((debt, i) => (
+                    <div key={i} className="p-4 bg-muted/50 rounded-xl">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-medium text-foreground text-sm">{debt.name}</span>
+                        <span className="text-sm text-muted-foreground">{debt.amount}</span>
+                      </div>
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
+                          style={{ width: `${debt.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// Avalanche Section Component with Expandable Algorithm Explanation
+const AvalancheSection = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  
+  return (
+    <section className="py-24 bg-gradient-to-br from-purple-50/80 to-pink-50/50 dark:from-purple-950/20 dark:to-pink-950/10 relative overflow-hidden">
+      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-200/30 dark:bg-purple-800/10 rounded-full blur-3xl" />
+      
+      <div className="container mx-auto px-4 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div>
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-400 to-pink-500 rounded-3xl blur-2xl opacity-20 scale-105" />
+              <div className="relative bg-card border border-border rounded-3xl p-8 shadow-xl">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg">
+                    <TrendingDown className="h-7 w-7 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground">Interest Saved</h3>
+                    <p className="text-sm text-muted-foreground">Avalanche Method</p>
+                  </div>
+                </div>
+                <div className="text-center py-8">
+                  <div className="text-6xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
+                    $4,250
+                  </div>
+                  <p className="text-muted-foreground">Total interest saved</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 bg-muted/50 rounded-xl text-center">
+                    <div className="text-2xl font-bold text-foreground">24.9%</div>
+                    <p className="text-xs text-muted-foreground">Highest APR tackled first</p>
+                  </div>
+                  <div className="p-4 bg-muted/50 rounded-xl text-center">
+                    <div className="text-2xl font-bold text-foreground">18 mo</div>
+                    <p className="text-xs text-muted-foreground">Time to debt-free</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30 mb-6">
+              <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+              <span className="text-sm font-medium text-purple-700 dark:text-purple-300">Strategy #2</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
+              Avalanche Strategy
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
+              Maximize your savings by attacking high-interest debt first. This mathematically optimal approach minimizes the total interest you'll pay over time.
+            </p>
+            <div className="space-y-4 mb-8">
+              {[
+                "Minimizes total interest paid",
+                "Mathematically optimal approach",
+                "Fastest path to zero debt",
+                "Ideal for analytical minds"
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center">
+                    <CheckCircle2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <span className="text-foreground">{item}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Expandable Algorithm Explanation */}
+            <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+              <CollapsibleTrigger className="w-full">
+                <div className="flex items-center justify-between p-4 bg-purple-100/50 dark:bg-purple-900/20 rounded-xl border border-purple-200/50 dark:border-purple-800/30 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors cursor-pointer group">
+                  <div className="flex items-center gap-3">
+                    <Info className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                    <span className="font-medium text-purple-800 dark:text-purple-300">How the Avalanche Algorithm Works</span>
+                  </div>
+                  <ChevronDown className={`h-5 w-5 text-purple-600 dark:text-purple-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-4">
+                <div className="p-6 bg-card border border-border rounded-2xl shadow-sm space-y-6">
+                  {/* Step 1: Sorting */}
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
+                      1
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <Percent className="h-4 w-4 text-purple-600" />
+                        Sort by Interest Rate (Highest First)
+                      </h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        All your debts are automatically sorted from <strong>highest APR to lowest</strong>, regardless of balance. This ensures you eliminate the most expensive debt first.
+                      </p>
+                      <div className="mt-3 p-3 bg-muted/50 rounded-lg">
+                        <p className="text-xs text-muted-foreground mb-2">Example sorting:</p>
+                        <div className="space-y-1.5 font-mono text-sm">
+                          <div className="flex justify-between text-foreground">
+                            <span>1. Store Card ($450)</span>
+                            <span className="text-purple-600 font-semibold">24.99% APR</span>
+                          </div>
+                          <div className="flex justify-between text-foreground">
+                            <span>2. Credit Card ($3,800)</span>
+                            <span className="text-purple-600 font-semibold">19.99% APR</span>
+                          </div>
+                          <div className="flex justify-between text-foreground">
+                            <span>3. Personal Loan ($8,000)</span>
+                            <span className="text-purple-600 font-semibold">12.5% APR</span>
+                          </div>
+                          <div className="flex justify-between text-foreground">
+                            <span>4. Car Loan ($12,000)</span>
+                            <span className="text-purple-600 font-semibold">5.9% APR</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Step 2: Payment Focus */}
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
+                      2
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <DollarSign className="h-4 w-4 text-purple-600" />
+                        Attack the Highest Interest First
+                      </h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        Pay minimum payments on all debts, but throw every extra dollar at the <strong>highest interest rate debt</strong>. This stops the most expensive interest from compounding.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Step 3: The Avalanche Effect */}
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
+                      3
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <TrendingDown className="h-4 w-4 text-purple-600" />
+                        The Avalanche Effect
+                      </h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        When the highest-interest debt is eliminated, that payment <strong>"avalanches" down</strong> to the next highest rate debt. Your savings compound as you eliminate expensive debts first!
+                      </p>
+                      <div className="mt-3 p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/50 dark:to-pink-950/50 rounded-xl border border-purple-200/50 dark:border-purple-800/30">
+                        <p className="text-sm text-purple-800 dark:text-purple-200 font-medium mb-2">Why This Saves Money:</p>
+                        <div className="space-y-2 text-sm text-muted-foreground">
+                          <p>A $5,000 debt at <strong className="text-purple-600">24.99%</strong> APR costs <strong className="text-red-600">$1,250/year</strong> in interest</p>
+                          <p>A $5,000 debt at <strong className="text-purple-600">5.9%</strong> APR costs <strong className="text-green-600">$295/year</strong> in interest</p>
+                          <p className="pt-2 text-foreground font-medium">By eliminating high-interest debt first, you prevent the most costly interest from accumulating!</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* What You'll See in the App */}
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white font-bold">
+                      4
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <LineChart className="h-4 w-4 text-purple-600" />
+                        What You'll See in the App
+                      </h4>
+                      <ul className="text-muted-foreground text-sm leading-relaxed space-y-2">
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
+                          <span>Your debts ordered by interest rate in the payment schedule</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
+                          <span>Total interest saved comparison vs. minimum payments</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
+                          <span>Amortization tables showing interest vs. principal each month</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
+                          <span>Projected savings calculator as you make extra payments</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Trade-off Note */}
+                  <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200/50 dark:border-amber-800/30">
+                    <p className="text-sm text-amber-800 dark:text-amber-200">
+                      <strong>Note:</strong> The Avalanche method saves the most money mathematically, but the first debt might take longer to pay off (if it has a high balance). This requires patience—consider Snowball if you need quicker motivational wins.
+                    </p>
+                  </div>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 const Features = () => {
   return (
@@ -59,147 +500,11 @@ const Features = () => {
       </section>
 
       {/* Snowball Strategy */}
-      <section className="py-24 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/20 dark:to-indigo-950/10 relative overflow-hidden">
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-200/30 dark:bg-blue-800/10 rounded-full blur-3xl" />
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div className="order-2 lg:order-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/30 mb-6">
-                <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Strategy #1</span>
-              </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Snowball Method
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Build unstoppable momentum by tackling your smallest debts first. Watch each victory fuel your motivation as you roll payments into larger debts, creating an avalanche of progress.
-              </p>
-              <div className="space-y-4">
-                {[
-                  "Quick wins boost psychological motivation",
-                  "Simple to understand and execute",
-                  "Perfect for staying motivated long-term",
-                  "Reduces number of debts faster"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
-                      <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <span className="text-foreground">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="order-1 lg:order-2">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-3xl blur-2xl opacity-20 scale-105" />
-                <div className="relative bg-card border border-border rounded-3xl p-8 shadow-xl">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
-                      <Target className="h-7 w-7 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-foreground">Debt Snowball</h3>
-                      <p className="text-sm text-muted-foreground">Active Strategy</p>
-                    </div>
-                  </div>
-                  <div className="space-y-3">
-                    {[
-                      { name: "Credit Card A", amount: "$500", progress: 95 },
-                      { name: "Medical Bill", amount: "$1,200", progress: 60 },
-                      { name: "Personal Loan", amount: "$5,000", progress: 25 },
-                      { name: "Car Loan", amount: "$12,000", progress: 10 },
-                    ].map((debt, i) => (
-                      <div key={i} className="p-4 bg-muted/50 rounded-xl">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="font-medium text-foreground text-sm">{debt.name}</span>
-                          <span className="text-sm text-muted-foreground">{debt.amount}</span>
-                        </div>
-                        <div className="h-2 bg-muted rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
-                            style={{ width: `${debt.progress}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SnowballSection />
 
       {/* Avalanche Strategy */}
-      <section className="py-24 bg-gradient-to-br from-purple-50/80 to-pink-50/50 dark:from-purple-950/20 dark:to-pink-950/10 relative overflow-hidden">
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-200/30 dark:bg-purple-800/10 rounded-full blur-3xl" />
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-400 to-pink-500 rounded-3xl blur-2xl opacity-20 scale-105" />
-                <div className="relative bg-card border border-border rounded-3xl p-8 shadow-xl">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg">
-                      <TrendingDown className="h-7 w-7 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-foreground">Interest Saved</h3>
-                      <p className="text-sm text-muted-foreground">Avalanche Method</p>
-                    </div>
-                  </div>
-                  <div className="text-center py-8">
-                    <div className="text-6xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
-                      $4,250
-                    </div>
-                    <p className="text-muted-foreground">Total interest saved</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 bg-muted/50 rounded-xl text-center">
-                      <div className="text-2xl font-bold text-foreground">24.9%</div>
-                      <p className="text-xs text-muted-foreground">Highest APR tackled first</p>
-                    </div>
-                    <div className="p-4 bg-muted/50 rounded-xl text-center">
-                      <div className="text-2xl font-bold text-foreground">18 mo</div>
-                      <p className="text-xs text-muted-foreground">Time to debt-free</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30 mb-6">
-                <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                <span className="text-sm font-medium text-purple-700 dark:text-purple-300">Strategy #2</span>
-              </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                Avalanche Strategy
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Maximize your savings by attacking high-interest debt first. This mathematically optimal approach minimizes the total interest you'll pay over time.
-              </p>
-              <div className="space-y-4">
-                {[
-                  "Minimizes total interest paid",
-                  "Mathematically optimal approach",
-                  "Fastest path to zero debt",
-                  "Ideal for analytical minds"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center">
-                      <CheckCircle2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                    </div>
-                    <span className="text-foreground">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <AvalancheSection />
+
 
       {/* AI Dynamic Strategy */}
       <section className="py-24 bg-gradient-to-br from-emerald-50/80 to-teal-50/50 dark:from-emerald-950/20 dark:to-teal-950/10 relative overflow-hidden">
