@@ -291,7 +291,7 @@ const AvalancheSection = () => {
                 <div className="flex items-center justify-between p-4 bg-purple-100/50 dark:bg-purple-900/20 rounded-xl border border-purple-200/50 dark:border-purple-800/30 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors cursor-pointer group">
                   <div className="flex items-center gap-3">
                     <Info className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                    <span className="font-medium text-purple-800 dark:text-purple-300">How the Avalanche Algorithm Works</span>
+                    <span className="font-medium text-purple-800 dark:text-purple-300">How the Avalanche Works</span>
                   </div>
                   <ChevronDown className={`h-5 w-5 text-purple-600 dark:text-purple-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
                 </div>
