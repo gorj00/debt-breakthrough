@@ -18,9 +18,7 @@ const SnowballSection = () => {
               <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Strategy #1</span>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Snowball Method
-            </h2>
+            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">Snowball Strategy</h2>
             <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
               Build unstoppable momentum by tackling your smallest debts first. Watch each victory fuel your motivation as you roll payments into larger debts, creating an avalanche of progress.
             </p>
@@ -39,7 +37,7 @@ const SnowballSection = () => {
                 <div className="flex items-center justify-between p-4 bg-blue-100/50 dark:bg-blue-900/20 rounded-xl border border-blue-200/50 dark:border-blue-800/30 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors cursor-pointer group">
                   <div className="flex items-center gap-3">
                     <Info className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    <span className="font-medium text-blue-800 dark:text-blue-300">How the Snowball Algorithm Works</span>
+                    <span className="font-medium text-blue-800 dark:text-blue-300">How the Snowball Works</span>
                   </div>
                   <ChevronDown className={`h-5 w-5 text-blue-600 dark:text-blue-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
                 </div>
