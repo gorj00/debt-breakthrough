@@ -941,8 +941,9 @@ const Features = () => {
               <div className="space-y-4">
                 {[
                   "Month-by-month payment breakdown",
+                  "For individual debts and for merged comprehensive plan",
                   "Principal vs interest visualization",
-                  "Running balance tracking",
+                  "Running balance, interest, saved interest, and strategy effect tracking",
                   "Export to PDF or print",
                   "Automatically recalculated for new or edited debts, or your budget changes while preserving previous snapshots",
                 ].map((item, i) => (
