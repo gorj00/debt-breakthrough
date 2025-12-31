@@ -1,46 +1,14 @@
-import { 
-  Target, 
-  TrendingDown, 
-  Sparkles, 
-  Calendar, 
-  Bell, 
-  Mail, 
-  MessageSquare,
-  Table2,
-  Headphones,
-  Settings2,
-  ArrowRight,
-  CheckCircle2,
-  Zap,
-  Brain,
-  LineChart,
-  Shield,
-  Clock,
-  Users,
-  Smartphone,
-  ChevronDown,
-  Info,
-  ListOrdered,
-  DollarSign,
-  Percent,
-  ArrowDownUp
-} from "lucide-react";
+import { Target, TrendingDown, Sparkles, Calendar, Bell, Mail, MessageSquare, Table2, Headphones, Settings2, ArrowRight, CheckCircle2, Zap, Brain, LineChart, Shield, Clock, Users, Smartphone, ChevronDown, Info, ListOrdered, DollarSign, Percent, ArrowDownUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import Header from "@/components/Landing/Header";
 import Footer from "@/components/Landing/Footer";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useState } from "react";
 // Snowball Section Component with Expandable Algorithm Explanation
 const SnowballSection = () => {
   const [isOpen, setIsOpen] = useState(false);
-  
-  return (
-    <section className="py-24 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/20 dark:to-indigo-950/10 relative overflow-hidden">
+  return <section className="py-24 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/20 dark:to-indigo-950/10 relative overflow-hidden">
       <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-200/30 dark:bg-blue-800/10 rounded-full blur-3xl" />
       
       <div className="container mx-auto px-4 relative z-10">
@@ -57,19 +25,12 @@ const SnowballSection = () => {
               Build unstoppable momentum by tackling your smallest debts first. Watch each victory fuel your motivation as you roll payments into larger debts, creating an avalanche of progress.
             </p>
             <div className="space-y-4 mb-8">
-              {[
-                "Quick wins boost psychological motivation",
-                "Simple to understand and execute",
-                "Perfect for staying motivated long-term",
-                "Reduces number of debts faster"
-              ].map((item, i) => (
-                <div key={i} className="flex items-center gap-3">
+              {["Quick wins boost psychological motivation", "Simple to understand and execute", "Perfect for staying motivated long-term", "Reduces number of debts faster"].map((item, i) => <div key={i} className="flex items-center gap-3">
                   <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
                     <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   </div>
                   <span className="text-foreground">{item}</span>
-                </div>
-              ))}
+                </div>)}
             </div>
 
             {/* Expandable Algorithm Explanation */}
@@ -230,41 +191,46 @@ const SnowballSection = () => {
                   </div>
                 </div>
                 <div className="space-y-3">
-                  {[
-                    { name: "Credit Card A", amount: "$500", progress: 95 },
-                    { name: "Medical Bill", amount: "$1,200", progress: 60 },
-                    { name: "Personal Loan", amount: "$5,000", progress: 25 },
-                    { name: "Car Loan", amount: "$12,000", progress: 10 },
-                  ].map((debt, i) => (
-                    <div key={i} className="p-4 bg-muted/50 rounded-xl">
+                  {[{
+                  name: "Credit Card A",
+                  amount: "$500",
+                  progress: 95
+                }, {
+                  name: "Medical Bill",
+                  amount: "$1,200",
+                  progress: 60
+                }, {
+                  name: "Personal Loan",
+                  amount: "$5,000",
+                  progress: 25
+                }, {
+                  name: "Car Loan",
+                  amount: "$12,000",
+                  progress: 10
+                }].map((debt, i) => <div key={i} className="p-4 bg-muted/50 rounded-xl">
                       <div className="flex justify-between items-center mb-2">
                         <span className="font-medium text-foreground text-sm">{debt.name}</span>
                         <span className="text-sm text-muted-foreground">{debt.amount}</span>
                       </div>
                       <div className="h-2 bg-muted rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
-                          style={{ width: `${debt.progress}%` }}
-                        />
+                        <div className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500" style={{
+                      width: `${debt.progress}%`
+                    }} />
                       </div>
-                    </div>
-                  ))}
+                    </div>)}
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 };
 
 // Avalanche Section Component with Expandable Algorithm Explanation
 const AvalancheSection = () => {
   const [isOpen, setIsOpen] = useState(false);
-  
-  return (
-    <section className="py-24 bg-gradient-to-br from-purple-50/80 to-pink-50/50 dark:from-purple-950/20 dark:to-pink-950/10 relative overflow-hidden">
+  return <section className="py-24 bg-gradient-to-br from-purple-50/80 to-pink-50/50 dark:from-purple-950/20 dark:to-pink-950/10 relative overflow-hidden">
       <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-200/30 dark:bg-purple-800/10 rounded-full blur-3xl" />
       
       <div className="container mx-auto px-4 relative z-10">
@@ -313,19 +279,12 @@ const AvalancheSection = () => {
               Maximize your savings by attacking high-interest debt first. This mathematically optimal approach minimizes the total interest you'll pay over time.
             </p>
             <div className="space-y-4 mb-8">
-              {[
-                "Minimizes total interest paid",
-                "Mathematically optimal approach",
-                "Fastest path to zero debt",
-                "Ideal for analytical minds"
-              ].map((item, i) => (
-                <div key={i} className="flex items-center gap-3">
+              {["Minimizes total interest paid", "Mathematically optimal approach", "Fastest path to zero debt", "Ideal for analytical minds"].map((item, i) => <div key={i} className="flex items-center gap-3">
                   <div className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center">
                     <CheckCircle2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                   </div>
                   <span className="text-foreground">{item}</span>
-                </div>
-              ))}
+                </div>)}
             </div>
 
             {/* Expandable Algorithm Explanation */}
@@ -461,13 +420,10 @@ const AvalancheSection = () => {
           </div>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 };
-
 const Features = () => {
-  return (
-    <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
       <Header />
       
       {/* Hero Section */}
@@ -488,9 +444,11 @@ const Features = () => {
                 Crush Your Debt
               </span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-              Discover the complete suite of tools designed to accelerate your journey to financial freedom with precision and clarity.
-            </p>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10">Discover the complete suite of tools designed to accelerate your journey to financial freedom with precision and clarity.
+
+
+
+          </p>
             <Button variant="hero" size="lg" className="gap-2">
               Get Started Free
               <ArrowRight className="h-5 w-5" />
@@ -525,19 +483,12 @@ const Features = () => {
                 Our advanced algorithm analyzes all possible combinations and variations to find the most optimal repayment path. Not personalized AI — it's pure mathematical precision.
               </p>
               <div className="space-y-4">
-                {[
-                  "Considers all payment variations",
-                  "Optimizes for your unique debt profile",
-                  "Balances speed and interest savings",
-                  "Continuously recalculates as you pay"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3">
+                {["Considers all payment variations", "Optimizes for your unique debt profile", "Balances speed and interest savings", "Continuously recalculates as you pay"].map((item, i) => <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <span className="text-foreground">{item}</span>
-                  </div>
-                ))}
+                  </div>)}
               </div>
               <div className="mt-8 p-4 bg-emerald-100/50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200/50 dark:border-emerald-800/30">
                 <div className="flex items-start gap-3">
@@ -612,30 +563,19 @@ const Features = () => {
                     </div>
                   </div>
                   <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2">
-                    {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-                      <div key={i} className="p-2 text-muted-foreground font-medium">{d}</div>
-                    ))}
+                    {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <div key={i} className="p-2 text-muted-foreground font-medium">{d}</div>)}
                   </div>
                   <div className="grid grid-cols-7 gap-1">
-                    {Array.from({ length: 35 }, (_, i) => {
-                      const day = i - 6 + 1;
-                      const isValid = day > 0 && day <= 31;
-                      const isPayment = [5, 15, 28].includes(day);
-                      return (
-                        <div 
-                          key={i} 
-                          className={`p-2 text-center text-sm rounded-lg ${
-                            isPayment 
-                              ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white font-medium' 
-                              : isValid 
-                                ? 'hover:bg-muted/50 text-foreground cursor-pointer' 
-                                : 'text-muted-foreground/30'
-                          }`}
-                        >
+                    {Array.from({
+                    length: 35
+                  }, (_, i) => {
+                    const day = i - 6 + 1;
+                    const isValid = day > 0 && day <= 31;
+                    const isPayment = [5, 15, 28].includes(day);
+                    return <div key={i} className={`p-2 text-center text-sm rounded-lg ${isPayment ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white font-medium' : isValid ? 'hover:bg-muted/50 text-foreground cursor-pointer' : 'text-muted-foreground/30'}`}>
                           {isValid ? day : ''}
-                        </div>
-                      );
-                    })}
+                        </div>;
+                  })}
                   </div>
                   <div className="mt-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-xl flex items-center gap-3">
                     <div className="w-2 h-2 rounded-full bg-orange-500" />
@@ -656,19 +596,12 @@ const Features = () => {
                 Sync your payment schedule directly with Google Calendar, Apple Calendar, or Outlook. Never miss a due date with seamless integration.
               </p>
               <div className="space-y-4">
-                {[
-                  "One-click calendar sync",
-                  "Automatic event updates",
-                  "Support for all major calendars",
-                  "Smart payment reminders"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3">
+                {["One-click calendar sync", "Automatic event updates", "Support for all major calendars", "Smart payment reminders"].map((item, i) => <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                     </div>
                     <span className="text-foreground">{item}</span>
-                  </div>
-                ))}
+                  </div>)}
               </div>
             </div>
           </div>
@@ -705,19 +638,12 @@ const Features = () => {
                 </div>
               </div>
               <div className="space-y-4">
-                {[
-                  "Customizable reminder timing",
-                  "Payment confirmation receipts",
-                  "Weekly progress summaries",
-                  "Milestone celebrations"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3">
+                {["Customizable reminder timing", "Payment confirmation receipts", "Weekly progress summaries", "Milestone celebrations"].map((item, i) => <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                     </div>
                     <span className="text-foreground">{item}</span>
-                  </div>
-                ))}
+                  </div>)}
               </div>
             </div>
             <div className="order-1 lg:order-2">
@@ -808,22 +734,49 @@ const Features = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {[
-                          { num: 1, date: 'Jan 15', payment: 450, principal: 385, interest: 65, balance: 4615 },
-                          { num: 2, date: 'Feb 15', payment: 450, principal: 390, interest: 60, balance: 4225 },
-                          { num: 3, date: 'Mar 15', payment: 450, principal: 395, interest: 55, balance: 3830 },
-                          { num: 4, date: 'Apr 15', payment: 450, principal: 400, interest: 50, balance: 3430 },
-                          { num: 5, date: 'May 15', payment: 450, principal: 405, interest: 45, balance: 3025 },
-                        ].map((row) => (
-                          <tr key={row.num} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                        {[{
+                        num: 1,
+                        date: 'Jan 15',
+                        payment: 450,
+                        principal: 385,
+                        interest: 65,
+                        balance: 4615
+                      }, {
+                        num: 2,
+                        date: 'Feb 15',
+                        payment: 450,
+                        principal: 390,
+                        interest: 60,
+                        balance: 4225
+                      }, {
+                        num: 3,
+                        date: 'Mar 15',
+                        payment: 450,
+                        principal: 395,
+                        interest: 55,
+                        balance: 3830
+                      }, {
+                        num: 4,
+                        date: 'Apr 15',
+                        payment: 450,
+                        principal: 400,
+                        interest: 50,
+                        balance: 3430
+                      }, {
+                        num: 5,
+                        date: 'May 15',
+                        payment: 450,
+                        principal: 405,
+                        interest: 45,
+                        balance: 3025
+                      }].map(row => <tr key={row.num} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
                             <td className="py-3 px-2 text-foreground">{row.num}</td>
                             <td className="py-3 px-2 text-foreground">{row.date}</td>
                             <td className="py-3 px-2 text-right text-foreground">${row.payment}</td>
                             <td className="py-3 px-2 text-right text-cyan-600 dark:text-cyan-400">${row.principal}</td>
                             <td className="py-3 px-2 text-right text-rose-500">${row.interest}</td>
                             <td className="py-3 px-2 text-right font-medium text-foreground">${row.balance.toLocaleString()}</td>
-                          </tr>
-                        ))}
+                          </tr>)}
                       </tbody>
                     </table>
                   </div>
@@ -845,19 +798,12 @@ const Features = () => {
                 See exactly where every dollar goes. Our detailed amortization tables break down each payment into principal and interest, giving you complete transparency.
               </p>
               <div className="space-y-4">
-                {[
-                  "Month-by-month payment breakdown",
-                  "Principal vs interest visualization",
-                  "Running balance tracking",
-                  "Export to PDF or print"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3">
+                {["Month-by-month payment breakdown", "Principal vs interest visualization", "Running balance tracking", "Export to PDF or print"].map((item, i) => <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-100 dark:bg-cyan-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                     </div>
                     <span className="text-foreground">{item}</span>
-                  </div>
-                ))}
+                  </div>)}
               </div>
             </div>
           </div>
@@ -899,19 +845,12 @@ const Features = () => {
                 </div>
               </div>
               <div className="space-y-4">
-                {[
-                  "Live chat with real humans",
-                  "Comprehensive help center",
-                  "Video tutorials and guides",
-                  "Priority support for Pro users"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-3">
+                {["Live chat with real humans", "Comprehensive help center", "Video tutorials and guides", "Priority support for Pro users"].map((item, i) => <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-violet-600 dark:text-violet-400" />
                     </div>
                     <span className="text-foreground">{item}</span>
-                  </div>
-                ))}
+                  </div>)}
               </div>
             </div>
             <div className="order-1 lg:order-2">
@@ -954,11 +893,7 @@ const Features = () => {
                     </div>
                   </div>
                   <div className="mt-6 flex items-center gap-2">
-                    <input 
-                      type="text" 
-                      placeholder="Type your message..." 
-                      className="flex-1 px-4 py-2 bg-muted/50 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50"
-                    />
+                    <input type="text" placeholder="Type your message..." className="flex-1 px-4 py-2 bg-muted/50 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50" />
                     <Button size="icon" className="rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600">
                       <ArrowRight className="h-4 w-4" />
                     </Button>
@@ -991,31 +926,25 @@ const Features = () => {
           </div>
           
           <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: Users,
-                title: "For Financial Advisors",
-                description: "White-label solutions, bulk client management, and branded reports for your practice."
-              },
-              {
-                icon: Shield,
-                title: "For Enterprises",
-                description: "Employee financial wellness programs with analytics, SSO integration, and dedicated support."
-              },
-              {
-                icon: Settings2,
-                title: "Custom Development",
-                description: "Bespoke features, API integrations, and custom workflows built to your specifications."
-              }
-            ].map((item, i) => (
-              <div key={i} className="group p-8 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl hover:bg-white/10 transition-all duration-300">
+            {[{
+            icon: Users,
+            title: "For Financial Advisors",
+            description: "White-label solutions, bulk client management, and branded reports for your practice."
+          }, {
+            icon: Shield,
+            title: "For Enterprises",
+            description: "Employee financial wellness programs with analytics, SSO integration, and dedicated support."
+          }, {
+            icon: Settings2,
+            title: "Custom Development",
+            description: "Bespoke features, API integrations, and custom workflows built to your specifications."
+          }].map((item, i) => <div key={i} className="group p-8 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl hover:bg-white/10 transition-all duration-300">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <item.icon className="h-7 w-7 text-primary-foreground" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-3">{item.title}</h3>
                 <p className="text-zinc-400 leading-relaxed">{item.description}</p>
-              </div>
-            ))}
+              </div>)}
           </div>
           
           <div className="mt-16 text-center">
@@ -1053,8 +982,6 @@ const Features = () => {
       </section>
 
       <Footer />
-    </div>
-  );
+    </div>;
 };
-
 export default Features;
