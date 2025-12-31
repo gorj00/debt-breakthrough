@@ -971,7 +971,7 @@ const Features = () => {
               <ArrowRight className="h-5 w-5" />
             </Button>
             <Link to="/pricing">
-              <Button size="lg" variant="outline" className="border-white/30 text-primary-foreground bg-secondary-foreground">
+              <Button size="lg" variant="outline" className="border-white/30 text-primary-foreground bg-[#282c34]/[0.68]">
                 View Pricing
               </Button>
             </Link>
