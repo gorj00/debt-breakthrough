@@ -944,7 +944,7 @@ const Features = () => {
                   "Principal vs interest visualization",
                   "Running balance tracking",
                   "Export to PDF or print",
-                  "Life changes, and your plan can adapt with you – plan automatically recalculates for new debts, edited/removed/stopped current debts, or your budget changes",
+                  "Automatically recalculated for new or edited debts, or your budget changes while preserving previous snapshots",
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-100 dark:bg-cyan-900/50 flex items-center justify-center">
