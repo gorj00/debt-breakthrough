@@ -2001,7 +2001,7 @@ const PaymentPlanDetail = () => {
 
                   {/* Right: Debt Summary */}
                   <div className="lg:w-80 bg-background/50 border-t lg:border-t-0 lg:border-l border-border p-6">
-                    <h3 className="font-semibold text-foreground mb-4">Your Debts</h3>
+                    <h3 className="font-semibold text-foreground mb-4">Debts</h3>
                     <div className="space-y-3">
                       {paymentPlan.debts.map((debt) => (
                         <div key={debt.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
@@ -2203,14 +2203,14 @@ const PaymentPlanDetail = () => {
         {/* Main Content Tabs */}
         <Tabs defaultValue="debts" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="debts">Your Debts</TabsTrigger>
+            <TabsTrigger value="debts">Debts</TabsTrigger>
             <TabsTrigger value="notifications">Notification Settings</TabsTrigger>
             <TabsTrigger value="calculate">Merged Plan</TabsTrigger>
           </TabsList>
 
           <TabsContent value="debts" className="space-y-6">
             <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-foreground">Your Debts</h2>
+              <h2 className="text-2xl font-bold text-foreground">Debts</h2>
               <AddNewDebtModal>
                 <Button variant="hero">
                   <Plus className="h-4 w-4 mr-2" />
