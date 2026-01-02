@@ -973,22 +973,22 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             onClick={handleAutopayToggle}
             className={`group cursor-pointer rounded-lg px-2 py-1.5 -mx-1 transition-all duration-200 ${
               isAutopayEnabled 
-                ? "hover:bg-blue-50 border border-transparent hover:border-blue-200" 
+                ? "hover:bg-emerald-50 border border-transparent hover:border-emerald-200" 
                 : "hover:bg-muted/50 border border-transparent hover:border-border"
             }`}
           >
             <span className="text-muted-foreground text-xs flex items-center gap-1">
               Autopay
-              <Zap className={`h-3 w-3 transition-colors ${isAutopayEnabled ? "text-blue-500" : "text-muted-foreground/50"}`} />
+              <Zap className={`h-3 w-3 transition-colors ${isAutopayEnabled ? "text-emerald-500" : "text-muted-foreground/50"}`} />
             </span>
-            <div className="font-medium flex items-center gap-2 mt-0.5">
+            <div className="font-medium flex items-center gap-1.5 mt-0.5">
               <Switch 
                 checked={isAutopayEnabled} 
                 onCheckedChange={handleAutopayToggle}
                 onClick={(e) => e.stopPropagation()}
-                className={`data-[state=checked]:bg-blue-500 h-4 w-7 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
+                className={`data-[state=checked]:bg-emerald-500 h-4 w-7 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
               />
-              <span className={`text-sm transition-colors ${isAutopayEnabled ? "text-blue-600 font-semibold" : "text-muted-foreground"}`}>
+              <span className={`text-sm transition-colors ${isAutopayEnabled ? "text-emerald-600 font-semibold" : "text-muted-foreground"}`}>
                 {isAutopayEnabled ? "On" : "Off"}
               </span>
             </div>
