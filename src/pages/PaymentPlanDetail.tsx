@@ -828,7 +828,31 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
     }
   };
 
+  const getDebtTypeBadgeColors = () => {
+    switch (debt.type) {
+      case "credit-card":
+        return "bg-red-50 text-red-700 border-red-200";
+      case "student-loan":
+        return "bg-blue-50 text-blue-700 border-blue-200";
+      case "mortgage":
+        return "bg-green-50 text-green-700 border-green-200";
+      case "auto-loan":
+        return "bg-purple-50 text-purple-700 border-purple-200";
+      case "loan":
+        return "bg-orange-50 text-orange-700 border-orange-200";
+      default:
+        return "bg-secondary/50 text-secondary-foreground";
+    }
+  };
+
   const DebtIcon = getDebtIcon();
+
+  // Mock payoff date data
+  const payoffInfo = {
+    date: new Date(2025, 8, 15), // September 2025
+    years: 2,
+    months: 3
+  };
 
   return (
     <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden">
@@ -862,11 +886,11 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                       <p className="text-sm font-medium text-foreground">${total.toLocaleString()}</p>
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-xs text-muted-foreground">Interest Rate</span>
-                      <p className="text-sm font-medium text-foreground">{debt.interestRate}% APR</p>
+                      <span className="text-xs text-muted-foreground">APR</span>
+                      <p className="text-sm font-medium text-foreground">{debt.interestRate}%</p>
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-xs text-muted-foreground">Min. Payment</span>
+                      <span className="text-xs text-muted-foreground">Monthly payment</span>
                       <p className="text-sm font-medium text-foreground">${debt.minimumPayment}</p>
                     </div>
                   </div>
@@ -899,8 +923,8 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             </HoverCard>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-semibold text-foreground truncate">{debt.name}</h3>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground shrink-0">
+                <h3 className="text-lg font-semibold text-foreground truncate">{debt.name}</h3>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getDebtTypeBadgeColors()} shrink-0`}>
                   {getDebtTypeLabel()}
                 </span>
                 {debt.status === "behind" && (
@@ -918,8 +942,12 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               </div>
               <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <Percent className="h-3 w-3" />
-                  {debt.interestRate}% APR
+                  <Banknote className="h-3 w-3" />
+                  Min. ${debt.minimumPayment}/mo
+                </span>
+                <span className="flex items-center gap-1">
+                  <DollarSign className="h-3 w-3" />
+                  Original: ${debt.originalBalance.toLocaleString()}
                 </span>
                 <span className="flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
@@ -948,7 +976,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
               <span className="text-2xl font-bold text-foreground">${remaining.toLocaleString()}</span>
               <span className="text-sm text-muted-foreground ml-2">remaining</span>
             </div>
-            <span className="text-sm font-medium text-primary">{progressPercentageString}% paid</span>
+            <span className="text-lg font-medium text-primary">{progressPercentageString}% paid</span>
           </div>
 
           {/* Progress Bar */}
@@ -977,16 +1005,24 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
       <div className="px-4 py-3 bg-muted/30 border-t border-border">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-2 text-sm">
           <div>
-            <span className="text-muted-foreground text-xs">Min. Payment</span>
+            <span className="text-muted-foreground text-xs">Monthly payment</span>
             <p className="font-medium">${debt.minimumPayment}</p>
           </div>
           <div>
-            <span className="text-muted-foreground text-xs">Original</span>
-            <p className="font-medium">${debt.originalBalance.toLocaleString()}</p>
+            <span className="text-muted-foreground text-xs">APR</span>
+            <p className="font-medium">{debt.interestRate}%</p>
           </div>
           <div>
-            <span className="text-muted-foreground text-xs">Lump-sum Fee</span>
-            <p className="font-medium">{debt.lumpSumFee || 0}%</p>
+            <span className="text-muted-foreground text-xs">Payoff date</span>
+            <p className="font-medium">
+              {format(payoffInfo.date, "MMM yyyy")}{" "}
+              <span className="font-normal text-muted-foreground">
+                ({payoffInfo.years > 0 && `${payoffInfo.years}y`}
+                {payoffInfo.years > 0 && payoffInfo.months > 0 && " "}
+                {payoffInfo.months > 0 && `${payoffInfo.months}m`}
+                {payoffInfo.years === 0 && payoffInfo.months === 0 && "< 1m"})
+              </span>
+            </p>
           </div>
           <div 
             onClick={handleAutopayToggle}
@@ -1005,6 +1041,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                 checked={isAutopayEnabled} 
                 onCheckedChange={handleAutopayToggle}
                 onClick={(e) => e.stopPropagation()}
+                disabled={debt.paymentState === "completed"}
                 className={`data-[state=checked]:bg-emerald-500 h-4 w-11 shrink-0 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
               />
               <span className={`text-sm transition-colors min-w-[28px] ${isAutopayEnabled ? "text-emerald-600 font-semibold" : "text-muted-foreground"}`}>
@@ -1117,7 +1154,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
           className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50"
         >
           <FileText className="h-4 w-4" />
-          Plan Tracking
+          Debt Plan
         </Button>
       </div>
 
@@ -2168,7 +2205,7 @@ const PaymentPlanDetail = () => {
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="debts">Your Debts</TabsTrigger>
             <TabsTrigger value="notifications">Notification Settings</TabsTrigger>
-            <TabsTrigger value="calculate">Calculate Plan</TabsTrigger>
+            <TabsTrigger value="calculate">Merged Plan</TabsTrigger>
           </TabsList>
 
           <TabsContent value="debts" className="space-y-6">
