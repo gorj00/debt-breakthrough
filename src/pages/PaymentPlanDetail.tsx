@@ -3,6 +3,7 @@ import Header from "@/components/Landing/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -53,13 +54,19 @@ import {
   Printer,
   FileDown,
   TrendingUp,
+  TrendingDown,
   Target,
+  Brain,
   ExternalLink,
   Info,
+  Bell,
+  MessageSquare,
+  CheckCircle2,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
+import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -96,7 +103,7 @@ interface Debt {
 interface PaymentPlan {
   id: string;
   name: string;
-  method: "snowball" | "avalanche";
+  method: "snowball" | "avalanche" | "ai-dynamic";
   status: "active" | "initiated" | "completed" | "paused";
   debts: Debt[];
   totalDebt: number;
@@ -308,7 +315,7 @@ const getStatusStyles = (status: PlanTrackingStatus) => {
     case "paid-auto":
       return "bg-blue-100 text-blue-700 border-blue-200";
     case "paid":
-      return "bg-green-100 text-green-700 border-green-200";
+      return "bg-primary/10 text-primary border-primary/20";
     case "extra":
       return "bg-purple-100 text-purple-700 border-purple-200";
     case "paid-extra":
@@ -702,7 +709,7 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
                     <TableCell className={`text-right ${unpaidTextClass || ""}`}>
                       ${row.payment.toLocaleString()}
                     </TableCell>
-                    <TableCell className={`text-right ${isUnpaid ? "text-muted-foreground/70" : "text-green-600"}`}>
+                    <TableCell className={`text-right ${isUnpaid ? "text-muted-foreground/70" : "text-primary"}`}>
                       ${row.principal.toLocaleString()}
                     </TableCell>
                     <TableCell className={`text-right ${isUnpaid ? "text-muted-foreground/70" : "text-orange-500"}`}>
@@ -750,10 +757,21 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
 
 const DebtTile = ({ debt }: { debt: Debt }) => {
   const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
+  const [notificationsSheetOpen, setNotificationsSheetOpen] = useState(false);
   const [planTrackingSheetOpen, setPlanTrackingSheetOpen] = useState(false);
   const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split("T")[0]);
   const [newPaymentAmount, setNewPaymentAmount] = useState("");
   const [isAutopayEnabled, setIsAutopayEnabled] = useState(debt.autopay ?? false);
+
+  // Mock notification history
+  const notificationHistory = [
+    { id: "1", date: "Dec 15, 2024", type: "reminder", channel: "email" },
+    { id: "2", date: "Dec 10, 2024", type: "reminder", channel: "sms" },
+    { id: "3", date: "Nov 15, 2024", type: "reminder", channel: "email" },
+    { id: "4", date: "Nov 1, 2024", type: "dayoff", channel: "email" },
+    { id: "5", date: "Oct 20, 2024", type: "overdue", channel: "sms" },
+    { id: "6", date: "Oct 15, 2024", type: "reminder", channel: "email" },
+  ];
 
   const handleAutopayToggle = () => {
     setIsAutopayEnabled(!isAutopayEnabled);
@@ -891,7 +909,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   </span>
                 )}
                 {debt.status === "paid" && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-green-500/50 text-green-600 bg-green-500/10 shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-primary/50 text-primary bg-primary/10 shrink-0">
                     <CheckCircle className="h-3 w-3" />
                     Paid
                   </span>
@@ -986,9 +1004,9 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                 checked={isAutopayEnabled} 
                 onCheckedChange={handleAutopayToggle}
                 onClick={(e) => e.stopPropagation()}
-                className={`data-[state=checked]:bg-emerald-500 h-4 w-7 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
+                className={`data-[state=checked]:bg-emerald-500 h-4 w-11 shrink-0 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
               />
-              <span className={`text-sm transition-colors ${isAutopayEnabled ? "text-emerald-600 font-semibold" : "text-muted-foreground"}`}>
+              <span className={`text-sm transition-colors min-w-[28px] ${isAutopayEnabled ? "text-emerald-600 font-semibold" : "text-muted-foreground"}`}>
                 {isAutopayEnabled ? "On" : "Off"}
               </span>
             </div>
@@ -1014,11 +1032,11 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             
             {/* Paid - Paid on date */}
             {debt.paymentState === "paid" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-emerald-50 border border-emerald-200">
-                <CheckCircle className="h-5 w-5 text-emerald-600" />
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-primary/10 border border-primary/20">
+                <CheckCircle className="h-5 w-5 text-primary" />
                 <div className="flex flex-col">
-                  <span className="text-sm font-semibold text-emerald-700">Paid</span>
-                  <span className="text-xs text-emerald-600">{debt.paidDate}</span>
+                  <span className="text-sm font-semibold text-primary">Paid</span>
+                  <span className="text-xs text-primary/80">{debt.paidDate}</span>
                 </div>
               </div>
             )}
@@ -1038,13 +1056,13 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             
             {/* Autopay Paid - Auto paid on due date */}
             {debt.paymentState === "autopay-paid" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 border border-blue-200">
                 <div className="relative">
                   <Zap className="h-5 w-5 text-blue-600" />
-                  <CheckCircle className="h-3 w-3 text-emerald-600 absolute -bottom-0.5 -right-0.5" />
+                  <CheckCircle className="h-3 w-3 text-primary absolute -bottom-0.5 -right-0.5" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-emerald-700 bg-clip-text text-transparent">Auto-paid</span>
+                  <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary bg-clip-text text-transparent">Auto-paid</span>
                   <span className="text-xs text-blue-600">{debt.paidDate}</span>
                 </div>
               </div>
@@ -1052,13 +1070,13 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             
             {/* Completed - Debt paid off */}
             {debt.paymentState === "completed" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-emerald-100 to-teal-100 border border-emerald-300">
-                <div className="p-1 rounded-full bg-emerald-500">
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/30">
+                <div className="p-1 rounded-full bg-primary">
                   <CheckCircle className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-sm font-bold text-emerald-800">Completed</span>
-                  <span className="text-xs text-emerald-600">Debt paid off! 🎉</span>
+                  <span className="text-sm font-bold text-primary">Completed</span>
+                  <span className="text-xs text-primary/80">Debt paid off! 🎉</span>
                 </div>
               </div>
             )}
@@ -1075,7 +1093,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
       </div>
 
       {/* Footer Actions */}
-      <div className="grid grid-cols-2 border-t border-border">
+      <div className="grid grid-cols-3 border-t border-border">
         <Button
           variant="ghost"
           onClick={() => setPaymentsSheetOpen(true)}
@@ -1083,6 +1101,14 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
         >
           <Banknote className="h-4 w-4" />
           Payments
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => setNotificationsSheetOpen(true)}
+          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 border-r border-border"
+        >
+          <Bell className="h-4 w-4" />
+          Notifications
         </Button>
         <Button
           variant="ghost"
@@ -1184,7 +1210,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                           <TableCell>$85.00</TableCell>
                           <TableCell>Minimum</TableCell>
                           <TableCell>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
                               <CheckCircle className="h-3 w-3" />
                               Paid
                             </span>
@@ -1195,7 +1221,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                           <TableCell>$150.00</TableCell>
                           <TableCell>Extra</TableCell>
                           <TableCell>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
                               <CheckCircle className="h-3 w-3" />
                               Paid
                             </span>
@@ -1206,6 +1232,98 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
                   </CardContent>
                 </Card>
               </div>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Notifications Sheet */}
+      <Sheet open={notificationsSheetOpen} onOpenChange={setNotificationsSheetOpen}>
+        <SheetContent
+          side="right"
+          className="!w-[90vw] !max-w-[90vw] p-0 overflow-hidden [&>button]:hidden sheet-ultra-wide"
+        >
+          <div className="h-full flex flex-col">
+            {/* Header */}
+            <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-muted/50 to-background">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-rose-100 dark:bg-rose-900/30">
+                    <Bell className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
+                      {getDebtTypeLabel()}
+                    </span>
+                  </div>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setNotificationsSheetOpen(false)}
+                  className="rounded-full"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-auto p-6 animate-slide-down">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Notification History</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Channel</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {notificationHistory.map((notification) => (
+                        <TableRow key={notification.id}>
+                          <TableCell className="font-medium">{notification.date}</TableCell>
+                          <TableCell>
+                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                              notification.type === "reminder"
+                                ? "bg-amber-100 text-amber-700 border border-amber-200"
+                                : notification.type === "overdue"
+                                ? "bg-red-100 text-red-700 border border-red-200"
+                                : "bg-blue-100 text-blue-700 border border-blue-200"
+                            }`}>
+                              {notification.type === "reminder"
+                                ? "Reminder"
+                                : notification.type === "overdue"
+                                ? "Overdue"
+                                : "Day Off"}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              {notification.channel === "email" ? (
+                                <>
+                                  <Mail className="h-4 w-4 text-rose-600" />
+                                  <span className="text-sm text-muted-foreground">Email</span>
+                                </>
+                              ) : (
+                                <>
+                                  <MessageSquare className="h-4 w-4 text-rose-600" />
+                                  <span className="text-sm text-muted-foreground">SMS</span>
+                                </>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </SheetContent>
@@ -1300,6 +1418,98 @@ const PaymentPlanDetail = () => {
     paymentPlan.monthlyBudget > 0 ? paymentPlan.monthlyBudget.toLocaleString() : ""
   );
   const [tempBudget, setTempBudget] = useState(monthlyBudget);
+  const [budgetEditModalOpen, setBudgetEditModalOpen] = useState(false);
+  const [modalBudget, setModalBudget] = useState(monthlyBudget);
+  const [modalSelectedMonth, setModalSelectedMonth] = useState<string>("");
+  const [modalSelectedYear, setModalSelectedYear] = useState<string>("");
+  const [modalCalculatedBudget, setModalCalculatedBudget] = useState<number | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState<string>("");
+  const [selectedYear, setSelectedYear] = useState<string>("");
+  const [calculatedBudget, setCalculatedBudget] = useState<number | null>(null);
+  
+  // Notification settings state
+  const [notificationsPaused, setNotificationsPaused] = useState(false);
+  const [emailMonthlySummary, setEmailMonthlySummary] = useState(true);
+  const [emailAutopay, setEmailAutopay] = useState(true);
+  const [smsMonthlySummary, setSmsMonthlySummary] = useState(false);
+  const [smsAutopay, setSmsAutopay] = useState(true);
+  const [debtNotifications, setDebtNotifications] = useState<Record<string, {
+    email: { reminder: boolean; dayOff: boolean; overdue: boolean };
+    sms: { reminder: boolean; dayOff: boolean; overdue: boolean };
+  }>>(() => {
+    const initial: Record<string, {
+      email: { reminder: boolean; dayOff: boolean; overdue: boolean };
+      sms: { reminder: boolean; dayOff: boolean; overdue: boolean };
+    }> = {};
+    paymentPlan.debts.forEach(debt => {
+      if (debt.balance > 0) {
+        initial[debt.id] = {
+          email: { reminder: true, dayOff: true, overdue: true },
+          sms: { reminder: false, dayOff: true, overdue: true },
+        };
+      }
+    });
+    return initial;
+  });
+
+  // Generate month options
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  // Generate year options (current year to 50 years ahead)
+  const currentYear = new Date().getFullYear();
+  const currentMonth = new Date().getMonth();
+  const years = Array.from({ length: 51 }, (_, i) => currentYear + i);
+
+  // Update target date when month/year changes
+  const targetDate = selectedMonth && selectedYear
+    ? new Date(parseInt(selectedYear), months.indexOf(selectedMonth), 1)
+    : undefined;
+
+  // Calculate months until target date
+  const getMonthsUntilTarget = () => {
+    if (!targetDate) return null;
+    const today = new Date();
+    const yearsDiff = targetDate.getFullYear() - today.getFullYear();
+    const monthsDiff = targetDate.getMonth() - today.getMonth();
+    return yearsDiff * 12 + monthsDiff;
+  };
+
+  const monthsUntilTarget = getMonthsUntilTarget();
+
+  // Check if selected date is valid (not in the past)
+  const isDateValid = targetDate ? targetDate >= new Date(new Date().getFullYear(), new Date().getMonth(), 1) : true;
+
+  // Calculate date when month/year is selected
+  React.useEffect(() => {
+    if (selectedMonth && selectedYear && isDateValid) {
+      // TODO: Calculate budget based on target date
+      setCalculatedBudget(null);
+    } else {
+      setCalculatedBudget(null);
+    }
+  }, [selectedMonth, selectedYear, isDateValid]);
+
+  // Modal date calculation
+  React.useEffect(() => {
+    if (modalSelectedMonth && modalSelectedYear) {
+      const monthIndex = months.indexOf(modalSelectedMonth);
+      if (monthIndex !== -1) {
+        const date = new Date(parseInt(modalSelectedYear), monthIndex, 1);
+        const today = new Date();
+        const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        
+        if (date >= firstOfCurrentMonth) {
+          // TODO: Calculate budget based on target date
+          setModalCalculatedBudget(null);
+        }
+      }
+    } else {
+      setModalCalculatedBudget(null);
+    }
+  }, [modalSelectedMonth, modalSelectedYear, months]);
 
   // Determine plan state
   const isInitiated = paymentPlan.status === "initiated";
@@ -1313,6 +1523,53 @@ const PaymentPlanDetail = () => {
   const totalRemaining = paymentPlan.debts.reduce((acc, debt) => acc + debt.balance, 0);
   const totalPaid = paymentPlan.debts.reduce((acc, debt) => acc + debt.principalPaid + debt.interestPaid, 0);
   const overallProgress = totalRemaining + totalPaid > 0 ? Math.round((totalPaid / (totalRemaining + totalPaid)) * 100) : 0;
+
+  // Calculate debt-free date
+  const calculateDebtFreeDate = () => {
+    if (!isActivePlan || !monthlyBudget || totalRemaining === 0) return null;
+    
+    const budgetValue = parseInt(monthlyBudget.replace(/,/g, "")) || 0;
+    if (budgetValue === 0) return null;
+    
+    // Simple estimation: calculate based on average monthly payment towards principal
+    // This is a simplified calculation - a real implementation would account for interest rates and strategy
+    const avgInterestRate = paymentPlan.debts.reduce((sum, debt) => {
+      if (debt.balance > 0) {
+        return sum + (debt.interestRate * debt.balance);
+      }
+      return sum;
+    }, 0) / totalRemaining;
+    
+    const monthlyInterest = (totalRemaining * avgInterestRate) / (12 * 100);
+    const monthlyPrincipalPayment = Math.max(budgetValue - monthlyInterest, budgetValue - (budgetValue * 0.1)); // At least 90% goes to principal
+    
+    if (monthlyPrincipalPayment <= 0) return null;
+    
+    const monthsToPayoff = Math.ceil(totalRemaining / monthlyPrincipalPayment);
+    const today = new Date();
+    const debtFreeDate = new Date(today.getFullYear(), today.getMonth(), 1);
+    debtFreeDate.setMonth(debtFreeDate.getMonth() + monthsToPayoff);
+    
+    return debtFreeDate;
+  };
+
+  const debtFreeDate = calculateDebtFreeDate();
+
+  const getTimeUntilDebtFree = () => {
+    if (!debtFreeDate) return null;
+    
+    const today = new Date();
+    const yearsDiff = debtFreeDate.getFullYear() - today.getFullYear();
+    const monthsDiff = debtFreeDate.getMonth() - today.getMonth();
+    
+    const totalMonths = yearsDiff * 12 + monthsDiff;
+    const years = Math.floor(totalMonths / 12);
+    const months = totalMonths % 12;
+    
+    return { years, months, totalMonths };
+  };
+
+  const timeUntilDebtFree = getTimeUntilDebtFree();
 
   const handleBudgetSave = () => {
     const budgetValue = parseInt(tempBudget.replace(/,/g, "")) || 0;
@@ -1349,68 +1606,103 @@ const PaymentPlanDetail = () => {
     navigate("/dashboard");
   };
 
+  const handleModalBudgetSave = () => {
+    const budgetValue = parseInt(modalBudget.replace(/,/g, "")) || 0;
+    if (budgetValue < minimumBudget) {
+      toast({
+        title: "Budget Too Low",
+        description: `Your budget must be at least $${minimumBudget.toLocaleString()} to cover minimum payments.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    setMonthlyBudget(modalBudget);
+    setBudgetEditModalOpen(false);
+    toast({
+      title: "Budget Updated",
+      description: `Monthly budget updated to $${modalBudget}`,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
       <Header />
       <div className="container max-w-7xl mx-auto px-4 py-8 pt-24">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-4">
+        <div className="flex items-start justify-between mb-8 gap-6">
+          <div className="flex items-center gap-4 flex-1">
             <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <div>
+            <div className="flex-1">
               <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
-              <div className="flex items-center gap-4 mt-1">
-                <p className="text-muted-foreground">
-                  {paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Strategy
-                </p>
-                {isActivePlan && (
-                  <div className="flex items-center gap-2">
-                    {isEditingBudget ? (
-                      <>
-                        <span className="text-sm text-muted-foreground">Monthly budget:</span>
-                        <Input
-                          className="w-24 h-7 text-sm"
-                          value={tempBudget}
-                          onChange={(e) => setTempBudget(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && handleBudgetSave()}
-                          autoFocus
-                        />
-                        <Button size="sm" variant="ghost" className="h-7 px-2" onClick={handleBudgetSave}>
-                          <CheckCircle className="h-4 w-4 text-green-500" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 px-2"
-                          onClick={() => {
-                            setIsEditingBudget(false);
-                            setTempBudget(monthlyBudget);
-                          }}
-                        >
-                          <XCircle className="h-4 w-4 text-muted-foreground" />
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-sm text-muted-foreground">Monthly budget:</span>
-                        <span className="text-sm font-medium">${monthlyBudget}</span>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 w-7 p-0"
-                          onClick={() => setIsEditingBudget(true)}
-                        >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                )}
+              <div className="mt-2">
+                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full ${
+                  paymentPlan.method === "snowball" 
+                    ? "bg-blue-100 dark:bg-blue-900/30" 
+                    : paymentPlan.method === "avalanche"
+                    ? "bg-purple-100 dark:bg-purple-900/30"
+                    : "bg-emerald-100 dark:bg-emerald-900/30"
+                }`}>
+                  {paymentPlan.method === "snowball" ? (
+                    <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  ) : paymentPlan.method === "avalanche" ? (
+                    <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                  ) : (
+                    <Brain className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  )}
+                  <span className={`text-sm font-medium ${
+                    paymentPlan.method === "snowball" 
+                      ? "text-blue-700 dark:text-blue-300" 
+                      : paymentPlan.method === "avalanche"
+                      ? "text-purple-700 dark:text-purple-300"
+                      : "text-emerald-700 dark:text-emerald-300"
+                  }`}>
+                    {paymentPlan.method === "snowball" 
+                      ? "Snowball Strategy" 
+                      : paymentPlan.method === "avalanche"
+                      ? "Avalanche Strategy"
+                      : "AI Dynamic Strategy"}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
+          {isActivePlan && (
+            <div className="flex items-start gap-12">
+              <div className="flex items-center gap-3">
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
+                  <p className="text-2xl font-bold text-foreground">${monthlyBudget}</p>
+                </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 shrink-0"
+                  onClick={() => {
+                    setModalBudget(monthlyBudget);
+                    setBudgetEditModalOpen(true);
+                  }}
+                >
+                  <Edit className="h-4 w-4" />
+                </Button>
+              </div>
+              {debtFreeDate && timeUntilDebtFree && (
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground mb-1">Debt-Free Date</p>
+                  <p className="text-2xl font-bold text-foreground mb-0.5">
+                    {format(debtFreeDate, "MMM yyyy")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {timeUntilDebtFree.years > 0 ? `${timeUntilDebtFree.years} ${timeUntilDebtFree.years === 1 ? "year" : "years"}` : ""}
+                    {timeUntilDebtFree.years > 0 && timeUntilDebtFree.months > 0 ? ", " : ""}
+                    {timeUntilDebtFree.months > 0 ? `${timeUntilDebtFree.months} ${timeUntilDebtFree.months === 1 ? "month" : "months"}` : ""}
+                    {timeUntilDebtFree.years === 0 && timeUntilDebtFree.months === 0 && "Less than 1 month"}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* STATE 1: No Debts - Prompt to add debts */}
@@ -1455,24 +1747,169 @@ const PaymentPlanDetail = () => {
                     
                     <div className="space-y-4 mb-6">
                       <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                          <span className="text-xs font-bold text-amber-600">1</span>
-                        </div>
                         <div>
                           <p className="font-medium text-foreground">Minimum required: ${minimumBudget.toLocaleString()}/month</p>
-                          <p className="text-sm text-muted-foreground">This covers all your minimum payments</p>
+                          <p className="text-sm text-muted-foreground">This covers all your minimum payments. Every dollar above minimum activates your payoff strategy.</p>
                         </div>
                       </div>
-                      <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
-                          <span className="text-xs font-bold text-primary">2</span>
+                      
+                      {/* Option #1 */}
+                      <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border-2 border-dashed border-amber-500/30 shadow-sm">
+                        <div className="p-2 rounded-lg bg-amber-500/20 shrink-0">
+                          <Info className="h-5 w-5 text-amber-600" />
                         </div>
-                        <div>
-                          <p className="font-medium text-foreground">Add extra to power your strategy</p>
-                          <p className="text-sm text-muted-foreground">
-                            Every dollar above minimum activates your payoff strategy — the more you add, 
-                            the faster you become debt-free
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-xs font-bold text-amber-600 bg-amber-500/20 px-2 py-0.5 rounded">Option #1</span>
+                            <p className="font-semibold text-foreground">I know I can afford this budget</p>
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                             Set your budget based on how much extra you know you can provide monthly.
                           </p>
+                        </div>
+                      </div>
+
+                      {/* Option #2 */}
+                      <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border-2 border-dashed border-amber-500/30 shadow-sm">
+                        <div className="p-2 rounded-lg bg-amber-500/20 shrink-0">
+                          <Calendar className="h-5 w-5 text-amber-600" />
+                        </div>
+                        <div className="flex-1 space-y-3">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-amber-600 bg-amber-500/20 px-2 py-0.5 rounded">Option #2</span>
+                            <p className="font-semibold text-foreground">I know exactly when I want to be debt-free</p>
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                            Pick a target date to pay off your debts, and we'll calculate the monthly budget needed.
+                          </p>
+                          <div className="space-y-3 max-w-[350px]">
+                            <div className="grid grid-cols-2 gap-3">
+                              <div className="flex items-center gap-2">
+                                <Label htmlFor="month-select" className="text-xs font-medium text-foreground whitespace-nowrap">
+                                  Month
+                                </Label>
+                                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                                  <SelectTrigger 
+                                    id="month-select" 
+                                    className="h-9 min-w-[120px] !border-amber-500/30 focus:!ring-amber-500 focus:!ring-2"
+                                  >
+                                    <SelectValue placeholder="Select month">
+                                      {selectedMonth && (
+                                        <span className="font-medium">{selectedMonth.slice(0, 3)}</span>
+                                      )}
+                                    </SelectValue>
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {months.map((month, index) => {
+                                      const today = new Date();
+                                      const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                                      const monthDate = new Date(
+                                        selectedYear ? parseInt(selectedYear) : today.getFullYear(),
+                                        index,
+                                        1
+                                      );
+                                      const isDisabled = !selectedYear 
+                                        ? false 
+                                        : monthDate < firstOfCurrentMonth;
+                                      
+                                      return (
+                                        <SelectItem 
+                                          key={month} 
+                                          value={month}
+                                          disabled={isDisabled}
+                                          className={isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                                        >
+                                          <div className="flex items-center justify-between w-full">
+                                            <span>{month}</span>
+                                            {isDisabled && (
+                                              <span className="text-xs text-muted-foreground ml-2">(Past)</span>
+                                            )}
+                                          </div>
+                                        </SelectItem>
+                                      );
+                                    })}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Label htmlFor="year-select" className="text-xs font-medium text-foreground whitespace-nowrap">
+                                  Year
+                                </Label>
+                                <Select value={selectedYear} onValueChange={setSelectedYear}>
+                                  <SelectTrigger 
+                                    id="year-select" 
+                                    className="h-9 min-w-[100px] !border-amber-500/30 focus:!ring-amber-500 focus:!ring-2"
+                                  >
+                                    <SelectValue placeholder="Select year" />
+                                  </SelectTrigger>
+                                  <SelectContent className="max-h-[300px]">
+                                    {years.map((year) => {
+                                      const isCurrentYear = year === currentYear;
+                                      return (
+                                        <SelectItem 
+                                          key={year} 
+                                          value={year.toString()}
+                                          className="cursor-pointer"
+                                        >
+                                          <div className="flex items-center gap-2">
+                                            <span>{year}</span>
+                                            {isCurrentYear && (
+                                              <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 font-medium">
+                                                This year
+                                              </span>
+                                            )}
+                                          </div>
+                                        </SelectItem>
+                                      );
+                                    })}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+
+                            {/* Selected Date Display */}
+                            {targetDate && isDateValid && (
+                              <div className="p-3 rounded-lg bg-gradient-to-r from-amber-500/10 to-amber-500/5 border border-amber-500/20">
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <p className="text-xs text-muted-foreground mb-0.5">Target date</p>
+                                    <p className="text-sm font-semibold text-foreground">
+                                      {selectedMonth} {selectedYear}
+                                    </p>
+                                  </div>
+                                  {monthsUntilTarget !== null && monthsUntilTarget > 0 && (
+                                    <div className="text-right">
+                                      <p className="text-xs text-muted-foreground mb-0.5">Timeframe</p>
+                                      <p className="text-sm font-semibold text-amber-700">
+                                        {monthsUntilTarget === 1 
+                                          ? "1 month"
+                                          : `${monthsUntilTarget} months`
+                                        }
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Validation Message */}
+                            {targetDate && !isDateValid && (
+                              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200">
+                                <p className="text-xs text-red-700">
+                                  Please select a date in the future. The selected date has already passed.
+                                </p>
+                              </div>
+                            )}
+
+                            {/* Calculated Budget Display */}
+                            {calculatedBudget !== null && (
+                              <div className="p-3 rounded-lg bg-amber-500/20 border border-amber-500/30">
+                                <p className="text-sm font-medium text-foreground">
+                                  Required monthly budget: <span className="text-amber-700 font-bold">${calculatedBudget.toLocaleString()}/month</span>
+                                </p>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1607,8 +2044,8 @@ const PaymentPlanDetail = () => {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <DollarSign className="h-5 w-5 text-green-600" />
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <DollarSign className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-foreground">${totalPaid.toLocaleString()}</div>
@@ -1646,12 +2083,12 @@ const PaymentPlanDetail = () => {
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 bg-green-100 rounded-md">
-                      <CheckCircle className="h-3.5 w-3.5 text-green-600" />
+                    <div className="p-1.5 bg-primary/10 rounded-md">
+                      <CheckCircle className="h-3.5 w-3.5 text-primary" />
                     </div>
                     <span className="text-sm text-muted-foreground">Paid-off Debts</span>
                   </div>
-                  <span className="text-lg font-bold text-green-600">0</span>
+                  <span className="text-lg font-bold text-primary">0</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -1693,7 +2130,7 @@ const PaymentPlanDetail = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Saved Interest</span>
                   <div className="text-right">
-                    <span className="text-sm font-bold text-green-600">$4,280</span>
+                    <span className="text-sm font-bold text-primary">$4,280</span>
                     <span className="text-xs text-muted-foreground ml-1">(18%)</span>
                   </div>
                 </div>
@@ -1704,8 +2141,9 @@ const PaymentPlanDetail = () => {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="debts" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="debts">Your Debts</TabsTrigger>
+            <TabsTrigger value="notifications">Notification Settings</TabsTrigger>
             <TabsTrigger value="calculate">Calculate Plan</TabsTrigger>
           </TabsList>
 
@@ -1724,6 +2162,315 @@ const PaymentPlanDetail = () => {
               {paymentPlan.debts.map((debt) => (
                 <DebtTile key={debt.id} debt={debt} />
               ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="notifications" className="space-y-6">
+            <div className="space-y-6">
+              {/* Pause Notifications */}
+              <Card className="border-rose-200 dark:border-rose-900/50">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-rose-100 dark:bg-rose-900/30">
+                        <Bell className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-foreground">Pause Notifications</h3>
+                        <p className="text-sm text-muted-foreground">Pause notifications but preserve the current settings for future</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={notificationsPaused}
+                      onCheckedChange={setNotificationsPaused}
+                      className="data-[state=checked]:bg-rose-600"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {!notificationsPaused && (
+                <>
+                  {/* Email Section */}
+                  <Card className="border-rose-200 dark:border-rose-900/50">
+                    <CardHeader className="bg-gradient-to-r from-rose-50/50 to-red-50/50 dark:from-rose-950/20 dark:to-red-950/10">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-rose-100 dark:bg-rose-900/30">
+                          <Mail className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                        </div>
+                        <CardTitle className="text-foreground">Email Notifications</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-6 space-y-6">
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                            <div>
+                              <Label htmlFor="email-monthly" className="font-medium text-foreground cursor-pointer">
+                                Monthly Summary
+                              </Label>
+                              <p className="text-sm text-muted-foreground">Receive monthly payment summaries</p>
+                            </div>
+                          </div>
+                          <Checkbox
+                            id="email-monthly"
+                            checked={emailMonthlySummary}
+                            onCheckedChange={(checked) => setEmailMonthlySummary(checked === true)}
+                            className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                          />
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Zap className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                            <div>
+                              <Label htmlFor="email-autopay" className="font-medium text-foreground cursor-pointer">
+                                Auto-pay
+                              </Label>
+                              <p className="text-sm text-muted-foreground">Notifications for automatic payments</p>
+                            </div>
+                          </div>
+                          <Checkbox
+                            id="email-autopay"
+                            checked={emailAutopay}
+                            onCheckedChange={(checked) => setEmailAutopay(checked === true)}
+                            className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Debts Matrix - Email */}
+                      <div className="pt-4 border-t border-border">
+                        <h4 className="font-semibold text-foreground mb-4">Debt Notifications</h4>
+                        <div className="overflow-x-auto">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead className="min-w-[200px]">Debt</TableHead>
+                                <TableHead className="text-center">Reminder</TableHead>
+                                <TableHead className="text-center">Day Off</TableHead>
+                                <TableHead className="text-center">Overdue</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {paymentPlan.debts
+                                .filter(debt => debt.balance > 0)
+                                .map((debt) => (
+                                  <TableRow key={debt.id}>
+                                    <TableCell className="font-medium">{debt.name}</TableCell>
+                                    <TableCell className="text-center">
+                                      <Checkbox
+                                        checked={debtNotifications[debt.id]?.email.reminder ?? false}
+                                        onCheckedChange={(checked) => {
+                                          setDebtNotifications(prev => ({
+                                            ...prev,
+                                            [debt.id]: {
+                                              ...prev[debt.id],
+                                              email: {
+                                                ...prev[debt.id]?.email,
+                                                reminder: checked === true,
+                                              },
+                                            },
+                                          }));
+                                        }}
+                                        className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                                      />
+                                    </TableCell>
+                                    <TableCell className="text-center">
+                                      <Checkbox
+                                        checked={debtNotifications[debt.id]?.email.dayOff ?? false}
+                                        onCheckedChange={(checked) => {
+                                          setDebtNotifications(prev => ({
+                                            ...prev,
+                                            [debt.id]: {
+                                              ...prev[debt.id],
+                                              email: {
+                                                ...prev[debt.id]?.email,
+                                                dayOff: checked === true,
+                                              },
+                                            },
+                                          }));
+                                        }}
+                                        className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                                      />
+                                    </TableCell>
+                                    <TableCell className="text-center">
+                                      <Checkbox
+                                        checked={debtNotifications[debt.id]?.email.overdue ?? false}
+                                        onCheckedChange={(checked) => {
+                                          setDebtNotifications(prev => ({
+                                            ...prev,
+                                            [debt.id]: {
+                                              ...prev[debt.id],
+                                              email: {
+                                                ...prev[debt.id]?.email,
+                                                overdue: checked === true,
+                                              },
+                                            },
+                                          }));
+                                        }}
+                                        className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                                      />
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* SMS Section */}
+                  <Card className="border-rose-200 dark:border-rose-900/50">
+                    <CardHeader className="bg-gradient-to-r from-rose-50/50 to-red-50/50 dark:from-rose-950/20 dark:to-red-950/10">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-rose-100 dark:bg-rose-900/30">
+                          <MessageSquare className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                        </div>
+                        <CardTitle className="text-foreground">SMS Notifications</CardTitle>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-6 space-y-6">
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                            <div>
+                              <Label htmlFor="sms-monthly" className="font-medium text-foreground cursor-pointer">
+                                Monthly Summary
+                              </Label>
+                              <p className="text-sm text-muted-foreground">Receive monthly payment summaries</p>
+                            </div>
+                          </div>
+                          <Checkbox
+                            id="sms-monthly"
+                            checked={smsMonthlySummary}
+                            onCheckedChange={(checked) => setSmsMonthlySummary(checked === true)}
+                            className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                          />
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Zap className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                            <div>
+                              <Label htmlFor="sms-autopay" className="font-medium text-foreground cursor-pointer">
+                                Auto-pay
+                              </Label>
+                              <p className="text-sm text-muted-foreground">Notifications for automatic payments</p>
+                            </div>
+                          </div>
+                          <Checkbox
+                            id="sms-autopay"
+                            checked={smsAutopay}
+                            onCheckedChange={(checked) => setSmsAutopay(checked === true)}
+                            className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Debts Matrix - SMS */}
+                      <div className="pt-4 border-t border-border">
+                        <h4 className="font-semibold text-foreground mb-4">Debt Notifications</h4>
+                        <div className="overflow-x-auto">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead className="min-w-[200px]">Debt</TableHead>
+                                <TableHead className="text-center">Reminder</TableHead>
+                                <TableHead className="text-center">Day Off</TableHead>
+                                <TableHead className="text-center">Overdue</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {paymentPlan.debts
+                                .filter(debt => debt.balance > 0)
+                                .map((debt) => (
+                                  <TableRow key={debt.id}>
+                                    <TableCell className="font-medium">{debt.name}</TableCell>
+                                    <TableCell className="text-center">
+                                      <Checkbox
+                                        checked={debtNotifications[debt.id]?.sms.reminder ?? false}
+                                        onCheckedChange={(checked) => {
+                                          setDebtNotifications(prev => ({
+                                            ...prev,
+                                            [debt.id]: {
+                                              ...prev[debt.id],
+                                              sms: {
+                                                ...prev[debt.id]?.sms,
+                                                reminder: checked === true,
+                                              },
+                                            },
+                                          }));
+                                        }}
+                                        className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                                      />
+                                    </TableCell>
+                                    <TableCell className="text-center">
+                                      <Checkbox
+                                        checked={debtNotifications[debt.id]?.sms.dayOff ?? false}
+                                        onCheckedChange={(checked) => {
+                                          setDebtNotifications(prev => ({
+                                            ...prev,
+                                            [debt.id]: {
+                                              ...prev[debt.id],
+                                              sms: {
+                                                ...prev[debt.id]?.sms,
+                                                dayOff: checked === true,
+                                              },
+                                            },
+                                          }));
+                                        }}
+                                        className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                                      />
+                                    </TableCell>
+                                    <TableCell className="text-center">
+                                      <Checkbox
+                                        checked={debtNotifications[debt.id]?.sms.overdue ?? false}
+                                        onCheckedChange={(checked) => {
+                                          setDebtNotifications(prev => ({
+                                            ...prev,
+                                            [debt.id]: {
+                                              ...prev[debt.id],
+                                              sms: {
+                                                ...prev[debt.id]?.sms,
+                                                overdue: checked === true,
+                                              },
+                                            },
+                                          }));
+                                        }}
+                                        className="border-rose-600 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
+                                      />
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Save Button */}
+                  <div className="flex justify-end">
+                    <Button
+                      variant="hero"
+                      className="gap-2 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700"
+                      onClick={() => {
+                        toast({
+                          title: "Settings Saved",
+                          description: "Your notification preferences have been updated.",
+                        });
+                      }}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      Save Settings
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           </TabsContent>
 
@@ -1833,10 +2580,10 @@ const PaymentPlanDetail = () => {
                         <td className="p-3">$28,619.39</td>
                         <td className="p-3">$1,205.00</td>
                       </tr>
-                      <tr className="border-b hover:bg-muted/50 bg-green-50">
+                      <tr className="border-b hover:bg-muted/50 bg-primary/5">
                         <td className="p-3">6</td>
                         <td className="p-3">Jun 2025</td>
-                        <td className="p-3 text-green-600 font-medium">Paid Off!</td>
+                        <td className="p-3 text-primary font-medium">Paid Off!</td>
                         <td className="p-3">$180.00</td>
                         <td className="p-3">$340.00</td>
                         <td className="p-3 text-primary font-medium">$685.00</td>
@@ -1958,6 +2705,192 @@ const PaymentPlanDetail = () => {
         </Tabs>
         </>
         )}
+
+        {/* Budget Edit Modal */}
+        <Dialog open={budgetEditModalOpen} onOpenChange={setBudgetEditModalOpen}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Monthly Budget</DialogTitle>
+              <DialogDescription>
+                Update your monthly budget to adjust your debt payoff strategy
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-6 py-4">
+              {/* Minimum Required */}
+              <div className="p-4 rounded-lg bg-muted/50 border border-border">
+                <p className="font-medium text-foreground mb-1">
+                  Minimum required: ${minimumBudget.toLocaleString()}/month
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  This covers all your minimum payments. Every dollar above minimum activates your payoff strategy.
+                </p>
+              </div>
+
+              {/* Option #1 */}
+              <div className="p-4 rounded-lg border-2 border-dashed border-primary/30 bg-primary/5">
+                <div className="flex items-start gap-3">
+                  <div className="p-2 rounded-lg bg-primary/20 shrink-0">
+                    <Info className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded">
+                        Option #1
+                      </span>
+                      <p className="font-semibold text-foreground">I know I can afford this budget</p>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Set your budget based on how much extra you know you can provide monthly.
+                    </p>
+                    <div className="relative">
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <Input
+                        type="text"
+                        placeholder={minimumBudget.toLocaleString()}
+                        value={modalBudget}
+                        onChange={(e) => setModalBudget(e.target.value)}
+                        className="pl-10 h-12 text-lg font-semibold"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Option #2 */}
+              <div className="p-4 rounded-lg border-2 border-dashed border-primary/30 bg-primary/5">
+                <div className="flex items-start gap-3">
+                  <div className="p-2 rounded-lg bg-primary/20 shrink-0">
+                    <Calendar className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded">
+                        Option #2
+                      </span>
+                      <p className="font-semibold text-foreground">
+                        I know exactly when I want to be debt-free
+                      </p>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Pick a target date to pay off your debts, and we'll calculate the monthly budget needed.
+                    </p>
+                    <div className="space-y-3 max-w-[350px]">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="modal-month-select" className="text-xs font-medium text-foreground whitespace-nowrap">
+                            Month
+                          </Label>
+                          <Select value={modalSelectedMonth} onValueChange={setModalSelectedMonth}>
+                            <SelectTrigger
+                              id="modal-month-select"
+                              className="h-9 min-w-[120px] !border-primary/30 focus:!ring-primary focus:!ring-2"
+                            >
+                              <SelectValue placeholder="Select month">
+                                {modalSelectedMonth && (
+                                  <span className="font-medium">{modalSelectedMonth.slice(0, 3)}</span>
+                                )}
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              {months.map((month, index) => {
+                                const today = new Date();
+                                const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                                const monthDate = new Date(
+                                  modalSelectedYear ? parseInt(modalSelectedYear) : today.getFullYear(),
+                                  index,
+                                  1
+                                );
+                                const isDisabled = !modalSelectedYear
+                                  ? false
+                                  : monthDate < firstOfCurrentMonth;
+
+                                return (
+                                  <SelectItem
+                                    key={month}
+                                    value={month}
+                                    disabled={isDisabled}
+                                    className={isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                                  >
+                                    <div className="flex items-center justify-between w-full">
+                                      <span>{month}</span>
+                                      {isDisabled && (
+                                        <span className="text-xs text-muted-foreground ml-2">(Past)</span>
+                                      )}
+                                    </div>
+                                  </SelectItem>
+                                );
+                              })}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="modal-year-select" className="text-xs font-medium text-foreground whitespace-nowrap">
+                            Year
+                          </Label>
+                          <Select value={modalSelectedYear} onValueChange={setModalSelectedYear}>
+                            <SelectTrigger
+                              id="modal-year-select"
+                              className="h-9 min-w-[100px] !border-primary/30 focus:!ring-primary focus:!ring-2"
+                            >
+                              <SelectValue placeholder="Select year" />
+                            </SelectTrigger>
+                            <SelectContent className="max-h-[300px]">
+                              {years.map((year) => {
+                                const isCurrentYear = year === currentYear;
+                                return (
+                                  <SelectItem key={year} value={year.toString()} className="cursor-pointer">
+                                    <div className="flex items-center gap-2">
+                                      <span>{year}</span>
+                                      {isCurrentYear && (
+                                        <span className="text-xs px-1.5 py-0.5 rounded bg-primary/20 text-primary font-medium">
+                                          This year
+                                        </span>
+                                      )}
+                                    </div>
+                                  </SelectItem>
+                                );
+                              })}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      {modalSelectedMonth && modalSelectedYear && modalCalculatedBudget !== null && (
+                        <div className="p-3 rounded-lg bg-primary/20 border border-primary/30">
+                          <p className="text-sm font-medium text-foreground">
+                            Required monthly budget:{" "}
+                            <span className="text-primary font-bold">
+                              ${modalCalculatedBudget.toLocaleString()}/month
+                            </span>
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setBudgetEditModalOpen(false);
+                  setModalBudget(monthlyBudget);
+                  setModalSelectedMonth("");
+                  setModalSelectedYear("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button variant="hero" onClick={handleModalBudgetSave} className="gap-2">
+                <Zap className="h-4 w-4" />
+                Set New Budget
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
