@@ -66,6 +66,14 @@ import { z } from "zod";
 import { toast } from "@/hooks/use-toast";
 import { AddNewDebtModal } from "@/components/AddDebtModal";
 
+type PaymentState = 
+  | "pending" // Add Payment (to be paid on due date)
+  | "overdue" // Add Payment (past due date)
+  | "paid" // Paid on date
+  | "autopay-scheduled" // Auto pay on due date
+  | "autopay-paid" // Auto paid on due date
+  | "completed"; // Debt paid off
+
 interface Debt {
   id: string;
   name: string;
@@ -81,6 +89,8 @@ interface Debt {
   autopay?: boolean;
   status?: "behind" | "paid" | "current";
   chartType?: "donut" | "linear" | "circular" | "cards" | "vertical" | "gauge";
+  paymentState?: PaymentState;
+  paidDate?: string; // For paid state - the actual date paid
 }
 
 interface PaymentPlan {
@@ -115,8 +125,9 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
         principalPaid: 1500,
         interestPaid: 300,
         lumpSumFee: 0,
-        autopay: true,
+        autopay: false,
         chartType: "donut",
+        paymentState: "pending", // Add Payment (to be paid on due date)
       },
       {
         id: "2",
@@ -132,6 +143,7 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
         lumpSumFee: 0,
         autopay: false,
         chartType: "linear",
+        paymentState: "overdue", // Add Payment (past due date)
       },
       {
         id: "3",
@@ -145,8 +157,10 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
         principalPaid: 12000,
         interestPaid: 3000,
         lumpSumFee: 0,
-        autopay: true,
+        autopay: false,
         chartType: "circular",
+        paymentState: "paid", // Paid (paid on date)
+        paidDate: "Dec 28, 2024",
       },
       {
         id: "4",
@@ -162,10 +176,11 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
         lumpSumFee: 0,
         autopay: true,
         chartType: "cards",
+        paymentState: "autopay-scheduled", // Auto pay on due date
       },
       {
         id: "5",
-        name: "Personal Loan - Behind",
+        name: "Personal Loan",
         type: "loan",
         balance: 2800,
         originalBalance: 4000,
@@ -175,9 +190,10 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
         principalPaid: 1000,
         interestPaid: 200,
         lumpSumFee: 3.5,
-        autopay: false,
-        status: "behind",
+        autopay: true,
         chartType: "vertical",
+        paymentState: "autopay-paid", // Auto paid on due date
+        paidDate: "Dec 25, 2024",
       },
       {
         id: "6",
@@ -194,6 +210,7 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
         autopay: true,
         status: "paid",
         chartType: "gauge",
+        paymentState: "completed", // Debt paid off
       },
     ],
     totalDebt: 216200,
@@ -944,15 +961,87 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
           <div>
             <span className="text-muted-foreground text-xs">Autopay</span>
             <p className="font-medium flex items-center gap-1.5">
-              <span className={`w-2 h-2 rounded-full ${debt.autopay ? "bg-green-500" : "bg-muted-foreground/30"}`} />
+              <span className={`w-2 h-2 rounded-full ${debt.autopay ? "bg-blue-500" : "bg-muted-foreground/30"}`} />
               {debt.autopay ? "On" : "Off"}
             </p>
           </div>
+          
+          {/* Payment State Actions */}
           <div className="col-span-2 sm:col-span-1 flex items-end">
-            <Button size="sm" variant="hero" className="w-full sm:w-auto">
-              <Plus className="h-3 w-3 mr-1" />
-              Add Payment
-            </Button>
+            {/* Pending - Add Payment (due date upcoming) */}
+            {debt.paymentState === "pending" && (
+              <Button size="sm" className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all duration-300">
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Add Payment
+              </Button>
+            )}
+            
+            {/* Overdue - Add Payment (past due date) */}
+            {debt.paymentState === "overdue" && (
+              <Button size="sm" className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300 animate-pulse">
+                <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
+                Overdue - Pay Now
+              </Button>
+            )}
+            
+            {/* Paid - Paid on date */}
+            {debt.paymentState === "paid" && (
+              <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-1.5 rounded-md bg-emerald-50 border border-emerald-200">
+                <CheckCircle className="h-4 w-4 text-emerald-600" />
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-emerald-700">Paid</span>
+                  <span className="text-[10px] text-emerald-600">{debt.paidDate}</span>
+                </div>
+              </div>
+            )}
+            
+            {/* Autopay Scheduled - Auto pay on due date */}
+            {debt.paymentState === "autopay-scheduled" && (
+              <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-1.5 rounded-md bg-blue-50 border border-blue-200">
+                <Zap className="h-4 w-4 text-blue-600" />
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold text-blue-700">Auto-pay</span>
+                  <span className="text-[10px] text-blue-600">
+                    Due {debt.dueDate}{debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
+                  </span>
+                </div>
+              </div>
+            )}
+            
+            {/* Autopay Paid - Auto paid on due date */}
+            {debt.paymentState === "autopay-paid" && (
+              <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
+                <div className="relative">
+                  <Zap className="h-4 w-4 text-blue-600" />
+                  <CheckCircle className="h-2.5 w-2.5 text-emerald-600 absolute -bottom-0.5 -right-0.5" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold bg-gradient-to-r from-blue-700 to-emerald-700 bg-clip-text text-transparent">Auto-paid</span>
+                  <span className="text-[10px] text-blue-600">{debt.paidDate}</span>
+                </div>
+              </div>
+            )}
+            
+            {/* Completed - Debt paid off */}
+            {debt.paymentState === "completed" && (
+              <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-r from-emerald-100 to-teal-100 border border-emerald-300">
+                <div className="p-1 rounded-full bg-emerald-500">
+                  <CheckCircle className="h-3 w-3 text-white" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-emerald-800">Completed</span>
+                  <span className="text-[10px] text-emerald-600">Debt paid off! 🎉</span>
+                </div>
+              </div>
+            )}
+            
+            {/* Fallback for no payment state */}
+            {!debt.paymentState && (
+              <Button size="sm" className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all duration-300">
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Add Payment
+              </Button>
+            )}
           </div>
         </div>
       </div>
