@@ -7,8 +7,11 @@ import {
   TrendingDown,
   Calendar,
   Bell,
-  BarChart3
+  BarChart3,
+  ArrowRight
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const Features = () => {
   const features = [
@@ -83,6 +86,16 @@ const Features = () => {
               </div>
             );
           })}
+        </div>
+
+        {/* All Features Button */}
+        <div className="flex justify-center mt-12">
+          <Link to="/features">
+            <Button variant="hero" size="lg" className="group text-lg">
+              Explore All Features
+              <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </Link>
         </div>
 
         {/* Additional Feature Highlight */}

@@ -62,6 +62,7 @@ import {
   Bell,
   MessageSquare,
   CheckCircle2,
+  Calculator,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams } from "react-router-dom";
@@ -1603,7 +1604,7 @@ const PaymentPlanDetail = () => {
       title: "Plan Activated!",
       description: "Your debt payoff plan is now active. Start tracking your progress!",
     });
-    navigate("/dashboard");
+    navigate("/plans");
   };
 
   const handleModalBudgetSave = () => {
@@ -1631,7 +1632,7 @@ const PaymentPlanDetail = () => {
         {/* Header */}
         <div className="flex items-start justify-between mb-8 gap-6">
           <div className="flex items-center gap-4 flex-1">
-            <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")}>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/plans")}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div className="flex-1">
@@ -1782,9 +1783,9 @@ const PaymentPlanDetail = () => {
                           <p className="text-sm text-muted-foreground leading-relaxed mb-3">
                             Pick a target date to pay off your debts, and we'll calculate the monthly budget needed.
                           </p>
-                          <div className="space-y-3 max-w-[350px]">
-                            <div className="grid grid-cols-2 gap-3">
-                              <div className="flex items-center gap-2">
+                          <div className="space-y-3 max-w-full">
+                            <div className="flex items-end gap-3">
+                              <div className="flex items-center gap-2 flex-1">
                                 <Label htmlFor="month-select" className="text-xs font-medium text-foreground whitespace-nowrap">
                                   Month
                                 </Label>
@@ -1831,7 +1832,7 @@ const PaymentPlanDetail = () => {
                                   </SelectContent>
                                 </Select>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 flex-1">
                                 <Label htmlFor="year-select" className="text-xs font-medium text-foreground whitespace-nowrap">
                                   Year
                                 </Label>
@@ -1865,6 +1866,29 @@ const PaymentPlanDetail = () => {
                                   </SelectContent>
                                 </Select>
                               </div>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="h-9 gap-2"
+                                onClick={() => {
+                                  if (selectedMonth && selectedYear) {
+                                    // TODO: Calculate budget based on target date
+                                    toast({
+                                      title: "Budget Calculated",
+                                      description: "Budget calculation will be implemented here.",
+                                    });
+                                  } else {
+                                    toast({
+                                      title: "Select Date",
+                                      description: "Please select both month and year to calculate budget.",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                }}
+                              >
+                                <Calculator className="h-4 w-4" />
+                                Calculate Budget
+                              </Button>
                             </div>
 
                             {/* Selected Date Display */}
@@ -2740,19 +2764,9 @@ const PaymentPlanDetail = () => {
                       </span>
                       <p className="font-semibold text-foreground">I know I can afford this budget</p>
                     </div>
-                    <p className="text-sm text-muted-foreground mb-3">
+                    <p className="text-sm text-muted-foreground">
                       Set your budget based on how much extra you know you can provide monthly.
                     </p>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      <Input
-                        type="text"
-                        placeholder={minimumBudget.toLocaleString()}
-                        value={modalBudget}
-                        onChange={(e) => setModalBudget(e.target.value)}
-                        className="pl-10 h-12 text-lg font-semibold"
-                      />
-                    </div>
                   </div>
                 </div>
               </div>
@@ -2775,9 +2789,9 @@ const PaymentPlanDetail = () => {
                     <p className="text-sm text-muted-foreground">
                       Pick a target date to pay off your debts, and we'll calculate the monthly budget needed.
                     </p>
-                    <div className="space-y-3 max-w-[350px]">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="flex items-center gap-2">
+                    <div className="space-y-3 max-w-full">
+                      <div className="flex items-end gap-3">
+                        <div className="flex items-center gap-2 flex-1">
                           <Label htmlFor="modal-month-select" className="text-xs font-medium text-foreground whitespace-nowrap">
                             Month
                           </Label>
@@ -2824,7 +2838,7 @@ const PaymentPlanDetail = () => {
                             </SelectContent>
                           </Select>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-1">
                           <Label htmlFor="modal-year-select" className="text-xs font-medium text-foreground whitespace-nowrap">
                             Year
                           </Label>
@@ -2854,6 +2868,29 @@ const PaymentPlanDetail = () => {
                             </SelectContent>
                           </Select>
                         </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-9 gap-2"
+                          onClick={() => {
+                            if (modalSelectedMonth && modalSelectedYear) {
+                              // TODO: Calculate budget based on target date
+                              toast({
+                                title: "Budget Calculated",
+                                description: "Budget calculation will be implemented here.",
+                              });
+                            } else {
+                              toast({
+                                title: "Select Date",
+                                description: "Please select both month and year to calculate budget.",
+                                variant: "destructive",
+                              });
+                            }
+                          }}
+                        >
+                          <Calculator className="h-4 w-4" />
+                          Calculate Budget
+                        </Button>
                       </div>
 
                       {modalSelectedMonth && modalSelectedYear && modalCalculatedBudget !== null && (
@@ -2868,6 +2905,24 @@ const PaymentPlanDetail = () => {
                       )}
                     </div>
                   </div>
+                </div>
+              </div>
+
+              {/* Budget Input */}
+              <div className="pt-4">
+                <Label htmlFor="modal-budget-input" className="text-sm font-medium text-foreground mb-2 block">
+                  Monthly Budget
+                </Label>
+                <div className="relative">
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    id="modal-budget-input"
+                    type="text"
+                    placeholder={minimumBudget.toLocaleString()}
+                    value={modalBudget}
+                    onChange={(e) => setModalBudget(e.target.value)}
+                    className="pl-10 h-12 text-lg font-semibold"
+                  />
                 </div>
               </div>
             </div>
