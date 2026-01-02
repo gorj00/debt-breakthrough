@@ -753,6 +753,17 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
   const [planTrackingSheetOpen, setPlanTrackingSheetOpen] = useState(false);
   const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split("T")[0]);
   const [newPaymentAmount, setNewPaymentAmount] = useState("");
+  const [isAutopayEnabled, setIsAutopayEnabled] = useState(debt.autopay ?? false);
+
+  const handleAutopayToggle = () => {
+    setIsAutopayEnabled(!isAutopayEnabled);
+    toast({
+      title: isAutopayEnabled ? "Autopay disabled" : "Autopay enabled",
+      description: isAutopayEnabled 
+        ? `Autopay has been turned off for ${debt.name}` 
+        : `Autopay has been turned on for ${debt.name}`,
+    });
+  };
 
   const remaining = debt.balance;
   const paid = debt.principalPaid + debt.interestPaid;
@@ -958,12 +969,29 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             <span className="text-muted-foreground text-xs">Lump-sum Fee</span>
             <p className="font-medium">{debt.lumpSumFee || 0}%</p>
           </div>
-          <div>
-            <span className="text-muted-foreground text-xs">Autopay</span>
-            <p className="font-medium flex items-center gap-1.5">
-              <span className={`w-2 h-2 rounded-full ${debt.autopay ? "bg-blue-500" : "bg-muted-foreground/30"}`} />
-              {debt.autopay ? "On" : "Off"}
-            </p>
+          <div 
+            onClick={handleAutopayToggle}
+            className={`group cursor-pointer rounded-lg px-2 py-1.5 -mx-1 transition-all duration-200 ${
+              isAutopayEnabled 
+                ? "hover:bg-blue-50 border border-transparent hover:border-blue-200" 
+                : "hover:bg-muted/50 border border-transparent hover:border-border"
+            }`}
+          >
+            <span className="text-muted-foreground text-xs flex items-center gap-1">
+              Autopay
+              <Zap className={`h-3 w-3 transition-colors ${isAutopayEnabled ? "text-blue-500" : "text-muted-foreground/50"}`} />
+            </span>
+            <div className="font-medium flex items-center gap-2 mt-0.5">
+              <Switch 
+                checked={isAutopayEnabled} 
+                onCheckedChange={handleAutopayToggle}
+                onClick={(e) => e.stopPropagation()}
+                className={`data-[state=checked]:bg-blue-500 h-4 w-7 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
+              />
+              <span className={`text-sm transition-colors ${isAutopayEnabled ? "text-blue-600 font-semibold" : "text-muted-foreground"}`}>
+                {isAutopayEnabled ? "On" : "Off"}
+              </span>
+            </div>
           </div>
           
           {/* Payment State Actions */}
