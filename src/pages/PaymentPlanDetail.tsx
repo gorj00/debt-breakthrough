@@ -970,7 +970,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
           <div className="col-span-2 sm:col-span-1 flex items-end">
             {/* Pending - Add Payment (due date upcoming) */}
             {debt.paymentState === "pending" && (
-              <Button size="sm" className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all duration-300">
+              <Button size="sm" variant="hero" className="w-full sm:w-auto">
                 <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Add Payment
               </Button>
@@ -978,7 +978,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             
             {/* Overdue - Add Payment (past due date) */}
             {debt.paymentState === "overdue" && (
-              <Button size="sm" className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300 animate-pulse">
+              <Button size="sm" className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300">
                 <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
                 Overdue - Pay Now
               </Button>
@@ -986,22 +986,22 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             
             {/* Paid - Paid on date */}
             {debt.paymentState === "paid" && (
-              <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-1.5 rounded-md bg-emerald-50 border border-emerald-200">
-                <CheckCircle className="h-4 w-4 text-emerald-600" />
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-emerald-50 border border-emerald-200">
+                <CheckCircle className="h-5 w-5 text-emerald-600" />
                 <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-emerald-700">Paid</span>
-                  <span className="text-[10px] text-emerald-600">{debt.paidDate}</span>
+                  <span className="text-sm font-semibold text-emerald-700">Paid</span>
+                  <span className="text-xs text-emerald-600">{debt.paidDate}</span>
                 </div>
               </div>
             )}
             
             {/* Autopay Scheduled - Auto pay on due date */}
             {debt.paymentState === "autopay-scheduled" && (
-              <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-1.5 rounded-md bg-blue-50 border border-blue-200">
-                <Zap className="h-4 w-4 text-blue-600" />
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-blue-50 border border-blue-200">
+                <Zap className="h-5 w-5 text-blue-600" />
                 <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-blue-700">Auto-pay</span>
-                  <span className="text-[10px] text-blue-600">
+                  <span className="text-sm font-semibold text-blue-700">Auto-pay</span>
+                  <span className="text-xs text-blue-600">
                     Due {debt.dueDate}{debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
                   </span>
                 </div>
@@ -1010,34 +1010,34 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
             
             {/* Autopay Paid - Auto paid on due date */}
             {debt.paymentState === "autopay-paid" && (
-              <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200">
                 <div className="relative">
-                  <Zap className="h-4 w-4 text-blue-600" />
-                  <CheckCircle className="h-2.5 w-2.5 text-emerald-600 absolute -bottom-0.5 -right-0.5" />
+                  <Zap className="h-5 w-5 text-blue-600" />
+                  <CheckCircle className="h-3 w-3 text-emerald-600 absolute -bottom-0.5 -right-0.5" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs font-semibold bg-gradient-to-r from-blue-700 to-emerald-700 bg-clip-text text-transparent">Auto-paid</span>
-                  <span className="text-[10px] text-blue-600">{debt.paidDate}</span>
+                  <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-emerald-700 bg-clip-text text-transparent">Auto-paid</span>
+                  <span className="text-xs text-blue-600">{debt.paidDate}</span>
                 </div>
               </div>
             )}
             
             {/* Completed - Debt paid off */}
             {debt.paymentState === "completed" && (
-              <div className="w-full sm:w-auto flex items-center gap-2 px-3 py-1.5 rounded-md bg-gradient-to-r from-emerald-100 to-teal-100 border border-emerald-300">
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-emerald-100 to-teal-100 border border-emerald-300">
                 <div className="p-1 rounded-full bg-emerald-500">
-                  <CheckCircle className="h-3 w-3 text-white" />
+                  <CheckCircle className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs font-bold text-emerald-800">Completed</span>
-                  <span className="text-[10px] text-emerald-600">Debt paid off! 🎉</span>
+                  <span className="text-sm font-bold text-emerald-800">Completed</span>
+                  <span className="text-xs text-emerald-600">Debt paid off! 🎉</span>
                 </div>
               </div>
             )}
             
             {/* Fallback for no payment state */}
             {!debt.paymentState && (
-              <Button size="sm" className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg transition-all duration-300">
+              <Button size="sm" variant="hero" className="w-full sm:w-auto">
                 <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Add Payment
               </Button>
