@@ -1,23 +1,39 @@
 import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
+import { Menu, User, Settings, LogOut, ChevronDown } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import owinoLogo from "@/assets/owino-logo.png";
 
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Check if user is on authenticated pages (plans or payment-plan)
+  const isAuthenticatedPage = location.pathname.startsWith("/plans") || 
+                               location.pathname.startsWith("/payment-plan") ||
+                               location.pathname.startsWith("/settings");
+
   const handleHashNavigation = (hash: string) => {
     if (location.pathname === "/") {
-      // Already on home page, just scroll
       const element = document.querySelector(hash);
       if (element) {
         element.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     } else {
-      // Navigate to home page with hash
       navigate(`/${hash}`);
     }
+  };
+
+  const handleLogout = () => {
+    // TODO: Implement actual logout logic
+    navigate("/");
   };
 
   return (
@@ -51,18 +67,89 @@ const Header = () => {
             </a>
           </nav>
 
-          {/* CTA Buttons */}
+          {/* CTA Buttons or User Menu */}
           <div className="flex items-center gap-4">
-            <Link to="/login">
-              <Button variant="ghost" className="hidden sm:inline-flex">
-                Sign In
-              </Button>
-            </Link>
-            <Link to="/pricing">
-              <Button variant="hero">
-                Get Started
-              </Button>
-            </Link>
+            {isAuthenticatedPage ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    className="flex items-center gap-2 px-2 py-1.5 h-auto hover:bg-muted/50 rounded-full transition-all duration-200"
+                  >
+                    <Avatar className="h-8 w-8 border-2 border-primary/20">
+                      <AvatarFallback className="bg-gradient-to-br from-primary/20 to-primary/5 text-primary font-medium text-sm">
+                        JD
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="hidden sm:block text-sm font-medium text-foreground">
+                      John Doe
+                    </span>
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent 
+                  align="end" 
+                  className="w-56 p-2 bg-popover border border-border shadow-xl rounded-xl"
+                  sideOffset={8}
+                >
+                  <div className="px-3 py-2 mb-1">
+                    <p className="text-sm font-medium text-foreground">John Doe</p>
+                    <p className="text-xs text-muted-foreground">john.doe@example.com</p>
+                  </div>
+                  <DropdownMenuSeparator className="bg-border" />
+                  <DropdownMenuItem 
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer focus:bg-muted transition-colors"
+                    onClick={() => navigate("/profile")}
+                  >
+                    <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Profile</p>
+                      <p className="text-xs text-muted-foreground">Manage your account</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer focus:bg-muted transition-colors"
+                    onClick={() => navigate("/settings/billing")}
+                  >
+                    <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
+                      <Settings className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Settings</p>
+                      <p className="text-xs text-muted-foreground">Billing & preferences</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-border my-1" />
+                  <DropdownMenuItem 
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer focus:bg-destructive/10 text-destructive transition-colors"
+                    onClick={handleLogout}
+                  >
+                    <div className="h-8 w-8 rounded-full bg-destructive/10 flex items-center justify-center">
+                      <LogOut className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Log out</p>
+                      <p className="text-xs opacity-70">Sign out of your account</p>
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="ghost" className="hidden sm:inline-flex">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/pricing">
+                  <Button variant="hero">
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
             <Button variant="ghost" size="icon" className="md:hidden">
               <Menu className="h-5 w-5" />
             </Button>
