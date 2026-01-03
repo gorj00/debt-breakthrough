@@ -1,8 +1,11 @@
+import { useState } from "react";
 import Header from "@/components/Landing/Header";
 import Footer from "@/components/Landing/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Check, X, Sparkles, Mail, Trophy } from "lucide-react";
 
 // Features that should show progress bars with percentage values for visual display
@@ -48,12 +51,16 @@ const PricingTier = ({
   description,
   tierKey,
   popular = false,
+  isYearly = false,
+  showYearlyDiscount = false,
 }: {
   name: string;
   price: string;
   description: string;
   tierKey: "free" | "plus" | "pro";
   popular?: boolean;
+  isYearly?: boolean;
+  showYearlyDiscount?: boolean;
 }) => {
   return (
     <Card
@@ -68,12 +75,26 @@ const PricingTier = ({
           </span>
         </div>
       )}
+      {showYearlyDiscount && isYearly && (
+        <div className="absolute -top-3 right-4">
+          <span className="bg-amber-500 text-white text-xs font-semibold px-2 py-1 rounded-full shadow-md">
+            20% off
+          </span>
+        </div>
+      )}
       <CardHeader className="text-center pb-4">
         <CardTitle className="text-xl font-bold text-foreground">{name}</CardTitle>
-        <div className="mt-4">
+        <div className="mt-4 relative">
           <span className="text-4xl font-bold text-foreground">{price}</span>
-          {price !== "Free" && <span className="text-muted-foreground ml-1">/month</span>}
+          {price !== "Free" && (
+            <span className="text-muted-foreground ml-1">{isYearly ? "/year" : "/month"}</span>
+          )}
         </div>
+        {price !== "Free" && isYearly && (
+          <p className="text-sm text-muted-foreground mt-1">
+            ${(parseFloat(price.replace("$", "")) / 12).toFixed(2)}/month
+          </p>
+        )}
         <CardDescription className="mt-2">{description}</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col">
@@ -196,6 +217,20 @@ const BackgroundOption2 = () => (
 );
 
 const Pricing = () => {
+  const [isYearly, setIsYearly] = useState(false);
+
+  // Calculate prices based on billing period
+  const getPrice = (tierKey: "free" | "plus" | "pro") => {
+    if (tierKey === "free") return "Free";
+    if (tierKey === "plus") {
+      return isYearly ? "$144" : "$15";
+    }
+    if (tierKey === "pro") {
+      return isYearly ? "$960" : "$100";
+    }
+    return "Free";
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -229,12 +264,51 @@ const Pricing = () => {
               </span>
             </h1>
             <p
-              className={`text-lg max-w-2xl mx-auto ${
+              className={`text-lg max-w-2xl mx-auto mb-8 ${
                 BACKGROUND_OPTION === 1 ? "text-white/80" : "text-muted-foreground"
               }`}
             >
               Start for free and upgrade as you grow. All plans include our core debt management features.
             </p>
+
+            {/* Billing Toggle - Only for Plus and Pro */}
+            <div className="flex items-center justify-center mb-12">
+              <div className={`inline-flex items-center gap-1 p-1 rounded-lg ${
+                BACKGROUND_OPTION === 1 
+                  ? "bg-white/10 backdrop-blur-sm shadow-lg shadow-[hsl(145,65%,35%)]/40" 
+                  : "bg-card shadow-lg shadow-[hsl(145,65%,35%)]/40"
+              }`}>
+                <button
+                  onClick={() => setIsYearly(false)}
+                  className={`px-6 py-2.5 rounded-md font-semibold text-sm transition-all duration-200 ${
+                    !isYearly
+                      ? "bg-gradient-primary text-primary-foreground shadow-sm"
+                      : BACKGROUND_OPTION === 1
+                        ? "text-white/70 hover:text-white"
+                        : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  onClick={() => setIsYearly(true)}
+                  className={`relative px-6 py-2.5 pr-8 rounded-md font-semibold text-sm transition-all duration-200 ${
+                    isYearly
+                      ? "bg-gradient-primary text-primary-foreground shadow-sm"
+                      : BACKGROUND_OPTION === 1
+                        ? "text-white/70 hover:text-white"
+                        : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Yearly
+                  {!isYearly && (
+                    <span className="absolute -top-3 -right-3 bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-md whitespace-nowrap">
+                      20% off
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
           </section>
 
           {/* Pricing Cards */}
@@ -242,22 +316,27 @@ const Pricing = () => {
             <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
               <PricingTier
                 name="Free"
-                price="Free"
+                price={getPrice("free")}
                 description="Perfect for getting started with debt management"
                 tierKey="free"
+                isYearly={isYearly}
               />
               <PricingTier
                 name="Plus"
-                price="$15"
+                price={getPrice("plus")}
                 description="For those serious about paying off larger debt faster"
                 tierKey="plus"
                 popular
+                isYearly={isYearly}
+                showYearlyDiscount={isYearly}
               />
               <PricingTier
                 name="Pro"
-                price="$100"
+                price={getPrice("pro")}
                 description="Complex financial situations or for financial advisors creating many plans for others"
                 tierKey="pro"
+                isYearly={isYearly}
+                showYearlyDiscount={isYearly}
               />
             </div>
           </section>
