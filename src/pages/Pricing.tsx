@@ -36,7 +36,7 @@ const features: PricingFeature[] = [
   { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
   { name: "Payoff Deadline Budget Calculator", free: false, plus: true, pro: true },
   { name: "Email notifications", free: false, plus: true, pro: true },
-  { name: "SMS/Whatsapp notifications", free: false, plus: false, pro: true },
+  { name: "SMS notifications", free: false, plus: false, pro: true },
   { name: "Multi-currency plan", free: false, plus: false, pro: true },
   { name: "Milestone Rewards", free: false, plus: false, pro: true },
   { name: "Share plan via password", free: false, plus: false, pro: true },
