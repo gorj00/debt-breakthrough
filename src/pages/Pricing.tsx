@@ -23,7 +23,7 @@ interface PricingFeature {
 }
 
 const features: PricingFeature[] = [
-  { name: "Snowball and Avalanche Strategy", free: true, plus: true, pro: "Snowball, Avalanche, and AI Dynamic" },
+  { name: "Snowball and Avalanche Strategy", free: true, plus: true, pro: true },
   { name: "Lifetime Plans", free: "1", plus: "3", pro: "Unlimited - 20/month" },
   { name: "Debts per Plan", free: "3", plus: "7", pro: "40" },
   { name: "Max Plan Size", free: "$25,000", plus: "$150,000", pro: "Unlimited" },
@@ -117,7 +117,9 @@ const PricingTier = ({
                 )}
                 <div className="flex-1">
                   <span className={`text-sm ${isIncluded ? "text-foreground" : "text-muted-foreground"}`}>
-                    {feature.name}
+                    {feature.name === "Snowball and Avalanche Strategy" && tierKey === "pro"
+                      ? "Snowball, Avalanche, and AI Dynamic Strategy"
+                      : feature.name}
                     {!isBoolean && typeof value === "string" && (
                       <span className="ml-1 font-medium text-primary">({value})</span>
                     )}
