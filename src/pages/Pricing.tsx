@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Header from "@/components/Landing/Header";
 import Footer from "@/components/Landing/Footer";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ const PricingTier = ({
   popular = false,
   isYearly = false,
   showYearlyDiscount = false,
+  onSubscribe,
 }: {
   name: string;
   price: string;
@@ -61,6 +63,7 @@ const PricingTier = ({
   popular?: boolean;
   isYearly?: boolean;
   showYearlyDiscount?: boolean;
+  onSubscribe: (tier: "free" | "plus" | "pro") => void;
 }) => {
   return (
     <Card
@@ -146,6 +149,7 @@ const PricingTier = ({
         <Button
           className={`w-full mt-6 ${popular ? "bg-gradient-primary hover:opacity-90" : ""}`}
           variant={popular ? "default" : "outline"}
+          onClick={() => onSubscribe(tierKey)}
         >
           {tierKey === "free" ? "Get Started Free" : "Subscribe Now"}
         </Button>
@@ -229,6 +233,26 @@ const BackgroundOption2 = () => (
 
 const Pricing = () => {
   const [isYearly, setIsYearly] = useState(false);
+  const navigate = useNavigate();
+  
+  // Check if user is authenticated (simple check, can be improved)
+  const isAuthenticated = localStorage.getItem('accessToken') !== null;
+
+  const handleSubscribe = (tier: "free" | "plus" | "pro") => {
+    // If user is already authenticated, redirect to dashboard
+    if (isAuthenticated) {
+      navigate('/plans');
+      return;
+    }
+
+    // Convert tier to uppercase for backend
+    const tierUpper = tier.toUpperCase() as 'FREE' | 'PLUS' | 'PRO';
+    // Convert isYearly boolean to period string
+    const period = isYearly ? 'YEAR' : 'MONTH';
+    
+    // Navigate to /auth with tier and period query params
+    navigate(`/auth?tier=${tierUpper}&period=${period}`);
+  };
 
   // Calculate prices based on billing period
   const getPrice = (tierKey: "free" | "plus" | "pro") => {
@@ -331,6 +355,7 @@ const Pricing = () => {
                 description="Perfect for getting started with debt management"
                 tierKey="free"
                 isYearly={isYearly}
+                onSubscribe={handleSubscribe}
               />
               <PricingTier
                 name="Plus"
@@ -340,6 +365,7 @@ const Pricing = () => {
                 popular
                 isYearly={isYearly}
                 showYearlyDiscount={isYearly}
+                onSubscribe={handleSubscribe}
               />
               <PricingTier
                 name="Pro"
@@ -348,6 +374,7 @@ const Pricing = () => {
                 tierKey="pro"
                 isYearly={isYearly}
                 showYearlyDiscount={isYearly}
+                onSubscribe={handleSubscribe}
               />
             </div>
           </section>
