@@ -105,7 +105,14 @@ const PricingTier = ({
             const isBoolean = typeof value === "boolean";
 
             return (
-              <li key={feature.name} className="flex items-start gap-3">
+              <li 
+                key={feature.name} 
+                className={`flex items-start gap-3 ${
+                  feature.name === "AI Dynamic Strategy" && tierKey === "pro" 
+                    ? "bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg" 
+                    : ""
+                }`}
+              >
                 {isIncluded ? (
                   <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                     <Check className="h-3 w-3 text-primary" />
@@ -116,19 +123,16 @@ const PricingTier = ({
                   </div>
                 )}
                 <div className="flex-1">
-                  <span className={`text-sm ${isIncluded ? "text-foreground" : "text-muted-foreground"}`}>
+                  <span className={`text-sm ${
+                    feature.name === "AI Dynamic Strategy" && tierKey === "pro"
+                      ? "font-semibold text-primary"
+                      : isIncluded ? "text-foreground" : "text-muted-foreground"
+                  }`}>
                     {feature.name}
                     {!isBoolean && typeof value === "string" && (
                       <span className="ml-1 font-medium text-primary">({value})</span>
                     )}
                   </span>
-                  {/* Highlight AI Dynamic Strategy for Pro tier */}
-                  {feature.name === "AI Dynamic Strategy" && tierKey === "pro" && (
-                    <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-primary/15 to-primary/5 border border-primary/20">
-                      <Sparkles className="h-3 w-3 text-primary" />
-                      <span className="text-xs font-medium text-primary">Pro Exclusive</span>
-                    </div>
-                  )}
                   {progressFeatures[feature.name] && (
                     <div className="mt-1.5">
                       <Progress value={progressFeatures[feature.name][tierKey]} className="h-2" />
