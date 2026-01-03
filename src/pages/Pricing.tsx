@@ -117,13 +117,18 @@ const PricingTier = ({
                 )}
                 <div className="flex-1">
                   <span className={`text-sm ${isIncluded ? "text-foreground" : "text-muted-foreground"}`}>
-                    {feature.name === "Snowball and Avalanche Strategy" && tierKey === "pro"
-                      ? "Snowball, Avalanche, and AI Dynamic Strategy"
-                      : feature.name}
+                    {feature.name}
                     {!isBoolean && typeof value === "string" && (
                       <span className="ml-1 font-medium text-primary">({value})</span>
                     )}
                   </span>
+                  {/* Highlight AI Dynamic Strategy for Pro tier */}
+                  {feature.name === "AI Dynamic Strategy" && tierKey === "pro" && (
+                    <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-primary/15 to-primary/5 border border-primary/20">
+                      <Sparkles className="h-3 w-3 text-primary" />
+                      <span className="text-xs font-medium text-primary">Pro Exclusive</span>
+                    </div>
+                  )}
                   {progressFeatures[feature.name] && (
                     <div className="mt-1.5">
                       <Progress value={progressFeatures[feature.name][tierKey]} className="h-2" />
