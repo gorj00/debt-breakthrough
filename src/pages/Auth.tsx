@@ -119,15 +119,22 @@ const Auth = () => {
           
           {/* Show selected plan info if signup */}
           {isSignup && (
-            <div className="mt-5 flex items-center justify-center gap-3 py-3 px-4 bg-muted/50 rounded-lg border border-border">
-              <div className="flex items-center gap-2">
-                <svg className="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span className="text-sm font-medium text-foreground">{tier} Plan</span>
+            <div className="mt-5 py-3 px-4 bg-muted/50 rounded-lg border border-border">
+              <div className="flex items-center justify-center gap-3">
+                <div className="flex items-center gap-2">
+                  <svg className="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-sm font-medium text-foreground">{tier} Plan</span>
+                </div>
+                <span className="text-muted-foreground">·</span>
+                <span className="text-sm text-muted-foreground">{period === "YEAR" ? "Yearly" : "Monthly"}</span>
               </div>
-              <span className="text-muted-foreground">·</span>
-              <span className="text-sm text-muted-foreground">{period === "YEAR" ? "Yearly" : "Monthly"}</span>
+              <p className="text-xs text-muted-foreground text-center mt-2">
+                {tier === "FREE" 
+                  ? "You'll be registered with a free account"
+                  : "You'll be redirected to secure payment after sign-in"}
+              </p>
             </div>
           )}
         </CardHeader>
