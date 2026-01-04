@@ -157,7 +157,7 @@ const Auth = () => {
             <Button
               onClick={() => handleSSOLogin("google")}
               variant="outline"
-              className="w-full h-12 text-foreground bg-white hover:bg-gray-50 border-gray-200 hover:border-gray-300 shadow-sm hover:shadow transition-all duration-200 group"
+              className="w-full h-12 text-foreground bg-white hover:bg-gray-50 hover:text-foreground border-gray-200 hover:border-gray-300 shadow-sm hover:shadow transition-all duration-200 group"
             >
               <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
                 <path
