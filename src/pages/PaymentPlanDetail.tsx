@@ -119,7 +119,7 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
   "1": {
     id: "1",
     name: "Debt Freedom Journey",
-    method: "snowball",
+    method: "avalanche",
     status: "active",
     debts: [
       {
