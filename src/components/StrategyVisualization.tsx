@@ -1,5 +1,6 @@
 import React from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Snowflake, Mountain, Target, TrendingDown } from "lucide-react";
 
 interface Debt {
   id: string;
@@ -63,94 +64,87 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
     });
   });
 
-  // Theme colors based on method
-  const colors = isSnowball 
-    ? {
-        bg: "bg-blue-100 dark:bg-blue-900/30",
-        bgActive: "bg-blue-500 dark:bg-blue-500",
-        text: "text-blue-600 dark:text-blue-400",
-        textActive: "text-white dark:text-white",
-        border: "border-blue-200 dark:border-blue-800",
-        line: "bg-blue-200 dark:bg-blue-800",
-        lineActive: "bg-blue-400 dark:bg-blue-500",
-      }
-    : {
-        bg: "bg-purple-100 dark:bg-purple-900/30",
-        bgActive: "bg-purple-500 dark:bg-purple-500",
-        text: "text-purple-600 dark:text-purple-400",
-        textActive: "text-white dark:text-white",
-        border: "border-purple-200 dark:border-purple-800",
-        line: "bg-purple-200 dark:bg-purple-800",
-        lineActive: "bg-purple-400 dark:bg-purple-500",
-      };
+  // Calculate consistent size increments
+  const baseSize = 12;
+  const increment = 4;
+  const getSize = (index: number) => baseSize + (index * increment);
 
   const label = isSnowball ? "Snowball" : "Avalanche";
 
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="flex items-center gap-1 py-2">
+      <div className="flex items-center gap-3 py-2">
         {steps.map((step, idx) => (
           <React.Fragment key={idx}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <div 
                   className={`
-                    flex items-center justify-center rounded-full cursor-pointer
-                    transition-all duration-200 ease-out
+                    rounded-full cursor-pointer transition-all duration-200
                     ${step.isActive 
-                      ? step.isInit 
-                        ? `${colors.bgActive} ${colors.textActive} shadow-sm`
-                        : `${colors.bg} ${colors.text} ring-2 ring-offset-1 ring-offset-background ${isSnowball ? 'ring-blue-400 dark:ring-blue-500' : 'ring-purple-400 dark:ring-purple-500'}`
-                      : `${colors.bg} ${colors.text} opacity-40`
+                      ? isSnowball
+                        ? 'bg-blue-400/80 dark:bg-blue-500/70'
+                        : 'bg-purple-400/80 dark:bg-purple-500/70'
+                      : isSnowball
+                        ? 'bg-blue-200/50 dark:bg-blue-800/30'
+                        : 'bg-purple-200/50 dark:bg-purple-800/30'
                     }
                   `}
                   style={{
-                    width: step.isInit ? '28px' : `${24 + step.index * 3}px`,
-                    height: step.isInit ? '28px' : `${24 + step.index * 3}px`,
-                    minWidth: step.isInit ? '28px' : `${24 + step.index * 3}px`,
-                    minHeight: step.isInit ? '28px' : `${24 + step.index * 3}px`,
-                    fontSize: `${10 + Math.min(step.index, 3)}px`,
+                    width: `${getSize(step.index)}px`,
+                    height: `${getSize(step.index)}px`,
                   }}
-                >
-                  <span className="font-semibold">
-                    {step.isInit ? "→" : step.index}
-                  </span>
-                </div>
+                />
               </TooltipTrigger>
               <TooltipContent 
                 side="top" 
-                className="max-w-[220px] p-3"
+                className="max-w-xs"
               >
                 <div className="space-y-2">
-                  <p className={`text-xs font-semibold ${colors.text}`}>
-                    {step.isInit ? `Initial ${label}` : `${label} #${step.index}`}
-                  </p>
-                  
-                  {step.isInit && (
-                    <p className="text-xs text-muted-foreground">
-                      {isSnowball 
-                        ? "Extra payments start here and roll forward as debts are paid."
-                        : "Targets highest interest first, building momentum."}
-                    </p>
+                  {step.isInit ? (
+                    <>
+                      <div className="flex items-center gap-2 font-semibold text-sm">
+                        {isSnowball ? (
+                          <Snowflake className="h-3.5 w-3.5" />
+                        ) : (
+                          <Mountain className="h-3.5 w-3.5" />
+                        )}
+                        <span>Initial {label}</span>
+                      </div>
+                      <p className="text-xs opacity-80">
+                        {isSnowball 
+                          ? "Your starting point. Extra payments begin here and roll forward as debts are paid off."
+                          : "Targets highest interest first. Extra payments crush costly debt, gaining momentum as you go."}
+                      </p>
+                    </>
+                  ) : (
+                    <div className="flex items-center gap-2 font-semibold text-sm">
+                      {isSnowball ? (
+                        <Target className="h-3.5 w-3.5" />
+                      ) : (
+                        <TrendingDown className="h-3.5 w-3.5" />
+                      )}
+                      <span>{label} #{step.index}</span>
+                    </div>
                   )}
                   
                   {step.targeting && (
-                    <div className="pt-1.5 border-t border-border">
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-0.5">Targeting</p>
-                      <p className="text-xs font-medium text-foreground">{step.targeting}</p>
+                    <div className="pt-1 border-t border-current/20">
+                      <p className="text-xs opacity-70 mb-0.5">Currently targeting:</p>
+                      <p className="text-sm font-medium">{step.targeting}</p>
                     </div>
                   )}
                   
                   {step.absorbed.length > 0 && (
-                    <div className="pt-1.5 border-t border-border">
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1">
-                        In {label}
+                    <div className="pt-1 border-t border-current/20">
+                      <p className="text-xs opacity-70 mb-1">
+                        {isSnowball ? "Absorbed into snowball:" : "Conquered debts:"}
                       </p>
                       <div className="flex flex-wrap gap-1">
                         {step.absorbed.map((name, i) => (
                           <span 
                             key={i} 
-                            className={`text-[10px] px-1.5 py-0.5 rounded-full ${colors.bg} ${colors.text} font-medium`}
+                            className="text-xs px-1.5 py-0.5 rounded bg-current/10 font-medium"
                           >
                             {name}
                           </span>
@@ -160,25 +154,13 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                   )}
                   
                   {!step.isActive && !step.isInit && (
-                    <p className="text-[10px] text-muted-foreground italic">
+                    <p className="text-xs opacity-60 italic">
                       Not yet reached
                     </p>
                   )}
                 </div>
               </TooltipContent>
             </Tooltip>
-            
-            {/* Connector line */}
-            {idx < steps.length - 1 && (
-              <div 
-                className={`h-[2px] flex-shrink-0 transition-colors duration-200 ${
-                  step.isActive && steps[idx + 1]?.isActive 
-                    ? colors.lineActive 
-                    : colors.line
-                }`}
-                style={{ width: '6px' }}
-              />
-            )}
           </React.Fragment>
         ))}
       </div>
