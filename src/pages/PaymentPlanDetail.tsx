@@ -73,6 +73,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "@/hooks/use-toast";
 import { AddNewDebtModal } from "@/components/AddDebtModal";
+import StrategyVisualization from "@/components/StrategyVisualization";
 
 type PaymentState = 
   | "pending" // Add Payment (to be paid on due date)
@@ -1674,7 +1675,7 @@ const PaymentPlanDetail = () => {
             </Button>
             <div className="flex-1">
               <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
-              <div className="mt-2">
+                <div className="flex items-center gap-4 mt-2">
                 <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full ${
                   paymentPlan.method === "snowball" 
                     ? "bg-blue-100 dark:bg-blue-900/30" 
@@ -1703,6 +1704,21 @@ const PaymentPlanDetail = () => {
                       : "AI Dynamic Strategy"}
                   </span>
                 </div>
+                
+                {/* Strategy Visualization */}
+                {isActivePlan && paymentPlan.method !== "ai-dynamic" && (
+                  <StrategyVisualization 
+                    method={paymentPlan.method} 
+                    debts={paymentPlan.debts.map(d => ({
+                      id: d.id,
+                      name: d.name,
+                      balance: d.balance,
+                      originalBalance: d.originalBalance,
+                      interestRate: d.interestRate,
+                      status: d.status,
+                    }))} 
+                  />
+                )}
               </div>
             </div>
           </div>
