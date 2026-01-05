@@ -1760,7 +1760,7 @@ const PaymentPlanDetail = () => {
                 {/* Strategy Visualization */}
                 {isActivePlan && paymentPlan.method !== "ai-dynamic" && (
                   <StrategyVisualization
-                    method={"avalanche"}
+                    method={paymentPlan.method}
                     debts={paymentPlan.debts.map((d) => ({
                       id: d.id,
                       name: d.name,
