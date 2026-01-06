@@ -52,20 +52,10 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
   const unpaidDebts = sortedDebts.filter(d => d.balance > 0);
 
   if (method === "snowball") {
-    // Generate snowball data: init + N debts
+    // Generate snowball data: N debts + 1 extra = N + 1 total snowballs
     const snowballs: SnowballData[] = [];
     
-    // Init snowball (always first, always active if there are unpaid debts)
-    snowballs.push({
-      index: 0,
-      targeting: unpaidDebts[0]?.name || null,
-      inSnowball: [],
-      isInit: true,
-      isActive: unpaidDebts.length > 0,
-      size: 1,
-    });
-
-    // Add snowball for each debt
+    // Map over all debts to create N snowballs
     sortedDebts.forEach((debt, idx) => {
       const isPaid = debt.balance === 0;
       const paidBefore = sortedDebts.slice(0, idx + 1).filter(d => d.balance === 0).map(d => d.name);
@@ -77,41 +67,65 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
         inSnowball: paidBefore,
         isInit: false,
         isActive: isPaid || idx === firstUnpaidIndex,
-        size: Math.min(idx + 2, 6),
+        size: idx + 2, // Size starts at 2 (after init which is 1)
       });
     });
+    
+    // Add 1 extra snowball at the beginning (the init/first one)
+    snowballs.unshift({
+      index: 0,
+      targeting: unpaidDebts[0]?.name || null,
+      inSnowball: [],
+      isInit: true,
+      isActive: unpaidDebts.length > 0,
+      size: 1,
+    });
+
+    // Find the last active snowball index
+    const lastActiveIndex = snowballs.map((s, i) => s.isActive ? i : -1).filter(i => i !== -1).pop() ?? -1;
 
     return (
       <TooltipProvider delayDuration={100}>
-        <div className="flex items-end gap-1.5 py-3">
-          {snowballs.map((snowball, idx) => (
-            <Tooltip key={idx}>
-              <TooltipTrigger asChild>
-                <div 
-                  className={`
-                    relative cursor-pointer transition-all duration-300 ease-out
-                    ${snowball.isActive 
-                      ? 'opacity-100 scale-100' 
-                      : 'opacity-30 scale-95 grayscale'
-                    }
-                  `}
-                >
-                  {/* Snowball Circle */}
+        <div className="w-full py-6 flex justify-center overflow-visible">
+          <div className="relative flex items-center overflow-visible">
+            {snowballs.map((snowball, idx) => (
+            <React.Fragment key={idx}>
+              <Tooltip>
+                <TooltipTrigger asChild>
                   <div 
                     className={`
-                      relative rounded-full flex items-center justify-center
-                      transition-all duration-300
+                      relative cursor-pointer transition-all duration-300 ease-out flex-shrink-0 z-10
                       ${snowball.isActive 
-                        ? 'bg-gradient-to-br from-blue-100 via-blue-200 to-blue-300 dark:from-blue-800/60 dark:via-blue-700/50 dark:to-blue-600/40 shadow-lg shadow-blue-200/50 dark:shadow-blue-900/30 ring-2 ring-blue-300/50 dark:ring-blue-500/30' 
-                        : 'bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-600'
+                        ? 'opacity-100 scale-100' 
+                        : 'opacity-80'
                       }
-                      ${snowball.isInit ? 'hover:ring-blue-400/60' : ''}
                     `}
-                    style={{
-                      width: `${20 + snowball.size * 6}px`,
-                      height: `${20 + snowball.size * 6}px`,
-                    }}
                   >
+                    {/* Strategy effect amount above last active snowball */}
+                    {idx === lastActiveIndex && snowball.isActive && (
+                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap z-50">
+                        <div className="px-2 py-[0.125rem] rounded-full bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/30 shadow-sm leading-none flex items-center justify-center">
+                          <span className="text-xs font-medium text-blue-700 dark:text-blue-300 leading-none">
+                            $384
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    {/* Snowball Circle */}
+                    <div 
+                      className={`
+                        relative rounded-full flex items-center justify-center
+                        transition-all duration-300
+                        ${snowball.isActive 
+                          ? 'bg-gradient-to-br from-blue-100 via-blue-200 to-blue-300 dark:from-blue-800/60 dark:via-blue-700/50 dark:to-blue-600/40 shadow-lg shadow-blue-200/50 dark:shadow-blue-900/30 ring-2 ring-blue-300/50 dark:ring-blue-500/30 hover:ring-blue-400/60 hover:shadow-xl hover:shadow-blue-300/60 dark:hover:shadow-blue-800/40' 
+                          : 'bg-slate-200 dark:bg-slate-700 border border-slate-300 dark:border-slate-600'
+                        }
+                      `}
+                      style={{
+                        width: `${snowball.isActive ? 16 + snowball.size * 6 : 20 + snowball.size * 6}px`,
+                        height: `${snowball.isActive ? 16 + snowball.size * 6 : 20 + snowball.size * 6}px`,
+                      }}
+                    >
                     {/* Inner glow/texture for active snowballs */}
                     {snowball.isActive && (
                       <>
@@ -120,37 +134,22 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                       </>
                     )}
                     
-                    {/* Snowflake icon for init snowball */}
-                    {snowball.isInit && (
-                      <Snowflake 
-                        className={`
-                          h-3 w-3 relative z-10
-                          ${snowball.isActive 
-                            ? 'text-blue-600 dark:text-blue-300' 
-                            : 'text-slate-400 dark:text-slate-500'
-                          }
-                        `}
-                      />
-                    )}
-                  </div>
-
-                  {/* Connection line to next snowball */}
-                  {idx < snowballs.length - 1 && (
-                    <div 
+                    {/* Snowflake icon for all snowballs */}
+                    <Snowflake 
                       className={`
-                        absolute top-1/2 -right-1.5 w-1.5 h-0.5
-                        ${snowball.isActive && snowballs[idx + 1]?.isActive
-                          ? 'bg-blue-300 dark:bg-blue-500/50'
-                          : 'bg-slate-200 dark:bg-slate-600'
+                        h-3 w-3 relative z-10
+                        ${snowball.isActive 
+                          ? 'text-blue-600 dark:text-blue-300' 
+                          : 'text-slate-400 dark:text-slate-500'
                         }
                       `}
                     />
-                  )}
+                  </div>
                 </div>
               </TooltipTrigger>
               <TooltipContent 
-                side="top" 
-                className="max-w-xs"
+                side="bottom" 
+                className="max-w-xs z-20 mt-2"
               >
                 <div className="space-y-2">
                   {snowball.isInit ? (
@@ -203,7 +202,23 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                 </div>
               </TooltipContent>
             </Tooltip>
+            {/* Connecting line after each ball (except last) */}
+            {idx < snowballs.length - 1 && (
+              <div 
+                className={`
+                  flex-1 transition-all duration-300 self-center relative rounded-full
+                  ${snowball.isActive && snowballs[idx + 1]?.isActive
+                    ? 'bg-gradient-to-r from-blue-200/60 via-blue-300/70 to-blue-200/60 dark:from-blue-400/30 dark:via-blue-500/40 dark:to-blue-400/30 h-0.5'
+                    : 'bg-slate-300 dark:bg-slate-600 h-0.5'
+                  }
+                `}
+                style={{ minWidth: '3rem', margin: '0 1.5rem' }}
+              >
+              </div>
+            )}
+            </React.Fragment>
           ))}
+          </div>
         </div>
       </TooltipProvider>
     );
@@ -211,8 +226,9 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
 
   // Avalanche visualization
   const avalanches: AvalancheData[] = [];
+  const numDebts = sortedDebts.length;
   
-  // Init avalanche
+  // Init avalanche (always first, always active if there are unpaid debts)
   avalanches.push({
     index: 0,
     targeting: unpaidDebts[0]?.name || null,
@@ -222,8 +238,10 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
     speed: 1,
   });
 
-  // Add avalanche for each debt
-  sortedDebts.forEach((debt, idx) => {
+  // Add avalanche for each debt (N debts = N avalanches)
+  // This ensures we have exactly N + 1 avalanches total (1 init + N debts)
+  for (let idx = 0; idx < numDebts; idx++) {
+    const debt = sortedDebts[idx];
     const isPaid = debt.balance === 0;
     const paidBefore = sortedDebts.slice(0, idx + 1).filter(d => d.balance === 0).map(d => d.name);
     const nextUnpaid = sortedDebts.slice(idx + 1).find(d => d.balance > 0);
@@ -234,25 +252,27 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
       inAvalanche: paidBefore,
       isInit: false,
       isActive: isPaid || idx === firstUnpaidIndex,
-      speed: Math.min(idx + 2, 6),
+      speed: idx + 2,
     });
-  });
+  }
 
   return (
     <TooltipProvider delayDuration={100}>
-      <div className="flex items-end gap-1 py-3">
-        {avalanches.map((avalanche, idx) => (
-          <Tooltip key={idx}>
-            <TooltipTrigger asChild>
-              <div 
-                className={`
-                  relative cursor-pointer transition-all duration-300 ease-out
-                  ${avalanche.isActive 
-                    ? 'opacity-100 scale-100' 
-                    : 'opacity-30 scale-95 grayscale'
-                  }
-                `}
-              >
+        <div className="w-full py-6 flex justify-center">
+          <div className="relative flex items-center">
+          {avalanches.map((avalanche, idx) => (
+          <React.Fragment key={idx}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div 
+                  className={`
+                    relative cursor-pointer transition-all duration-300 ease-out flex-shrink-0 z-10
+                    ${avalanche.isActive 
+                      ? 'opacity-100 scale-100' 
+                      : 'opacity-80'
+                    }
+                  `}
+                >
                 {/* Avalanche Triangle/Mountain shape */}
                 <div 
                   className="relative flex items-end justify-center"
@@ -277,7 +297,7 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                       borderBottom: `${14 + avalanche.speed * 4}px solid ${
                         avalanche.isActive 
                           ? 'rgb(168, 85, 247)' // purple-500
-                          : 'rgb(148, 163, 184)' // slate-400
+                          : 'rgb(203, 213, 225)' // slate-300
                       }`,
                       filter: avalanche.isActive 
                         ? 'drop-shadow(0 4px 6px rgba(168, 85, 247, 0.3))' 
@@ -333,8 +353,8 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
               </div>
             </TooltipTrigger>
             <TooltipContent 
-              side="top" 
-              className="max-w-xs"
+              side="bottom" 
+              className="max-w-xs mt-2"
             >
               <div className="space-y-2">
                 {avalanche.isInit ? (
@@ -387,7 +407,22 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
               </div>
             </TooltipContent>
           </Tooltip>
+          {/* Connecting line after each avalanche (except last) */}
+          {idx < avalanches.length - 1 && (
+            <div 
+              className={`
+                flex-1 h-[2px] transition-all duration-300 self-center
+                ${avalanche.isActive && avalanches[idx + 1]?.isActive
+                  ? 'bg-gradient-to-r from-purple-300 via-purple-400 to-purple-300 dark:from-purple-500/60 dark:via-purple-400/60 dark:to-purple-500/60'
+                  : 'bg-slate-300 dark:bg-slate-600'
+                }
+              `}
+              style={{ minWidth: '3rem', margin: '0 1.5rem' }}
+            />
+          )}
+          </React.Fragment>
         ))}
+        </div>
       </div>
     </TooltipProvider>
   );

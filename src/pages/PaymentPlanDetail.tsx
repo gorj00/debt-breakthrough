@@ -39,6 +39,7 @@ import {
   XCircle,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
   FileText,
   Banknote,
   Share2,
@@ -1494,6 +1495,7 @@ const PaymentPlanDetail = () => {
   const [selectedMonth, setSelectedMonth] = useState<string>("");
   const [selectedYear, setSelectedYear] = useState<string>("");
   const [calculatedBudget, setCalculatedBudget] = useState<number | null>(null);
+  const [isStrategyVisualizationOpen, setIsStrategyVisualizationOpen] = useState(false);
 
   // Notification settings state
   const [notificationsPaused, setNotificationsPaused] = useState(false);
@@ -1716,102 +1718,166 @@ const PaymentPlanDetail = () => {
       <Header />
       <div className="container max-w-7xl mx-auto px-4 py-8 pt-24">
         {/* Header */}
-        <div className="flex items-start justify-between mb-8 gap-6">
-          <div className="flex items-center gap-4 flex-1">
-            <Button variant="ghost" size="icon" onClick={() => navigate("/plans")}>
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <div className="flex-1">
-              <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
-              <div className="flex items-center gap-4 mt-2">
-                <div
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full ${
-                    paymentPlan.method === "snowball"
-                      ? "bg-blue-100 dark:bg-blue-900/30"
-                      : paymentPlan.method === "avalanche"
-                        ? "bg-purple-100 dark:bg-purple-900/30"
-                        : "bg-emerald-100 dark:bg-emerald-900/30"
-                  }`}
-                >
-                  {paymentPlan.method === "snowball" ? (
-                    <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  ) : paymentPlan.method === "avalanche" ? (
-                    <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                  ) : (
-                    <Brain className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+        {isActivePlan && paymentPlan.method !== "ai-dynamic" ? (
+          <Collapsible open={isStrategyVisualizationOpen} onOpenChange={setIsStrategyVisualizationOpen}>
+            <div className="flex items-start justify-between mb-8 gap-6">
+              <div className="flex gap-4 flex-1">
+                <div className="flex items-start pt-1.5">
+                  <Button variant="ghost" size="icon" onClick={() => navigate("/plans")}>
+                    <ArrowLeft className="h-5 w-5" />
+                  </Button>
+                </div>
+                <div className="flex-1">
+                  <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
+                  <div className="flex items-center gap-4 mt-2">
+                    <CollapsibleTrigger asChild>
+                      <button
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full transition-all hover:opacity-80 ${
+                          paymentPlan.method === "snowball"
+                            ? "bg-blue-100 dark:bg-blue-900/30"
+                            : paymentPlan.method === "avalanche"
+                              ? "bg-purple-100 dark:bg-purple-900/30"
+                              : "bg-emerald-100 dark:bg-emerald-900/30"
+                        }`}
+                      >
+                        {paymentPlan.method === "snowball" ? (
+                          <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        ) : paymentPlan.method === "avalanche" ? (
+                          <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                        ) : (
+                          <Brain className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                        )}
+                        <span
+                          className={`text-sm font-medium ${
+                            paymentPlan.method === "snowball"
+                              ? "text-blue-700 dark:text-blue-300"
+                              : paymentPlan.method === "avalanche"
+                                ? "text-purple-700 dark:text-purple-300"
+                                : "text-emerald-700 dark:text-emerald-300"
+                          }`}
+                        >
+                          {paymentPlan.method === "snowball"
+                            ? "Snowball Strategy"
+                            : paymentPlan.method === "avalanche"
+                              ? "Avalanche Strategy"
+                              : "AI Dynamic Strategy"}
+                        </span>
+                        <ChevronRight
+                          className={`h-4 w-4 transition-transform duration-200 ${
+                            isStrategyVisualizationOpen ? "rotate-90" : ""
+                          } ${
+                            paymentPlan.method === "snowball"
+                              ? "text-blue-600 dark:text-blue-400"
+                              : paymentPlan.method === "avalanche"
+                                ? "text-purple-600 dark:text-purple-400"
+                                : "text-emerald-600 dark:text-emerald-400"
+                          }`}
+                        />
+                      </button>
+                    </CollapsibleTrigger>
+                  </div>
+                </div>
+              </div>
+              {isActivePlan && (
+                <div className="flex items-start gap-12">
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
+                      <p className="text-2xl font-bold text-foreground">${monthlyBudget}</p>
+                    </div>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 shrink-0"
+                      onClick={() => {
+                        setModalBudget(monthlyBudget);
+                        setBudgetEditModalOpen(true);
+                      }}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  {debtFreeDate && timeUntilDebtFree && (
+                    <div className="text-right">
+                      <p className="text-xs text-muted-foreground mb-1">Debt-Free Date</p>
+                      <p className="text-2xl font-bold text-foreground mb-0.5">{format(debtFreeDate, "MMM yyyy")}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {timeUntilDebtFree.years > 0
+                          ? `${timeUntilDebtFree.years} ${timeUntilDebtFree.years === 1 ? "year" : "years"}`
+                          : ""}
+                        {timeUntilDebtFree.years > 0 && timeUntilDebtFree.months > 0 ? ", " : ""}
+                        {timeUntilDebtFree.months > 0
+                          ? `${timeUntilDebtFree.months} ${timeUntilDebtFree.months === 1 ? "month" : "months"}`
+                          : ""}
+                        {timeUntilDebtFree.years === 0 && timeUntilDebtFree.months === 0 && "Less than 1 month"}
+                      </p>
+                    </div>
                   )}
-                  <span
-                    className={`text-sm font-medium ${
-                      paymentPlan.method === "snowball"
-                        ? "text-blue-700 dark:text-blue-300"
-                        : paymentPlan.method === "avalanche"
-                          ? "text-purple-700 dark:text-purple-300"
-                          : "text-emerald-700 dark:text-emerald-300"
-                    }`}
-                  >
-                    {paymentPlan.method === "snowball"
-                      ? "Snowball Strategy"
-                      : paymentPlan.method === "avalanche"
-                        ? "Avalanche Strategy"
-                        : "AI Dynamic Strategy"}
-                  </span>
-                </div>
-
-                {/* Strategy Visualization */}
-                {isActivePlan && paymentPlan.method !== "ai-dynamic" && (
-                  <StrategyVisualization
-                    method={paymentPlan.method}
-                    debts={paymentPlan.debts.map((d) => ({
-                      id: d.id,
-                      name: d.name,
-                      balance: d.balance,
-                      originalBalance: d.originalBalance,
-                      interestRate: d.interestRate,
-                      status: d.status,
-                    }))}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-          {isActivePlan && (
-            <div className="flex items-start gap-12">
-              <div className="flex items-center gap-3">
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
-                  <p className="text-2xl font-bold text-foreground">${monthlyBudget}</p>
-                </div>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-8 w-8 shrink-0"
-                  onClick={() => {
-                    setModalBudget(monthlyBudget);
-                    setBudgetEditModalOpen(true);
-                  }}
-                >
-                  <Edit className="h-4 w-4" />
-                </Button>
-              </div>
-              {debtFreeDate && timeUntilDebtFree && (
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground mb-1">Debt-Free Date</p>
-                  <p className="text-2xl font-bold text-foreground mb-0.5">{format(debtFreeDate, "MMM yyyy")}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {timeUntilDebtFree.years > 0
-                      ? `${timeUntilDebtFree.years} ${timeUntilDebtFree.years === 1 ? "year" : "years"}`
-                      : ""}
-                    {timeUntilDebtFree.years > 0 && timeUntilDebtFree.months > 0 ? ", " : ""}
-                    {timeUntilDebtFree.months > 0
-                      ? `${timeUntilDebtFree.months} ${timeUntilDebtFree.months === 1 ? "month" : "months"}`
-                      : ""}
-                    {timeUntilDebtFree.years === 0 && timeUntilDebtFree.months === 0 && "Less than 1 month"}
-                  </p>
                 </div>
               )}
             </div>
-          )}
-        </div>
+            <CollapsibleContent className="w-full -mt-8 mb-8 data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up overflow-visible">
+              <StrategyVisualization
+                method={paymentPlan.method}
+                debts={paymentPlan.debts.map((d) => ({
+                  id: d.id,
+                  name: d.name,
+                  balance: d.balance,
+                  originalBalance: d.originalBalance,
+                  interestRate: d.interestRate,
+                  status: d.status,
+                }))}
+              />
+            </CollapsibleContent>
+          </Collapsible>
+        ) : (
+          <div className="flex items-start justify-between mb-8 gap-6">
+            <div className="flex gap-4 flex-1">
+              <div className="flex items-start pt-1.5">
+                <Button variant="ghost" size="icon" onClick={() => navigate("/plans")}>
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+              </div>
+              <div className="flex-1">
+                <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
+                <div className="flex items-center gap-4 mt-2">
+                  <div
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full ${
+                      paymentPlan.method === "snowball"
+                        ? "bg-blue-100 dark:bg-blue-900/30"
+                        : paymentPlan.method === "avalanche"
+                          ? "bg-purple-100 dark:bg-purple-900/30"
+                          : "bg-emerald-100 dark:bg-emerald-900/30"
+                    }`}
+                  >
+                    {paymentPlan.method === "snowball" ? (
+                      <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    ) : paymentPlan.method === "avalanche" ? (
+                      <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                    ) : (
+                      <Brain className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    )}
+                    <span
+                      className={`text-sm font-medium ${
+                        paymentPlan.method === "snowball"
+                          ? "text-blue-700 dark:text-blue-300"
+                          : paymentPlan.method === "avalanche"
+                            ? "text-purple-700 dark:text-purple-300"
+                            : "text-emerald-700 dark:text-emerald-300"
+                      }`}
+                    >
+                      {paymentPlan.method === "snowball"
+                        ? "Snowball Strategy"
+                        : paymentPlan.method === "avalanche"
+                          ? "Avalanche Strategy"
+                          : "AI Dynamic Strategy"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* STATE 1: No Debts - Prompt to add debts */}
         {hasNoDebts && (
