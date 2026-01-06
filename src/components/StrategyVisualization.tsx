@@ -224,7 +224,7 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
     );
   }
 
-  // Avalanche visualization
+  // Avalanche visualization - cascading wave design
   const avalanches: AvalancheData[] = [];
   const numDebts = sortedDebts.length;
   
@@ -239,7 +239,6 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
   });
 
   // Add avalanche for each debt (N debts = N avalanches)
-  // This ensures we have exactly N + 1 avalanches total (1 init + N debts)
   for (let idx = 0; idx < numDebts; idx++) {
     const debt = sortedDebts[idx];
     const isPaid = debt.balance === 0;
@@ -256,172 +255,254 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
     });
   }
 
+  // Find the last active avalanche index
+  const lastActiveIndex = avalanches.map((a, i) => a.isActive ? i : -1).filter(i => i !== -1).pop() ?? -1;
+
   return (
     <TooltipProvider delayDuration={100}>
-        <div className="w-full py-6 flex justify-center">
-          <div className="relative flex items-center">
-          {avalanches.map((avalanche, idx) => (
-          <React.Fragment key={idx}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div 
-                  className={`
-                    relative cursor-pointer transition-all duration-300 ease-out flex-shrink-0 z-10
-                    ${avalanche.isActive 
-                      ? 'opacity-100 scale-100' 
-                      : 'opacity-80'
-                    }
-                  `}
-                >
-                {/* Avalanche Triangle/Mountain shape */}
-                <div 
-                  className="relative flex items-end justify-center"
-                  style={{
-                    width: `${16 + avalanche.speed * 5}px`,
-                  }}
-                >
-                  {/* Mountain shape using CSS */}
-                  <div 
-                    className={`
-                      relative transition-all duration-300
-                      ${avalanche.isActive 
-                        ? '' 
-                        : ''
-                      }
-                    `}
-                    style={{
-                      width: 0,
-                      height: 0,
-                      borderLeft: `${8 + avalanche.speed * 2.5}px solid transparent`,
-                      borderRight: `${8 + avalanche.speed * 2.5}px solid transparent`,
-                      borderBottom: `${14 + avalanche.speed * 4}px solid ${
-                        avalanche.isActive 
-                          ? 'rgb(168, 85, 247)' // purple-500
-                          : 'rgb(203, 213, 225)' // slate-300
-                      }`,
-                      filter: avalanche.isActive 
-                        ? 'drop-shadow(0 4px 6px rgba(168, 85, 247, 0.3))' 
-                        : 'none',
-                    }}
-                  >
-                    {/* Snow cap overlay */}
+      <div className="w-full py-6 flex justify-center overflow-visible">
+        <div className="relative flex items-end overflow-visible" style={{ minHeight: '80px' }}>
+          {avalanches.map((avalanche, idx) => {
+            // Progressive wave height - grows as avalanche gains momentum
+            const waveHeight = avalanche.isInit ? 20 : 24 + avalanche.speed * 8;
+            const waveWidth = avalanche.isInit ? 32 : 28 + avalanche.speed * 4;
+            
+            return (
+              <React.Fragment key={idx}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
                     <div 
-                      className="absolute"
-                      style={{
-                        top: `-${10 + avalanche.speed * 3}px`,
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        width: 0,
-                        height: 0,
-                        borderLeft: `${4 + avalanche.speed}px solid transparent`,
-                        borderRight: `${4 + avalanche.speed}px solid transparent`,
-                        borderBottom: `${6 + avalanche.speed * 1.5}px solid ${
-                          avalanche.isActive 
-                            ? 'rgba(255, 255, 255, 0.9)' 
-                            : 'rgba(255, 255, 255, 0.5)'
-                        }`,
-                      }}
-                    />
-                  </div>
-
-                  {/* Icon for init */}
-                  {avalanche.isInit && (
-                    <Mountain 
                       className={`
-                        absolute -top-0.5 left-1/2 -translate-x-1/2 h-3 w-3
+                        relative cursor-pointer transition-all duration-300 ease-out flex-shrink-0 z-10 flex flex-col items-center justify-end
                         ${avalanche.isActive 
-                          ? 'text-purple-600 dark:text-purple-300' 
-                          : 'text-slate-400 dark:text-slate-500'
+                          ? 'opacity-100' 
+                          : 'opacity-60'
                         }
                       `}
-                    />
-                  )}
-                </div>
-
-                {/* Speed lines for active avalanches */}
-                {avalanche.isActive && !avalanche.isInit && (
-                  <div className="absolute -left-1 top-1/2 -translate-y-1/2 flex flex-col gap-0.5">
-                    {Array.from({ length: Math.min(avalanche.speed, 3) }).map((_, i) => (
+                      style={{ height: '80px' }}
+                    >
+                      {/* Current effect label above last active */}
+                      {idx === lastActiveIndex && avalanche.isActive && (
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap z-50">
+                          <div className="px-2 py-[0.125rem] rounded-full bg-purple-50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/30 shadow-sm leading-none flex items-center justify-center">
+                            <span className="text-xs font-medium text-purple-700 dark:text-purple-300 leading-none">
+                              $384
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Avalanche Wave - SVG for smooth curves */}
                       <div 
-                        key={i}
-                        className="h-px bg-purple-400/60 dark:bg-purple-400/40"
-                        style={{ width: `${3 + i}px` }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </TooltipTrigger>
-            <TooltipContent 
-              side="bottom" 
-              className="max-w-xs mt-2"
-            >
-              <div className="space-y-2">
-                {avalanche.isInit ? (
-                  <>
-                    <div className="flex items-center gap-2 font-semibold text-sm">
-                      <Mountain className="h-3.5 w-3.5" />
-                      <span>Initial Avalanche</span>
-                    </div>
-                    <p className="text-xs opacity-80">
-                      Targets highest interest first. Extra payments crush costly debt, gaining momentum as you go.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex items-center gap-2 font-semibold text-sm">
-                      <TrendingDown className="h-3.5 w-3.5" />
-                      <span>Avalanche #{avalanche.index}</span>
-                    </div>
-                  </>
-                )}
-                
-                {avalanche.targeting && (
-                  <div className="pt-1 border-t border-current/20">
-                    <p className="text-xs opacity-70 mb-0.5">Currently targeting:</p>
-                    <p className="text-sm font-medium">{avalanche.targeting}</p>
-                  </div>
-                )}
-                
-                {avalanche.inAvalanche.length > 0 && (
-                  <div className="pt-1 border-t border-current/20">
-                    <p className="text-xs opacity-70 mb-1">Conquered debts:</p>
-                    <div className="flex flex-wrap gap-1">
-                      {avalanche.inAvalanche.map((name, i) => (
-                        <span 
-                          key={i} 
-                          className="text-xs px-1.5 py-0.5 rounded bg-current/10 font-medium"
+                        className="relative transition-all duration-300"
+                        style={{ 
+                          width: `${waveWidth}px`, 
+                          height: `${waveHeight}px`,
+                        }}
+                      >
+                        <svg 
+                          viewBox="0 0 100 100" 
+                          className="w-full h-full overflow-visible"
+                          preserveAspectRatio="none"
                         >
-                          {name}
-                        </span>
-                      ))}
+                          <defs>
+                            {/* Gradient for active waves */}
+                            <linearGradient id={`avalanche-gradient-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stopColor={avalanche.isActive ? "rgb(192, 132, 252)" : "rgb(203, 213, 225)"} />
+                              <stop offset="50%" stopColor={avalanche.isActive ? "rgb(147, 51, 234)" : "rgb(148, 163, 184)"} />
+                              <stop offset="100%" stopColor={avalanche.isActive ? "rgb(126, 34, 206)" : "rgb(100, 116, 139)"} />
+                            </linearGradient>
+                            
+                            {/* Glow filter for active states */}
+                            <filter id={`glow-${idx}`} x="-50%" y="-50%" width="200%" height="200%">
+                              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                              <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                              </feMerge>
+                            </filter>
+                            
+                            {/* Cascading pattern */}
+                            <pattern id={`cascade-${idx}`} patternUnits="userSpaceOnUse" width="20" height="20">
+                              <path 
+                                d="M0 10 Q5 5, 10 10 T20 10" 
+                                fill="none" 
+                                stroke={avalanche.isActive ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)"}
+                                strokeWidth="1"
+                              />
+                            </pattern>
+                          </defs>
+                          
+                          {/* Main wave shape - organic flowing form */}
+                          <path
+                            d={avalanche.isInit 
+                              ? "M10 100 L10 60 Q10 40, 30 35 Q50 30, 70 35 Q90 40, 90 60 L90 100 Z"
+                              : "M5 100 L5 50 Q15 20, 35 15 Q50 10, 65 15 Q85 20, 95 50 L95 100 Z"
+                            }
+                            fill={`url(#avalanche-gradient-${idx})`}
+                            filter={avalanche.isActive ? `url(#glow-${idx})` : undefined}
+                            className="transition-all duration-300"
+                          />
+                          
+                          {/* Cascading overlay texture */}
+                          <path
+                            d={avalanche.isInit 
+                              ? "M10 100 L10 60 Q10 40, 30 35 Q50 30, 70 35 Q90 40, 90 60 L90 100 Z"
+                              : "M5 100 L5 50 Q15 20, 35 15 Q50 10, 65 15 Q85 20, 95 50 L95 100 Z"
+                            }
+                            fill={`url(#cascade-${idx})`}
+                            opacity="0.5"
+                          />
+                          
+                          {/* Highlight shine at top */}
+                          {avalanche.isActive && (
+                            <ellipse
+                              cx="50"
+                              cy={avalanche.isInit ? "38" : "18"}
+                              rx="15"
+                              ry="6"
+                              fill="rgba(255,255,255,0.4)"
+                              className="animate-pulse"
+                            />
+                          )}
+                          
+                          {/* Momentum lines for non-init active avalanches */}
+                          {avalanche.isActive && !avalanche.isInit && (
+                            <>
+                              <line x1="20" y1="35" x2="10" y2="40" stroke="rgba(255,255,255,0.4)" strokeWidth="2" strokeLinecap="round" />
+                              <line x1="25" y1="45" x2="12" y2="52" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" />
+                              <line x1="80" y1="35" x2="90" y2="40" stroke="rgba(255,255,255,0.4)" strokeWidth="2" strokeLinecap="round" />
+                              <line x1="75" y1="45" x2="88" y2="52" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" />
+                            </>
+                          )}
+                        </svg>
+                        
+                        {/* Icon overlay */}
+                        <div className="absolute inset-0 flex items-center justify-center" style={{ paddingTop: avalanche.isInit ? '8px' : '4px' }}>
+                          {avalanche.isInit ? (
+                            <Mountain 
+                              className={`
+                                h-3.5 w-3.5 drop-shadow-sm
+                                ${avalanche.isActive 
+                                  ? 'text-white' 
+                                  : 'text-slate-100'
+                                }
+                              `}
+                            />
+                          ) : (
+                            <TrendingDown 
+                              className={`
+                                h-3 w-3 drop-shadow-sm
+                                ${avalanche.isActive 
+                                  ? 'text-white' 
+                                  : 'text-slate-100'
+                                }
+                              `}
+                            />
+                          )}
+                        </div>
+                      </div>
                     </div>
+                  </TooltipTrigger>
+                  <TooltipContent 
+                    side="bottom" 
+                    className="max-w-xs z-20 mt-2"
+                  >
+                    <div className="space-y-2">
+                      {avalanche.isInit ? (
+                        <>
+                          <div className="flex items-center gap-2 font-semibold text-sm">
+                            <Mountain className="h-3.5 w-3.5" />
+                            <span>Initial Avalanche</span>
+                          </div>
+                          <p className="text-xs opacity-80">
+                            Targets highest interest first. Extra payments crush costly debt, gaining momentum as you go.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <div className="flex items-center gap-2 font-semibold text-sm">
+                            <TrendingDown className="h-3.5 w-3.5" />
+                            <span>Avalanche #{avalanche.index}</span>
+                          </div>
+                        </>
+                      )}
+                      
+                      {avalanche.targeting && (
+                        <div className="pt-1 border-t border-current/20">
+                          <p className="text-xs opacity-70 mb-0.5">Currently targeting:</p>
+                          <p className="text-sm font-medium">{avalanche.targeting}</p>
+                        </div>
+                      )}
+                      
+                      {avalanche.inAvalanche.length > 0 && (
+                        <div className="pt-1 border-t border-current/20">
+                          <p className="text-xs opacity-70 mb-1">Conquered debts:</p>
+                          <div className="flex flex-wrap gap-1">
+                            {avalanche.inAvalanche.map((name, i) => (
+                              <span 
+                                key={i} 
+                                className="text-xs px-1.5 py-0.5 rounded bg-current/10 font-medium"
+                              >
+                                {name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {!avalanche.isActive && !avalanche.isInit && (
+                        <p className="text-xs opacity-60 italic">
+                          Not yet reached
+                        </p>
+                      )}
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+                
+                {/* Flowing connection between avalanches */}
+                {idx < avalanches.length - 1 && (
+                  <div 
+                    className="relative self-end mb-[2px]"
+                    style={{ minWidth: '3rem', margin: '0 0.5rem' }}
+                  >
+                    <svg 
+                      viewBox="0 0 100 20" 
+                      className="w-full h-4 overflow-visible"
+                      preserveAspectRatio="none"
+                    >
+                      <defs>
+                        <linearGradient id={`flow-gradient-${idx}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor={avalanche.isActive ? "rgb(147, 51, 234)" : "rgb(148, 163, 184)"} />
+                          <stop offset="50%" stopColor={avalanche.isActive && avalanches[idx + 1]?.isActive ? "rgb(168, 85, 247)" : "rgb(148, 163, 184)"} />
+                          <stop offset="100%" stopColor={avalanches[idx + 1]?.isActive ? "rgb(147, 51, 234)" : "rgb(148, 163, 184)"} />
+                        </linearGradient>
+                      </defs>
+                      
+                      {/* Wavy flowing line */}
+                      <path
+                        d="M0 10 Q25 4, 50 10 T100 10"
+                        fill="none"
+                        stroke={`url(#flow-gradient-${idx})`}
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        className={avalanche.isActive && avalanches[idx + 1]?.isActive ? "opacity-100" : "opacity-50"}
+                      />
+                      
+                      {/* Animated particles for active connections */}
+                      {avalanche.isActive && avalanches[idx + 1]?.isActive && (
+                        <>
+                          <circle r="2" fill="rgb(216, 180, 254)" className="animate-pulse">
+                            <animateMotion dur="2s" repeatCount="indefinite" path="M0 10 Q25 4, 50 10 T100 10" />
+                          </circle>
+                        </>
+                      )}
+                    </svg>
                   </div>
                 )}
-                
-                {!avalanche.isActive && !avalanche.isInit && (
-                  <p className="text-xs opacity-60 italic">
-                    Not yet reached
-                  </p>
-                )}
-              </div>
-            </TooltipContent>
-          </Tooltip>
-          {/* Connecting line after each avalanche (except last) */}
-          {idx < avalanches.length - 1 && (
-            <div 
-              className={`
-                flex-1 h-[2px] transition-all duration-300 self-center
-                ${avalanche.isActive && avalanches[idx + 1]?.isActive
-                  ? 'bg-gradient-to-r from-purple-300 via-purple-400 to-purple-300 dark:from-purple-500/60 dark:via-purple-400/60 dark:to-purple-500/60'
-                  : 'bg-slate-300 dark:bg-slate-600'
-                }
-              `}
-              style={{ minWidth: '3rem', margin: '0 1.5rem' }}
-            />
-          )}
-          </React.Fragment>
-        ))}
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
     </TooltipProvider>
