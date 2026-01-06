@@ -224,9 +224,10 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
     );
   }
 
-  // Avalanche visualization - cascading wave design
+  // Avalanche visualization - mountain levels design
   const avalanches: AvalancheData[] = [];
   const numDebts = sortedDebts.length;
+  const totalLevels = numDebts + 1; // Total levels = N debts + 1 init
   
   // Init avalanche (always first, always active if there are unpaid debts)
   avalanches.push({
@@ -258,14 +259,185 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
   // Find the last active avalanche index
   const lastActiveIndex = avalanches.map((a, i) => a.isActive ? i : -1).filter(i => i !== -1).pop() ?? -1;
 
+  // Mountain shape with levels - all same size, colored levels from top
+  const MountainWithLevels = ({ 
+    filledLevels, 
+    isActive, 
+    idx 
+  }: { 
+    filledLevels: number; 
+    isActive: boolean; 
+    idx: number;
+  }) => {
+    // Create level bands from top to bottom
+    const levelHeight = 100 / totalLevels;
+    
+    return (
+      <svg 
+        viewBox="0 0 100 100" 
+        className="w-full h-full overflow-visible"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          {/* Gradient for active filled levels */}
+          <linearGradient id={`mountain-active-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="rgb(192, 132, 252)" />
+            <stop offset="40%" stopColor="rgb(147, 51, 234)" />
+            <stop offset="100%" stopColor="rgb(126, 34, 206)" />
+          </linearGradient>
+          
+          {/* Inactive gradient */}
+          <linearGradient id={`mountain-inactive-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="rgb(226, 232, 240)" />
+            <stop offset="100%" stopColor="rgb(148, 163, 184)" />
+          </linearGradient>
+          
+          {/* Snow cap gradient */}
+          <linearGradient id={`snow-cap-${idx}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.9)" />
+            <stop offset="50%" stopColor="rgba(255,255,255,1)" />
+            <stop offset="100%" stopColor="rgba(255,255,255,0.85)" />
+          </linearGradient>
+          
+          {/* Glow filter */}
+          <filter id={`mountain-glow-${idx}`} x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          
+          {/* Clip path for mountain shape - pointy but organic */}
+          <clipPath id={`mountain-clip-${idx}`}>
+            <path d="M50 2 L12 98 Q20 100, 50 100 Q80 100, 88 98 Z" />
+          </clipPath>
+        </defs>
+        
+        {/* Base mountain shape - inactive/unfilled background */}
+        <path
+          d="M50 2 L12 98 Q20 100, 50 100 Q80 100, 88 98 Z"
+          fill={`url(#mountain-inactive-${idx})`}
+          className="transition-all duration-300"
+        />
+        
+        {/* Filled levels from top - clipped to mountain shape */}
+        <g clipPath={`url(#mountain-clip-${idx})`}>
+          {Array.from({ length: filledLevels }).map((_, levelIdx) => {
+            const yStart = levelIdx * levelHeight;
+            const yEnd = (levelIdx + 1) * levelHeight;
+            
+            // Calculate snow accumulation on right side (more snow for higher levels)
+            const snowOffset = levelIdx < 2 ? (2 - levelIdx) * 3 : 0;
+            
+            return (
+              <rect
+                key={levelIdx}
+                x="-5"
+                y={yStart}
+                width={110 + snowOffset}
+                height={levelHeight + 1}
+                fill={`url(#mountain-active-${idx})`}
+                filter={isActive ? `url(#mountain-glow-${idx})` : undefined}
+                className="transition-all duration-500"
+                style={{ 
+                  opacity: 1 - (levelIdx * 0.08),
+                }}
+              />
+            );
+          })}
+          
+          {/* Snow/ice patches on right side for filled levels */}
+          {filledLevels > 1 && (
+            <>
+              <ellipse
+                cx="72"
+                cy={levelHeight * 0.5}
+                rx="8"
+                ry="4"
+                fill="rgba(255,255,255,0.6)"
+                className="transition-all duration-500"
+              />
+              {filledLevels > 2 && (
+                <ellipse
+                  cx="68"
+                  cy={levelHeight * 1.5}
+                  rx="10"
+                  ry="5"
+                  fill="rgba(255,255,255,0.5)"
+                  className="transition-all duration-500"
+                />
+              )}
+              {filledLevels > 3 && (
+                <ellipse
+                  cx="65"
+                  cy={levelHeight * 2.5}
+                  rx="12"
+                  ry="6"
+                  fill="rgba(255,255,255,0.4)"
+                  className="transition-all duration-500"
+                />
+              )}
+            </>
+          )}
+        </g>
+        
+        {/* Mountain outline for definition */}
+        <path
+          d="M50 2 L12 98 Q20 100, 50 100 Q80 100, 88 98 Z"
+          fill="none"
+          stroke={isActive && filledLevels > 0 ? "rgba(147, 51, 234, 0.5)" : "rgba(148, 163, 184, 0.3)"}
+          strokeWidth="1"
+          className="transition-all duration-300"
+        />
+        
+        {/* Peak snow cap - always shown on filled mountains */}
+        {filledLevels > 0 && (
+          <path
+            d="M50 2 L42 18 Q50 16, 58 18 Z"
+            fill={`url(#snow-cap-${idx})`}
+            className="transition-all duration-300"
+          />
+        )}
+        
+        {/* Level divider lines (subtle) */}
+        {Array.from({ length: totalLevels - 1 }).map((_, lineIdx) => {
+          const y = (lineIdx + 1) * levelHeight;
+          // Calculate line width based on mountain slope
+          const progress = y / 100;
+          const halfWidth = 38 * progress;
+          return (
+            <line
+              key={lineIdx}
+              x1={50 - halfWidth}
+              y1={y}
+              x2={50 + halfWidth}
+              y2={y}
+              stroke={lineIdx < filledLevels - 1 ? "rgba(255,255,255,0.2)" : "rgba(148, 163, 184, 0.15)"}
+              strokeWidth="0.5"
+              strokeDasharray="2 2"
+            />
+          );
+        })}
+        
+        {/* Sparkle effects for active */}
+        {isActive && filledLevels > 0 && (
+          <>
+            <circle cx="45" cy="8" r="1" fill="white" className="animate-pulse" />
+            <circle cx="55" cy="12" r="0.8" fill="white" className="animate-pulse" style={{ animationDelay: '0.5s' }} />
+          </>
+        )}
+      </svg>
+    );
+  };
+
   return (
     <TooltipProvider delayDuration={100}>
       <div className="w-full py-6 flex justify-center overflow-visible">
-        <div className="relative flex items-end overflow-visible" style={{ minHeight: '80px' }}>
+        <div className="relative flex items-end overflow-visible gap-0" style={{ minHeight: '90px' }}>
           {avalanches.map((avalanche, idx) => {
-            // Progressive wave height - grows as avalanche gains momentum
-            const waveHeight = avalanche.isInit ? 20 : 24 + avalanche.speed * 8;
-            const waveWidth = avalanche.isInit ? 32 : 28 + avalanche.speed * 4;
+            // How many levels to fill: init = 1, then +1 for each subsequent active
+            const filledLevels = avalanche.isActive ? idx + 1 : 0;
             
             return (
               <React.Fragment key={idx}>
@@ -276,10 +448,14 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                         relative cursor-pointer transition-all duration-300 ease-out flex-shrink-0 z-10 flex flex-col items-center justify-end
                         ${avalanche.isActive 
                           ? 'opacity-100' 
-                          : 'opacity-60'
+                          : 'opacity-50'
                         }
+                        hover:scale-105 hover:z-20
                       `}
-                      style={{ height: '80px' }}
+                      style={{ 
+                        height: '90px',
+                        width: '52px',
+                      }}
                     >
                       {/* Current effect label above last active */}
                       {idx === lastActiveIndex && avalanche.isActive && (
@@ -292,114 +468,31 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                         </div>
                       )}
                       
-                      {/* Avalanche Wave - SVG for smooth curves */}
+                      {/* Mountain with levels */}
                       <div 
-                        className="relative transition-all duration-300"
-                        style={{ 
-                          width: `${waveWidth}px`, 
-                          height: `${waveHeight}px`,
-                        }}
+                        className="relative transition-all duration-300 w-full"
+                        style={{ height: '72px' }}
                       >
-                        <svg 
-                          viewBox="0 0 100 100" 
-                          className="w-full h-full overflow-visible"
-                          preserveAspectRatio="none"
-                        >
-                          <defs>
-                            {/* Gradient for active waves */}
-                            <linearGradient id={`avalanche-gradient-${idx}`} x1="0%" y1="0%" x2="0%" y2="100%">
-                              <stop offset="0%" stopColor={avalanche.isActive ? "rgb(192, 132, 252)" : "rgb(203, 213, 225)"} />
-                              <stop offset="50%" stopColor={avalanche.isActive ? "rgb(147, 51, 234)" : "rgb(148, 163, 184)"} />
-                              <stop offset="100%" stopColor={avalanche.isActive ? "rgb(126, 34, 206)" : "rgb(100, 116, 139)"} />
-                            </linearGradient>
-                            
-                            {/* Glow filter for active states */}
-                            <filter id={`glow-${idx}`} x="-50%" y="-50%" width="200%" height="200%">
-                              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-                              <feMerge>
-                                <feMergeNode in="coloredBlur"/>
-                                <feMergeNode in="SourceGraphic"/>
-                              </feMerge>
-                            </filter>
-                            
-                            {/* Cascading pattern */}
-                            <pattern id={`cascade-${idx}`} patternUnits="userSpaceOnUse" width="20" height="20">
-                              <path 
-                                d="M0 10 Q5 5, 10 10 T20 10" 
-                                fill="none" 
-                                stroke={avalanche.isActive ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)"}
-                                strokeWidth="1"
-                              />
-                            </pattern>
-                          </defs>
-                          
-                          {/* Main wave shape - organic flowing form */}
-                          <path
-                            d={avalanche.isInit 
-                              ? "M10 100 L10 60 Q10 40, 30 35 Q50 30, 70 35 Q90 40, 90 60 L90 100 Z"
-                              : "M5 100 L5 50 Q15 20, 35 15 Q50 10, 65 15 Q85 20, 95 50 L95 100 Z"
-                            }
-                            fill={`url(#avalanche-gradient-${idx})`}
-                            filter={avalanche.isActive ? `url(#glow-${idx})` : undefined}
-                            className="transition-all duration-300"
-                          />
-                          
-                          {/* Cascading overlay texture */}
-                          <path
-                            d={avalanche.isInit 
-                              ? "M10 100 L10 60 Q10 40, 30 35 Q50 30, 70 35 Q90 40, 90 60 L90 100 Z"
-                              : "M5 100 L5 50 Q15 20, 35 15 Q50 10, 65 15 Q85 20, 95 50 L95 100 Z"
-                            }
-                            fill={`url(#cascade-${idx})`}
-                            opacity="0.5"
-                          />
-                          
-                          {/* Highlight shine at top */}
-                          {avalanche.isActive && (
-                            <ellipse
-                              cx="50"
-                              cy={avalanche.isInit ? "38" : "18"}
-                              rx="15"
-                              ry="6"
-                              fill="rgba(255,255,255,0.4)"
-                              className="animate-pulse"
-                            />
-                          )}
-                          
-                          {/* Momentum lines for non-init active avalanches */}
-                          {avalanche.isActive && !avalanche.isInit && (
-                            <>
-                              <line x1="20" y1="35" x2="10" y2="40" stroke="rgba(255,255,255,0.4)" strokeWidth="2" strokeLinecap="round" />
-                              <line x1="25" y1="45" x2="12" y2="52" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" />
-                              <line x1="80" y1="35" x2="90" y2="40" stroke="rgba(255,255,255,0.4)" strokeWidth="2" strokeLinecap="round" />
-                              <line x1="75" y1="45" x2="88" y2="52" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" />
-                            </>
-                          )}
-                        </svg>
+                        <MountainWithLevels 
+                          filledLevels={filledLevels}
+                          isActive={avalanche.isActive}
+                          idx={idx}
+                        />
                         
-                        {/* Icon overlay */}
-                        <div className="absolute inset-0 flex items-center justify-center" style={{ paddingTop: avalanche.isInit ? '8px' : '4px' }}>
-                          {avalanche.isInit ? (
-                            <Mountain 
-                              className={`
-                                h-3.5 w-3.5 drop-shadow-sm
-                                ${avalanche.isActive 
-                                  ? 'text-white' 
-                                  : 'text-slate-100'
-                                }
-                              `}
-                            />
-                          ) : (
-                            <TrendingDown 
-                              className={`
-                                h-3 w-3 drop-shadow-sm
-                                ${avalanche.isActive 
-                                  ? 'text-white' 
-                                  : 'text-slate-100'
-                                }
-                              `}
-                            />
-                          )}
+                        {/* Icon overlay at peak */}
+                        <div 
+                          className="absolute flex items-center justify-center"
+                          style={{ top: '16px', left: '50%', transform: 'translateX(-50%)' }}
+                        >
+                          <Mountain 
+                            className={`
+                              h-3 w-3 drop-shadow-sm
+                              ${avalanche.isActive && filledLevels > 0
+                                ? 'text-white' 
+                                : 'text-slate-400'
+                              }
+                            `}
+                          />
                         </div>
                       </div>
                     </div>
@@ -425,6 +518,9 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                             <TrendingDown className="h-3.5 w-3.5" />
                             <span>Avalanche #{avalanche.index}</span>
                           </div>
+                          <p className="text-xs opacity-70">
+                            Level {filledLevels} of {totalLevels}
+                          </p>
                         </>
                       )}
                       
@@ -460,11 +556,11 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                   </TooltipContent>
                 </Tooltip>
                 
-                {/* Flowing connection between avalanches */}
+                {/* Flowing connection between mountains */}
                 {idx < avalanches.length - 1 && (
                   <div 
                     className="relative self-end mb-[2px]"
-                    style={{ minWidth: '3rem', margin: '0 0.5rem' }}
+                    style={{ width: '2.5rem', marginLeft: '-4px', marginRight: '-4px' }}
                   >
                     <svg 
                       viewBox="0 0 100 20" 
@@ -479,23 +575,21 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                         </linearGradient>
                       </defs>
                       
-                      {/* Wavy flowing line */}
+                      {/* Connecting line */}
                       <path
-                        d="M0 10 Q25 4, 50 10 T100 10"
+                        d="M0 10 Q25 6, 50 10 T100 10"
                         fill="none"
                         stroke={`url(#flow-gradient-${idx})`}
-                        strokeWidth="3"
+                        strokeWidth="2"
                         strokeLinecap="round"
-                        className={avalanche.isActive && avalanches[idx + 1]?.isActive ? "opacity-100" : "opacity-50"}
+                        className={avalanche.isActive && avalanches[idx + 1]?.isActive ? "opacity-100" : "opacity-40"}
                       />
                       
                       {/* Animated particles for active connections */}
                       {avalanche.isActive && avalanches[idx + 1]?.isActive && (
-                        <>
-                          <circle r="2" fill="rgb(216, 180, 254)" className="animate-pulse">
-                            <animateMotion dur="2s" repeatCount="indefinite" path="M0 10 Q25 4, 50 10 T100 10" />
-                          </circle>
-                        </>
+                        <circle r="1.5" fill="rgb(216, 180, 254)" className="animate-pulse">
+                          <animateMotion dur="2s" repeatCount="indefinite" path="M0 10 Q25 6, 50 10 T100 10" />
+                        </circle>
                       )}
                     </svg>
                   </div>
