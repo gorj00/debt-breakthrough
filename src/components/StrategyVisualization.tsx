@@ -308,15 +308,15 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
             </feMerge>
           </filter>
           
-          {/* Clip path for mountain shape - pointy but organic */}
+          {/* Clip path for mountain shape - natural organic curves */}
           <clipPath id={`mountain-clip-${idx}`}>
-            <path d="M50 2 L12 98 Q20 100, 50 100 Q80 100, 88 98 Z" />
+            <path d="M50 4 Q42 20, 38 28 Q32 40, 28 52 Q22 68, 18 80 Q14 92, 10 98 Q30 100, 50 100 Q70 100, 90 98 Q86 92, 82 80 Q78 68, 72 52 Q68 40, 62 28 Q58 20, 50 4 Z" />
           </clipPath>
         </defs>
         
         {/* Base mountain shape - inactive/unfilled background */}
         <path
-          d="M50 2 L12 98 Q20 100, 50 100 Q80 100, 88 98 Z"
+          d="M50 4 Q42 20, 38 28 Q32 40, 28 52 Q22 68, 18 80 Q14 92, 10 98 Q30 100, 50 100 Q70 100, 90 98 Q86 92, 82 80 Q78 68, 72 52 Q68 40, 62 28 Q58 20, 50 4 Z"
           fill={`url(#mountain-inactive-${idx})`}
           className="transition-all duration-300"
         />
@@ -384,7 +384,7 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
         
         {/* Mountain outline for definition */}
         <path
-          d="M50 2 L12 98 Q20 100, 50 100 Q80 100, 88 98 Z"
+          d="M50 4 Q42 20, 38 28 Q32 40, 28 52 Q22 68, 18 80 Q14 92, 10 98 Q30 100, 50 100 Q70 100, 90 98 Q86 92, 82 80 Q78 68, 72 52 Q68 40, 62 28 Q58 20, 50 4 Z"
           fill="none"
           stroke={isActive && filledLevels > 0 ? "rgba(147, 51, 234, 0.5)" : "rgba(148, 163, 184, 0.3)"}
           strokeWidth="1"
@@ -394,7 +394,7 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
         {/* Peak snow cap - always shown on filled mountains */}
         {filledLevels > 0 && (
           <path
-            d="M50 2 L42 18 Q50 16, 58 18 Z"
+            d="M50 4 Q44 14, 40 22 Q50 20, 60 22 Q56 14, 50 4 Z"
             fill={`url(#snow-cap-${idx})`}
             className="transition-all duration-300"
           />
