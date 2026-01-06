@@ -279,8 +279,8 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
     monthlyBudget: 0,
     createdAt: "2024-12-28",
   },
-  "1": {
-    id: "1",
+  "6": {
+    id: "6",
     name: "Avalanche Debt Freedom Journey",
     method: "avalanche",
     status: "active",
