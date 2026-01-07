@@ -247,11 +247,15 @@ const Pricing = () => {
 
     // Convert tier to uppercase for backend
     const tierUpper = tier.toUpperCase() as 'FREE' | 'PLUS' | 'PRO';
-    // Convert isYearly boolean to period string
-    const period = isYearly ? 'YEAR' : 'MONTH';
     
-    // Navigate to /auth with tier and period query params
-    navigate(`/auth?tier=${tierUpper}&period=${period}`);
+    // For FREE tier, don't include billing period (it's free, no billing)
+    if (tier === "free") {
+      navigate(`/auth?tier=${tierUpper}`);
+    } else {
+      // Convert isYearly boolean to period string for paid tiers
+      const period = isYearly ? 'YEAR' : 'MONTH';
+      navigate(`/auth?tier=${tierUpper}&period=${period}`);
+    }
   };
 
   // Calculate prices based on billing period

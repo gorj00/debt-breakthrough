@@ -537,10 +537,12 @@ const Features = () => {
               Discover the complete suite of tools designed to accelerate your journey to financial freedom with
               precision and clarity.
             </p>
-            <Button variant="hero" size="lg" className="gap-2">
-              Get Started Free
-              <ArrowRight className="h-5 w-5" />
-            </Button>
+            <Link to="/pricing">
+              <Button variant="hero" size="lg" className="gap-2">
+                Get Started Free
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -1142,10 +1144,12 @@ const Features = () => {
             Join thousands who have already taken control of their financial future. Start your debt-free journey today.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-primary hover:bg-white/90 gap-2">
-              Get Started Free
-              <ArrowRight className="h-5 w-5" />
-            </Button>
+            <Link to="/pricing">
+              <Button size="lg" className="bg-white text-primary hover:bg-white/90 gap-2">
+                Get Started Free
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            </Link>
             <Link to="/pricing">
               <Button
                 size="lg"

@@ -1,4 +1,5 @@
 import { Github, Twitter, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
 import owinoLogo from "@/assets/owino-logo.png";
 
 const Footer = () => {
@@ -56,7 +57,7 @@ const Footer = () => {
               <li><a href="#" className="hover:text-primary transition-colors">About</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Privacy</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Terms</a></li>
+              <li><Link to="/terms" className="hover:text-primary transition-colors">Terms</Link></li>
             </ul>
           </div>
         </div>

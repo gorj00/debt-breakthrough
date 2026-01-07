@@ -50,7 +50,7 @@ const Auth = () => {
   
   // Get tier and period from query params
   const tier = searchParams.get("tier")?.toUpperCase() || "FREE";
-  const period = searchParams.get("period")?.toUpperCase() || "MONTH";
+  const period = searchParams.get("period")?.toUpperCase() || null; // Only set if present (not for FREE tier)
   const error = searchParams.get("error");
 
   // Redirect if already authenticated
@@ -63,12 +63,16 @@ const Auth = () => {
   const handleSSOLogin = (provider: "google" | "facebook" | "x") => {
     // If no tier/period params, assume FREE for new users or login for existing
     const tierParam = tier || "FREE";
-    const periodParam = period || "MONTH";
+    // Only include period if it exists (not for FREE tier)
+    const periodParam = period || null;
     
-    // Redirect to backend OAuth endpoint with tier and period
+    // Redirect to backend OAuth endpoint with tier and period (if period exists)
     // Currently only Google is implemented
     if (provider === "google") {
-      window.location.href = `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"}/api/auth/login/google?tier=${tierParam}&period=${periodParam}`;
+      const url = periodParam 
+        ? `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"}/api/auth/login/google?tier=${tierParam}&period=${periodParam}`
+        : `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"}/api/auth/login/google?tier=${tierParam}`;
+      window.location.href = url;
     } else {
       // TODO: Implement Facebook and X OAuth
       console.log(`${provider} login not yet implemented`);
@@ -77,8 +81,8 @@ const Auth = () => {
 
   const currentBg = backgroundImages[BACKGROUND_OPTION] || backgroundImages[3];
   
-  // Determine if this is a signup (has tier/period) or login (no params)
-  const isSignup = searchParams.has("tier") || searchParams.has("period");
+  // Determine if this is a signup (has tier) or login (no params)
+  const isSignup = searchParams.has("tier");
   const pageTitle = isSignup ? "Create Your Account" : "Welcome Back";
   const pageDescription = isSignup 
     ? "Choose your sign-in method to get started" 
@@ -127,8 +131,12 @@ const Auth = () => {
                   </svg>
                   <span className="text-sm font-medium text-foreground">{tier} Plan</span>
                 </div>
-                <span className="text-muted-foreground">·</span>
-                <span className="text-sm text-muted-foreground">{period === "YEAR" ? "Yearly" : "Monthly"}</span>
+                {period && (
+                  <>
+                    <span className="text-muted-foreground">·</span>
+                    <span className="text-sm text-muted-foreground">{period === "YEAR" ? "Yearly" : "Monthly"}</span>
+                  </>
+                )}
               </div>
               <p className="text-xs text-muted-foreground text-center">
                 {tier === "FREE" 
@@ -225,13 +233,9 @@ const Auth = () => {
           {/* Footer text */}
           <p className="text-center text-xs text-muted-foreground leading-relaxed">
             By continuing, you agree to our{" "}
-            <a href="#" className="text-primary hover:underline font-medium">
+            <Link to="/terms" className="text-primary hover:underline font-medium">
               Terms of Service
-            </a>{" "}
-            and{" "}
-            <a href="#" className="text-primary hover:underline font-medium">
-              Privacy Policy
-            </a>
+            </Link>
           </p>
 
           {/* Back to home link */}

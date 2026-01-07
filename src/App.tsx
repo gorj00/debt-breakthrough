@@ -16,6 +16,7 @@ import AuthCallback from "./pages/AuthCallback";
 import AuthError from "./pages/AuthError";
 import EmailPreview from "./email-templates/EmailPreview";
 import Billing from "./pages/settings/Billing";
+import TermsOfService from "./pages/TermsOfService";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +36,7 @@ const App = () => (
             <Route path="/auth/error" element={<AuthError />} />
             <Route path="/plans" element={<Dashboard />} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/terms" element={<TermsOfService />} />
             <Route path="/email-preview" element={<EmailPreview />} />
             <Route path="/payment-plan/:id" element={<PaymentPlanDetail />} />
             <Route path="/settings/billing" element={<Billing />} />
