@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { UnifiedFilter } from "@/components/UnifiedFilter";
 import {
   Search,
   Plus,
@@ -14,9 +15,9 @@ import {
   DollarSign,
   Target,
   ArrowUpDown,
-  CreditCard,
   ArrowRight,
   Zap,
+  CreditCard,
   Clock,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -295,29 +296,12 @@ const Dashboard = () => {
             </div>
 
             <div className="flex gap-3">
-              <Select value={strategyFilter} onValueChange={setStrategyFilter}>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue placeholder="Strategy" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Strategies</SelectItem>
-                  <SelectItem value="snowball">Snowball</SelectItem>
-                  <SelectItem value="avalanche">Avalanche</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="initiated">Initiated</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="paused">Paused</SelectItem>
-                </SelectContent>
-              </Select>
+              <UnifiedFilter
+                statusFilter={statusFilter}
+                strategyFilter={strategyFilter}
+                onStatusChange={setStatusFilter}
+                onStrategyChange={setStrategyFilter}
+              />
 
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger className="w-[180px]">
