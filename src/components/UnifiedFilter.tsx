@@ -71,44 +71,46 @@ export function UnifiedFilter({
       >
         <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
         
-        {!hasFilters ? (
-          <span className="text-muted-foreground">Filter</span>
-        ) : (
-          <div className="flex items-center gap-1.5 flex-1 overflow-hidden">
-            {getStatusOption() && (
-              <Badge
-                className={cn(
-                  "text-xs px-2 py-0.5 flex items-center gap-1 shrink-0",
-                  getStatusOption()?.color
-                )}
-              >
-                {getStatusOption()?.label}
-                <X
-                  className="h-3 w-3 cursor-pointer hover:opacity-70"
-                  onClick={(e) => handleClearFilter("status", e)}
-                />
-              </Badge>
-            )}
-            {getStrategyOption() && (
-              <Badge
-                className={cn(
-                  "text-xs px-2 py-0.5 flex items-center gap-1 shrink-0",
-                  getStrategyOption()?.color
-                )}
-              >
-                {getStrategyOption()?.label}
-                <X
-                  className="h-3 w-3 cursor-pointer hover:opacity-70"
-                  onClick={(e) => handleClearFilter("strategy", e)}
-                />
-              </Badge>
-            )}
-          </div>
-        )}
+        <div className="flex items-center gap-1.5 flex-1 overflow-hidden">
+          {!hasFilters ? (
+            <span className="text-muted-foreground">Filter</span>
+          ) : (
+            <>
+              {getStatusOption() && (
+                <Badge
+                  className={cn(
+                    "text-xs px-2 py-0.5 flex items-center gap-1 shrink-0",
+                    getStatusOption()?.color
+                  )}
+                >
+                  {getStatusOption()?.label}
+                  <X
+                    className="h-3 w-3 cursor-pointer hover:opacity-70"
+                    onClick={(e) => handleClearFilter("status", e)}
+                  />
+                </Badge>
+              )}
+              {getStrategyOption() && (
+                <Badge
+                  className={cn(
+                    "text-xs px-2 py-0.5 flex items-center gap-1 shrink-0",
+                    getStrategyOption()?.color
+                  )}
+                >
+                  {getStrategyOption()?.label}
+                  <X
+                    className="h-3 w-3 cursor-pointer hover:opacity-70"
+                    onClick={(e) => handleClearFilter("strategy", e)}
+                  />
+                </Badge>
+              )}
+            </>
+          )}
+        </div>
         
         <ChevronDown
           className={cn(
-            "h-4 w-4 text-muted-foreground shrink-0 transition-transform",
+            "h-4 w-4 text-muted-foreground shrink-0 transition-transform ml-auto",
             isOpen && "rotate-180"
           )}
         />
@@ -156,7 +158,6 @@ export function UnifiedFilter({
                     )}
                   </div>
                   <span className="flex-1">{option.label}</span>
-                  <Badge className={cn("text-xs", option.color)}>{option.label}</Badge>
                 </button>
               ))}
             </div>
@@ -204,7 +205,6 @@ export function UnifiedFilter({
                     )}
                   </div>
                   <span className="flex-1">{option.label}</span>
-                  <Badge className={cn("text-xs", option.color)}>{option.label}</Badge>
                 </button>
               ))}
             </div>
