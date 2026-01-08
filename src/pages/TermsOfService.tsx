@@ -1,6 +1,6 @@
 import Header from "@/components/Landing/Header";
 import Footer from "@/components/Landing/Footer";
-import { FileText, Scale, Shield, CreditCard, Users, AlertCircle } from "lucide-react";
+import { FileText, Scale, Shield, CreditCard, Users, AlertCircle, User, Briefcase, Lock, DollarSign, CheckCircle, Copyright, Database, Trophy, XCircle, Gavel, Edit } from "lucide-react";
 
 const TermsOfService = () => {
   return (
@@ -51,7 +51,10 @@ const TermsOfService = () => {
 
               {/* Age Requirement */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">2. Age Requirement</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <User className="h-6 w-6 text-primary" />
+                  2. Age Requirement
+                </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   You must be at least 18 years old (or the age of majority in your jurisdiction) to use the Service. By using the Service, you represent and warrant that you meet this age requirement.
                 </p>
@@ -59,7 +62,10 @@ const TermsOfService = () => {
 
               {/* Service Description */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">3. Service Description</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <Briefcase className="h-6 w-6 text-primary" />
+                  3. Service Description
+                </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   Owino provides a web-based debt payoff planning application that helps users create, manage, and track debt repayment plans using various debt payoff strategies. The Service includes features designed to assist with debt planning and efficient debt payoff.
                 </p>
@@ -70,7 +76,10 @@ const TermsOfService = () => {
 
               {/* Account Terms */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">4. Account Registration and Security</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <Lock className="h-6 w-6 text-primary" />
+                  4. Account Registration and Security
+                </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   To use the Service, you must create an account by providing accurate, current, and complete information. You are responsible for:
                 </p>
@@ -121,9 +130,39 @@ const TermsOfService = () => {
 
               {/* Refund Policy */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">6. Refund Policy</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <DollarSign className="h-6 w-6 text-primary" />
+                  6. Refund Policy
+                </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Refunds are generally not available for subscription fees. However, we may provide a refund if you can demonstrate severely faulty behavior of the application that significantly impairs core functionality. Refund requests must be submitted within 3 days of using the service and must include detailed documentation of the fault. All refund decisions are at our sole discretion.
+                </p>
+              </section>
+
+              {/* Money-Back Guarantee */}
+              <section>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <CheckCircle className="h-6 w-6 text-primary" />
+                  7. Money-Back Guarantee
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                  We are confident in the value our Service provides. If you use Owino consistently to track and pay off your debts, and you can demonstrate that your total interest savings were less than the total cost of your subscription during the period you used the Service, we will reimburse you the full cost of your plan usage.
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                  To qualify for reimbursement under this guarantee:
+                </p>
+                <ul className="list-disc list-inside text-sm text-muted-foreground space-y-2 ml-4">
+                  <li>You must have actively and consistently used Owino to track your debt payoff plan</li>
+                  <li>You must provide proof of consistent usage and debt payments made according to your plan</li>
+                  <li>You must demonstrate through documentation that your total interest savings were less than your total subscription costs during the tracking period</li>
+                  <li>Reimbursement applies to the specific plan tier you used during the tracking period</li>
+                  <li>Proof of debts being paid off must be under the same name as the user of the subscription account</li>
+                </ul>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-4">
+                  This guarantee does not apply to financial advisors or other users who create plans for other people. This guarantee is only available to individuals using Owino to manage their own personal debts.
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-4">
+                  This guarantee is separate from our standard refund policy and is designed to demonstrate our confidence that Owino will save you significantly more in interest than the cost of your subscription. Reimbursement under this guarantee is limited to the total amount you actually paid for your subscription during the tracking period and will not exceed that amount. All reimbursement decisions are subject to verification and our sole discretion.
                 </p>
               </section>
 
@@ -131,19 +170,19 @@ const TermsOfService = () => {
               <section>
                 <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
                   <AlertCircle className="h-6 w-6 text-primary" />
-                  7. Disclaimers and Limitation of Liability
+                  8. Disclaimers and Limitation of Liability
                 </h2>
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">7.1 Not Financial Advice</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">8.1 Not Financial Advice</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   The Service provides planning tools and calculations for informational purposes only. Owino is not a financial advisor, credit counselor, or financial institution. The Service does not constitute financial, investment, legal, or tax advice. You should consult with qualified professionals before making financial decisions.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">7.2 Accuracy Disclaimer</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">8.2 Accuracy Disclaimer</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   While we strive for accuracy, we do not guarantee that calculations, projections, or recommendations are error-free. Interest rates, payment amounts, and payoff timelines are estimates based on the information you provide. Actual results may vary due to factors beyond our control, including changes in interest rates, payment processing delays, and creditor policies.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">7.3 Limitation of Liability</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">8.3 Limitation of Liability</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   TO THE MAXIMUM EXTENT PERMITTED BY LAW, OWINO SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, DATA, OR USE, ARISING OUT OF OR RELATING TO YOUR USE OF THE SERVICE, REGARDLESS OF THE THEORY OF LIABILITY.
                 </p>
@@ -151,7 +190,7 @@ const TermsOfService = () => {
                   Our total liability for any claims arising from or related to the Service shall not exceed the total amount you have paid to us for the Service, or $100 USD, whichever is less.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">7.4 Results Disclaimer</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">8.4 Results Disclaimer</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   While the Service is designed to help you manage and pay off debt, individual results may vary. Your financial outcomes depend on various factors including your payment consistency, interest rates, creditor policies, and other circumstances beyond our control. We provide planning tools and strategies, but cannot guarantee specific financial results.
                 </p>
@@ -159,13 +198,16 @@ const TermsOfService = () => {
 
               {/* Intellectual Property */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">8. Intellectual Property Rights</h2>
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">8.1 Service Ownership</h3>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <Copyright className="h-6 w-6 text-primary" />
+                  9. Intellectual Property Rights
+                </h2>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">9.1 Service Ownership</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   The Service, including all software, algorithms, designs, text, graphics, logos, and other content, is owned by Owino and protected by copyright, trademark, and other intellectual property laws.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">8.2 User Data Ownership and License</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">9.2 User Data Ownership and License</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   You retain ownership of your data, including debt information, payment plans, and other content you create or upload to the Service. However, by using the Service, you grant Owino a perpetual, worldwide, royalty-free, non-exclusive, transferable, and sublicensable license to use, reproduce, modify, adapt, publish, aggregate, anonymize, analyze, and commercialize your data for any purpose.
                 </p>
@@ -180,7 +222,7 @@ const TermsOfService = () => {
                   <li>Creating aggregated and anonymized analytics and insights</li>
                   <li>Conducting research and analysis (using anonymized data only)</li>
                   <li>Marketing and promotional purposes (using anonymized, aggregated data only)</li>
-                  <li>Sharing with third parties (as described in Section 9, using anonymized data only)</li>
+                  <li>Sharing with third parties (as described in Section 10, using anonymized data only)</li>
                 </ul>
                 <p className="text-sm text-muted-foreground leading-relaxed mt-4">
                   This license survives termination of your account and these Terms.
@@ -189,8 +231,11 @@ const TermsOfService = () => {
 
               {/* Data Retention and Third-Party Sales */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">9. Data Retention and Third-Party Data Sharing</h2>
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">9.1 Data Retention</h3>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <Database className="h-6 w-6 text-primary" />
+                  10. Data Retention and Third-Party Data Sharing
+                </h2>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.1 Data Retention</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   We retain your data for as long as necessary to provide the Service and for legitimate business purposes, including compliance with legal obligations, dispute resolution, and enforcement of our agreements. We may retain data indefinitely for analytical, research, and commercial purposes, even after account deletion.
                 </p>
@@ -198,7 +243,7 @@ const TermsOfService = () => {
                   However, if you explicitly request deletion of your data along with account termination, we will delete your personal data and identifiable information from our systems, subject to any legal obligations that require us to retain certain information. Note that anonymized and aggregated data that cannot be associated with you may still be retained for analytical and commercial purposes.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">9.2 Third-Party Data Sharing</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.2 Third-Party Data Sharing</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   By using the Service, you consent to our sharing, selling, or otherwise transferring your data to third parties for commercial purposes. <strong>When we share data with third parties, we will anonymize and aggregate it</strong> so that your personal information, individual debt details, and identifiable information cannot be associated with you.
                 </p>
@@ -213,7 +258,7 @@ const TermsOfService = () => {
                   <li>Other commercial entities (anonymized data only)</li>
                 </ul>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">9.3 EU Users - Additional Rights</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.3 EU Users - Additional Rights</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   If you are located in the European Union or European Economic Area, you will have access to an explicit consent mechanism within the Service that allows you to opt-in or opt-out of third-party data sharing. Your data will not be sold or shared with third parties without your explicit consent through this mechanism. However, we may still use your data for Service improvement and internal analytics as necessary for Service provision.
                 </p>
@@ -223,9 +268,9 @@ const TermsOfService = () => {
               <section>
                 <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
                   <Shield className="h-6 w-6 text-primary" />
-                  10. Privacy Policy
+                  11. Privacy Policy
                 </h2>
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.1 Information We Collect</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.1 Information We Collect</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   We collect information that you provide directly to us, including:
                 </p>
@@ -244,10 +289,10 @@ const TermsOfService = () => {
                   <li>Usage data (pages visited, features used, time spent)</li>
                   <li>Device information (browser type, operating system, IP address)</li>
                   <li>Log data (access times, error logs, performance data)</li>
-                  <li>Cookies and similar tracking technologies (see Section 10.6)</li>
+                  <li>Cookies and similar tracking technologies (see Section 11.6)</li>
                 </ul>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.2 How We Use Your Information</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.2 How We Use Your Information</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   We use the information we collect to:
                 </p>
@@ -263,9 +308,9 @@ const TermsOfService = () => {
                   <li>Personalize your experience and provide relevant content</li>
                 </ul>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.3 Data Sharing and Disclosure</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.3 Data Sharing and Disclosure</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  We share your information as described in Section 9 (Data Retention and Third-Party Data Sharing). When we share data with third parties for commercial purposes, we anonymize and aggregate it to ensure your personal information cannot be identified. We may also share information with:
+                  We share your information as described in Section 10 (Data Retention and Third-Party Data Sharing). When we share data with third parties for commercial purposes, we anonymize and aggregate it to ensure your personal information cannot be identified. We may also share information with:
                 </p>
                 <ul className="list-disc list-inside text-sm text-muted-foreground space-y-2 ml-4 mt-4">
                   <li>Service providers who assist us in operating the Service (payment processors, hosting providers, analytics services)</li>
@@ -273,12 +318,12 @@ const TermsOfService = () => {
                   <li>Business partners in connection with mergers, acquisitions, or asset sales</li>
                 </ul>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.4 Data Security</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.4 Data Security</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   We implement appropriate technical and organizational security measures to protect your data against unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet or electronic storage is 100% secure. While we strive to protect your data, we cannot guarantee absolute security.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.5 Your Privacy Rights</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.5 Your Privacy Rights</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   You have the right to:
                 </p>
@@ -295,7 +340,7 @@ const TermsOfService = () => {
                   To exercise these rights, contact us at [YOUR CONTACT EMAIL]. We will respond to your request within 30 days.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.6 Cookies and Tracking Technologies</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.6 Cookies and Tracking Technologies</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   We use cookies and similar tracking technologies to:
                 </p>
@@ -309,17 +354,17 @@ const TermsOfService = () => {
                   You can control cookies through your browser settings. However, disabling cookies may limit your ability to use certain features of the Service.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.7 Children's Privacy</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.7 Children's Privacy</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   The Service is not intended for users under the age of 18. We do not knowingly collect personal information from children under 18. If we become aware that we have collected information from a child under 18, we will delete that information immediately.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.8 Changes to This Privacy Policy</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.8 Changes to This Privacy Policy</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the updated policy on our website and updating the "Last updated" date. Your continued use of the Service after such changes constitutes acceptance of the updated Privacy Policy.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">10.9 Contact Us About Privacy</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.9 Contact Us About Privacy</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   If you have questions or concerns about our privacy practices or this Privacy Policy, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA].
                 </p>
@@ -327,11 +372,14 @@ const TermsOfService = () => {
 
               {/* GDPR Section */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">11. GDPR Compliance (EU Users)</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <Shield className="h-6 w-6 text-primary" />
+                  12. GDPR Compliance (EU Users)
+                </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   If you are located in the European Union or European Economic Area, the following additional terms apply:
                 </p>
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.1 Your Rights</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">12.1 Your Rights</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   Under the General Data Protection Regulation (GDPR), you have the right to:
                 </p>
@@ -348,12 +396,12 @@ const TermsOfService = () => {
                   To exercise these rights, contact us at [YOUR CONTACT EMAIL]. We will respond within 30 days.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.2 Legal Basis</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">12.2 Legal Basis</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   We process your data based on: (1) your consent (which you may withdraw), (2) performance of our contract with you, (3) our legitimate interests in providing and improving the Service, and (4) compliance with legal obligations.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">11.3 Data Controller</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">12.3 Data Controller</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   [YOUR COMPANY NAME], located at [YOUR REGISTERED ADDRESS, CZECHIA], is the data controller for your personal data.
                 </p>
@@ -361,7 +409,10 @@ const TermsOfService = () => {
 
               {/* Milestone Rewards */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">12. Milestone Rewards Program (Pro Tier)</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <Trophy className="h-6 w-6 text-primary" />
+                  13. Milestone Rewards Program (Pro Tier)
+                </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   Pro subscribers may be eligible for milestone rewards upon meeting the following requirements:
                 </p>
@@ -388,7 +439,7 @@ const TermsOfService = () => {
               <section>
                 <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
                   <Users className="h-6 w-6 text-primary" />
-                  13. Financial Advisors and Enterprise Customers
+                  14. Financial Advisors and Enterprise Customers
                 </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   Financial advisors and enterprise customers may be subject to separate agreements that supersede these Terms. If no separate agreement exists, these Terms apply.
@@ -409,13 +460,16 @@ const TermsOfService = () => {
 
               {/* Account Termination */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">14. Account Termination</h2>
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">14.1 Termination by You</h3>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <XCircle className="h-6 w-6 text-primary" />
+                  15. Account Termination
+                </h2>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">15.1 Termination by You</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   You may cancel your account at any time through your account settings or by contacting us. Cancellation takes effect at the end of your current billing period for paid subscriptions. You may export your data before cancellation.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">14.2 Termination by Us</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">15.2 Termination by Us</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                   We may suspend or terminate your account immediately if you:
                 </p>
@@ -426,7 +480,7 @@ const TermsOfService = () => {
                   <li>Misuse the Service or attempt to harm the Service or other users</li>
                 </ul>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">14.3 Effect of Termination</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">15.3 Effect of Termination</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Upon termination: (1) your right to access and use the Service immediately ceases (for termination by us due to violation) or at the end of your billing period (for cancellation by you), (2) you may export your data for 30 days following termination, (3) we will permanently delete your data after our retention period, and (4) no refunds will be provided except as specified in Section 6.
                 </p>
@@ -434,7 +488,10 @@ const TermsOfService = () => {
 
               {/* Dispute Resolution */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">15. Dispute Resolution and Governing Law</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <Gavel className="h-6 w-6 text-primary" />
+                  16. Dispute Resolution and Governing Law
+                </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   These Terms are governed by the laws of the Czech Republic and the European Union, as applicable. Any disputes arising from or relating to these Terms or the Service shall be subject to the exclusive jurisdiction of the courts of the Czech Republic, or, for EU-related matters, the competent courts of the European Union.
                 </p>
@@ -442,7 +499,10 @@ const TermsOfService = () => {
 
               {/* Modifications to Terms */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">16. Modifications to Terms</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <Edit className="h-6 w-6 text-primary" />
+                  17. Modifications to Terms
+                </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   We reserve the right to modify these Terms at any time. We will post the updated Terms on our website and provide at least 30 days' notice of material changes. Your continued use of the Service after the notice period constitutes acceptance of the modified Terms. If you do not agree to the modified Terms, you must stop using the Service and cancel your account before the changes take effect.
                 </p>
@@ -450,28 +510,31 @@ const TermsOfService = () => {
 
               {/* Miscellaneous */}
               <section>
-                <h2 className="text-2xl font-bold text-foreground mb-4">17. Miscellaneous</h2>
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">17.1 Entire Agreement</h3>
+                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-3">
+                  <FileText className="h-6 w-6 text-primary" />
+                  18. Miscellaneous
+                </h2>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">18.1 Entire Agreement</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  These Terms, including the Privacy Policy set forth in Section 10, constitute the entire agreement between you and Owino regarding the Service.
+                  These Terms, including the Privacy Policy set forth in Section 11, constitute the entire agreement between you and Owino regarding the Service.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">17.2 Severability</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">18.2 Severability</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   If any provision of these Terms is found to be unenforceable, the remaining provisions will remain in full effect.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">17.3 Waiver</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">18.3 Waiver</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Our failure to enforce any provision of these Terms does not constitute a waiver of that provision.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">17.4 Assignment</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">18.4 Assignment</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   You may not assign or transfer these Terms or your account without our prior written consent. We may assign these Terms without restriction.
                 </p>
 
-                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">17.5 Contact Information</h3>
+                <h3 className="text-xl font-semibold text-foreground mt-6 mb-3">18.5 Contact Information</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   For questions about these Terms, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA].
                 </p>

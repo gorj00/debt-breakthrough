@@ -66,8 +66,8 @@ import {
   Calculator,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-import { useNavigate, useParams } from "react-router-dom";
-import { useState } from "react";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -679,7 +679,13 @@ const generatePlanTrackingData = (): PlanTrackingRow[] => {
   return rows;
 };
 
-const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
+const PlanTrackingTable = ({
+  debtId,
+  onViewMergedPlan,
+}: {
+  debtId: string;
+  onViewMergedPlan: () => void;
+}) => {
   const [visibleRows, setVisibleRows] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
   const allRows = generatePlanTrackingData();
@@ -696,6 +702,21 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
 
   return (
     <div className="space-y-4">
+      <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 flex items-start gap-2 text-xs text-muted-foreground">
+        <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+        <p>
+          This payoff schedule relates only to this individual debt. To see a plan that combines all of your debts,{" "}
+          <button
+            type="button"
+            onClick={onViewMergedPlan}
+            className="relative top-[2px] inline-flex items-center gap-1.5 text-blue-600/80 hover:text-blue-700 dark:text-blue-400/80 dark:hover:text-blue-300 transition-colors bg-transparent border-0 p-0 m-0 align-baseline"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span className="underline underline-offset-2 hover:no-underline">view merged plan</span>
+          </button>
+          .
+        </p>
+      </div>
       <div className="rounded-lg border border-border overflow-hidden">
         <Table>
           <TableHeader>
@@ -884,7 +905,8 @@ const PlanTrackingTable = ({ debtId }: { debtId: string }) => {
   );
 };
 
-const DebtTile = ({ debt }: { debt: Debt }) => {
+const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: () => void }) => {
+  const navigate = useNavigate();
   const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
   const [notificationsSheetOpen, setNotificationsSheetOpen] = useState(false);
   const [planTrackingSheetOpen, setPlanTrackingSheetOpen] = useState(false);
@@ -901,6 +923,14 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
     { id: "5", date: "Oct 20, 2024", type: "overdue", channel: "sms" },
     { id: "6", date: "Oct 15, 2024", type: "reminder", channel: "email" },
   ];
+
+  const handleViewMergedPlan = () => {
+    setPlanTrackingSheetOpen(false);
+    // Delay tab switch slightly so the sheet close animation can play
+    setTimeout(() => {
+      onShowMergedPlan();
+    }, 250);
+  };
 
   const handleAutopayToggle = () => {
     setIsAutopayEnabled(!isAutopayEnabled);
@@ -1577,7 +1607,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
             {/* Content */}
             <div className="flex-1 overflow-auto p-6 animate-slide-down">
-              <PlanTrackingTable debtId={debt.id} />
+              <PlanTrackingTable debtId={debt.id} onViewMergedPlan={handleViewMergedPlan} />
             </div>
           </div>
         </SheetContent>
@@ -1588,6 +1618,7 @@ const DebtTile = ({ debt }: { debt: Debt }) => {
 
 const PaymentPlanDetail = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
 
   // Get the plan based on ID, default to plan "1" if not found
@@ -1607,6 +1638,17 @@ const PaymentPlanDetail = () => {
   const [selectedYear, setSelectedYear] = useState<string>("");
   const [calculatedBudget, setCalculatedBudget] = useState<number | null>(null);
   const [isStrategyVisualizationOpen, setIsStrategyVisualizationOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>("debts");
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tabParam = params.get("tab");
+    if (tabParam === "debts" || tabParam === "notifications" || tabParam === "calculate") {
+      setActiveTab(tabParam);
+    } else {
+      setActiveTab("debts");
+    }
+  }, [location.search]);
 
   // Notification settings state
   const [notificationsPaused, setNotificationsPaused] = useState(false);
@@ -2455,7 +2497,7 @@ const PaymentPlanDetail = () => {
             </div>
 
             {/* Main Content Tabs */}
-            <Tabs defaultValue="debts" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="debts">Debts</TabsTrigger>
                 <TabsTrigger value="notifications">Notification Settings</TabsTrigger>
@@ -2475,7 +2517,7 @@ const PaymentPlanDetail = () => {
 
                 <div className="grid gap-6">
                   {paymentPlan.debts.map((debt) => (
-                    <DebtTile key={debt.id} debt={debt} />
+                    <DebtTile key={debt.id} debt={debt} onShowMergedPlan={() => setActiveTab("calculate")} />
                   ))}
                 </div>
               </TabsContent>

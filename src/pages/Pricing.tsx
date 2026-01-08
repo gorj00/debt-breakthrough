@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Check, X, Sparkles, Mail, Trophy } from "lucide-react";
+import { Check, X, Sparkles, Mail, Trophy, Info, ChevronDown, AlertCircle, TrendingUp, Shield } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 // Features that should show progress bars with percentage values for visual display
 const progressFeatures: Record<string, { free: number; plus: number; pro: number }> = {
@@ -233,6 +234,7 @@ const BackgroundOption2 = () => (
 
 const Pricing = () => {
   const [isYearly, setIsYearly] = useState(false);
+  const [isConcernOpen, setIsConcernOpen] = useState(false);
   const navigate = useNavigate();
   
   // Check if user is authenticated (simple check, can be improved)
@@ -307,8 +309,84 @@ const Pricing = () => {
                 BACKGROUND_OPTION === 1 ? "text-white/80" : "text-muted-foreground"
               }`}
             >
-              Start for free and upgrade as you grow. All plans include our core debt management features.
+              We’ll tell you exactly what to pay, when, how much, and even execute the plan automatically — saving you thousands!
             </p>
+
+            {/* Concern Expandable */}
+            <div className="max-w-[33.6rem] mx-auto mb-12">
+              <Collapsible open={isConcernOpen} onOpenChange={setIsConcernOpen}>
+                <CollapsibleTrigger className="w-full">
+                  <div className={`flex items-center justify-between px-4 py-3 rounded-lg border transition-colors cursor-pointer group ${
+                    BACKGROUND_OPTION === 1
+                      ? "bg-white/5 backdrop-blur-sm border-white/20 hover:bg-white/7"
+                      : "bg-primary/5 border-primary/20 hover:bg-primary/7"
+                  }`}>
+                    <Info className={`h-5 w-5 flex-shrink-0 ${
+                      BACKGROUND_OPTION === 1 ? "text-white" : "text-primary"
+                    }`} />
+                    <span className={`font-medium text-center flex-1 ${
+                      BACKGROUND_OPTION === 1 ? "text-white" : "text-[#00c150]"
+                    }`}>
+                      Why pay for a debt-tracking service? I'm already in debt!
+                    </span>
+                    <ChevronDown
+                      className={`h-5 w-5 transition-transform duration-300 flex-shrink-0 ${
+                        isConcernOpen ? "rotate-180" : ""
+                      } ${
+                        BACKGROUND_OPTION === 1 ? "text-white" : "text-primary"
+                      }`}
+                    />
+                  </div>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-4">
+                  <div className={`p-6 rounded-2xl shadow-sm space-y-4 ${
+                    BACKGROUND_OPTION === 1
+                      ? "bg-white/10 backdrop-blur-sm border border-white/20"
+                      : "bg-card border border-border"
+                  }`}>
+                    <div>
+                      <h3 className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
+                        BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
+                      }`}>
+                        <AlertCircle className="h-5 w-5 text-primary" />
+                        The Real Problem: Banks Profit from Your Debt
+                      </h3>
+                      <p className={`text-sm leading-relaxed ${
+                        BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                      }`}>
+                        Banks and financial institutions deliberately set minimal payment amounts that trap you in a cycle of debt for years, sometimes decades. Every month you pay only the minimum, they profit while you stay enslaved to interest.
+                      </p>
+                    </div>
+                    <div>
+                      <h3 className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
+                        BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
+                      }`}>
+                        <TrendingUp className="h-5 w-5 text-primary" />
+                        How Owino Pays for Itself
+                      </h3>
+                      <p className={`text-sm leading-relaxed ${
+                        BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                      }`}>
+                        Our optimized strategies help you pay off debt faster, saving thousands in interest. The money you save typically far exceeds your subscription cost—often by 10x or more.
+                      </p>
+                    </div>
+                    <div>
+                      <h3 className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
+                        BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
+                      }`}>
+                        <Shield className="h-5 w-5 text-primary" />
+                        Our Money-Back Guarantee
+                      </h3>
+                      <p className={`text-sm leading-relaxed ${
+                        BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                      }`}>
+                        If you use Owino consistently to track and pay off your debts, and you can prove your interest savings were less than your subscription cost, we'll reimburse you the full cost of your plan!
+                      </p>
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+            </div>
 
             {/* Billing Toggle - Only for Plus and Pro */}
             <div className="flex items-center justify-center mb-12">
