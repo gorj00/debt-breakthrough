@@ -99,7 +99,7 @@ const mockPlans: PaymentPlan[] = [
     estimatedPayoff: "—",
   },
   {
-    id: "6",
+    id: "7",
     name: "Quick Payoff Plan",
     method: "avalanche",
     status: "initiated",
