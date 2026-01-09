@@ -98,6 +98,18 @@ const mockPlans: PaymentPlan[] = [
     createdAt: "2024-12-28",
     estimatedPayoff: "—",
   },
+  {
+    id: "6",
+    name: "Quick Payoff Plan",
+    method: "avalanche",
+    status: "initiated",
+    totalDebt: 5200,
+    totalPaid: 0,
+    debtCount: 1,
+    monthlyBudget: 0,
+    createdAt: "2024-12-30",
+    estimatedPayoff: "—",
+  },
 ];
 
 const Dashboard = () => {
@@ -327,7 +339,8 @@ const Dashboard = () => {
               const progress = plan.totalDebt > 0 ? (plan.totalPaid / plan.totalDebt) * 100 : 0;
               const isInitiated = plan.status === "initiated";
               const hasNoDebts = plan.debtCount === 0;
-              const needsBudget = isInitiated && plan.debtCount > 0 && plan.monthlyBudget === 0;
+              const hasOneDebt = plan.debtCount === 1;
+              const needsBudget = isInitiated && plan.debtCount >= 2 && plan.monthlyBudget === 0;
 
               return (
                 <Card
@@ -370,6 +383,34 @@ const Dashboard = () => {
                             }}
                           >
                             Add Debts
+                            <ArrowRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </>
+                    ) : isInitiated && hasOneDebt ? (
+                      <>
+                        {/* One Debt State - Needs One More */}
+                        <div className="flex flex-col items-center justify-center py-6 text-center">
+                          <div className="w-12 h-12 rounded-full bg-violet-500/10 flex items-center justify-center mb-3">
+                            <Plus className="h-6 w-6 text-violet-500" />
+                          </div>
+                          <p className="text-sm text-muted-foreground mb-2">
+                            <span className="font-medium text-foreground">1 debt</span> added •{" "}
+                            {formatCurrency(plan.totalDebt)} total
+                          </p>
+                          <p className="text-sm text-muted-foreground mb-4">
+                            Add at least one more debt to start your payoff strategy.
+                          </p>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/payment-plan/${plan.id}`);
+                            }}
+                          >
+                            Add Another Debt
                             <ArrowRight className="h-4 w-4" />
                           </Button>
                         </div>
