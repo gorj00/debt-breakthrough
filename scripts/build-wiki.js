@@ -9,6 +9,19 @@ const configPath = join(wikiDir, 'docusaurus.config.ts');
 
 console.log('Building Docusaurus wiki...');
 
+// Install wiki dependencies first
+try {
+  console.log('Installing wiki dependencies...');
+  execSync('npm install', { 
+    cwd: wikiDir, 
+    stdio: 'inherit'
+  });
+  console.log('✓ Wiki dependencies installed');
+} catch (error) {
+  console.error('✗ Failed to install wiki dependencies:', error);
+  process.exit(1);
+}
+
 // Temporarily update baseUrl for production build
 let originalConfig = '';
 try {
