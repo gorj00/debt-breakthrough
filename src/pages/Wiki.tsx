@@ -53,10 +53,14 @@ const Wiki = () => {
     } else {
       // Production: Load from static files using relative path
       // Files are served from public/wiki/ at /wiki/ path
-      // Ensure path ends with / for directory or includes .html for files
+      // Need to explicitly load index.html to avoid React Router intercepting
       let wikiUrl = `/wiki${wikiPath}`;
-      if (!wikiPath.endsWith('/') && !wikiPath.includes('.')) {
-        wikiUrl += '/';
+      // If it's the root path or ends with /, load index.html explicitly
+      if (wikiPath === '/' || wikiPath.endsWith('/')) {
+        wikiUrl = wikiUrl.replace(/\/$/, '') + '/index.html';
+      } else if (!wikiPath.includes('.')) {
+        // If it's a directory path without extension, add /index.html
+        wikiUrl += '/index.html';
       }
       wikiUrl += `${window.location.search}${window.location.hash}`;
       console.log('[Wiki] Production mode - Loading iframe from:', wikiUrl);
@@ -74,6 +78,7 @@ const Wiki = () => {
     if (iframe) {
       const handleLoad = () => {
         console.log('[Wiki] Iframe loaded successfully');
+        console.log('[Wiki] Iframe src attribute:', iframe.src);
         try {
           // Try to access iframe content (may fail due to CORS)
           const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
@@ -82,7 +87,15 @@ const Wiki = () => {
               title: iframeDoc.title,
               url: iframeDoc.URL,
               readyState: iframeDoc.readyState,
+              bodyText: iframeDoc.body?.textContent?.substring(0, 200),
             });
+            // Check if it's the wiki or the React app
+            const isWiki = iframeDoc.title?.includes('Wiki') || iframeDoc.querySelector('nav[class*="navbar"]');
+            console.log('[Wiki] Is wiki content?', isWiki);
+            if (!isWiki) {
+              console.warn('[Wiki] WARNING: Iframe appears to have loaded React app instead of wiki!');
+              console.warn('[Wiki] This means static files are not being served correctly.');
+            }
           } else {
             console.log('[Wiki] Iframe document not accessible (CORS or same-origin policy)');
           }
