@@ -10,17 +10,25 @@ const Wiki = () => {
     const currentPath = window.location.pathname;
     const wikiPath = currentPath.replace('/wiki', '') || '/';
     
-    if (import.meta.env.DEV) {
-      // Load directly from Docusaurus dev server using VITE_FRONTEND_URL
+    // Check if we're in development mode AND on localhost
+    // In production, always use static files regardless of env vars
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const isDev = (import.meta.env.DEV || import.meta.env.MODE === 'development') && isLocalhost;
+    
+    if (isDev) {
+      // Development: Load directly from Docusaurus dev server using VITE_FRONTEND_URL
+      // Only use localhost fallback in development when actually on localhost
       const frontendUrl = import.meta.env.VITE_FRONTEND_URL || 'http://localhost:3000';
       const wikiUrl = `${frontendUrl}${wikiPath}${window.location.search}${window.location.hash}`;
-      console.log('[Wiki] Loading iframe from:', wikiUrl);
+      console.log('[Wiki] Loading iframe from (dev):', wikiUrl);
       if (iframeRef.current) {
         iframeRef.current.src = wikiUrl;
       }
     } else {
-      // Production: load from static files
+      // Production: Always load from static files at /wiki/
+      // Never use localhost in production - use relative path
       const wikiUrl = `/wiki${wikiPath}${window.location.search}${window.location.hash}`;
+      console.log('[Wiki] Loading iframe from (prod):', wikiUrl);
       if (iframeRef.current) {
         iframeRef.current.src = wikiUrl;
       }
