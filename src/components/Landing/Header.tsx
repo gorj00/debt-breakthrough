@@ -93,6 +93,9 @@ const Header = () => {
             <Link to="/pricing" className="text-muted-foreground hover:text-primary transition-colors">
               Pricing
             </Link>
+            <Link to="/wiki" className="text-muted-foreground hover:text-primary transition-colors">
+              Wiki
+            </Link>
             <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
               Contact
             </a>

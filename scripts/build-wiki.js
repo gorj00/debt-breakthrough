@@ -1,0 +1,61 @@
+import { execSync } from 'child_process';
+import { copyFileSync, cpSync, existsSync, rmSync, readFileSync, writeFileSync } from 'fs';
+import { join } from 'path';
+
+const wikiDir = join(process.cwd(), 'wiki');
+const buildDir = join(wikiDir, 'build');
+const publicWikiDir = join(process.cwd(), 'public', 'wiki');
+const configPath = join(wikiDir, 'docusaurus.config.ts');
+
+console.log('Building Docusaurus wiki...');
+
+// Temporarily update baseUrl for production build
+let originalConfig = '';
+try {
+  originalConfig = readFileSync(configPath, 'utf8');
+  // Replace baseUrl: '/' with baseUrl: '/wiki/'
+  const productionConfig = originalConfig.replace(
+    /baseUrl:\s*['"]\/['"]/,
+    "baseUrl: '/wiki/'"
+  );
+  writeFileSync(configPath, productionConfig, 'utf8');
+  console.log('✓ Updated baseUrl to /wiki/ for production build');
+} catch (error) {
+  console.error('✗ Failed to update config:', error);
+  process.exit(1);
+}
+
+// Build Docusaurus
+try {
+  execSync('npm run build', { 
+    cwd: wikiDir, 
+    stdio: 'inherit',
+    env: { ...process.env }
+  });
+  console.log('✓ Docusaurus build completed');
+} catch (error) {
+  // Restore original config on error
+  writeFileSync(configPath, originalConfig, 'utf8');
+  console.error('✗ Docusaurus build failed:', error);
+  process.exit(1);
+}
+
+// Restore original config
+writeFileSync(configPath, originalConfig, 'utf8');
+console.log('✓ Restored baseUrl to / for development');
+
+// Copy build output to public folder
+if (existsSync(publicWikiDir)) {
+  rmSync(publicWikiDir, { recursive: true, force: true });
+}
+
+if (existsSync(buildDir)) {
+  cpSync(buildDir, publicWikiDir, { recursive: true });
+  console.log('✓ Wiki build copied to public/wiki');
+} else {
+  console.error('✗ Wiki build directory not found');
+  process.exit(1);
+}
+
+console.log('✓ Wiki build process completed');
+

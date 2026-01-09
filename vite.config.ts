@@ -8,6 +8,10 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    proxy: mode === 'development' ? {
+      // No proxy needed - Wiki component loads Docusaurus directly from localhost:3000
+      // This avoids proxy complexity and asset path issues
+    } : undefined,
   },
   plugins: [
     react(),
