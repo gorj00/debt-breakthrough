@@ -94,5 +94,5 @@ Your financial data is protected with:
 
 ---
 
-**Ready to upgrade?** Check out our [pricing plans](/pricing) to see which features are right for you.
+**Ready to upgrade?** Check out our <a href="https://owino.app/pricing" target="_top">pricing plans</a> to see which features are right for you.
 

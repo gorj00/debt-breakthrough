@@ -32,4 +32,4 @@ If you're new to Owino, we recommend starting with these guides:
 
 ---
 
-**Ready to get started?** [Create your free account](/) and begin your journey to financial freedom today!
+**Ready to get started?** <a href="https://owino.app" target="_top">Create your free account</a> and begin your journey to financial freedom today!

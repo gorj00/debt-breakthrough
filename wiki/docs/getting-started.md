@@ -4,7 +4,7 @@ This guide will help you get started with Owino and set up your first debt manag
 
 ## Creating Your Account
 
-1. Visit the [Owino homepage](/) and click "Get Started Free" (or choose a plan from the [Pricing page](/pricing))
+1. Visit the <a href="https://owino.app" target="_top">Owino homepage</a> and click "Get Started Free" (or choose a plan from the <a href="https://owino.app/pricing" target="_top">Pricing page</a>)
 2. You'll be redirected to the authentication page (`/auth`)
 3. Click "Continue with Google" to sign in with your Google account
    - Note: Facebook and X authentication are coming soon

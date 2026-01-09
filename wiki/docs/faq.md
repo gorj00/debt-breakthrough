@@ -22,7 +22,7 @@ No. Owino doesn't require bank account linking. You manually enter your debt inf
 
 ### How do I create an account?
 
-Visit the [homepage](/) and click "Get Started Free." You can sign up with Google, Facebook, or X.
+Visit the <a href="https://owino.app" target="_top">homepage</a> and click "Get Started Free." You can sign up with Google, Facebook, or X.
 
 ### What information do I need to get started?
 
@@ -68,11 +68,11 @@ Yes, you can change your plan at any time. Upgrades take effect immediately; dow
 
 ### Do you offer refunds?
 
-Refunds are available within 3 days if you can demonstrate severely faulty behavior of the application. See our [Terms of Service](/terms) for details.
+Refunds are available within 3 days if you can demonstrate severely faulty behavior of the application. See our <a href="https://owino.app/terms" target="_top">Terms of Service</a> for details.
 
 ### Is there a money-back guarantee?
 
-Yes! If you use Owino consistently and can prove your interest savings were less than your subscription cost, we'll reimburse you. See our [Terms of Service](/terms) for full details.
+Yes! If you use Owino consistently and can prove your interest savings were less than your subscription cost, we'll reimburse you. See our <a href="https://owino.app/terms" target="_top">Terms of Service</a> for full details.
 
 ## Payment Strategies
 

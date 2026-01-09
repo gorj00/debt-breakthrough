@@ -5,6 +5,8 @@ import type * as Preset from '@docusaurus/preset-classic';
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 // Get frontend URL from environment or use default
+// In production builds, this will be set by build-wiki.js
+// In development, defaults to localhost
 const frontendUrl = process.env.VITE_FRONTEND_URL || process.env.FRONTEND_URL || 'http://localhost:8080';
 
 const config: Config = {
@@ -100,15 +102,15 @@ const config: Config = {
           items: [
             {
               label: 'Home',
-              href: '/',
+              href: frontendUrl,
             },
             {
               label: 'Features',
-              href: '/features',
+              href: `${frontendUrl}/features`,
             },
             {
               label: 'Pricing',
-              href: '/pricing',
+              href: `${frontendUrl}/pricing`,
             },
           ],
         },

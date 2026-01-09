@@ -25,12 +25,20 @@ try {
   process.exit(1);
 }
 
-// Build Docusaurus
+// Get frontend URL from environment (Vite provides VITE_FRONTEND_URL)
+const frontendUrl = process.env.VITE_FRONTEND_URL || process.env.FRONTEND_URL || 'https://owino.app';
+console.log(`✓ Using frontend URL: ${frontendUrl}`);
+
+// Build Docusaurus with environment variables
 try {
   execSync('npm run build', { 
     cwd: wikiDir, 
     stdio: 'inherit',
-    env: { ...process.env }
+    env: { 
+      ...process.env,
+      VITE_FRONTEND_URL: frontendUrl,
+      FRONTEND_URL: frontendUrl
+    }
   });
   console.log('✓ Docusaurus build completed');
 } catch (error) {
