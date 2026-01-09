@@ -6,12 +6,12 @@ const Wiki = () => {
   useEffect(() => {
     // In development, load Docusaurus from the frontend URL (typically localhost:3000)
     // This avoids proxy complexity - Docusaurus runs with baseUrl: '/' on port 3000
-    // In production, load from static files at /wiki/
+    // In production, load from static files at /wiki/ using full absolute URL
     const currentPath = window.location.pathname;
     const wikiPath = currentPath.replace('/wiki', '') || '/';
     
     // Check if we're in development mode AND on localhost
-    // In production, always use static files regardless of env vars
+    // In production, always use static files with absolute URL
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const isDev = (import.meta.env.DEV || import.meta.env.MODE === 'development') && isLocalhost;
     
@@ -25,9 +25,10 @@ const Wiki = () => {
         iframeRef.current.src = wikiUrl;
       }
     } else {
-      // Production: Always load from static files at /wiki/
-      // Never use localhost in production - use relative path
-      const wikiUrl = `/wiki${wikiPath}${window.location.search}${window.location.hash}`;
+      // Production: Load from static files at /wiki/ using full absolute URL
+      // Use VITE_FRONTEND_URL or fallback to current origin
+      const frontendUrl = import.meta.env.VITE_FRONTEND_URL || window.location.origin;
+      const wikiUrl = `${frontendUrl}/wiki${wikiPath}${window.location.search}${window.location.hash}`;
       console.log('[Wiki] Loading iframe from (prod):', wikiUrl);
       if (iframeRef.current) {
         iframeRef.current.src = wikiUrl;
