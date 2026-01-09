@@ -390,6 +390,32 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
     monthlyBudget: 1200,
     createdAt: "2024-01-01",
   },
+  "7": {
+    id: "7",
+    name: "Quick Payoff Plan",
+    method: "avalanche",
+    status: "initiated",
+    debts: [
+      {
+        id: "1",
+        name: "Chase Sapphire Card",
+        type: "credit-card",
+        balance: 5200,
+        originalBalance: 5200,
+        interestRate: 19.99,
+        minimumPayment: 150,
+        dueDate: 20,
+        principalPaid: 0,
+        interestPaid: 0,
+        lumpSumFee: 0,
+        autopay: false,
+      },
+    ],
+    totalDebt: 5200,
+    totalPaid: 0,
+    monthlyBudget: 0,
+    createdAt: "2024-12-30",
+  },
 };
 
 type PlanTrackingStatus = "paid-auto" | "paid" | "extra" | "missed" | "unpaid" | "paid-extra";
@@ -1754,7 +1780,8 @@ const PaymentPlanDetail = () => {
   // Determine plan state
   const isInitiated = paymentPlan.status === "initiated";
   const hasNoDebts = paymentPlan.debts.length === 0;
-  const needsBudget = isInitiated && paymentPlan.debts.length > 0 && paymentPlan.monthlyBudget === 0;
+  const hasOneDebt = paymentPlan.debts.length === 1;
+  const needsBudget = isInitiated && paymentPlan.debts.length >= 2 && paymentPlan.monthlyBudget === 0;
   const isActivePlan = !isInitiated;
 
   // Calculate minimum required budget
@@ -2048,6 +2075,31 @@ const PaymentPlanDetail = () => {
                 <Button variant="hero" size="lg" className="gap-2">
                   <Plus className="h-5 w-5" />
                   Add Your First Debt
+                </Button>
+              </AddNewDebtModal>
+            </div>
+          </div>
+        )}
+
+        {/* STATE 1.5: One Debt - Prompt to add one more */}
+        {isInitiated && hasOneDebt && (
+          <div className="flex flex-col items-center justify-center py-16">
+            <div className="max-w-md text-center">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-500/20 to-violet-500/10 flex items-center justify-center">
+                <Plus className="h-10 w-10 text-violet-500" />
+              </div>
+              <h2 className="text-2xl font-bold text-foreground mb-3">Add Another Debt</h2>
+              <p className="text-sm text-muted-foreground mb-2">
+                <span className="font-medium text-foreground">1 debt</span> added •{" "}
+                ${paymentPlan.totalDebt.toLocaleString()} total
+              </p>
+              <p className="text-muted-foreground mb-8">
+                Add at least one more debt to start your payoff strategy. We'll optimize your payments to help you become debt-free faster.
+              </p>
+              <AddNewDebtModal>
+                <Button variant="hero" size="lg" className="gap-2">
+                  <Plus className="h-5 w-5" />
+                  Add Another Debt
                 </Button>
               </AddNewDebtModal>
             </div>
