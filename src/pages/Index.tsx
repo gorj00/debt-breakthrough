@@ -12,6 +12,10 @@ const Index = () => {
   const location = useLocation();
 
   useEffect(() => {
+    // Log API base URL for debugging
+    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+    console.log('API_BASE_URL:', apiBaseUrl);
+    
     if (location.hash) {
       const element = document.querySelector(location.hash);
       if (element) {

@@ -338,8 +338,8 @@ const Pricing = () => {
                     />
                   </div>
                 </CollapsibleTrigger>
-                <CollapsibleContent className="mt-4">
-                  <div className={`p-6 rounded-2xl shadow-sm space-y-4 ${
+                <CollapsibleContent className="mt-4 -mx-[3.36rem]">
+                  <div className={`p-6 rounded-2xl shadow-sm space-y-4 max-w-[40.32rem] mx-auto ${
                     BACKGROUND_OPTION === 1
                       ? "bg-white/10 backdrop-blur-sm border border-white/20"
                       : "bg-card border border-border"
@@ -349,12 +349,17 @@ const Pricing = () => {
                         BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
                       }`}>
                         <AlertCircle className="h-5 w-5 text-primary" />
-                        The Real Problem: Banks Profit from Your Debt
+                        Banks Want You to Pay Interest as Long as Possible
                       </h3>
                       <p className={`text-sm leading-relaxed ${
                         BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
                       }`}>
-                        Banks and financial institutions deliberately set minimal payment amounts that trap you in a cycle of debt for years, sometimes decades. Every month you pay only the minimum, they profit while you stay enslaved to interest.
+                        Banks keep minimum payments low for a reason: they want you stuck. You pay every month, but your debt barely shrinks while they collect interest over and over.
+                      </p>
+                      <p className={`text-sm leading-relaxed mt-3 ${
+                        BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                      }`}>
+                        You can be trapped in this cycle for years, even decades — massively overpaying for an expensive debt when there are strategies to get rid of it faster and make its overall price fairer to you!
                       </p>
                     </div>
                     <div>
