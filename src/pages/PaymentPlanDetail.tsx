@@ -75,6 +75,7 @@ import { z } from "zod";
 import { toast } from "@/hooks/use-toast";
 import { AddNewDebtModal } from "@/components/AddDebtModal";
 import StrategyVisualization from "@/components/StrategyVisualization";
+import { PaymentModal } from "@/components/PaymentModal";
 
 type PaymentState =
   | "pending" // Add Payment (to be paid on due date)
@@ -936,9 +937,20 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
   const [notificationsSheetOpen, setNotificationsSheetOpen] = useState(false);
   const [planTrackingSheetOpen, setPlanTrackingSheetOpen] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split("T")[0]);
   const [newPaymentAmount, setNewPaymentAmount] = useState("");
   const [isAutopayEnabled, setIsAutopayEnabled] = useState(debt.autopay ?? false);
+
+  // Calculate planned amount (in real app this would come from the strategy)
+  const plannedAmount = Math.round(debt.minimumPayment * 1.2); // Mock: 20% more than minimum
+
+  const handleConfirmPayment = (amount: number, option: "planned" | "larger" | "minimum") => {
+    toast({
+      title: "Payment recorded",
+      description: `$${amount.toLocaleString()} payment added to ${debt.name}`,
+    });
+  };
 
   // Mock notification history
   const notificationHistory = [
@@ -1253,7 +1265,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           <div className="col-span-2 sm:col-span-1 flex items-end">
             {/* Pending - Add Payment (due date upcoming) */}
             {debt.paymentState === "pending" && (
-              <Button size="sm" variant="hero" className="w-full sm:w-auto">
+              <Button size="sm" variant="hero" className="w-full sm:w-auto" onClick={() => setPaymentModalOpen(true)}>
                 <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Add Payment
               </Button>
@@ -1264,6 +1276,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
               <Button
                 size="sm"
                 className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300"
+                onClick={() => setPaymentModalOpen(true)}
               >
                 <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
                 Overdue - Pay Now
@@ -1283,10 +1296,13 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Autopay Scheduled - Auto pay on due date */}
             {debt.paymentState === "autopay-scheduled" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-blue-50 border border-blue-200">
+              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-blue-50 border border-blue-200">
                 <Zap className="h-5 w-5 text-blue-600" />
                 <div className="flex flex-col">
-                  <span className="text-sm font-semibold text-blue-700">Auto-pay</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-blue-700">Auto-pay</span>
+                    <span className="text-sm font-bold text-blue-800">${debt.minimumPayment}</span>
+                  </div>
                   <span className="text-xs text-blue-600">
                     Due {debt.dueDate}
                     {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
@@ -1297,15 +1313,18 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Autopay Paid - Auto paid on due date */}
             {debt.paymentState === "autopay-paid" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 border border-blue-200">
+              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 border border-blue-200">
                 <div className="relative">
                   <Zap className="h-5 w-5 text-blue-600" />
                   <CheckCircle className="h-3 w-3 text-primary absolute -bottom-0.5 -right-0.5" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary bg-clip-text text-transparent">
-                    Auto-paid
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary bg-clip-text text-transparent">
+                      Auto-paid
+                    </span>
+                    <span className="text-sm font-bold text-primary">${debt.minimumPayment}</span>
+                  </div>
                   <span className="text-xs text-blue-600">{debt.paidDate}</span>
                 </div>
               </div>
@@ -1647,6 +1666,17 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           </div>
         </SheetContent>
       </Sheet>
+
+      {/* Payment Modal */}
+      <PaymentModal
+        open={paymentModalOpen}
+        onOpenChange={setPaymentModalOpen}
+        debtName={debt.name}
+        plannedAmount={plannedAmount}
+        minimumAmount={debt.minimumPayment}
+        isOverdue={debt.paymentState === "overdue"}
+        onConfirmPayment={handleConfirmPayment}
+      />
     </Card>
   );
 };
