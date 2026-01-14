@@ -1274,10 +1274,13 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Autopay Scheduled - Auto pay on due date */}
             {debt.paymentState === "autopay-scheduled" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-blue-50 border border-blue-200">
+              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-blue-50 border border-blue-200">
                 <Zap className="h-5 w-5 text-blue-600" />
                 <div className="flex flex-col">
-                  <span className="text-sm font-semibold text-blue-700">Auto-pay</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-blue-700">Auto-pay</span>
+                    <span className="text-sm font-bold text-blue-800">${debt.minimumPayment}</span>
+                  </div>
                   <span className="text-xs text-blue-600">
                     Due {debt.dueDate}
                     {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
@@ -1288,15 +1291,18 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Autopay Paid - Auto paid on due date */}
             {debt.paymentState === "autopay-paid" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 border border-blue-200">
+              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 border border-blue-200">
                 <div className="relative">
                   <Zap className="h-5 w-5 text-blue-600" />
                   <CheckCircle className="h-3 w-3 text-primary absolute -bottom-0.5 -right-0.5" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary bg-clip-text text-transparent">
-                    Auto-paid
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary bg-clip-text text-transparent">
+                      Auto-paid
+                    </span>
+                    <span className="text-sm font-bold text-primary">${debt.minimumPayment}</span>
+                  </div>
                   <span className="text-xs text-blue-600">{debt.paidDate}</span>
                 </div>
               </div>
