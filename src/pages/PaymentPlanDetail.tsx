@@ -976,6 +976,10 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   const progressPercentageString = progressPercentage.toFixed(1);
   const principalPercent = (debt.principalPaid / total) * 100;
   const interestPercent = (debt.interestPaid / total) * 100;
+  
+  // Remaining interest (hardcoded)
+  const remainingInterestEstimate = 500; // Hardcoded value
+  const remainingInterestPercent = (remainingInterestEstimate / total) * 100;
 
   // Icon mapping for debt types
   const getDebtIcon = () => {
@@ -1170,11 +1174,12 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
             <div className="h-full flex">
               <div className="bg-primary transition-all duration-500" style={{ width: `${principalPercent}%` }} />
               <div className="bg-orange-500 transition-all duration-500" style={{ width: `${interestPercent}%` }} />
+              <div className="bg-gray-300 transition-all duration-500" style={{ width: `${remainingInterestPercent}%` }} />
             </div>
           </div>
 
           {/* Legend */}
-          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground flex-wrap">
             <span className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-primary" />
               Principal: ${debt.principalPaid.toLocaleString()}
@@ -1182,6 +1187,10 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
             <span className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-orange-500" />
               Interest: ${debt.interestPaid.toLocaleString()}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-gray-300" />
+              Remaining interest: ${remainingInterestEstimate.toFixed(0) === '0' ? '0' : Math.ceil(remainingInterestEstimate).toLocaleString()}
             </span>
           </div>
         </div>
@@ -2083,25 +2092,64 @@ const PaymentPlanDetail = () => {
 
         {/* STATE 1.5: One Debt - Prompt to add one more */}
         {isInitiated && hasOneDebt && (
-          <div className="flex flex-col items-center justify-center py-16">
-            <div className="max-w-md text-center">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-500/20 to-violet-500/10 flex items-center justify-center">
-                <Plus className="h-10 w-10 text-violet-500" />
+          <div className="flex flex-col items-center py-16">
+            <div className="max-w-md w-full space-y-8">
+              {/* Prompt to add another debt */}
+              <div className="text-center">
+                <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-500/20 to-violet-500/10 flex items-center justify-center">
+                  <Plus className="h-10 w-10 text-violet-500" />
+                </div>
+                <h2 className="text-2xl font-bold text-foreground mb-3">Add Another Debt</h2>
+                <p className="text-sm text-muted-foreground mb-6">
+                  <span className="font-medium text-foreground">1 debt</span> added •{" "}
+                  ${paymentPlan.totalDebt.toLocaleString()} total
+                </p>
+
+                {/* Already Added Debt Info Box - Same as needsBudget state */}
+                <div className="space-y-3 mb-8">
+                  {paymentPlan.debts.map((debt) => {
+                    const getDebtIcon = () => {
+                      switch (debt.type) {
+                        case "credit-card": return CreditCard;
+                        case "student-loan": return GraduationCap;
+                        case "mortgage": return Home;
+                        case "auto-loan": return Car;
+                        case "loan": return Banknote;
+                        default: return DollarSign;
+                      }
+                    };
+                    const DebtIcon = getDebtIcon();
+                    
+                    return (
+                      <div key={debt.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                        <div className="flex items-center gap-3">
+                          <div className="p-1.5 rounded-md bg-primary/10">
+                            <DebtIcon className="h-4 w-4 text-primary" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-foreground line-clamp-1">{debt.name}</p>
+                            <p className="text-xs text-muted-foreground">{debt.interestRate}% APR</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-semibold text-foreground">${debt.balance.toLocaleString()}</p>
+                          <p className="text-xs text-muted-foreground">${debt.minimumPayment}/mo min</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="text-muted-foreground mb-8">
+                  Add at least one more debt to start your payoff strategy. We'll optimize your payments to help you become debt-free faster.
+                </p>
+                <AddNewDebtModal>
+                  <Button variant="hero" size="lg" className="gap-2">
+                    <Plus className="h-5 w-5" />
+                    Add Another Debt
+                  </Button>
+                </AddNewDebtModal>
               </div>
-              <h2 className="text-2xl font-bold text-foreground mb-3">Add Another Debt</h2>
-              <p className="text-sm text-muted-foreground mb-2">
-                <span className="font-medium text-foreground">1 debt</span> added •{" "}
-                ${paymentPlan.totalDebt.toLocaleString()} total
-              </p>
-              <p className="text-muted-foreground mb-8">
-                Add at least one more debt to start your payoff strategy. We'll optimize your payments to help you become debt-free faster.
-              </p>
-              <AddNewDebtModal>
-                <Button variant="hero" size="lg" className="gap-2">
-                  <Plus className="h-5 w-5" />
-                  Add Another Debt
-                </Button>
-              </AddNewDebtModal>
             </div>
           </div>
         )}

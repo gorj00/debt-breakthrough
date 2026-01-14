@@ -4,6 +4,10 @@ Owino offers proven strategies to help you pay off your debts efficiently. Under
 
 ## Overview
 
+<iframe src="https://scribehow.com/embed/Monthly_Payment_Action_Status__wXsN1BVSQou0Pd8BCagbWQ" width="800" height="679" allow="fullscreen" style={{ aspectRatio: "1 / 1", border: 0, minHeight: "480px" }}></iframe>
+
+<iframe src="https://scribehow.com/embed/Subscribe_to_Owino_App__G3gqsTZdSDWaaQ9h5K28qA?as=scrollable" width="100%" height="800" allow="fullscreen" style={{ border: 0, minHeight: "640px"}}></iframe>
+
 When you have multiple debts, you have two main approaches to paying them off:
 
 1. **Snowball Strategy** - Pay off smallest debts first (psychological motivation)
