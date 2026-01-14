@@ -19,6 +19,8 @@ import {
   CheckCircle2,
   Sparkles,
   AlertTriangle,
+  PartyPopper,
+  Rocket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +54,21 @@ const paymentOptionInfo: Record<PaymentOption, { title: string; description: str
   },
 };
 
+const successMessages: Record<PaymentOption, { title: string; subtitle: string }> = {
+  planned: {
+    title: "Right on Track!",
+    subtitle: "You're staying consistent with your debt payoff plan.",
+  },
+  larger: {
+    title: "Amazing Progress!",
+    subtitle: "That extra payment will save you interest and time!",
+  },
+  minimum: {
+    title: "Payment Recorded",
+    subtitle: "You've covered this month's minimum requirement.",
+  },
+};
+
 export function PaymentModal({
   open,
   onOpenChange,
@@ -63,12 +80,16 @@ export function PaymentModal({
 }: PaymentModalProps) {
   const [selectedOption, setSelectedOption] = useState<PaymentOption>("planned");
   const [customAmount, setCustomAmount] = useState<string>("");
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [confirmedAmount, setConfirmedAmount] = useState(0);
 
   // Reset state when modal opens
   useEffect(() => {
     if (open) {
       setSelectedOption("planned");
       setCustomAmount("");
+      setShowSuccess(false);
+      setConfirmedAmount(0);
     }
   }, [open]);
 
@@ -86,13 +107,105 @@ export function PaymentModal({
   };
 
   const handleConfirm = () => {
-    onConfirmPayment(getPaymentAmount(), selectedOption);
-    onOpenChange(false);
+    const amount = getPaymentAmount();
+    setConfirmedAmount(amount);
+    setShowSuccess(true);
+    onConfirmPayment(amount, selectedOption);
+    
+    // Auto-close after animation
+    setTimeout(() => {
+      onOpenChange(false);
+    }, 2500);
   };
 
   const isValidCustomAmount =
     selectedOption !== "larger" ||
     (parseFloat(customAmount) > plannedAmount);
+
+  // Success State View
+  if (showSuccess) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden bg-background border-border">
+          <div className="relative py-12 px-6">
+            {/* Animated Background */}
+            <div className="absolute inset-0 overflow-hidden">
+              <div className="absolute -top-20 -left-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl animate-pulse" />
+              <div className="absolute -bottom-20 -right-20 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "0.5s" }} />
+            </div>
+
+            {/* Success Content */}
+            <div className="relative z-10 flex flex-col items-center text-center space-y-6">
+              {/* Animated Check Circle */}
+              <div className="relative">
+                {/* Outer ring animation */}
+                <div className="absolute inset-0 rounded-full bg-primary/20 animate-ping" style={{ animationDuration: "1.5s" }} />
+                {/* Middle ring */}
+                <div className="absolute -inset-3 rounded-full border-4 border-primary/30 animate-[spin_3s_linear_infinite]" />
+                {/* Inner circle with check */}
+                <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center shadow-lg shadow-primary/30 animate-scale-in">
+                  <CheckCircle2 className="h-10 w-10 text-white animate-fade-in" style={{ animationDelay: "0.2s" }} />
+                </div>
+                {/* Sparkle decorations */}
+                <Sparkles className="absolute -top-2 -right-2 h-5 w-5 text-amber-400 animate-bounce" style={{ animationDelay: "0.3s" }} />
+                <Sparkles className="absolute -bottom-1 -left-3 h-4 w-4 text-primary animate-bounce" style={{ animationDelay: "0.5s" }} />
+              </div>
+
+              {/* Amount */}
+              <div className="animate-fade-in" style={{ animationDelay: "0.3s" }}>
+                <p className="text-4xl font-bold bg-gradient-to-r from-primary to-emerald-500 bg-clip-text text-transparent">
+                  ${confirmedAmount.toLocaleString()}
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">Payment Added</p>
+              </div>
+
+              {/* Success Message */}
+              <div className="animate-fade-in space-y-2" style={{ animationDelay: "0.5s" }}>
+                <div className="flex items-center justify-center gap-2">
+                  {selectedOption === "larger" && <Rocket className="h-5 w-5 text-emerald-500" />}
+                  {selectedOption === "planned" && <PartyPopper className="h-5 w-5 text-primary" />}
+                  <h3 className="text-xl font-bold text-foreground">
+                    {successMessages[selectedOption].title}
+                  </h3>
+                </div>
+                <p className="text-muted-foreground max-w-xs">
+                  {successMessages[selectedOption].subtitle}
+                </p>
+              </div>
+
+              {/* Debt Name */}
+              <div className="animate-fade-in px-4 py-2 rounded-full bg-muted/50 border border-border" style={{ animationDelay: "0.7s" }}>
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">{debtName}</span>
+                </p>
+              </div>
+
+              {/* Progress indicator */}
+              <div className="w-full max-w-[200px] animate-fade-in" style={{ animationDelay: "0.9s" }}>
+                <div className="h-1 bg-muted rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-primary to-emerald-500 rounded-full transition-all duration-1000 ease-out"
+                    style={{ 
+                      width: "100%",
+                      animation: "slideIn 1.5s ease-out forwards"
+                    }} 
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">Closing automatically...</p>
+              </div>
+            </div>
+          </div>
+
+          <style>{`
+            @keyframes slideIn {
+              from { width: 0%; }
+              to { width: 100%; }
+            }
+          `}</style>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
