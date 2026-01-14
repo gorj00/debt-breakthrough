@@ -75,6 +75,7 @@ import { z } from "zod";
 import { toast } from "@/hooks/use-toast";
 import { AddNewDebtModal } from "@/components/AddDebtModal";
 import StrategyVisualization from "@/components/StrategyVisualization";
+import { PaymentModal } from "@/components/PaymentModal";
 
 type PaymentState =
   | "pending" // Add Payment (to be paid on due date)
@@ -936,9 +937,20 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
   const [notificationsSheetOpen, setNotificationsSheetOpen] = useState(false);
   const [planTrackingSheetOpen, setPlanTrackingSheetOpen] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split("T")[0]);
   const [newPaymentAmount, setNewPaymentAmount] = useState("");
   const [isAutopayEnabled, setIsAutopayEnabled] = useState(debt.autopay ?? false);
+
+  // Calculate planned amount (in real app this would come from the strategy)
+  const plannedAmount = Math.round(debt.minimumPayment * 1.2); // Mock: 20% more than minimum
+
+  const handleConfirmPayment = (amount: number, option: "planned" | "larger" | "minimum") => {
+    toast({
+      title: "Payment recorded",
+      description: `$${amount.toLocaleString()} payment added to ${debt.name}`,
+    });
+  };
 
   // Mock notification history
   const notificationHistory = [
@@ -1244,7 +1256,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           <div className="col-span-2 sm:col-span-1 flex items-end">
             {/* Pending - Add Payment (due date upcoming) */}
             {debt.paymentState === "pending" && (
-              <Button size="sm" variant="hero" className="w-full sm:w-auto">
+              <Button size="sm" variant="hero" className="w-full sm:w-auto" onClick={() => setPaymentModalOpen(true)}>
                 <Plus className="h-3.5 w-3.5 mr-1.5" />
                 Add Payment
               </Button>
@@ -1255,6 +1267,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
               <Button
                 size="sm"
                 className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300"
+                onClick={() => setPaymentModalOpen(true)}
               >
                 <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
                 Overdue - Pay Now
@@ -1644,6 +1657,17 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           </div>
         </SheetContent>
       </Sheet>
+
+      {/* Payment Modal */}
+      <PaymentModal
+        open={paymentModalOpen}
+        onOpenChange={setPaymentModalOpen}
+        debtName={debt.name}
+        plannedAmount={plannedAmount}
+        minimumAmount={debt.minimumPayment}
+        isOverdue={debt.paymentState === "overdue"}
+        onConfirmPayment={handleConfirmPayment}
+      />
     </Card>
   );
 };
