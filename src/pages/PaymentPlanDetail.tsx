@@ -50,6 +50,7 @@ import {
   CircleMinus,
   CircleDot,
   RotateCcw,
+  RefreshCw,
   Loader2,
   X,
   Printer,
@@ -76,6 +77,7 @@ import { toast } from "@/hooks/use-toast";
 import { AddNewDebtModal } from "@/components/AddDebtModal";
 import StrategyVisualization from "@/components/StrategyVisualization";
 import { PaymentModal } from "@/components/PaymentModal";
+import { ChangeStrategyModal } from "@/components/ChangeStrategyModal";
 
 type PaymentState =
   | "pending" // Add Payment (to be paid on due date)
@@ -1703,6 +1705,7 @@ const PaymentPlanDetail = () => {
   const [selectedYear, setSelectedYear] = useState<string>("");
   const [calculatedBudget, setCalculatedBudget] = useState<number | null>(null);
   const [isStrategyVisualizationOpen, setIsStrategyVisualizationOpen] = useState(false);
+  const [changeStrategyModalOpen, setChangeStrategyModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("debts");
 
   useEffect(() => {
@@ -1948,7 +1951,7 @@ const PaymentPlanDetail = () => {
                 </div>
                 <div className="flex-1">
                   <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
-                  <div className="flex items-center gap-4 mt-2">
+                  <div className="flex items-center gap-2 mt-2">
                     <CollapsibleTrigger asChild>
                       <button
                         className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full transition-all hover:opacity-80 ${
@@ -1994,6 +1997,25 @@ const PaymentPlanDetail = () => {
                         />
                       </button>
                     </CollapsibleTrigger>
+                    
+                    {/* Change Strategy Button - only visible when expanded */}
+                    <div
+                      className={`transition-all duration-300 ease-out ${
+                        isStrategyVisualizationOpen
+                          ? "opacity-100 translate-x-0 scale-100"
+                          : "opacity-0 -translate-x-2 scale-95 pointer-events-none"
+                      }`}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 gap-1.5 text-muted-foreground hover:text-foreground"
+                        onClick={() => setChangeStrategyModalOpen(true)}
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        Change Strategy
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3409,6 +3431,19 @@ const PaymentPlanDetail = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Change Strategy Modal */}
+        <ChangeStrategyModal
+          open={changeStrategyModalOpen}
+          onOpenChange={setChangeStrategyModalOpen}
+          currentMethod={paymentPlan.method}
+          totalInterest={12450}
+          payoffDate={debtFreeDate ? format(debtFreeDate, "MMM yyyy") : "Dec 2027"}
+          onStrategyChange={(newMethod) => {
+            console.log("Strategy changed to:", newMethod);
+            // In real app, this would update the plan's method
+          }}
+        />
       </div>
     </div>
   );
