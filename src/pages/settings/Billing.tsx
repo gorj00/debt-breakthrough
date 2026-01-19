@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   CreditCard,
   Download,
@@ -18,7 +20,7 @@ import {
   Crown
 } from "lucide-react";
 import SettingsLayout from "@/layouts/SettingsLayout";
-import { plans, getUniqueFeatures, getFeaturesForTier } from "@/lib/pricing-data";
+import { plans, getUniqueFeatures, getFeaturesForTier, getPrice } from "@/lib/pricing-data";
 
 // Mock data
 const currentPlan = {
@@ -48,6 +50,7 @@ const getCurrentPlanFeatures = () => {
 
 const Billing = () => {
   const [selectedPlan, setSelectedPlan] = useState<string>("pro");
+  const [isYearly, setIsYearly] = useState(false);
 
   // Helper to render compact features for Plus and Pro
   const renderCompactFeatures = (tierKey: "free" | "plus" | "pro") => {
@@ -165,44 +168,78 @@ const Billing = () => {
 
         {/* Plan Comparison */}
         <div>
-          <h2 className="text-lg font-semibold text-foreground mb-4">Available Plans</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-foreground">Available Plans</h2>
+            <div className="flex items-center gap-3 bg-muted/50 rounded-full px-4 py-2">
+              <Label htmlFor="billing-toggle" className={`text-sm ${!isYearly ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                Monthly
+              </Label>
+              <Switch
+                id="billing-toggle"
+                checked={isYearly}
+                onCheckedChange={setIsYearly}
+              />
+              <Label htmlFor="billing-toggle" className={`text-sm ${isYearly ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                Yearly
+              </Label>
+              {isYearly && (
+                <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">
+                  Save 20%
+                </Badge>
+              )}
+            </div>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {plans.map((plan) => (
-              <Card 
-                key={plan.key}
-                className={`cursor-pointer transition-all duration-300 relative ${
-                  selectedPlan === plan.key 
-                    ? 'border-primary ring-2 ring-primary/20' 
-                    : 'hover:border-primary/50'
-                }`}
-                onClick={() => setSelectedPlan(plan.key)}
-              >
-                {plan.key === "pro" && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <Badge className="bg-primary text-primary-foreground shadow-lg">Current Plan</Badge>
-                  </div>
-                )}
-                {plan.popular && plan.key !== "pro" && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <Badge className="bg-amber-500 text-white shadow-lg">Most Popular</Badge>
-                  </div>
-                )}
-                <CardContent className="p-6">
-                  <div className="text-center mb-4">
-                    <h3 className="font-semibold text-foreground">{plan.name}</h3>
-                    <div className="mt-2">
-                      <span className="text-3xl font-bold text-foreground">
-                        ${plan.monthlyPrice}
-                      </span>
-                      <span className="text-muted-foreground">/mo</span>
+            {plans.map((plan) => {
+              const priceDisplay = getPrice(plan.key, isYearly);
+              const monthlyEquivalent = isYearly && plan.key !== "free" 
+                ? (plan.yearlyPrice / 12).toFixed(0) 
+                : null;
+              
+              return (
+                <Card 
+                  key={plan.key}
+                  className={`cursor-pointer transition-all duration-300 relative ${
+                    selectedPlan === plan.key 
+                      ? 'border-primary ring-2 ring-primary/20' 
+                      : 'hover:border-primary/50'
+                  }`}
+                  onClick={() => setSelectedPlan(plan.key)}
+                >
+                  {plan.key === "pro" && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                      <Badge className="bg-primary text-primary-foreground shadow-lg">Current Plan</Badge>
                     </div>
-                  </div>
-                  <ul className="space-y-2 text-sm">
-                    {renderCompactFeatures(plan.key)}
-                  </ul>
-                </CardContent>
-              </Card>
-            ))}
+                  )}
+                  {plan.popular && plan.key !== "pro" && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                      <Badge className="bg-amber-500 text-white shadow-lg">Most Popular</Badge>
+                    </div>
+                  )}
+                  <CardContent className="p-6">
+                    <div className="text-center mb-4">
+                      <h3 className="font-semibold text-foreground">{plan.name}</h3>
+                      <div className="mt-2">
+                        <span className="text-3xl font-bold text-foreground">
+                          {priceDisplay}
+                        </span>
+                        {plan.key !== "free" && (
+                          <span className="text-muted-foreground">/{isYearly ? 'year' : 'mo'}</span>
+                        )}
+                      </div>
+                      {monthlyEquivalent && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          ${monthlyEquivalent}/month
+                        </p>
+                      )}
+                    </div>
+                    <ul className="space-y-2 text-sm">
+                      {renderCompactFeatures(plan.key)}
+                    </ul>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
 
