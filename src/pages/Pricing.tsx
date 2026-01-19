@@ -10,42 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Check, X, Sparkles, Mail, Trophy, Info, ChevronDown, AlertCircle, TrendingUp, Shield } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
-// Features that should show progress bars with percentage values for visual display
-const progressFeatures: Record<string, { free: number; plus: number; pro: number }> = {
-  "Lifetime Plans": { free: 20, plus: 50, pro: 100 },
-  "Debts per Plan": { free: 25, plus: 55, pro: 100 },
-  "Max Plan Size": { free: 30, plus: 60, pro: 100 },
-};
-
-interface PricingFeature {
-  name: string;
-  free: string | boolean;
-  plus: string | boolean;
-  pro: string | boolean;
-}
-
-const features: PricingFeature[] = [
-  { name: "Snowball and Avalanche Strategy", free: true, plus: true, pro: true },
-  { name: "Max Plans", free: "1", plus: "3", pro: "Unlimited - 20/month" },
-  { name: "Debts per Plan", free: "3", plus: "7", pro: "40" },
-  { name: "Max Plan Size", free: "$25,000", plus: "$150,000", pro: "Unlimited" },
-  { name: "Export", free: false, plus: "CSV, PDF", pro: "CSV, PDF, Excel, Google Sheet" },
-  { name: "Auto-payment", free: false, plus: true, pro: true },
-  { name: "Changing Plan Strategy", free: false, plus: true, pro: true },
-  { name: "Custom Payments", free: false, plus: true, pro: true },
-  { name: "Plan Snapshots", free: false, plus: true, pro: true },
-  { name: "Calendar Sync", free: false, plus: true, pro: true },
-  { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
-  { name: "Payoff Deadline Budget Calculator", free: false, plus: true, pro: true },
-  { name: "Email notifications", free: false, plus: true, pro: true },
-  { name: "SMS notifications", free: false, plus: false, pro: true },
-  { name: "Multi-currency plan", free: false, plus: false, pro: true },
-  { name: "Milestone Rewards", free: false, plus: false, pro: true },
-  { name: "Share plan via password", free: false, plus: false, pro: true },
-  { name: "Monthly expert consultation", free: false, plus: false, pro: true },
-  { name: "Milestone Rewards", free: false, plus: false, pro: true },
-  { name: "AI Dynamic Strategy", free: false, plus: false, pro: true },
-];
+import { features, progressFeatures, plans, getPrice as getPriceFromData } from "@/lib/pricing-data";
 
 const PricingTier = ({
   name,
@@ -262,17 +227,8 @@ const Pricing = () => {
     }
   };
 
-  // Calculate prices based on billing period
-  const getPrice = (tierKey: "free" | "plus" | "pro") => {
-    if (tierKey === "free") return "Free";
-    if (tierKey === "plus") {
-      return isYearly ? "$144" : "$15";
-    }
-    if (tierKey === "pro") {
-      return isYearly ? "$960" : "$100";
-    }
-    return "Free";
-  };
+  // Use shared pricing data
+  const getPrice = (tierKey: "free" | "plus" | "pro") => getPriceFromData(tierKey, isYearly);
 
   return (
     <div className="min-h-screen flex flex-col">
