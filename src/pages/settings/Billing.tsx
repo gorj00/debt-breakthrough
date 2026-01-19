@@ -20,7 +20,7 @@ import {
   Crown
 } from "lucide-react";
 import SettingsLayout from "@/layouts/SettingsLayout";
-import { plans, getUniqueFeatures, getFeaturesForTier, getPrice } from "@/lib/pricing-data";
+import { features, plans, getFeaturesForTier, getPrice } from "@/lib/pricing-data";
 
 // Mock data
 const currentPlan = {
@@ -57,25 +57,52 @@ const Billing = () => {
     if (tierKey === "free") {
       // Show all free features
       const freeFeatures = getFeaturesForTier("free");
-      return freeFeatures.slice(0, 3).map((feature, index) => (
-        <li key={index} className="flex items-center gap-2 text-muted-foreground">
+      return freeFeatures.map((feature) => (
+        <li key={feature} className="flex items-center gap-2 text-muted-foreground">
           <CheckCircle2 className="h-4 w-4 text-primary" />
           {feature}
         </li>
       ));
     }
 
-    const previousTier = tierKey === "plus" ? "Free" : "Plus";
-    const uniqueFeatures = getUniqueFeatures(tierKey);
-    
+    const previousKey: "free" | "plus" = tierKey === "plus" ? "free" : "plus";
+    const previousLabel = tierKey === "plus" ? "Free" : "Plus";
+
+    const additions = features
+      .filter((f) => {
+        const currentValue = f[tierKey];
+        const prevValue = f[previousKey];
+
+        const currentIncluded = currentValue === true || typeof currentValue === "string";
+        const prevIncluded = prevValue === true || typeof prevValue === "string";
+
+        // Not included in this tier
+        if (!currentIncluded) return false;
+
+        // Newly available
+        if (!prevIncluded) return true;
+
+        // Upgraded value (string -> string change)
+        if (typeof currentValue === "string" && typeof prevValue === "string" && currentValue !== prevValue) {
+          return true;
+        }
+
+        return false;
+      })
+      .map((f) => {
+        const value = f[tierKey];
+        if (typeof value === "string") return `${f.name} (${value})`;
+        return f.name;
+      });
+
     return (
       <>
         <li className="flex items-center gap-2 text-muted-foreground font-medium">
           <CheckCircle2 className="h-4 w-4 text-primary" />
-          Everything in {previousTier}
+          Everything in {previousLabel}
         </li>
-        {uniqueFeatures.slice(0, 3).map((feature, index) => (
-          <li key={index} className="flex items-center gap-2 text-muted-foreground">
+        {additions.map((feature) => (
+          <li key={feature} className="flex items-center gap-2 text-muted-foreground">
             <CheckCircle2 className="h-4 w-4 text-primary" />
             {feature}
           </li>
