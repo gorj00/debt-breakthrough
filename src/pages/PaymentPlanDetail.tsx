@@ -3113,124 +3113,157 @@ const PaymentPlanDetail = () => {
                   </CardContent>
                 </Card>
 
-                {/* Side-by-Side Timeline Comparison */}
-                <Card className="border border-border/50 overflow-hidden">
-                  <CardHeader className="border-b bg-muted/30 py-4">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg font-semibold">Payoff Timeline Comparison</CardTitle>
-                      <div className="flex items-center gap-4 text-sm">
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-muted-foreground/40" />
-                          <span className="text-muted-foreground">Minimum Payments</span>
+                {/* Comparison Results - Modernized */}
+                <div className="grid md:grid-cols-2 gap-8">
+                  {/* Minimum Payment Approach */}
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-destructive/20 to-destructive/5 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
+                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-destructive/5 overflow-hidden">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-destructive/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+                      <CardHeader className="pb-4 pt-6">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-xl bg-destructive/10 ring-1 ring-destructive/20">
+                            <AlertTriangle className="h-6 w-6 text-destructive" />
+                          </div>
+                          <div>
+                            <p className="text-xs uppercase tracking-wider text-destructive/70 font-semibold mb-1">Without Strategy</p>
+                            <CardTitle className="text-xl text-foreground">Minimum Payments Only</CardTitle>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-primary" />
-                          <span className="text-muted-foreground">{paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Strategy</span>
+                      </CardHeader>
+                      <CardContent className="space-y-5 pb-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
+                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
+                            <p className="text-2xl font-bold text-destructive">$34,250</p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
+                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
+                            <p className="text-2xl font-bold text-destructive">$3,250</p>
+                          </div>
                         </div>
+                        
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Interest Rate</span>
+                            <span className="font-semibold text-destructive">9.48%</span>
+                          </div>
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
+                            <span className="font-semibold text-destructive">4.2 years <span className="text-xs text-muted-foreground">(50 mo)</span></span>
+                          </div>
+                        </div>
+
+                        <div className="pt-2">
+                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
+                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 border border-destructive/20">
+                            <Calendar className="h-4 w-4 text-destructive" />
+                            <span className="font-bold text-destructive">February 2029</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Strategic Approach */}
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/5 rounded-2xl blur-xl opacity-60 group-hover:opacity-80 transition-opacity" />
+                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-primary/5 overflow-hidden ring-2 ring-primary/20">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+                      <div className="absolute top-4 right-4">
+                        <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-primary text-primary-foreground rounded-full shadow-lg">
+                          Recommended
+                        </span>
                       </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    {/* Timeline Container */}
-                    <div className="relative">
-                      {/* Year markers */}
-                      <div className="flex justify-between text-xs text-muted-foreground mb-2 px-1">
-                        <span>Today</span>
-                        <span>Year 1</span>
-                        <span>Year 2</span>
-                        <span>Year 3</span>
-                        <span>Year 4</span>
-                        <span>Year 5</span>
+                      <CardHeader className="pb-4 pt-6">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-xl bg-primary/10 ring-1 ring-primary/30">
+                            <CheckCircle className="h-6 w-6 text-primary" />
+                          </div>
+                          <div>
+                            <p className="text-xs uppercase tracking-wider text-primary/70 font-semibold mb-1">Your Strategy</p>
+                            <CardTitle className="text-xl text-foreground">{paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Method</CardTitle>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-5 pb-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
+                            <p className="text-2xl font-bold text-primary">$32,890</p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
+                            <p className="text-2xl font-bold text-primary">$1,890</p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Interest Rate</span>
+                            <span className="font-semibold text-primary">5.75%</span>
+                          </div>
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
+                            <span className="font-semibold text-primary">2.3 years <span className="text-xs text-muted-foreground">(28 mo)</span></span>
+                          </div>
+                        </div>
+
+                        <div className="pt-2">
+                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
+                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
+                            <Calendar className="h-4 w-4 text-primary" />
+                            <span className="font-bold text-primary">June 2027</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+
+                {/* Savings Summary - Modernized */}
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-primary/30 to-primary/20 rounded-3xl blur-2xl opacity-40" />
+                  <Card className="relative border-0 shadow-2xl overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/80">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15)_0%,transparent_50%)]" />
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.1)_0%,transparent_40%)]" />
+                    <CardContent className="relative p-8 md:p-10">
+                      <div className="text-center mb-8">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white/90 text-sm font-medium mb-4">
+                          <Zap className="h-4 w-4" />
+                          Strategy Impact
+                        </div>
+                        <h3 className="text-2xl md:text-3xl font-bold text-white">Your Potential Savings</h3>
                       </div>
                       
-                      {/* Strategic Timeline */}
-                      <div className="mb-4">
-                        <div className="flex items-center gap-3 mb-2">
-                          <span className="text-xs font-medium text-primary w-20">{paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"}</span>
-                          <div className="flex-1 relative h-10 bg-muted/30 rounded-full overflow-hidden">
-                            {/* Progress bar - 28 months out of 60 = ~47% */}
-                            <div 
-                              className="absolute inset-y-0 left-0 bg-gradient-to-r from-primary to-primary/80 rounded-full flex items-center justify-end pr-3"
-                              style={{ width: '47%' }}
-                            >
-                              <div className="flex items-center gap-1.5 text-primary-foreground">
-                                <CheckCircle className="h-4 w-4" />
-                                <span className="text-xs font-semibold whitespace-nowrap">Debt Free!</span>
-                              </div>
-                            </div>
-                            {/* Milestone markers */}
-                            <div className="absolute inset-y-0 left-[15%] w-px bg-primary/30" />
-                            <div className="absolute inset-y-0 left-[30%] w-px bg-primary/30" />
+                      <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <DollarSign className="h-7 w-7 text-white" />
                           </div>
-                          <span className="text-xs font-semibold text-primary w-20 text-right">Jun 2027</span>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">$1,360</div>
+                          <div className="text-white/70 font-medium">Interest Saved</div>
                         </div>
-                        <div className="ml-[83px] text-xs text-muted-foreground">
-                          28 months • $1,890 interest • $32,890 total
-                        </div>
-                      </div>
-
-                      {/* Minimum Payments Timeline */}
-                      <div className="mb-6">
-                        <div className="flex items-center gap-3 mb-2">
-                          <span className="text-xs font-medium text-muted-foreground w-20">Minimum</span>
-                          <div className="flex-1 relative h-10 bg-muted/30 rounded-full overflow-hidden">
-                            {/* Progress bar - 50 months out of 60 = ~83% */}
-                            <div 
-                              className="absolute inset-y-0 left-0 bg-gradient-to-r from-muted-foreground/50 to-muted-foreground/30 rounded-full flex items-center justify-end pr-3"
-                              style={{ width: '83%' }}
-                            >
-                              <div className="flex items-center gap-1.5 text-foreground/70">
-                                <Clock className="h-4 w-4" />
-                                <span className="text-xs font-medium whitespace-nowrap">Debt Free</span>
-                              </div>
-                            </div>
+                        
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <Clock className="h-7 w-7 text-white" />
                           </div>
-                          <span className="text-xs font-medium text-muted-foreground w-20 text-right">Feb 2029</span>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">22</div>
+                          <div className="text-white/70 font-medium">Months Earlier</div>
                         </div>
-                        <div className="ml-[83px] text-xs text-muted-foreground">
-                          50 months • $3,250 interest • $34,250 total
-                        </div>
-                      </div>
-
-                      {/* Time Saved Indicator */}
-                      <div className="flex items-center gap-3 ml-[83px]">
-                        <div className="flex-1 relative">
-                          <div className="absolute top-1/2 left-[47%] right-[17%] h-px border-t-2 border-dashed border-primary/40" />
-                          <div className="absolute top-1/2 left-[47%] w-2 h-2 rounded-full bg-primary -translate-y-1/2" />
-                          <div className="absolute top-1/2 right-[17%] w-2 h-2 rounded-full bg-muted-foreground/50 -translate-y-1/2" />
-                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2">
-                            <span className="text-xs font-semibold text-primary">22 months saved</span>
+                        
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <TrendingDown className="h-7 w-7 text-white" />
                           </div>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">3.73%</div>
+                          <div className="text-white/70 font-medium">Less Interest</div>
                         </div>
                       </div>
-                    </div>
-
-                    {/* Summary Stats */}
-                    <div className="grid grid-cols-3 gap-4 mt-8 pt-6 border-t">
-                      <div className="text-center">
-                        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 mb-2">
-                          <DollarSign className="h-5 w-5 text-primary" />
-                        </div>
-                        <div className="text-xl font-bold text-foreground">$1,360</div>
-                        <div className="text-xs text-muted-foreground">Interest Saved</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 mb-2">
-                          <Clock className="h-5 w-5 text-primary" />
-                        </div>
-                        <div className="text-xl font-bold text-foreground">22 months</div>
-                        <div className="text-xs text-muted-foreground">Time Saved</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 mb-2">
-                          <TrendingDown className="h-5 w-5 text-primary" />
-                        </div>
-                        <div className="text-xl font-bold text-foreground">3.73%</div>
-                        <div className="text-xs text-muted-foreground">Less Interest</div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </div>
               </TabsContent>
             </Tabs>
           </>
