@@ -1057,19 +1057,24 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   };
 
   return (
-    <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden">
+    <Card className="group relative overflow-hidden border-2 border-border/60 hover:border-primary/30 bg-gradient-to-br from-card via-card to-muted/20 shadow-sm hover:shadow-elegant transition-all duration-300">
+      {/* Subtle accent glow on hover */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+      
       {/* Header Row */}
-      <div className="p-4 pb-3">
-        <div className="flex items-start justify-between gap-3">
+      <div className="relative p-5 pb-4">
+        <div className="flex items-start justify-between gap-4">
           {/* Left: Icon, Name, Type Badge */}
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="flex items-center gap-4 min-w-0 flex-1">
             <HoverCard openDelay={200} closeDelay={100}>
               <HoverCardTrigger asChild>
-                <div className="p-2 rounded-lg bg-primary/10 shrink-0 cursor-pointer hover:bg-primary/20 transition-colors">
-                  <DebtIcon className="h-5 w-5 text-primary" />
+                <div className="relative p-3 rounded-xl bg-gradient-to-br from-primary/15 to-primary/5 border border-primary/20 shrink-0 cursor-pointer hover:from-primary/25 hover:to-primary/10 hover:border-primary/30 hover:shadow-md hover:shadow-primary/10 transition-all duration-300">
+                  <DebtIcon className="h-6 w-6 text-primary" />
+                  {/* Subtle shine effect */}
+                  <div className="absolute inset-0 rounded-xl bg-gradient-to-tr from-white/20 via-transparent to-transparent pointer-events-none" />
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent side="right" align="start" className="w-72 p-0 overflow-hidden">
+              <HoverCardContent side="right" align="start" className="w-72 p-0 overflow-hidden border-2 border-border/60 shadow-lg">
                 <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-3 border-b border-border">
                   <div className="flex items-center gap-2">
                     <DebtIcon className="h-4 w-4 text-primary" />
@@ -1123,38 +1128,38 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                 </div>
               </HoverCardContent>
             </HoverCard>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg font-semibold text-foreground truncate">{debt.name}</h3>
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h3 className="text-xl font-bold text-foreground truncate tracking-tight">{debt.name}</h3>
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getDebtTypeBadgeColors()} shrink-0`}
+                  className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border shadow-sm ${getDebtTypeBadgeColors()} shrink-0`}
                 >
                   {getDebtTypeLabel()}
                 </span>
                 {debt.status === "behind" && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-destructive/50 text-destructive bg-destructive/10 shrink-0">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border border-destructive/50 text-destructive bg-destructive/10 shadow-sm shrink-0">
                     <AlertTriangle className="h-3 w-3" />
                     Behind
                   </span>
                 )}
                 {debt.status === "paid" && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-primary/50 text-primary bg-primary/10 shrink-0">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border border-primary/50 text-primary bg-primary/10 shadow-sm shrink-0">
                     <CheckCircle className="h-3 w-3" />
                     Paid
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Banknote className="h-3 w-3" />
-                  Min. ${debt.minimumPayment}/mo
+              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Banknote className="h-3.5 w-3.5" />
+                  ${debt.minimumPayment}/mo
                 </span>
-                <span className="flex items-center gap-1">
-                  <DollarSign className="h-3 w-3" />
-                  Original: ${debt.originalBalance.toLocaleString()}
+                <span className="flex items-center gap-1.5">
+                  <DollarSign className="h-3.5 w-3.5" />
+                  ${debt.originalBalance.toLocaleString()} original
                 </span>
-                <span className="flex items-center gap-1">
-                  <Calendar className="h-3 w-3" />
+                <span className="flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5" />
                   Due {debt.dueDate}
                   {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
                 </span>
@@ -1164,68 +1169,81 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
           {/* Right: Actions */}
           <div className="flex items-center gap-1 shrink-0">
-            <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg hover:bg-primary/10 hover:text-primary">
               <Edit className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10">
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>
         </div>
 
-        {/* Balance & Progress */}
-        <div className="mt-4">
-          <div className="flex items-baseline justify-between mb-2">
-            <div>
-              <span className="text-2xl font-bold text-foreground">${remaining.toLocaleString()}</span>
-              <span className="text-sm text-muted-foreground ml-2">remaining</span>
+        {/* Balance & Progress Section */}
+        <div className="mt-5 p-4 rounded-xl bg-gradient-to-r from-muted/50 via-muted/30 to-transparent border border-border/50">
+          <div className="flex items-baseline justify-between mb-3">
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-foreground tracking-tight">${remaining.toLocaleString()}</span>
+              <span className="text-sm text-muted-foreground font-medium">remaining</span>
             </div>
-            <span className="text-lg font-medium text-primary">{progressPercentageString}% paid</span>
+            <div className="flex items-center gap-2">
+              <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <span className="text-lg font-bold text-primary">{progressPercentageString}%</span>
+              <span className="text-sm text-muted-foreground">paid</span>
+            </div>
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+          <div className="relative w-full h-3 bg-muted/80 rounded-full overflow-hidden shadow-inner">
             <div className="h-full flex">
-              <div className="bg-primary transition-all duration-500" style={{ width: `${principalPercent}%` }} />
-              <div className="bg-orange-500 transition-all duration-500" style={{ width: `${interestPercent}%` }} />
-              <div className="bg-gray-300 transition-all duration-500" style={{ width: `${remainingInterestPercent}%` }} />
+              <div 
+                className="bg-gradient-to-r from-primary to-primary-glow transition-all duration-500 relative" 
+                style={{ width: `${principalPercent}%` }}
+              >
+                {/* Shine effect on principal bar */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+              </div>
+              <div className="bg-gradient-to-r from-orange-400 to-orange-500 transition-all duration-500" style={{ width: `${interestPercent}%` }} />
+              <div className="bg-muted-foreground/20 transition-all duration-500" style={{ width: `${remainingInterestPercent}%` }} />
             </div>
           </div>
 
           {/* Legend */}
-          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground flex-wrap">
-            <span className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-primary" />
-              Principal: ${debt.principalPaid.toLocaleString()}
+          <div className="flex items-center gap-5 mt-3 text-sm flex-wrap">
+            <span className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-primary to-primary-glow shadow-sm" />
+              <span className="text-muted-foreground">Principal:</span>
+              <span className="font-semibold text-foreground">${debt.principalPaid.toLocaleString()}</span>
             </span>
-            <span className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-orange-500" />
-              Interest: ${debt.interestPaid.toLocaleString()}
+            <span className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-orange-400 to-orange-500 shadow-sm" />
+              <span className="text-muted-foreground">Interest:</span>
+              <span className="font-semibold text-foreground">${debt.interestPaid.toLocaleString()}</span>
             </span>
-            <span className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-gray-300" />
-              Remaining interest: ${remainingInterestEstimate.toFixed(0) === '0' ? '0' : Math.ceil(remainingInterestEstimate).toLocaleString()}
+            <span className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-muted-foreground/20 border border-muted-foreground/30" />
+              <span className="text-muted-foreground">Est. remaining:</span>
+              <span className="font-medium text-muted-foreground">${remainingInterestEstimate.toFixed(0) === '0' ? '0' : Math.ceil(remainingInterestEstimate).toLocaleString()}</span>
             </span>
           </div>
         </div>
       </div>
 
       {/* Details Grid */}
-      <div className="px-4 py-3 bg-muted/30 border-t border-border">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-2 text-sm">
-          <div>
-            <span className="text-muted-foreground text-xs">Monthly payment</span>
-            <p className="font-medium">${debt.minimumPayment}</p>
+      <div className="relative px-5 py-4 border-t border-border/50">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-6 gap-y-3">
+          <div className="space-y-0.5">
+            <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">Monthly</span>
+            <p className="text-base font-bold text-foreground">${debt.minimumPayment}</p>
           </div>
-          <div>
-            <span className="text-muted-foreground text-xs">APR</span>
-            <p className="font-medium">{debt.interestRate}%</p>
+          <div className="space-y-0.5">
+            <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">APR</span>
+            <p className="text-base font-bold text-foreground">{debt.interestRate}%</p>
           </div>
-          <div>
-            <span className="text-muted-foreground text-xs">Payoff date</span>
-            <p className="font-medium">
+          <div className="space-y-0.5">
+            <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">Payoff</span>
+            <p className="text-base font-bold text-foreground">
               {format(payoffInfo.date, "MMM yyyy")}{" "}
-              <span className="font-normal text-muted-foreground">
+              <span className="font-normal text-sm text-muted-foreground">
                 ({payoffInfo.years > 0 && `${payoffInfo.years}y`}
                 {payoffInfo.years > 0 && payoffInfo.months > 0 && " "}
                 {payoffInfo.months > 0 && `${payoffInfo.months}m`}
@@ -1235,28 +1253,28 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           </div>
           <div
             onClick={handleAutopayToggle}
-            className={`group cursor-pointer rounded-lg px-2 py-1.5 -mx-1 transition-all duration-200 ${
+            className={`group/autopay cursor-pointer rounded-xl px-3 py-2 -mx-1 transition-all duration-200 border ${
               isAutopayEnabled
-                ? "hover:bg-emerald-50 border border-transparent hover:border-emerald-200"
-                : "hover:bg-muted/50 border border-transparent hover:border-border"
+                ? "bg-primary/5 border-primary/20 hover:bg-primary/10 hover:border-primary/30"
+                : "bg-muted/30 border-transparent hover:bg-muted/50 hover:border-border"
             }`}
           >
-            <span className="text-muted-foreground text-xs flex items-center gap-1">
+            <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide flex items-center gap-1.5">
               Autopay
               <Zap
-                className={`h-3 w-3 transition-colors ${isAutopayEnabled ? "text-emerald-500" : "text-muted-foreground/50"}`}
+                className={`h-3.5 w-3.5 transition-colors ${isAutopayEnabled ? "text-primary" : "text-muted-foreground/50"}`}
               />
             </span>
-            <div className="font-medium flex items-center gap-1.5 mt-0.5">
+            <div className="font-medium flex items-center gap-2 mt-1">
               <Switch
                 checked={isAutopayEnabled}
                 onCheckedChange={handleAutopayToggle}
                 onClick={(e) => e.stopPropagation()}
                 disabled={debt.paymentState === "completed"}
-                className={`data-[state=checked]:bg-emerald-500 h-4 w-11 shrink-0 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
+                className={`data-[state=checked]:bg-primary h-5 w-10 shrink-0 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
               />
               <span
-                className={`text-sm transition-colors min-w-[28px] ${isAutopayEnabled ? "text-emerald-600 font-semibold" : "text-muted-foreground"}`}
+                className={`text-sm font-semibold transition-colors ${isAutopayEnabled ? "text-primary" : "text-muted-foreground"}`}
               >
                 {isAutopayEnabled ? "On" : "Off"}
               </span>
@@ -1264,11 +1282,11 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           </div>
 
           {/* Payment State Actions */}
-          <div className="col-span-2 sm:col-span-1 flex items-end">
+          <div className="col-span-2 sm:col-span-1 flex items-center justify-end">
             {/* Pending - Add Payment (due date upcoming) */}
             {debt.paymentState === "pending" && (
-              <Button size="sm" variant="hero" className="w-full sm:w-auto" onClick={() => setPaymentModalOpen(true)}>
-                <Plus className="h-3.5 w-3.5 mr-1.5" />
+              <Button size="sm" variant="hero" className="px-5" onClick={() => setPaymentModalOpen(true)}>
+                <Plus className="h-4 w-4 mr-1.5" />
                 Add Payment
               </Button>
             )}
@@ -1277,20 +1295,20 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
             {debt.paymentState === "overdue" && (
               <Button
                 size="sm"
-                className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300"
+                className="px-5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300"
                 onClick={() => setPaymentModalOpen(true)}
               >
-                <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
+                <AlertTriangle className="h-4 w-4 mr-1.5" />
                 Overdue - Pay Now
               </Button>
             )}
 
             {/* Paid - Paid on date */}
             {debt.paymentState === "paid" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-primary/10 border border-primary/20">
+              <div className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
                 <CheckCircle className="h-5 w-5 text-primary" />
                 <div className="flex flex-col">
-                  <span className="text-sm font-semibold text-primary">Paid</span>
+                  <span className="text-sm font-bold text-primary">Paid</span>
                   <span className="text-xs text-primary/80">{debt.paidDate}</span>
                 </div>
               </div>
@@ -1298,14 +1316,14 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Autopay Scheduled - Auto pay on due date */}
             {debt.paymentState === "autopay-scheduled" && (
-              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-blue-50 border border-blue-200">
-                <Zap className="h-5 w-5 text-blue-600" />
+              <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30">
+                <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-blue-700">Auto-pay</span>
-                    <span className="text-sm font-bold text-blue-800">${debt.minimumPayment}</span>
+                    <span className="text-sm font-bold text-blue-700 dark:text-blue-400">Auto-pay</span>
+                    <span className="text-sm font-bold text-blue-800 dark:text-blue-300">${debt.minimumPayment}</span>
                   </div>
-                  <span className="text-xs text-blue-600">
+                  <span className="text-xs text-blue-600 dark:text-blue-400/80">
                     Due {debt.dueDate}
                     {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
                   </span>
@@ -1315,27 +1333,27 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Autopay Paid - Auto paid on due date */}
             {debt.paymentState === "autopay-paid" && (
-              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 border border-blue-200">
+              <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-50 to-primary/10 dark:from-blue-500/10 dark:to-primary/10 border border-blue-200 dark:border-blue-500/30">
                 <div className="relative">
-                  <Zap className="h-5 w-5 text-blue-600" />
+                  <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   <CheckCircle className="h-3 w-3 text-primary absolute -bottom-0.5 -right-0.5" />
                 </div>
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary bg-clip-text text-transparent">
+                    <span className="text-sm font-bold bg-gradient-to-r from-blue-700 to-primary dark:from-blue-400 dark:to-primary bg-clip-text text-transparent">
                       Auto-paid
                     </span>
                     <span className="text-sm font-bold text-primary">${debt.minimumPayment}</span>
                   </div>
-                  <span className="text-xs text-blue-600">{debt.paidDate}</span>
+                  <span className="text-xs text-blue-600 dark:text-blue-400/80">{debt.paidDate}</span>
                 </div>
               </div>
             )}
 
             {/* Completed - Debt paid off */}
             {debt.paymentState === "completed" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/30">
-                <div className="p-1 rounded-full bg-primary">
+              <div className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/30">
+                <div className="p-1.5 rounded-full bg-primary shadow-sm">
                   <CheckCircle className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex flex-col">
@@ -1347,8 +1365,8 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Fallback for no payment state */}
             {!debt.paymentState && (
-              <Button size="sm" variant="hero" className="w-full sm:w-auto">
-                <Plus className="h-3.5 w-3.5 mr-1.5" />
+              <Button size="sm" variant="hero" className="px-5">
+                <Plus className="h-4 w-4 mr-1.5" />
                 Add Payment
               </Button>
             )}
@@ -1357,11 +1375,11 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
       </div>
 
       {/* Footer Actions */}
-      <div className="grid grid-cols-3 border-t border-border">
+      <div className="grid grid-cols-3 border-t border-border/50 bg-muted/20">
         <Button
           variant="ghost"
           onClick={() => setPaymentsSheetOpen(true)}
-          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 border-r border-border"
+          className="flex items-center justify-center gap-2 rounded-none py-3.5 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 border-r border-border/50 transition-colors"
         >
           <Banknote className="h-4 w-4" />
           Payments
@@ -1369,7 +1387,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
         <Button
           variant="ghost"
           onClick={() => setNotificationsSheetOpen(true)}
-          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 border-r border-border"
+          className="flex items-center justify-center gap-2 rounded-none py-3.5 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 border-r border-border/50 transition-colors"
         >
           <Bell className="h-4 w-4" />
           Notifications
@@ -1377,7 +1395,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
         <Button
           variant="ghost"
           onClick={() => setPlanTrackingSheetOpen(true)}
-          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50"
+          className="flex items-center justify-center gap-2 rounded-none py-3.5 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors"
         >
           <FileText className="h-4 w-4" />
           Debt Plan
