@@ -297,8 +297,8 @@ export function PaymentModal({
               className={cn(
                 "cursor-pointer rounded-xl p-4 transition-all duration-200 border-2",
                 selectedOption === "larger"
-                  ? "border-emerald-500 bg-gradient-to-r from-emerald-50 to-emerald-100/50 shadow-lg shadow-emerald-500/10"
-                  : "border-muted hover:border-emerald-300 hover:bg-muted/30"
+                  ? "border-amber-500 bg-gradient-to-r from-amber-50 to-amber-100/50 dark:from-amber-500/10 dark:to-amber-500/5 shadow-lg shadow-amber-500/10"
+                  : "border-muted hover:border-amber-300 hover:bg-muted/30"
               )}
             >
               <div className="flex items-center justify-between">
@@ -306,18 +306,18 @@ export function PaymentModal({
                   <div className={cn(
                     "p-2.5 rounded-lg",
                     selectedOption === "larger"
-                      ? "bg-emerald-500/20"
+                      ? "bg-amber-500/20"
                       : "bg-muted"
                   )}>
                     <TrendingUp className={cn(
                       "h-5 w-5",
-                      selectedOption === "larger" ? "text-emerald-600" : "text-muted-foreground"
+                      selectedOption === "larger" ? "text-amber-600" : "text-muted-foreground"
                     )} />
                   </div>
                   <div>
                     <p className={cn(
                       "font-semibold",
-                      selectedOption === "larger" ? "text-emerald-700" : "text-foreground"
+                      selectedOption === "larger" ? "text-amber-700 dark:text-amber-500" : "text-foreground"
                     )}>
                       Pay Larger Amount
                     </p>
@@ -327,23 +327,23 @@ export function PaymentModal({
                   </div>
                 </div>
                 {selectedOption === "larger" && (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                  <CheckCircle2 className="h-5 w-5 text-amber-600" />
                 )}
               </div>
               {selectedOption === "larger" && (
                 <div className="mt-4 space-y-2">
-                  <Label htmlFor="custom-amount" className="text-sm text-emerald-700">
+                  <Label htmlFor="custom-amount" className="text-sm text-amber-700 dark:text-amber-500">
                     Enter amount (more than ${plannedAmount})
                   </Label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-600" />
+                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-amber-600" />
                     <Input
                       id="custom-amount"
                       type="number"
                       placeholder={`${plannedAmount + 50}`}
                       value={customAmount}
                       onChange={(e) => setCustomAmount(e.target.value)}
-                      className="pl-9 border-emerald-300 focus-visible:ring-emerald-500"
+                      className="pl-9 border-amber-300 focus-visible:ring-amber-500"
                       min={plannedAmount + 1}
                     />
                   </div>
@@ -411,20 +411,20 @@ export function PaymentModal({
           <div className={cn(
             "rounded-lg p-4 flex gap-3",
             selectedOption === "planned" && "bg-primary/5 border border-primary/20",
-            selectedOption === "larger" && "bg-emerald-50 border border-emerald-200",
+            selectedOption === "larger" && "bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30",
             selectedOption === "minimum" && "bg-muted border border-muted-foreground/20"
           )}>
             <Info className={cn(
               "h-5 w-5 shrink-0 mt-0.5",
               selectedOption === "planned" && "text-primary",
-              selectedOption === "larger" && "text-emerald-600",
+              selectedOption === "larger" && "text-amber-600",
               selectedOption === "minimum" && "text-muted-foreground"
             )} />
             <div>
               <p className={cn(
                 "font-medium text-sm mb-1",
                 selectedOption === "planned" && "text-primary",
-                selectedOption === "larger" && "text-emerald-700",
+                selectedOption === "larger" && "text-amber-700 dark:text-amber-500",
                 selectedOption === "minimum" && "text-foreground"
               )}>
                 {paymentOptionInfo[selectedOption].title}
@@ -455,11 +455,10 @@ export function PaymentModal({
               <Button
                 onClick={handleConfirm}
                 disabled={!isValidCustomAmount}
+                variant="hero"
                 className={cn(
                   "min-w-[140px]",
-                  isOverdue
-                    ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
-                    : ""
+                  isOverdue && "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
                 )}
               >
                 <CheckCircle2 className="h-4 w-4 mr-2" />
