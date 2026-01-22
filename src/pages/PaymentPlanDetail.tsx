@@ -1047,6 +1047,32 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
     }
   };
 
+  // Accent border color options:
+  // "primary" = green accent for all tiles
+  // "category" = accent matches category badge color
+  type AccentMode = "primary" | "category";
+  const ACCENT_MODE = "category" as AccentMode;
+
+  const getAccentBorderColor = () => {
+    if (ACCENT_MODE === "primary") {
+      return "bg-gradient-to-b from-primary via-primary to-primary/70";
+    }
+    switch (debt.type) {
+      case "credit-card":
+        return "bg-gradient-to-b from-red-500 via-red-500 to-red-400";
+      case "student-loan":
+        return "bg-gradient-to-b from-blue-500 via-blue-500 to-blue-400";
+      case "mortgage":
+        return "bg-gradient-to-b from-green-500 via-green-500 to-green-400";
+      case "auto-loan":
+        return "bg-gradient-to-b from-purple-500 via-purple-500 to-purple-400";
+      case "loan":
+        return "bg-gradient-to-b from-orange-500 via-orange-500 to-orange-400";
+      default:
+        return "bg-gradient-to-b from-primary via-primary to-primary/70";
+    }
+  };
+
   const DebtIcon = getDebtIcon();
 
   // Mock payoff date data
@@ -1058,8 +1084,8 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
   return (
     <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden relative">
-      {/* Left Green Accent Border */}
-      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary to-primary/70 rounded-l-lg" />
+      {/* Left Accent Border - color based on ACCENT_MODE */}
+      <div className={`absolute left-0 top-0 bottom-0 w-1 ${getAccentBorderColor()} rounded-l-lg`} />
       {/* Header Row */}
       <div className="p-4 pb-3 pl-5">
         <div className="flex items-start justify-between gap-3">
