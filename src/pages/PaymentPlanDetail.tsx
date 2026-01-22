@@ -1057,264 +1057,333 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   };
 
   return (
-    <>
-    <Card className="relative overflow-hidden bg-card border-0 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-shadow duration-300">
-      {/* Left accent bar */}
-      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary to-primary/60" />
-      
-      <div className="pl-4">
-        {/* Main content area */}
-        <div className="flex items-stretch">
-          {/* Left section: Info */}
-          <div className="flex-1 py-3 pr-4 border-r border-border/40">
-            {/* Header row */}
-            <div className="flex items-center gap-2.5 mb-2">
-              <HoverCard openDelay={200} closeDelay={100}>
-                <HoverCardTrigger asChild>
-                  <div className="p-1.5 rounded-md bg-primary/10 cursor-pointer hover:bg-primary/15 transition-colors">
+    <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden">
+      {/* Header Row */}
+      <div className="p-4 pb-3">
+        <div className="flex items-start justify-between gap-3">
+          {/* Left: Icon, Name, Type Badge */}
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <HoverCard openDelay={200} closeDelay={100}>
+              <HoverCardTrigger asChild>
+                <div className="p-2 rounded-lg bg-primary/10 shrink-0 cursor-pointer hover:bg-primary/20 transition-colors">
+                  <DebtIcon className="h-5 w-5 text-primary" />
+                </div>
+              </HoverCardTrigger>
+              <HoverCardContent side="right" align="start" className="w-72 p-0 overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-3 border-b border-border">
+                  <div className="flex items-center gap-2">
                     <DebtIcon className="h-4 w-4 text-primary" />
+                    <span className="font-semibold text-sm">{debt.name}</span>
                   </div>
-                </HoverCardTrigger>
-                <HoverCardContent side="right" align="start" className="w-64 p-0 overflow-hidden shadow-lg">
-                  <div className="bg-primary/5 p-2.5 border-b border-border">
-                    <div className="flex items-center gap-2">
-                      <DebtIcon className="h-3.5 w-3.5 text-primary" />
-                      <span className="font-semibold text-sm">{debt.name}</span>
+                  <span className="text-xs text-muted-foreground">{getDebtTypeLabel()}</span>
+                </div>
+                <div className="p-3 space-y-2.5">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-muted-foreground">Current Balance</span>
+                      <p className="text-sm font-bold text-foreground">${remaining.toLocaleString()}</p>
                     </div>
-                    <span className="text-xs text-muted-foreground">{getDebtTypeLabel()}</span>
-                  </div>
-                  <div className="p-2.5 space-y-2">
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div>
-                        <span className="text-muted-foreground">Balance</span>
-                        <p className="font-bold">${remaining.toLocaleString()}</p>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Original</span>
-                        <p className="font-medium">${total.toLocaleString()}</p>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">APR</span>
-                        <p className="font-medium">{debt.interestRate}%</p>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Payment</span>
-                        <p className="font-medium">${debt.minimumPayment}/mo</p>
-                      </div>
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-muted-foreground">Original</span>
+                      <p className="text-sm font-medium text-foreground">${total.toLocaleString()}</p>
                     </div>
-                    <div className="pt-2 border-t border-border">
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-muted-foreground">Progress</span>
-                        <span className="font-medium text-primary">{progressPercentageString}%</span>
-                      </div>
-                      <div className="w-full h-1 bg-muted rounded-full overflow-hidden">
-                        <div className="h-full bg-primary" style={{ width: `${progressPercentage}%` }} />
-                      </div>
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-muted-foreground">APR</span>
+                      <p className="text-sm font-medium text-foreground">{debt.interestRate}%</p>
+                    </div>
+                    <div className="space-y-0.5">
+                      <span className="text-xs text-muted-foreground">Monthly payment</span>
+                      <p className="text-sm font-medium text-foreground">${debt.minimumPayment}</p>
                     </div>
                   </div>
-                </HoverCardContent>
-              </HoverCard>
-              
-              <h3 className="text-base font-semibold text-foreground truncate">{debt.name}</h3>
-              
-              <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${getDebtTypeBadgeColors()}`}>
-                {getDebtTypeLabel()}
-              </span>
-              
-              {debt.status === "behind" && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium border border-destructive/40 text-destructive bg-destructive/5">
-                  Behind
+                  <div className="pt-2 border-t border-border">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs text-muted-foreground">Progress</span>
+                      <span className="text-xs font-medium text-primary">{progressPercentageString}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary transition-all duration-500"
+                        style={{ width: `${progressPercentage}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <TrendingUp className="h-3 w-3 text-primary" />
+                      <span className="text-muted-foreground">Principal:</span>
+                      <span className="font-medium">${debt.principalPaid.toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <Target className="h-3 w-3 text-orange-500" />
+                      <span className="text-muted-foreground">Interest:</span>
+                      <span className="font-medium">${debt.interestPaid.toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-lg font-semibold text-foreground truncate">{debt.name}</h3>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getDebtTypeBadgeColors()} shrink-0`}
+                >
+                  {getDebtTypeLabel()}
                 </span>
-              )}
-              {debt.status === "paid" && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium border border-primary/40 text-primary bg-primary/5">
-                  Paid
+                {debt.status === "behind" && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-destructive/50 text-destructive bg-destructive/10 shrink-0">
+                    <AlertTriangle className="h-3 w-3" />
+                    Behind
+                  </span>
+                )}
+                {debt.status === "paid" && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-primary/50 text-primary bg-primary/10 shrink-0">
+                    <CheckCircle className="h-3 w-3" />
+                    Paid
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <Banknote className="h-3 w-3" />
+                  Min. ${debt.minimumPayment}/mo
                 </span>
-              )}
-              
-              <div className="ml-auto flex items-center gap-0.5">
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground">
-                  <Edit className="h-3.5 w-3.5" />
-                </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+                <span className="flex items-center gap-1">
+                  <DollarSign className="h-3 w-3" />
+                  Original: ${debt.originalBalance.toLocaleString()}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3" />
+                  Due {debt.dueDate}
+                  {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
+                </span>
               </div>
             </div>
-            
-            {/* Stats row */}
-            <div className="flex items-center gap-6 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Banknote className="h-3 w-3" />
-                ${debt.minimumPayment}/mo
-              </span>
-              <span className="flex items-center gap-1">
-                <Percent className="h-3 w-3" />
-                {debt.interestRate}% APR
-              </span>
-              <span className="flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
-                Due {debt.dueDate}{debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
-              </span>
-              <span className="flex items-center gap-1">
-                <Target className="h-3 w-3" />
-                {format(payoffInfo.date, "MMM yyyy")}
-              </span>
+          </div>
+
+          {/* Right: Actions */}
+          <div className="flex items-center gap-1 shrink-0">
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Edit className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Balance & Progress */}
+        <div className="mt-4">
+          <div className="flex items-baseline justify-between mb-2">
+            <div>
+              <span className="text-2xl font-bold text-foreground">${remaining.toLocaleString()}</span>
+              <span className="text-sm text-muted-foreground ml-2">remaining</span>
+            </div>
+            <span className="text-lg font-medium text-primary">{progressPercentageString}% paid</span>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+            <div className="h-full flex">
+              <div className="bg-primary transition-all duration-500" style={{ width: `${principalPercent}%` }} />
+              <div className="bg-orange-500 transition-all duration-500" style={{ width: `${interestPercent}%` }} />
+              <div className="bg-gray-300 transition-all duration-500" style={{ width: `${remainingInterestPercent}%` }} />
             </div>
           </div>
-          
-          {/* Center section: Balance & Progress */}
-          <div className="w-56 py-3 px-4 border-r border-border/40 flex flex-col justify-center">
-            <div className="flex items-baseline justify-between mb-1.5">
-              <span className="text-lg font-bold text-foreground">${remaining.toLocaleString()}</span>
-              <span className="text-xs font-medium text-primary">{progressPercentageString}%</span>
-            </div>
-            
-            {/* Stacked progress bar */}
-            <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
-              <div className="h-full flex">
-                <div className="bg-primary transition-all" style={{ width: `${principalPercent}%` }} />
-                <div className="bg-amber-500 transition-all" style={{ width: `${interestPercent}%` }} />
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-between mt-1.5 text-[10px] text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                ${debt.principalPaid.toLocaleString()}
-              </span>
-              <span className="flex items-center gap-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                ${debt.interestPaid.toLocaleString()}
-              </span>
-            </div>
+
+          {/* Legend */}
+          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground flex-wrap">
+            <span className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-primary" />
+              Principal: ${debt.principalPaid.toLocaleString()}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-orange-500" />
+              Interest: ${debt.interestPaid.toLocaleString()}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-gray-300" />
+              Remaining interest: ${remainingInterestEstimate.toFixed(0) === '0' ? '0' : Math.ceil(remainingInterestEstimate).toLocaleString()}
+            </span>
           </div>
-          
-          {/* Right section: Autopay & Action */}
-          <div className="w-64 py-3 px-4 flex items-center gap-3">
-            {/* Autopay toggle */}
-            <div
-              onClick={handleAutopayToggle}
-              className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer transition-colors ${
-                isAutopayEnabled ? "bg-primary/5" : "hover:bg-muted/50"
-              }`}
-            >
+        </div>
+      </div>
+
+      {/* Details Grid */}
+      <div className="px-4 py-3 bg-muted/30 border-t border-border">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-2 text-sm">
+          <div>
+            <span className="text-muted-foreground text-xs">Monthly payment</span>
+            <p className="font-medium">${debt.minimumPayment}</p>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">APR</span>
+            <p className="font-medium">{debt.interestRate}%</p>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">Payoff date</span>
+            <p className="font-medium">
+              {format(payoffInfo.date, "MMM yyyy")}{" "}
+              <span className="font-normal text-muted-foreground">
+                ({payoffInfo.years > 0 && `${payoffInfo.years}y`}
+                {payoffInfo.years > 0 && payoffInfo.months > 0 && " "}
+                {payoffInfo.months > 0 && `${payoffInfo.months}m`}
+                {payoffInfo.years === 0 && payoffInfo.months === 0 && "< 1m"})
+              </span>
+            </p>
+          </div>
+          <div
+            onClick={handleAutopayToggle}
+            className={`group cursor-pointer rounded-lg px-2 py-1.5 -mx-1 transition-all duration-200 ${
+              isAutopayEnabled
+                ? "hover:bg-emerald-50 border border-transparent hover:border-emerald-200"
+                : "hover:bg-muted/50 border border-transparent hover:border-border"
+            }`}
+          >
+            <span className="text-muted-foreground text-xs flex items-center gap-1">
+              Autopay
+              <Zap
+                className={`h-3 w-3 transition-colors ${isAutopayEnabled ? "text-emerald-500" : "text-muted-foreground/50"}`}
+              />
+            </span>
+            <div className="font-medium flex items-center gap-1.5 mt-0.5">
               <Switch
                 checked={isAutopayEnabled}
                 onCheckedChange={handleAutopayToggle}
                 onClick={(e) => e.stopPropagation()}
                 disabled={debt.paymentState === "completed"}
-                className={`data-[state=checked]:bg-primary h-4 w-8 shrink-0`}
+                className={`data-[state=checked]:bg-emerald-500 h-4 w-11 shrink-0 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
               />
-              <div className="flex flex-col">
-                <span className="text-[10px] text-muted-foreground leading-none">Autopay</span>
-                <span className={`text-xs font-medium leading-tight ${isAutopayEnabled ? "text-primary" : "text-muted-foreground"}`}>
-                  {isAutopayEnabled ? "On" : "Off"}
-                </span>
-              </div>
-            </div>
-            
-            {/* Payment State */}
-            <div className="flex-1 flex justify-end">
-              {debt.paymentState === "pending" && (
-                <Button size="sm" variant="hero" className="h-8 text-xs" onClick={() => setPaymentModalOpen(true)}>
-                  <Plus className="h-3 w-3 mr-1" />
-                  Add Payment
-                </Button>
-              )}
-
-              {debt.paymentState === "overdue" && (
-                <Button
-                  size="sm"
-                  className="h-8 text-xs bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
-                  onClick={() => setPaymentModalOpen(true)}
-                >
-                  <AlertTriangle className="h-3 w-3 mr-1" />
-                  Pay Now
-                </Button>
-              )}
-
-              {debt.paymentState === "paid" && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10">
-                  <CheckCircle className="h-4 w-4 text-primary" />
-                  <div className="text-xs">
-                    <span className="font-semibold text-primary">Paid</span>
-                    <span className="text-primary/70 ml-1">{debt.paidDate}</span>
-                  </div>
-                </div>
-              )}
-
-              {debt.paymentState === "autopay-scheduled" && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-500/10">
-                  <Zap className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <div className="text-xs">
-                    <span className="font-semibold text-blue-700 dark:text-blue-400">${debt.minimumPayment}</span>
-                    <span className="text-blue-600/70 dark:text-blue-400/70 ml-1">on {debt.dueDate}{debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}</span>
-                  </div>
-                </div>
-              )}
-
-              {debt.paymentState === "autopay-paid" && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gradient-to-r from-blue-50 to-primary/5 dark:from-blue-500/10 dark:to-primary/5">
-                  <div className="relative">
-                    <Zap className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    <CheckCircle className="h-2.5 w-2.5 text-primary absolute -bottom-0.5 -right-0.5" />
-                  </div>
-                  <div className="text-xs">
-                    <span className="font-semibold text-primary">${debt.minimumPayment}</span>
-                    <span className="text-muted-foreground ml-1">{debt.paidDate}</span>
-                  </div>
-                </div>
-              )}
-
-              {debt.paymentState === "completed" && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10">
-                  <div className="p-0.5 rounded-full bg-primary">
-                    <CheckCircle className="h-3 w-3 text-white" />
-                  </div>
-                  <span className="text-xs font-semibold text-primary">Paid off! 🎉</span>
-                </div>
-              )}
-
-              {!debt.paymentState && (
-                <Button size="sm" variant="hero" className="h-8 text-xs">
-                  <Plus className="h-3 w-3 mr-1" />
-                  Add Payment
-                </Button>
-              )}
+              <span
+                className={`text-sm transition-colors min-w-[28px] ${isAutopayEnabled ? "text-emerald-600 font-semibold" : "text-muted-foreground"}`}
+              >
+                {isAutopayEnabled ? "On" : "Off"}
+              </span>
             </div>
           </div>
-        </div>
-        
-        {/* Footer Actions */}
-        <div className="flex border-t border-border/40">
-          <Button
-            variant="ghost"
-            onClick={() => setPaymentsSheetOpen(true)}
-            className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-none text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 border-r border-border/40"
-          >
-            <Banknote className="h-3.5 w-3.5" />
-            Payments
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setNotificationsSheetOpen(true)}
-            className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-none text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 border-r border-border/40"
-          >
-            <Bell className="h-3.5 w-3.5" />
-            Notifications
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setPlanTrackingSheetOpen(true)}
-            className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-none text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30"
-          >
-            <FileText className="h-3.5 w-3.5" />
-            Debt Plan
-          </Button>
+
+          {/* Payment State Actions */}
+          <div className="col-span-2 sm:col-span-1 flex items-end">
+            {/* Pending - Add Payment (due date upcoming) */}
+            {debt.paymentState === "pending" && (
+              <Button size="sm" variant="hero" className="w-full sm:w-auto" onClick={() => setPaymentModalOpen(true)}>
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Add Payment
+              </Button>
+            )}
+
+            {/* Overdue - Add Payment (past due date) */}
+            {debt.paymentState === "overdue" && (
+              <Button
+                size="sm"
+                className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300"
+                onClick={() => setPaymentModalOpen(true)}
+              >
+                <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
+                Overdue - Pay Now
+              </Button>
+            )}
+
+            {/* Paid - Paid on date */}
+            {debt.paymentState === "paid" && (
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-primary/10 border border-primary/20">
+                <CheckCircle className="h-5 w-5 text-primary" />
+                <div className="flex flex-col">
+                  <span className="text-sm font-semibold text-primary">Paid</span>
+                  <span className="text-xs text-primary/80">{debt.paidDate}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Autopay Scheduled - Auto pay on due date */}
+            {debt.paymentState === "autopay-scheduled" && (
+              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-blue-50 border border-blue-200">
+                <Zap className="h-5 w-5 text-blue-600" />
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-blue-700">Auto-pay</span>
+                    <span className="text-sm font-bold text-blue-800">${debt.minimumPayment}</span>
+                  </div>
+                  <span className="text-xs text-blue-600">
+                    Due {debt.dueDate}
+                    {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Autopay Paid - Auto paid on due date */}
+            {debt.paymentState === "autopay-paid" && (
+              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 border border-blue-200">
+                <div className="relative">
+                  <Zap className="h-5 w-5 text-blue-600" />
+                  <CheckCircle className="h-3 w-3 text-primary absolute -bottom-0.5 -right-0.5" />
+                </div>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary bg-clip-text text-transparent">
+                      Auto-paid
+                    </span>
+                    <span className="text-sm font-bold text-primary">${debt.minimumPayment}</span>
+                  </div>
+                  <span className="text-xs text-blue-600">{debt.paidDate}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Completed - Debt paid off */}
+            {debt.paymentState === "completed" && (
+              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/30">
+                <div className="p-1 rounded-full bg-primary">
+                  <CheckCircle className="h-4 w-4 text-white" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-sm font-bold text-primary">Completed</span>
+                  <span className="text-xs text-primary/80">Debt paid off! 🎉</span>
+                </div>
+              </div>
+            )}
+
+            {/* Fallback for no payment state */}
+            {!debt.paymentState && (
+              <Button size="sm" variant="hero" className="w-full sm:w-auto">
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Add Payment
+              </Button>
+            )}
+          </div>
         </div>
       </div>
-    </Card>
+
+      {/* Footer Actions */}
+      <div className="grid grid-cols-3 border-t border-border">
+        <Button
+          variant="ghost"
+          onClick={() => setPaymentsSheetOpen(true)}
+          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 border-r border-border"
+        >
+          <Banknote className="h-4 w-4" />
+          Payments
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => setNotificationsSheetOpen(true)}
+          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 border-r border-border"
+        >
+          <Bell className="h-4 w-4" />
+          Notifications
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => setPlanTrackingSheetOpen(true)}
+          className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50"
+        >
+          <FileText className="h-4 w-4" />
+          Debt Plan
+        </Button>
+      </div>
+
       {/* Payments Sheet */}
       <Sheet open={paymentsSheetOpen} onOpenChange={setPaymentsSheetOpen}>
         <SheetContent
@@ -1610,7 +1679,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
         isOverdue={debt.paymentState === "overdue"}
         onConfirmPayment={handleConfirmPayment}
       />
-    </>
+    </Card>
   );
 };
 
