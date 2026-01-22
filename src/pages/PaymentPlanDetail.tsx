@@ -1051,10 +1051,14 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   // "primary" = app green accent for all tiles
   // "category" = accent matches category badge color
   // "soft-green" = light green accent for all tiles (like mortgage badge)
-  type AccentMode = "primary" | "category" | "soft-green";
+  // "none" = no accent border
+  type AccentMode = "primary" | "category" | "soft-green" | "none";
   const ACCENT_MODE = "soft-green" as AccentMode;
 
   const getAccentBorderColor = () => {
+    if (ACCENT_MODE === "none") {
+      return null;
+    }
     if (ACCENT_MODE === "primary") {
       return "bg-gradient-to-b from-primary via-primary to-primary/70";
     }
@@ -1089,7 +1093,9 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   return (
     <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden relative">
       {/* Left Accent Border - color based on ACCENT_MODE */}
-      <div className={`absolute left-0 top-0 bottom-0 w-1 ${getAccentBorderColor()} rounded-l-lg`} />
+      {getAccentBorderColor() && (
+        <div className={`absolute left-0 top-0 bottom-0 w-1 ${getAccentBorderColor()} rounded-l-lg`} />
+      )}
       {/* Header Row */}
       <div className="p-4 pb-3 pl-5">
         <div className="flex items-start justify-between gap-3">
