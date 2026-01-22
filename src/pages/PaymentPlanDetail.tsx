@@ -1048,14 +1048,18 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   };
 
   // Accent border color options:
-  // "primary" = green accent for all tiles
+  // "primary" = app green accent for all tiles
   // "category" = accent matches category badge color
-  type AccentMode = "primary" | "category";
+  // "soft-green" = light green accent for all tiles (like mortgage badge)
+  type AccentMode = "primary" | "category" | "soft-green";
   const ACCENT_MODE = "category" as AccentMode;
 
   const getAccentBorderColor = () => {
     if (ACCENT_MODE === "primary") {
       return "bg-gradient-to-b from-primary via-primary to-primary/70";
+    }
+    if (ACCENT_MODE === "soft-green") {
+      return "bg-gradient-to-b from-green-200 via-green-200 to-green-100";
     }
     switch (debt.type) {
       case "credit-card":
