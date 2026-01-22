@@ -1057,9 +1057,11 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   };
 
   return (
-    <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden">
+    <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden relative">
+      {/* Left Green Accent Border */}
+      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary to-primary/70 rounded-l-lg" />
       {/* Header Row */}
-      <div className="p-4 pb-3">
+      <div className="p-4 pb-3 pl-5">
         <div className="flex items-start justify-between gap-3">
           {/* Left: Icon, Name, Type Badge */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
