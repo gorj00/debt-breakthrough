@@ -1052,7 +1052,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   // "category" = accent matches category badge color
   // "soft-green" = light green accent for all tiles (like mortgage badge)
   type AccentMode = "primary" | "category" | "soft-green";
-  const ACCENT_MODE = "category" as AccentMode;
+  const ACCENT_MODE = "soft-green" as AccentMode;
 
   const getAccentBorderColor = () => {
     if (ACCENT_MODE === "primary") {
