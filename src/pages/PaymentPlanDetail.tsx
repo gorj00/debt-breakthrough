@@ -1059,15 +1059,15 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
     }
     switch (debt.type) {
       case "credit-card":
-        return "bg-gradient-to-b from-red-500 via-red-500 to-red-400";
+        return "bg-gradient-to-b from-red-200 via-red-200 to-red-100";
       case "student-loan":
-        return "bg-gradient-to-b from-blue-500 via-blue-500 to-blue-400";
+        return "bg-gradient-to-b from-blue-200 via-blue-200 to-blue-100";
       case "mortgage":
-        return "bg-gradient-to-b from-green-500 via-green-500 to-green-400";
+        return "bg-gradient-to-b from-green-200 via-green-200 to-green-100";
       case "auto-loan":
-        return "bg-gradient-to-b from-purple-500 via-purple-500 to-purple-400";
+        return "bg-gradient-to-b from-purple-200 via-purple-200 to-purple-100";
       case "loan":
-        return "bg-gradient-to-b from-orange-500 via-orange-500 to-orange-400";
+        return "bg-gradient-to-b from-orange-200 via-orange-200 to-orange-100";
       default:
         return "bg-gradient-to-b from-primary via-primary to-primary/70";
     }
