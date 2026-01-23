@@ -45,12 +45,12 @@ const paymentOptionInfo: Record<PaymentOption, { title: string; description: str
   larger: {
     title: "Pay More, Save More",
     description:
-      "Making a larger payment reduces your principal faster, which means you'll pay less interest over time. Even small extra amounts can significantly shorten your debt payoff timeline.",
+      "Making a larger payment reduces your principal faster, which means you'll pay less interest over time. Your plan will automatically recalculate to adjust for this payment.",
   },
   minimum: {
     title: "Minimum Payment",
     description:
-      "This covers only the required minimum. While it keeps you current, most of this goes toward interest. Consider paying more when possible to make real progress.",
+      "This covers only the required minimum. While it keeps you current, most goes toward interest. Your plan will automatically recalculate to adjust for this payment.",
   },
 };
 
