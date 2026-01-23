@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Zap,
   CircleCheck,
+  CheckCircle2,
   AlertTriangle,
   Plus,
   Clock,
@@ -152,6 +153,7 @@ const getEventConfig = (type: PaymentEventType) => {
         textColor: "text-primary",
         borderColor: "border-primary/30",
         dotColor: "bg-primary",
+        isCompleted: false,
       };
     case "auto-payment":
       return {
@@ -161,24 +163,27 @@ const getEventConfig = (type: PaymentEventType) => {
         textColor: "text-blue-600 dark:text-blue-400",
         borderColor: "border-blue-200 dark:border-blue-800",
         dotColor: "bg-blue-500",
+        isCompleted: false,
       };
     case "paid":
       return {
-        icon: CircleCheck,
+        icon: CheckCircle2,
         label: "Paid",
-        bgColor: "bg-emerald-50 dark:bg-emerald-950/30",
-        textColor: "text-emerald-600 dark:text-emerald-400",
-        borderColor: "border-emerald-200 dark:border-emerald-800",
+        bgColor: "bg-emerald-50/60 dark:bg-emerald-950/20",
+        textColor: "text-emerald-600/70 dark:text-emerald-400/70",
+        borderColor: "border-emerald-400/50 dark:border-emerald-600/50",
         dotColor: "bg-emerald-500",
+        isCompleted: true,
       };
     case "auto-paid":
       return {
-        icon: Zap,
+        icon: CheckCircle2,
         label: "Auto-paid",
-        bgColor: "bg-teal-50 dark:bg-teal-950/30",
-        textColor: "text-teal-600 dark:text-teal-400",
-        borderColor: "border-teal-200 dark:border-teal-800",
+        bgColor: "bg-teal-50/60 dark:bg-teal-950/20",
+        textColor: "text-teal-600/70 dark:text-teal-400/70",
+        borderColor: "border-teal-400/50 dark:border-teal-600/50",
         dotColor: "bg-teal-500",
+        isCompleted: true,
       };
     case "payment-overdue":
       return {
@@ -188,6 +193,7 @@ const getEventConfig = (type: PaymentEventType) => {
         textColor: "text-amber-600 dark:text-amber-400",
         borderColor: "border-amber-200 dark:border-amber-800",
         dotColor: "bg-amber-500",
+        isCompleted: false,
       };
     case "extra-payment":
       return {
@@ -197,6 +203,7 @@ const getEventConfig = (type: PaymentEventType) => {
         textColor: "text-purple-600 dark:text-purple-400",
         borderColor: "border-purple-200 dark:border-purple-800",
         dotColor: "bg-purple-500",
+        isCompleted: false,
       };
   }
 };
@@ -219,6 +226,7 @@ const truncateName = (name: string, maxLength: number = 12) => {
 const EventChip: React.FC<{ event: PaymentEvent }> = ({ event }) => {
   const config = getEventConfig(event.type);
   const Icon = config.icon;
+  const isCompleted = config.isCompleted;
   
   return (
     <TooltipProvider delayDuration={100}>
@@ -227,11 +235,14 @@ const EventChip: React.FC<{ event: PaymentEvent }> = ({ event }) => {
           <div
             className={cn(
               "flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium cursor-default transition-all",
-              "border backdrop-blur-sm",
+              "backdrop-blur-sm",
               config.bgColor,
               config.textColor,
+              // Dashed border for completed events
+              isCompleted ? "border border-dashed" : "border",
               config.borderColor,
-              "hover:scale-105 hover:shadow-sm"
+              isCompleted ? "opacity-75" : "",
+              "hover:scale-105 hover:shadow-sm hover:opacity-100"
             )}
           >
             <Icon className="h-2.5 w-2.5 flex-shrink-0" />
@@ -249,6 +260,11 @@ const EventChip: React.FC<{ event: PaymentEvent }> = ({ event }) => {
               <span className={cn("font-semibold text-sm", config.textColor)}>
                 {config.label}
               </span>
+              {isCompleted && (
+                <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-full text-muted-foreground">
+                  Completed
+                </span>
+              )}
             </div>
             <p className="font-medium text-foreground">{event.debtName}</p>
             <p className="text-lg font-bold text-foreground">{formatCurrency(event.amount)}</p>
@@ -263,6 +279,7 @@ const EventChip: React.FC<{ event: PaymentEvent }> = ({ event }) => {
 const EventMiniCard: React.FC<{ event: PaymentEvent; isHovered: boolean }> = ({ event, isHovered }) => {
   const config = getEventConfig(event.type);
   const Icon = config.icon;
+  const isCompleted = config.isCompleted;
   
   return (
     <TooltipProvider delayDuration={100}>
@@ -271,12 +288,15 @@ const EventMiniCard: React.FC<{ event: PaymentEvent; isHovered: boolean }> = ({ 
           <div
             className={cn(
               "flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs cursor-default transition-all",
-              "border backdrop-blur-sm",
+              "backdrop-blur-sm",
               config.bgColor,
               config.textColor,
+              // Dashed border for completed events
+              isCompleted ? "border border-dashed" : "border",
               config.borderColor,
-              isHovered ? "scale-105 shadow-md z-10" : "",
-              "hover:scale-105 hover:shadow-md hover:z-10"
+              isCompleted ? "opacity-75" : "",
+              isHovered ? "scale-105 shadow-md z-10 opacity-100" : "",
+              "hover:scale-105 hover:shadow-md hover:z-10 hover:opacity-100"
             )}
           >
             <Icon className="h-3 w-3 flex-shrink-0" />
@@ -296,6 +316,11 @@ const EventMiniCard: React.FC<{ event: PaymentEvent; isHovered: boolean }> = ({ 
               <span className={cn("font-semibold text-sm", config.textColor)}>
                 {config.label}
               </span>
+              {isCompleted && (
+                <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-full text-muted-foreground">
+                  Completed
+                </span>
+              )}
             </div>
             <p className="font-medium text-foreground">{event.debtName}</p>
             <p className="text-lg font-bold text-foreground">{formatCurrency(event.amount)}</p>
@@ -514,12 +539,14 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
         ].map(({ type, label }) => {
           const config = getEventConfig(type);
           const Icon = config.icon;
+          const isCompleted = config.isCompleted;
           return (
             <div
               key={type}
               className={cn(
                 "flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium",
-                "border backdrop-blur-sm",
+                "backdrop-blur-sm",
+                isCompleted ? "border border-dashed opacity-75" : "border",
                 config.bgColor,
                 config.textColor,
                 config.borderColor
