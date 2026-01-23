@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   CreditCard,
   Download,
@@ -18,20 +20,14 @@ import {
   Crown
 } from "lucide-react";
 import SettingsLayout from "@/layouts/SettingsLayout";
+import { features, plans, getFeaturesForTier, getPrice } from "@/lib/pricing-data";
 
 // Mock data
 const currentPlan = {
   name: "Pro",
-  price: 29,
+  price: plans.find(p => p.key === "pro")?.monthlyPrice || 100,
   billingCycle: "monthly",
   nextBillingDate: "Jan 15, 2025",
-  features: [
-    "Unlimited debt plans",
-    "Advanced analytics",
-    "Priority support",
-    "Custom payment schedules",
-    "Export reports"
-  ]
 };
 
 const paymentMethod = {
@@ -41,14 +37,79 @@ const paymentMethod = {
 };
 
 const billingHistory = [
-  { id: 1, date: "Dec 15, 2024", amount: 29, status: "paid", invoice: "#INV-2024-012" },
-  { id: 2, date: "Nov 15, 2024", amount: 29, status: "paid", invoice: "#INV-2024-011" },
-  { id: 3, date: "Oct 15, 2024", amount: 29, status: "paid", invoice: "#INV-2024-010" },
-  { id: 4, date: "Sep 15, 2024", amount: 29, status: "paid", invoice: "#INV-2024-009" },
+  { id: 1, date: "Dec 15, 2024", amount: plans.find(p => p.key === "pro")?.monthlyPrice || 100, status: "paid", invoice: "#INV-2024-012" },
+  { id: 2, date: "Nov 15, 2024", amount: plans.find(p => p.key === "pro")?.monthlyPrice || 100, status: "paid", invoice: "#INV-2024-011" },
+  { id: 3, date: "Oct 15, 2024", amount: plans.find(p => p.key === "pro")?.monthlyPrice || 100, status: "paid", invoice: "#INV-2024-010" },
+  { id: 4, date: "Sep 15, 2024", amount: plans.find(p => p.key === "pro")?.monthlyPrice || 100, status: "paid", invoice: "#INV-2024-009" },
 ];
+
+// Get current plan features from shared data
+const getCurrentPlanFeatures = () => {
+  return getFeaturesForTier("pro").slice(0, 5); // Show first 5 for current plan card
+};
 
 const Billing = () => {
   const [selectedPlan, setSelectedPlan] = useState<string>("pro");
+  const [isYearly, setIsYearly] = useState(false);
+
+  // Helper to render compact features for Plus and Pro
+  const renderCompactFeatures = (tierKey: "free" | "plus" | "pro") => {
+    if (tierKey === "free") {
+      // Show all free features
+      const freeFeatures = getFeaturesForTier("free");
+      return freeFeatures.map((feature) => (
+        <li key={feature} className="flex items-center gap-2 text-muted-foreground">
+          <CheckCircle2 className="h-4 w-4 text-primary" />
+          {feature}
+        </li>
+      ));
+    }
+
+    const previousKey: "free" | "plus" = tierKey === "plus" ? "free" : "plus";
+    const previousLabel = tierKey === "plus" ? "Free" : "Plus";
+
+    const additions = features
+      .filter((f) => {
+        const currentValue = f[tierKey];
+        const prevValue = f[previousKey];
+
+        const currentIncluded = currentValue === true || typeof currentValue === "string";
+        const prevIncluded = prevValue === true || typeof prevValue === "string";
+
+        // Not included in this tier
+        if (!currentIncluded) return false;
+
+        // Newly available
+        if (!prevIncluded) return true;
+
+        // Upgraded value (string -> string change)
+        if (typeof currentValue === "string" && typeof prevValue === "string" && currentValue !== prevValue) {
+          return true;
+        }
+
+        return false;
+      })
+      .map((f) => {
+        const value = f[tierKey];
+        if (typeof value === "string") return `${f.name} (${value})`;
+        return f.name;
+      });
+
+    return (
+      <>
+        <li className="flex items-center gap-2 text-muted-foreground font-medium">
+          <CheckCircle2 className="h-4 w-4 text-primary" />
+          Everything in {previousLabel}
+        </li>
+        {additions.map((feature) => (
+          <li key={feature} className="flex items-center gap-2 text-muted-foreground">
+            <CheckCircle2 className="h-4 w-4 text-primary" />
+            {feature}
+          </li>
+        ))}
+      </>
+    );
+  };
 
   return (
     <SettingsLayout>
@@ -111,7 +172,7 @@ const Billing = () => {
             <div>
               <p className="text-sm font-medium text-foreground mb-3">Your plan includes:</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {currentPlan.features.map((feature, index) => (
+                {getCurrentPlanFeatures().map((feature, index) => (
                   <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
                     <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
                     <span>{feature}</span>
@@ -134,102 +195,78 @@ const Billing = () => {
 
         {/* Plan Comparison */}
         <div>
-          <h2 className="text-lg font-semibold text-foreground mb-4">Available Plans</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-foreground">Available Plans</h2>
+            <div className="flex items-center gap-3 bg-muted/50 rounded-full px-4 py-2">
+              <Label htmlFor="billing-toggle" className={`text-sm ${!isYearly ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                Monthly
+              </Label>
+              <Switch
+                id="billing-toggle"
+                checked={isYearly}
+                onCheckedChange={setIsYearly}
+              />
+              <Label htmlFor="billing-toggle" className={`text-sm ${isYearly ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                Yearly
+              </Label>
+              {isYearly && (
+                <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">
+                  Save 20%
+                </Badge>
+              )}
+            </div>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Free Plan */}
-            <Card className={`cursor-pointer transition-all duration-300 ${selectedPlan === 'free' ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/50'}`}
-              onClick={() => setSelectedPlan('free')}>
-              <CardContent className="p-6">
-                <div className="text-center mb-4">
-                  <h3 className="font-semibold text-foreground">Free</h3>
-                  <div className="mt-2">
-                    <span className="text-3xl font-bold text-foreground">$0</span>
-                    <span className="text-muted-foreground">/mo</span>
-                  </div>
-                </div>
-                <ul className="space-y-2 text-sm">
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    1 debt plan
-                  </li>
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Basic analytics
-                  </li>
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Email support
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-
-            {/* Pro Plan */}
-            <Card className={`cursor-pointer transition-all duration-300 relative ${selectedPlan === 'pro' ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/50'}`}
-              onClick={() => setSelectedPlan('pro')}>
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <Badge className="bg-primary text-primary-foreground shadow-lg">Current Plan</Badge>
-              </div>
-              <CardContent className="p-6">
-                <div className="text-center mb-4">
-                  <h3 className="font-semibold text-foreground">Pro</h3>
-                  <div className="mt-2">
-                    <span className="text-3xl font-bold text-foreground">$29</span>
-                    <span className="text-muted-foreground">/mo</span>
-                  </div>
-                </div>
-                <ul className="space-y-2 text-sm">
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Unlimited plans
-                  </li>
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Advanced analytics
-                  </li>
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Priority support
-                  </li>
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Export reports
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-
-            {/* Enterprise Plan */}
-            <Card className={`cursor-pointer transition-all duration-300 ${selectedPlan === 'enterprise' ? 'border-primary ring-2 ring-primary/20' : 'hover:border-primary/50'}`}
-              onClick={() => setSelectedPlan('enterprise')}>
-              <CardContent className="p-6">
-                <div className="text-center mb-4">
-                  <h3 className="font-semibold text-foreground">Enterprise</h3>
-                  <div className="mt-2">
-                    <span className="text-3xl font-bold text-foreground">$99</span>
-                    <span className="text-muted-foreground">/mo</span>
-                  </div>
-                </div>
-                <ul className="space-y-2 text-sm">
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Everything in Pro
-                  </li>
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Team collaboration
-                  </li>
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Dedicated support
-                  </li>
-                  <li className="flex items-center gap-2 text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    Custom integrations
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
+            {plans.map((plan) => {
+              const priceDisplay = getPrice(plan.key, isYearly);
+              const monthlyEquivalent = isYearly && plan.key !== "free" 
+                ? (plan.yearlyPrice / 12).toFixed(0) 
+                : null;
+              
+              return (
+                <Card 
+                  key={plan.key}
+                  className={`cursor-pointer transition-all duration-300 relative ${
+                    selectedPlan === plan.key 
+                      ? 'border-primary ring-2 ring-primary/20' 
+                      : 'hover:border-primary/50'
+                  }`}
+                  onClick={() => setSelectedPlan(plan.key)}
+                >
+                  {plan.key === "pro" && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                      <Badge className="bg-primary text-primary-foreground shadow-lg">Current Plan</Badge>
+                    </div>
+                  )}
+                  {plan.popular && plan.key !== "pro" && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                      <Badge className="bg-amber-500 text-white shadow-lg">Most Popular</Badge>
+                    </div>
+                  )}
+                  <CardContent className="p-6">
+                    <div className="text-center mb-4">
+                      <h3 className="font-semibold text-foreground">{plan.name}</h3>
+                      <div className="mt-2">
+                        <span className="text-3xl font-bold text-foreground">
+                          {priceDisplay}
+                        </span>
+                        {plan.key !== "free" && (
+                          <span className="text-muted-foreground">/{isYearly ? 'year' : 'mo'}</span>
+                        )}
+                      </div>
+                      {monthlyEquivalent && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          ${monthlyEquivalent}/month
+                        </p>
+                      )}
+                    </div>
+                    <ul className="space-y-2 text-sm">
+                      {renderCompactFeatures(plan.key)}
+                    </ul>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
 

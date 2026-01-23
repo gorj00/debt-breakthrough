@@ -50,6 +50,7 @@ import {
   CircleMinus,
   CircleDot,
   RotateCcw,
+  RefreshCw,
   Loader2,
   X,
   Printer,
@@ -76,6 +77,8 @@ import { toast } from "@/hooks/use-toast";
 import { AddNewDebtModal } from "@/components/AddDebtModal";
 import StrategyVisualization from "@/components/StrategyVisualization";
 import { PaymentModal } from "@/components/PaymentModal";
+import { ChangeStrategyModal } from "@/components/ChangeStrategyModal";
+import PaymentCalendar from "@/components/PaymentCalendar";
 
 type PaymentState =
   | "pending" // Add Payment (to be paid on due date)
@@ -1045,6 +1048,40 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
     }
   };
 
+  // Accent border color options:
+  // "primary" = app green accent for all tiles
+  // "category" = accent matches category badge color
+  // "soft-green" = light green accent for all tiles (like mortgage badge)
+  // "none" = no accent border
+  type AccentMode = "primary" | "category" | "soft-green" | "none";
+  const ACCENT_MODE = "soft-green" as AccentMode;
+
+  const getAccentBorderColor = () => {
+    if (ACCENT_MODE === "none") {
+      return null;
+    }
+    if (ACCENT_MODE === "primary") {
+      return "bg-gradient-to-b from-primary via-primary to-primary/70";
+    }
+    if (ACCENT_MODE === "soft-green") {
+      return "bg-gradient-to-b from-green-200 via-green-200 to-green-100";
+    }
+    switch (debt.type) {
+      case "credit-card":
+        return "bg-gradient-to-b from-red-200 via-red-200 to-red-100";
+      case "student-loan":
+        return "bg-gradient-to-b from-blue-200 via-blue-200 to-blue-100";
+      case "mortgage":
+        return "bg-gradient-to-b from-green-200 via-green-200 to-green-100";
+      case "auto-loan":
+        return "bg-gradient-to-b from-purple-200 via-purple-200 to-purple-100";
+      case "loan":
+        return "bg-gradient-to-b from-orange-200 via-orange-200 to-orange-100";
+      default:
+        return "bg-gradient-to-b from-primary via-primary to-primary/70";
+    }
+  };
+
   const DebtIcon = getDebtIcon();
 
   // Mock payoff date data
@@ -1055,9 +1092,13 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   };
 
   return (
-    <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden">
+    <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden relative">
+      {/* Left Accent Border - color based on ACCENT_MODE */}
+      {getAccentBorderColor() && (
+        <div className={`absolute left-0 top-0 bottom-0 w-1 ${getAccentBorderColor()} rounded-l-lg`} />
+      )}
       {/* Header Row */}
-      <div className="p-4 pb-3">
+      <div className="p-4 pb-3 pl-5">
         <div className="flex items-start justify-between gap-3">
           {/* Left: Icon, Name, Type Badge */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -1703,6 +1744,7 @@ const PaymentPlanDetail = () => {
   const [selectedYear, setSelectedYear] = useState<string>("");
   const [calculatedBudget, setCalculatedBudget] = useState<number | null>(null);
   const [isStrategyVisualizationOpen, setIsStrategyVisualizationOpen] = useState(false);
+  const [changeStrategyModalOpen, setChangeStrategyModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("debts");
 
   useEffect(() => {
@@ -1948,7 +1990,7 @@ const PaymentPlanDetail = () => {
                 </div>
                 <div className="flex-1">
                   <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
-                  <div className="flex items-center gap-4 mt-2">
+                  <div className="flex items-center gap-2 mt-2">
                     <CollapsibleTrigger asChild>
                       <button
                         className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full transition-all hover:opacity-80 ${
@@ -1994,6 +2036,25 @@ const PaymentPlanDetail = () => {
                         />
                       </button>
                     </CollapsibleTrigger>
+                    
+                    {/* Change Strategy Button - only visible when expanded */}
+                    <div
+                      className={`transition-all duration-300 ease-out ${
+                        isStrategyVisualizationOpen
+                          ? "opacity-100 translate-x-0 scale-100"
+                          : "opacity-0 -translate-x-2 scale-95 pointer-events-none"
+                      }`}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 gap-1.5 text-muted-foreground hover:text-foreground"
+                        onClick={() => setChangeStrategyModalOpen(true)}
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        Change Strategy
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2628,8 +2689,9 @@ const PaymentPlanDetail = () => {
 
             {/* Main Content Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="debts">Debts</TabsTrigger>
+                <TabsTrigger value="calendar">Calendar</TabsTrigger>
                 <TabsTrigger value="notifications">Notification Settings</TabsTrigger>
                 <TabsTrigger value="calculate">Merged Plan</TabsTrigger>
               </TabsList>
@@ -2649,6 +2711,15 @@ const PaymentPlanDetail = () => {
                   {paymentPlan.debts.map((debt) => (
                     <DebtTile key={debt.id} debt={debt} onShowMergedPlan={() => setActiveTab("calculate")} />
                   ))}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="calendar" className="space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-2xl font-bold text-foreground">Payment Calendar</h2>
+                  </div>
+                  <PaymentCalendar displayMode="chips" />
                 </div>
               </TabsContent>
 
@@ -3091,105 +3162,157 @@ const PaymentPlanDetail = () => {
                   </CardContent>
                 </Card>
 
-                {/* Comparison Results */}
-                <div className="grid md:grid-cols-2 gap-6">
+                {/* Comparison Results - Modernized */}
+                <div className="grid md:grid-cols-2 gap-8">
                   {/* Minimum Payment Approach */}
-                  <Card className="border-destructive/30">
-                    <CardHeader className="bg-destructive/5">
-                      <CardTitle className="flex items-center gap-2 text-destructive">
-                        <AlertTriangle className="h-5 w-5" />
-                        Paying Only Minimum Amounts
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-6 space-y-4">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total principal & interest:</span>
-                        <span className="font-bold text-destructive">$34,250</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total Interest:</span>
-                        <span className="font-bold text-destructive">$3,250</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Percentage paid in interest:</span>
-                        <span className="font-bold text-destructive">9.48%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Years until debt free:</span>
-                        <span className="font-bold text-destructive">
-                          4.2 <span className="text-sm">(50 Months)</span>
-                        </span>
-                      </div>
-                      <div className="flex justify-between pt-2 border-t">
-                        <span className="text-muted-foreground">Debt free date:</span>
-                        <div className="text-center">
-                          <span className="inline-block bg-destructive text-white px-3 py-1 rounded text-sm font-medium">
-                            Feb 2029
-                          </span>
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-destructive/20 to-destructive/5 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
+                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-destructive/5 overflow-hidden">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-destructive/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+                      <CardHeader className="pb-4 pt-6">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-xl bg-destructive/10 ring-1 ring-destructive/20">
+                            <AlertTriangle className="h-6 w-6 text-destructive" />
+                          </div>
+                          <div>
+                            <p className="text-xs uppercase tracking-wider text-destructive/70 font-semibold mb-1">Without Strategy</p>
+                            <CardTitle className="text-xl text-foreground">Minimum Payments Only</CardTitle>
+                          </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                      </CardHeader>
+                      <CardContent className="space-y-5 pb-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
+                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
+                            <p className="text-2xl font-bold text-destructive">$34,250</p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
+                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
+                            <p className="text-2xl font-bold text-destructive">$3,250</p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Interest Rate</span>
+                            <span className="font-semibold text-destructive">9.48%</span>
+                          </div>
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
+                            <span className="font-semibold text-destructive">4.2 years <span className="text-xs text-muted-foreground">(50 mo)</span></span>
+                          </div>
+                        </div>
+
+                        <div className="pt-2">
+                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
+                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 border border-destructive/20">
+                            <Calendar className="h-4 w-4 text-destructive" />
+                            <span className="font-bold text-destructive">February 2029</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
 
                   {/* Strategic Approach */}
-                  <Card className="border-primary/30">
-                    <CardHeader className="bg-primary/5">
-                      <CardTitle className="flex items-center gap-2 text-primary">
-                        <CheckCircle className="h-5 w-5" />
-                        Your {paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Strategy
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-6 space-y-4">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total principal & interest:</span>
-                        <span className="font-bold text-primary">$32,890</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total Interest:</span>
-                        <span className="font-bold text-primary">$1,890</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Percentage paid in interest:</span>
-                        <span className="font-bold text-primary">5.75%</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Years until debt free:</span>
-                        <span className="font-bold text-primary">
-                          2.3 <span className="text-sm">(28 Months)</span>
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/5 rounded-2xl blur-xl opacity-60 group-hover:opacity-80 transition-opacity" />
+                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-primary/5 overflow-hidden ring-2 ring-primary/20">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+                      <div className="absolute top-4 right-4">
+                        <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-primary text-primary-foreground rounded-full shadow-lg">
+                          Recommended
                         </span>
                       </div>
-                      <div className="flex justify-between pt-2 border-t">
-                        <span className="text-muted-foreground">Debt free date:</span>
-                        <div className="text-center">
-                          <span className="inline-block bg-primary text-white px-3 py-1 rounded text-sm font-medium">
-                            Jun 2027
-                          </span>
+                      <CardHeader className="pb-4 pt-6">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-xl bg-primary/10 ring-1 ring-primary/30">
+                            <CheckCircle className="h-6 w-6 text-primary" />
+                          </div>
+                          <div>
+                            <p className="text-xs uppercase tracking-wider text-primary/70 font-semibold mb-1">Your Strategy</p>
+                            <CardTitle className="text-xl text-foreground">{paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Method</CardTitle>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-5 pb-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
+                            <p className="text-2xl font-bold text-primary">$32,890</p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
+                            <p className="text-2xl font-bold text-primary">$1,890</p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Interest Rate</span>
+                            <span className="font-semibold text-primary">5.75%</span>
+                          </div>
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
+                            <span className="font-semibold text-primary">2.3 years <span className="text-xs text-muted-foreground">(28 mo)</span></span>
+                          </div>
+                        </div>
+
+                        <div className="pt-2">
+                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
+                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
+                            <Calendar className="h-4 w-4 text-primary" />
+                            <span className="font-bold text-primary">June 2027</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+
+                {/* Savings Summary - Modernized */}
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-primary/30 to-primary/20 rounded-3xl blur-2xl opacity-40" />
+                  <Card className="relative border-0 shadow-2xl overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/80">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15)_0%,transparent_50%)]" />
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.1)_0%,transparent_40%)]" />
+                    <CardContent className="relative p-8 md:p-10">
+                      <div className="text-center mb-8">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white/90 text-sm font-medium mb-4">
+                          <Zap className="h-4 w-4" />
+                          Strategy Impact
+                        </div>
+                        <h3 className="text-2xl md:text-3xl font-bold text-white">Your Potential Savings</h3>
+                      </div>
+                      
+                      <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <DollarSign className="h-7 w-7 text-white" />
+                          </div>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">$1,360</div>
+                          <div className="text-white/70 font-medium">Interest Saved</div>
+                        </div>
+                        
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <Clock className="h-7 w-7 text-white" />
+                          </div>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">22</div>
+                          <div className="text-white/70 font-medium">Months Earlier</div>
+                        </div>
+                        
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <TrendingDown className="h-7 w-7 text-white" />
+                          </div>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">3.73%</div>
+                          <div className="text-white/70 font-medium">Less Interest</div>
                         </div>
                       </div>
                     </CardContent>
                   </Card>
                 </div>
-
-                {/* Savings Summary */}
-                <Card className="bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-bold text-primary mb-4 text-center">Your Potential Savings</h3>
-                    <div className="grid md:grid-cols-3 gap-6 text-center">
-                      <div>
-                        <div className="text-3xl font-bold text-primary mb-2">$1,360</div>
-                        <div className="text-sm text-muted-foreground">Interest Saved</div>
-                      </div>
-                      <div>
-                        <div className="text-3xl font-bold text-primary mb-2">22 months</div>
-                        <div className="text-sm text-muted-foreground">Time Saved</div>
-                      </div>
-                      <div>
-                        <div className="text-3xl font-bold text-primary mb-2">3.73%</div>
-                        <div className="text-sm text-muted-foreground">Less Interest %</div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
               </TabsContent>
             </Tabs>
           </>
@@ -3409,6 +3532,19 @@ const PaymentPlanDetail = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Change Strategy Modal */}
+        <ChangeStrategyModal
+          open={changeStrategyModalOpen}
+          onOpenChange={setChangeStrategyModalOpen}
+          currentMethod={paymentPlan.method}
+          totalInterest={12450}
+          payoffDate={debtFreeDate ? format(debtFreeDate, "MMM yyyy") : "Dec 2027"}
+          onStrategyChange={(newMethod) => {
+            console.log("Strategy changed to:", newMethod);
+            // In real app, this would update the plan's method
+          }}
+        />
       </div>
     </div>
   );

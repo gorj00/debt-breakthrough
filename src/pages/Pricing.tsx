@@ -10,42 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Check, X, Sparkles, Mail, Trophy, Info, ChevronDown, AlertCircle, TrendingUp, Shield } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
-// Features that should show progress bars with percentage values for visual display
-const progressFeatures: Record<string, { free: number; plus: number; pro: number }> = {
-  "Lifetime Plans": { free: 20, plus: 50, pro: 100 },
-  "Debts per Plan": { free: 25, plus: 55, pro: 100 },
-  "Max Plan Size": { free: 30, plus: 60, pro: 100 },
-};
-
-interface PricingFeature {
-  name: string;
-  free: string | boolean;
-  plus: string | boolean;
-  pro: string | boolean;
-}
-
-const features: PricingFeature[] = [
-  { name: "Snowball and Avalanche Strategy", free: true, plus: true, pro: true },
-  { name: "Lifetime Plans", free: "1", plus: "3", pro: "Unlimited - 20/month" },
-  { name: "Debts per Plan", free: "3", plus: "7", pro: "40" },
-  { name: "Max Plan Size", free: "$25,000", plus: "$150,000", pro: "Unlimited" },
-  { name: "Export", free: false, plus: "CSV, PDF", pro: "CSV, PDF, Excel, Google Sheet" },
-  { name: "Auto-payment", free: false, plus: true, pro: true },
-  { name: "Changing Plan Strategy", free: false, plus: true, pro: true },
-  { name: "Custom Payments", free: false, plus: true, pro: true },
-  { name: "Plan Snapshots", free: false, plus: true, pro: true },
-  { name: "Calendar Sync", free: false, plus: true, pro: true },
-  { name: "Individual Debt Amortization", free: false, plus: true, pro: true },
-  { name: "Payoff Deadline Budget Calculator", free: false, plus: true, pro: true },
-  { name: "Email notifications", free: false, plus: true, pro: true },
-  { name: "SMS notifications", free: false, plus: false, pro: true },
-  { name: "Multi-currency plan", free: false, plus: false, pro: true },
-  { name: "Milestone Rewards", free: false, plus: false, pro: true },
-  { name: "Share plan via password", free: false, plus: false, pro: true },
-  { name: "Monthly expert consultation", free: false, plus: false, pro: true },
-  { name: "Milestone Rewards", free: false, plus: false, pro: true },
-  { name: "AI Dynamic Strategy", free: false, plus: false, pro: true },
-];
+import { features, progressFeatures, plans, getPrice as getPriceFromData } from "@/lib/pricing-data";
 
 const PricingTier = ({
   name,
@@ -90,9 +55,7 @@ const PricingTier = ({
         <CardTitle className="text-xl font-bold text-foreground">{name}</CardTitle>
         <div className="mt-4 relative">
           <span className="text-4xl font-bold text-foreground">{price}</span>
-          {price !== "Free" && (
-            <span className="text-muted-foreground ml-1">{isYearly ? "/year" : "/month"}</span>
-          )}
+          {price !== "Free" && <span className="text-muted-foreground ml-1">{isYearly ? "/year" : "/month"}</span>}
         </div>
         {price !== "Free" && isYearly && (
           <p className="text-sm text-muted-foreground mt-1">
@@ -109,11 +72,11 @@ const PricingTier = ({
             const isBoolean = typeof value === "boolean";
 
             return (
-              <li 
-                key={feature.name} 
+              <li
+                key={feature.name}
                 className={`flex items-start gap-3 ${
-                  feature.name === "AI Dynamic Strategy" && tierKey === "pro" 
-                    ? "bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg" 
+                  feature.name === "AI Dynamic Strategy" && tierKey === "pro"
+                    ? "bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg"
                     : ""
                 }`}
               >
@@ -127,11 +90,15 @@ const PricingTier = ({
                   </div>
                 )}
                 <div className="flex-1">
-                  <span className={`text-sm ${
-                    feature.name === "AI Dynamic Strategy" && tierKey === "pro"
-                      ? "font-semibold text-primary"
-                      : isIncluded ? "text-foreground" : "text-muted-foreground"
-                  }`}>
+                  <span
+                    className={`text-sm ${
+                      feature.name === "AI Dynamic Strategy" && tierKey === "pro"
+                        ? "font-semibold text-primary"
+                        : isIncluded
+                          ? "text-foreground"
+                          : "text-muted-foreground"
+                    }`}
+                  >
                     {feature.name}
                     {!isBoolean && typeof value === "string" && (
                       <span className="ml-1 font-medium text-primary">({value})</span>
@@ -236,41 +203,32 @@ const Pricing = () => {
   const [isYearly, setIsYearly] = useState(false);
   const [isConcernOpen, setIsConcernOpen] = useState(false);
   const navigate = useNavigate();
-  
+
   // Check if user is authenticated (simple check, can be improved)
-  const isAuthenticated = localStorage.getItem('accessToken') !== null;
+  const isAuthenticated = localStorage.getItem("accessToken") !== null;
 
   const handleSubscribe = (tier: "free" | "plus" | "pro") => {
     // If user is already authenticated, redirect to dashboard
     if (isAuthenticated) {
-      navigate('/plans');
+      navigate("/plans");
       return;
     }
 
     // Convert tier to uppercase for backend
-    const tierUpper = tier.toUpperCase() as 'FREE' | 'PLUS' | 'PRO';
-    
+    const tierUpper = tier.toUpperCase() as "FREE" | "PLUS" | "PRO";
+
     // For FREE tier, don't include billing period (it's free, no billing)
     if (tier === "free") {
       navigate(`/auth?tier=${tierUpper}`);
     } else {
       // Convert isYearly boolean to period string for paid tiers
-      const period = isYearly ? 'YEAR' : 'MONTH';
+      const period = isYearly ? "YEAR" : "MONTH";
       navigate(`/auth?tier=${tierUpper}&period=${period}`);
     }
   };
 
-  // Calculate prices based on billing period
-  const getPrice = (tierKey: "free" | "plus" | "pro") => {
-    if (tierKey === "free") return "Free";
-    if (tierKey === "plus") {
-      return isYearly ? "$144" : "$15";
-    }
-    if (tierKey === "pro") {
-      return isYearly ? "$960" : "$100";
-    }
-    return "Free";
-  };
+  // Use shared pricing data
+  const getPrice = (tierKey: "free" | "plus" | "pro") => getPriceFromData(tierKey, isYearly);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -309,83 +267,106 @@ const Pricing = () => {
                 BACKGROUND_OPTION === 1 ? "text-white/80" : "text-muted-foreground"
               }`}
             >
-              We’ll tell you exactly what to pay, when, how much, and even execute the plan automatically — saving you thousands!
+              We’ll tell you exactly what to pay, when, how much, and even execute the plan automatically — saving you
+              thousands!
             </p>
 
             {/* Concern Expandable */}
             <div className="max-w-[33.6rem] mx-auto mb-12">
               <Collapsible open={isConcernOpen} onOpenChange={setIsConcernOpen}>
                 <CollapsibleTrigger className="w-full">
-                  <div className={`flex items-center justify-between px-4 py-3 rounded-lg border transition-colors cursor-pointer group ${
-                    BACKGROUND_OPTION === 1
-                      ? "bg-white/5 backdrop-blur-sm border-white/20 hover:bg-white/7"
-                      : "bg-primary/5 border-primary/20 hover:bg-primary/7"
-                  }`}>
-                    <Info className={`h-5 w-5 flex-shrink-0 ${
-                      BACKGROUND_OPTION === 1 ? "text-white" : "text-primary"
-                    }`} />
-                    <span className={`font-medium text-center flex-1 ${
-                      BACKGROUND_OPTION === 1 ? "text-white" : "text-[#00c150]"
-                    }`}>
+                  <div
+                    className={`flex items-center justify-between px-4 py-3 rounded-lg border transition-colors cursor-pointer group ${
+                      BACKGROUND_OPTION === 1
+                        ? "bg-white/5 backdrop-blur-sm border-white/20 hover:bg-white/7"
+                        : "bg-primary/5 border-primary/20 hover:bg-primary/7"
+                    }`}
+                  >
+                    <Info
+                      className={`h-5 w-5 flex-shrink-0 ${BACKGROUND_OPTION === 1 ? "text-white" : "text-primary"}`}
+                    />
+                    <span
+                      className={`font-medium text-center flex-1 ${
+                        BACKGROUND_OPTION === 1 ? "text-white" : "text-[#00c150]"
+                      }`}
+                    >
                       Why pay for a debt-tracking service? I'm already in debt!
                     </span>
                     <ChevronDown
                       className={`h-5 w-5 transition-transform duration-300 flex-shrink-0 ${
                         isConcernOpen ? "rotate-180" : ""
-                      } ${
-                        BACKGROUND_OPTION === 1 ? "text-white" : "text-primary"
-                      }`}
+                      } ${BACKGROUND_OPTION === 1 ? "text-white" : "text-primary"}`}
                     />
                   </div>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="mt-4 -mx-[3.36rem]">
-                  <div className={`p-6 rounded-2xl shadow-sm space-y-4 max-w-[40.32rem] mx-auto ${
-                    BACKGROUND_OPTION === 1
-                      ? "bg-white/10 backdrop-blur-sm border border-white/20"
-                      : "bg-card border border-border"
-                  }`}>
+                  <div
+                    className={`p-6 rounded-2xl shadow-sm space-y-4 max-w-[40.32rem] mx-auto ${
+                      BACKGROUND_OPTION === 1
+                        ? "bg-white/10 backdrop-blur-sm border border-white/20"
+                        : "bg-card border border-border"
+                    }`}
+                  >
                     <div>
-                      <h3 className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
-                        BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
-                      }`}>
+                      <h3
+                        className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
+                          BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
+                        }`}
+                      >
                         <AlertCircle className="h-5 w-5 text-primary" />
                         Banks Want You to Pay Interest as Long as Possible
                       </h3>
-                      <p className={`text-sm leading-relaxed ${
-                        BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
-                      }`}>
-                        Banks keep minimum payments low for a reason: they want you stuck. You pay every month, but your debt barely shrinks while they collect interest over and over.
+                      <p
+                        className={`text-sm leading-relaxed ${
+                          BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                        }`}
+                      >
+                        Banks keep minimum payments low for a reason: they want you stuck. You pay every month, but your
+                        debt barely shrinks while they collect interest over and over.
                       </p>
-                      <p className={`text-sm leading-relaxed mt-3 ${
-                        BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
-                      }`}>
-                        You can be trapped in this cycle for years, even decades — massively overpaying for an expensive debt when there are strategies to get rid of it faster and make its overall price fairer to you!
+                      <p
+                        className={`text-sm leading-relaxed mt-3 ${
+                          BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                        }`}
+                      >
+                        You can be trapped in this cycle for years, even decades — massively overpaying for an expensive
+                        debt when there are strategies to get rid of it faster and make its overall price fairer to you!
                       </p>
                     </div>
                     <div>
-                      <h3 className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
-                        BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
-                      }`}>
+                      <h3
+                        className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
+                          BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
+                        }`}
+                      >
                         <TrendingUp className="h-5 w-5 text-primary" />
                         How Owino Pays for Itself
                       </h3>
-                      <p className={`text-sm leading-relaxed ${
-                        BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
-                      }`}>
-                        Our optimized strategies help you pay off debt faster, saving thousands in interest. The money you save typically far exceeds your subscription cost—often by 10x or more.
+                      <p
+                        className={`text-sm leading-relaxed ${
+                          BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                        }`}
+                      >
+                        Our optimized strategies help you pay off debt faster, saving thousands in interest. The money
+                        you save typically far exceeds your subscription cost—often by 10x or more.
                       </p>
                     </div>
                     <div>
-                      <h3 className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
-                        BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
-                      }`}>
+                      <h3
+                        className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
+                          BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
+                        }`}
+                      >
                         <Shield className="h-5 w-5 text-primary" />
                         Our Money-Back Guarantee
                       </h3>
-                      <p className={`text-sm leading-relaxed ${
-                        BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
-                      }`}>
-                        If you use Owino consistently to track and pay off your debts, and you can prove your interest savings were less than your subscription cost, we'll reimburse you the full cost of your plan!
+                      <p
+                        className={`text-sm leading-relaxed ${
+                          BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                        }`}
+                      >
+                        If you use Owino consistently to track and pay off your debts, and you can prove your interest
+                        savings were less than your subscription cost, we'll reimburse you the full cost of your plan!
                       </p>
                     </div>
                   </div>
@@ -395,11 +376,13 @@ const Pricing = () => {
 
             {/* Billing Toggle - Only for Plus and Pro */}
             <div className="flex items-center justify-center mb-12">
-              <div className={`inline-flex items-center gap-1 p-1 rounded-lg ${
-                BACKGROUND_OPTION === 1 
-                  ? "bg-white/10 backdrop-blur-sm shadow-lg shadow-[hsl(145,65%,35%)]/40" 
-                  : "bg-card shadow-lg shadow-[hsl(145,65%,35%)]/40"
-              }`}>
+              <div
+                className={`inline-flex items-center gap-1 p-1 rounded-lg ${
+                  BACKGROUND_OPTION === 1
+                    ? "bg-white/10 backdrop-blur-sm shadow-lg shadow-[hsl(145,65%,35%)]/40"
+                    : "bg-card shadow-lg shadow-[hsl(145,65%,35%)]/40"
+                }`}
+              >
                 <button
                   onClick={() => setIsYearly(false)}
                   className={`px-6 py-2.5 rounded-md font-semibold text-sm transition-all duration-200 ${
