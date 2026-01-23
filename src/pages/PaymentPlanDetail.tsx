@@ -78,6 +78,7 @@ import { AddNewDebtModal } from "@/components/AddDebtModal";
 import StrategyVisualization from "@/components/StrategyVisualization";
 import { PaymentModal } from "@/components/PaymentModal";
 import { ChangeStrategyModal } from "@/components/ChangeStrategyModal";
+import PaymentCalendar from "@/components/PaymentCalendar";
 
 type PaymentState =
   | "pending" // Add Payment (to be paid on due date)
@@ -2688,8 +2689,9 @@ const PaymentPlanDetail = () => {
 
             {/* Main Content Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="debts">Debts</TabsTrigger>
+                <TabsTrigger value="calendar">Calendar</TabsTrigger>
                 <TabsTrigger value="notifications">Notification Settings</TabsTrigger>
                 <TabsTrigger value="calculate">Merged Plan</TabsTrigger>
               </TabsList>
@@ -2709,6 +2711,15 @@ const PaymentPlanDetail = () => {
                   {paymentPlan.debts.map((debt) => (
                     <DebtTile key={debt.id} debt={debt} onShowMergedPlan={() => setActiveTab("calculate")} />
                   ))}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="calendar" className="space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-2xl font-bold text-foreground">Payment Calendar</h2>
+                  </div>
+                  <PaymentCalendar displayMode="chips" />
                 </div>
               </TabsContent>
 
