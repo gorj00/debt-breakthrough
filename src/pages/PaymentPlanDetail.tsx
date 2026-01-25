@@ -69,7 +69,7 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { format } from "date-fns";
+import { format, addMonths } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -935,6 +935,67 @@ const PlanTrackingTable = ({
   );
 };
 
+// Card background tint options:
+// "blue" = blue tint (student-loan style)
+// "green" = green tint (mortgage style)
+// "red" = red tint (credit-card style)
+// "purple" = purple tint (auto-loan style)
+// "orange" = orange tint (loan style)
+// "category" = tint matches debt category
+// "none" = no tint, default card styling
+type CardTintMode = "blue" | "green" | "red" | "purple" | "orange" | "category" | "none";
+const CARD_TINT_MODE = "blue" as CardTintMode;
+
+// Tab style options:
+// "1" = original tabs (TabsList component)
+// "2" = new button-style tabs with icons
+type TabStyleMode = "1" | "2";
+const TAB_STYLE_MODE = "1" as TabStyleMode;
+
+const getCardTintClasses = (tintMode: CardTintMode = CARD_TINT_MODE) => {
+  if (tintMode === "none") {
+    return "";
+  }
+  if (tintMode === "blue") {
+    return "bg-gradient-to-br from-blue-50/40 via-white to-white border-blue-100/60";
+  }
+  if (tintMode === "green") {
+    return "bg-gradient-to-br from-green-50/40 via-white to-white border-green-100/60";
+  }
+  if (tintMode === "red") {
+    return "bg-gradient-to-br from-red-50/40 via-white to-white border-red-100/60";
+  }
+  if (tintMode === "purple") {
+    return "bg-gradient-to-br from-purple-50/40 via-white to-white border-purple-100/60";
+  }
+  if (tintMode === "orange") {
+    return "bg-gradient-to-br from-orange-50/40 via-white to-white border-orange-100/60";
+  }
+  return "";
+};
+
+const getTabTintClasses = (tintMode: CardTintMode = CARD_TINT_MODE) => {
+  if (tintMode === "none") {
+    return "";
+  }
+  if (tintMode === "blue") {
+    return "data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-50/40 data-[state=active]:via-white data-[state=active]:to-white";
+  }
+  if (tintMode === "green") {
+    return "data-[state=active]:bg-gradient-to-br data-[state=active]:from-green-50/40 data-[state=active]:via-white data-[state=active]:to-white";
+  }
+  if (tintMode === "red") {
+    return "data-[state=active]:bg-gradient-to-br data-[state=active]:from-red-50/40 data-[state=active]:via-white data-[state=active]:to-white";
+  }
+  if (tintMode === "purple") {
+    return "data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-50/40 data-[state=active]:via-white data-[state=active]:to-white";
+  }
+  if (tintMode === "orange") {
+    return "data-[state=active]:bg-gradient-to-br data-[state=active]:from-orange-50/40 data-[state=active]:via-white data-[state=active]:to-white";
+  }
+  return "";
+};
+
 const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: () => void }) => {
   const navigate = useNavigate();
   const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
@@ -1054,7 +1115,8 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   // "soft-green" = light green accent for all tiles (like mortgage badge)
   // "none" = no accent border
   type AccentMode = "primary" | "category" | "soft-green" | "none";
-  const ACCENT_MODE = "soft-green" as AccentMode;
+  const ACCENT_MODE = "none" as AccentMode;
+
 
   const getAccentBorderColor = () => {
     if (ACCENT_MODE === "none") {
@@ -1082,6 +1144,26 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
     }
   };
 
+  const getCardBackgroundColor = () => {
+    if (CARD_TINT_MODE === "category") {
+      switch (debt.type) {
+        case "credit-card":
+          return getCardTintClasses("red");
+        case "student-loan":
+          return getCardTintClasses("blue");
+        case "mortgage":
+          return getCardTintClasses("green");
+        case "auto-loan":
+          return getCardTintClasses("purple");
+        case "loan":
+          return getCardTintClasses("orange");
+        default:
+          return "";
+      }
+    }
+    return getCardTintClasses(CARD_TINT_MODE);
+  };
+
   const DebtIcon = getDebtIcon();
 
   // Mock payoff date data
@@ -1092,10 +1174,10 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   };
 
   return (
-    <Card className="hover:shadow-elegant transition-all duration-300 overflow-hidden relative">
+    <Card className={`hover:shadow-elegant transition-all duration-300 overflow-hidden relative ${getCardBackgroundColor()} shadow-sm hover:shadow-lg border`}>
       {/* Left Accent Border - color based on ACCENT_MODE */}
       {getAccentBorderColor() && (
-        <div className={`absolute left-0 top-0 bottom-0 w-1 ${getAccentBorderColor()} rounded-l-lg`} />
+        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${getAccentBorderColor()} rounded-l-lg`} />
       )}
       {/* Header Row */}
       <div className="p-4 pb-3 pl-5">
@@ -1219,7 +1301,10 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
               <span className="text-2xl font-bold text-foreground">${remaining.toLocaleString()}</span>
               <span className="text-sm text-muted-foreground ml-2">remaining</span>
             </div>
-            <span className="text-lg font-medium text-primary">{progressPercentageString}% paid</span>
+            <span className="text-primary">
+              <span className="text-xl font-semibold">{progressPercentageString}%</span>
+              <span className="text-sm font-medium ml-1">paid</span>
+            </span>
           </div>
 
           {/* Progress Bar */}
@@ -1253,8 +1338,12 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
       <div className="px-4 py-3 bg-muted/30 border-t border-border">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-2 text-sm">
           <div>
-            <span className="text-muted-foreground text-xs">Monthly payment</span>
-            <p className="font-medium">${debt.minimumPayment}</p>
+            <p className="text-lg font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded inline-block leading-tight">
+              <span className="text-sm font-medium text-primary/85">{format(new Date(), "MMM")} </span>${debt.minimumPayment}
+            </p>
+            <p className="text-xs text-muted-foreground leading-[1] mt-1 block pl-[6px]">
+              {format(addMonths(new Date(), 1), "MMM")} ${debt.minimumPayment}
+            </p>
           </div>
           <div>
             <span className="text-muted-foreground text-xs">APR</span>
@@ -1303,7 +1392,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           </div>
 
           {/* Payment State Actions */}
-          <div className="col-span-2 sm:col-span-1 flex items-end">
+          <div className="col-span-2 sm:col-span-1 flex items-center">
             {/* Pending - Add Payment (due date upcoming) */}
             {debt.paymentState === "pending" && (
               <Button size="sm" variant="hero" className="w-full sm:w-auto" onClick={() => setPaymentModalOpen(true)}>
@@ -2561,7 +2650,7 @@ const PaymentPlanDetail = () => {
         {isActivePlan && (
           <>
             <div className="grid md:grid-cols-4 gap-6 mb-8">
-              <Card>
+              <Card className={`${getCardTintClasses()} shadow-sm hover:shadow-lg`}>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 bg-red-100 rounded-lg">
@@ -2589,7 +2678,7 @@ const PaymentPlanDetail = () => {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className={`${getCardTintClasses()} shadow-sm hover:shadow-lg`}>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 bg-primary/10 rounded-lg">
@@ -2617,7 +2706,7 @@ const PaymentPlanDetail = () => {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className={`${getCardTintClasses()} shadow-sm hover:shadow-lg`}>
                 <CardContent className="p-6">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -2651,7 +2740,7 @@ const PaymentPlanDetail = () => {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className={`${getCardTintClasses()} shadow-sm hover:shadow-lg`}>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-3">
                     <div className="p-2 bg-purple-100 rounded-lg">
@@ -2689,12 +2778,61 @@ const PaymentPlanDetail = () => {
 
             {/* Main Content Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="debts">Debts</TabsTrigger>
-                <TabsTrigger value="calendar">Calendar</TabsTrigger>
-                <TabsTrigger value="notifications">Notification Settings</TabsTrigger>
-                <TabsTrigger value="calculate">Merged Plan</TabsTrigger>
-              </TabsList>
+              {TAB_STYLE_MODE === "1" ? (
+                <TabsList className="grid w-full grid-cols-4">
+                  <TabsTrigger value="debts" className={getTabTintClasses()}>Debts</TabsTrigger>
+                  <TabsTrigger value="calendar" className={getTabTintClasses()}>Calendar</TabsTrigger>
+                  <TabsTrigger value="notifications" className={getTabTintClasses()}>Notification Settings</TabsTrigger>
+                  <TabsTrigger value="calculate" className={getTabTintClasses()}>Merged Plan</TabsTrigger>
+                </TabsList>
+              ) : (
+                <div className="flex items-center gap-2 mb-6 pb-4 border-b border-border/50">
+                  <button
+                    onClick={() => setActiveTab("debts")}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 ${
+                      activeTab === "debts"
+                        ? "bg-primary/10 text-primary shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    Debts
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("calendar")}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 ${
+                      activeTab === "calendar"
+                        ? "bg-primary/10 text-primary shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <Calendar className="h-4 w-4" />
+                    Calendar
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("notifications")}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 ${
+                      activeTab === "notifications"
+                        ? "bg-primary/10 text-primary shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <Bell className="h-4 w-4" />
+                    Notifications
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("calculate")}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 ${
+                      activeTab === "calculate"
+                        ? "bg-primary/10 text-primary shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <Calculator className="h-4 w-4" />
+                    Merged Plan
+                  </button>
+                </div>
+              )}
 
               <TabsContent value="debts" className="space-y-6">
                 <div className="flex justify-between items-center">
@@ -2719,7 +2857,7 @@ const PaymentPlanDetail = () => {
                   <div className="flex items-center justify-between">
                     <h2 className="text-2xl font-bold text-foreground">Payment Calendar</h2>
                   </div>
-                  <PaymentCalendar displayMode="chips" />
+                  <PaymentCalendar displayMode="mini-cards" />
                 </div>
               </TabsContent>
 

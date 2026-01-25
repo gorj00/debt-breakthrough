@@ -365,7 +365,7 @@ const CalendarDay: React.FC<{
 
 // Main Calendar Component
 const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
-  displayMode = "chips"
+  displayMode = "mini-cards"
 }) => {
   const today = new Date();
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
