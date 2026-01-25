@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, User, Settings, LogOut, ChevronDown } from "lucide-react";
+import { Menu, User, Settings, LogOut, ChevronDown, Sun, Moon } from "lucide-react";
 import { SiGoogle, SiFacebook, SiX } from "react-icons/si";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { apiService } from "@/lib/api";
 import owinoLogo from "@/assets/owino-logo.png";
 
@@ -18,6 +19,7 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const handleHashNavigation = (hash: string) => {
     if (location.pathname === "/") {
@@ -103,6 +105,20 @@ const Header = () => {
 
           {/* CTA Buttons or User Menu */}
           <div className="flex items-center gap-4">
+            {/* Theme Toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              className="h-9 w-9 rounded-lg hover:bg-muted/50 transition-colors"
+              aria-label="Toggle theme"
+            >
+              {theme === "light" ? (
+                <Moon className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <Sun className="h-4 w-4 text-muted-foreground" />
+              )}
+            </Button>
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

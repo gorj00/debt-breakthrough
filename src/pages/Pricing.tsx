@@ -33,8 +33,8 @@ const PricingTier = ({
 }) => {
   return (
     <Card
-      className={`relative flex flex-col h-full transition-all duration-300 hover:shadow-xl bg-white/95 backdrop-blur-md ${
-        popular ? "border-primary shadow-elegant ring-2 ring-primary/20" : "border-white/50 hover:border-primary/50"
+      className={`relative flex flex-col h-full transition-all duration-300 hover:shadow-xl bg-white/95 dark:bg-zinc-950/90 backdrop-blur-md ${
+        popular ? "border-primary shadow-elegant ring-2 ring-primary/20" : "border-white/50 dark:border-zinc-800/30 hover:border-primary/50"
       }`}
     >
       {popular && (
@@ -453,11 +453,11 @@ const Pricing = () => {
           <section className="container mx-auto px-4 mb-20">
             <div className="max-w-3xl mx-auto relative group">
               {/* Gradient border effect */}
-              <div className="absolute -inset-[1px] bg-gradient-to-r from-slate-300 via-slate-400 to-slate-300 rounded-2xl opacity-30 blur-sm group-hover:opacity-50 transition-opacity" />
-              <div className="relative bg-gradient-to-br from-white via-white to-primary/5 rounded-2xl p-8 shadow-2xl overflow-hidden">
+              <div className="absolute -inset-[1px] bg-gradient-to-r from-slate-300 via-slate-400 to-slate-300 dark:from-zinc-700 dark:via-zinc-600 dark:to-zinc-700 rounded-2xl opacity-30 dark:opacity-20 blur-sm group-hover:opacity-50 dark:group-hover:opacity-30 transition-opacity" />
+              <div className="relative bg-gradient-to-br from-white via-white to-primary/5 dark:from-zinc-950 dark:via-zinc-950 dark:to-primary/20 rounded-2xl p-8 shadow-2xl overflow-hidden">
                 {/* Decorative elements */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-bl-full" />
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-primary/5 to-transparent rounded-tr-full" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent dark:from-primary/20 dark:to-transparent rounded-bl-full" />
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-primary/5 to-transparent dark:from-primary/10 dark:to-transparent rounded-tr-full" />
 
                 <div className="flex items-start gap-5 relative z-10">
                   <div className="h-14 w-14 bg-gradient-to-br from-primary to-[hsl(145,60%,30%)] rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-primary/30">
@@ -480,11 +480,11 @@ const Pricing = () => {
           <section className="container mx-auto px-4 mb-20">
             <div className="max-w-3xl mx-auto relative group">
               {/* Gradient border effect */}
-              <div className="absolute -inset-[1px] bg-gradient-to-r from-amber-300 via-amber-400 to-amber-300 rounded-2xl opacity-30 blur-sm group-hover:opacity-50 transition-opacity" />
-              <div className="relative bg-gradient-to-br from-white via-white to-amber-50 rounded-2xl p-8 shadow-xl overflow-hidden">
+              <div className="absolute -inset-[1px] bg-gradient-to-r from-amber-300 via-amber-400 to-amber-300 dark:from-amber-800 dark:via-amber-700 dark:to-amber-800 rounded-2xl opacity-30 dark:opacity-20 blur-sm group-hover:opacity-50 dark:group-hover:opacity-30 transition-opacity" />
+              <div className="relative bg-gradient-to-br from-white via-white to-amber-50 dark:from-zinc-950 dark:via-zinc-950 dark:to-amber-950/40 rounded-2xl p-8 shadow-xl overflow-hidden">
                 {/* Decorative elements */}
-                <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-amber-100/50 to-transparent rounded-bl-full" />
-                <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-amber-50 to-transparent rounded-tr-full" />
+                <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-amber-100/50 to-transparent dark:from-amber-900/30 dark:to-transparent rounded-bl-full" />
+                <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-amber-50 to-transparent dark:from-amber-950/20 dark:to-transparent rounded-tr-full" />
 
                 <div className="flex items-start gap-5 relative z-10">
                   <div className="h-14 w-14 bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/30">
@@ -498,43 +498,43 @@ const Pricing = () => {
                       rewards.
                     </p>
                     <div className="flex flex-wrap gap-4 mb-6">
-                      <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl px-5 py-3 border border-amber-200/50 shadow-sm">
-                        <span className="text-xs uppercase tracking-wide text-amber-700/70 font-medium">6 months</span>
-                        <p className="font-bold text-xl text-amber-600">$50 USD</p>
+                      <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/50 dark:to-amber-900/60 rounded-xl px-5 py-3 border border-amber-200/50 dark:border-amber-800/40 shadow-sm">
+                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">6 months</span>
+                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">$50 USD</p>
                       </div>
-                      <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl px-5 py-3 border border-amber-200/50 shadow-sm">
-                        <span className="text-xs uppercase tracking-wide text-amber-700/70 font-medium">9 months</span>
-                        <p className="font-bold text-xl text-amber-600">$100 USD</p>
+                      <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/50 dark:to-amber-900/60 rounded-xl px-5 py-3 border border-amber-200/50 dark:border-amber-800/40 shadow-sm">
+                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">9 months</span>
+                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">$100 USD</p>
                       </div>
-                      <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl px-5 py-3 border border-amber-200/50 shadow-sm">
-                        <span className="text-xs uppercase tracking-wide text-amber-700/70 font-medium">12 months</span>
-                        <p className="font-bold text-xl text-amber-600">$150 USD</p>
+                      <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/50 dark:to-amber-900/60 rounded-xl px-5 py-3 border border-amber-200/50 dark:border-amber-800/40 shadow-sm">
+                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">12 months</span>
+                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">$150 USD</p>
                       </div>
                     </div>
-                    <div className="bg-gradient-to-r from-slate-50 to-slate-100/50 rounded-xl p-5 border border-slate-200/50">
+                    <div className="bg-gradient-to-r from-slate-50 to-slate-100/50 dark:from-zinc-900/60 dark:to-zinc-950/70 rounded-xl p-5 border border-slate-200/50 dark:border-zinc-800/40">
                       <p className="text-sm font-semibold text-foreground mb-3">Requirements</p>
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         <li className="flex items-center gap-3">
-                          <div className="h-5 w-5 rounded-full bg-amber-100 flex items-center justify-center">
-                            <Check className="h-3 w-3 text-amber-600" />
+                          <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
+                            <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           </div>
                           Active Pro subscription for at least 12 months
                         </li>
                         <li className="flex items-center gap-3">
-                          <div className="h-5 w-5 rounded-full bg-amber-100 flex items-center justify-center">
-                            <Check className="h-3 w-3 text-amber-600" />
+                          <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
+                            <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           </div>
                           Applicable each year
                         </li>
                         <li className="flex items-center gap-3">
-                          <div className="h-5 w-5 rounded-full bg-amber-100 flex items-center justify-center">
-                            <Check className="h-3 w-3 text-amber-600" />
+                          <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
+                            <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           </div>
                           Minimum of 2 debts in your payoff plan
                         </li>
                         <li className="flex items-center gap-3">
-                          <div className="h-5 w-5 rounded-full bg-amber-100 flex items-center justify-center">
-                            <Check className="h-3 w-3 text-amber-600" />
+                          <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
+                            <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           </div>
                           Original plan size of at least $50,000
                         </li>
@@ -554,12 +554,12 @@ const Pricing = () => {
           <section className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto relative group">
               {/* Gradient border effect */}
-              <div className="absolute -inset-[1px] bg-gradient-to-r from-slate-300 via-slate-400 to-slate-300 rounded-2xl opacity-50 blur-sm group-hover:opacity-70 transition-opacity" />
-              <div className="relative bg-gradient-to-br from-white via-slate-50/50 to-slate-100/30 rounded-2xl p-10 shadow-2xl overflow-hidden text-center">
+              <div className="absolute -inset-[1px] bg-gradient-to-r from-slate-300 via-slate-400 to-slate-300 dark:from-zinc-700 dark:via-zinc-600 dark:to-zinc-700 rounded-2xl opacity-50 dark:opacity-20 blur-sm group-hover:opacity-70 dark:group-hover:opacity-30 transition-opacity" />
+              <div className="relative bg-gradient-to-br from-white via-slate-50/50 to-slate-100/30 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-900/60 rounded-2xl p-10 shadow-2xl overflow-hidden text-center">
                 {/* Decorative elements */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-gradient-to-b from-primary/5 to-transparent rounded-b-full" />
-                <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-gradient-to-tl from-slate-100 to-transparent rounded-full" />
-                <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-gradient-to-tr from-slate-100 to-transparent rounded-full" />
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-gradient-to-b from-primary/5 to-transparent dark:from-primary/10 dark:to-transparent rounded-b-full" />
+                <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-gradient-to-tl from-slate-100 to-transparent dark:from-zinc-800 to-transparent rounded-full" />
+                <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-gradient-to-tr from-slate-100 to-transparent dark:from-zinc-800 to-transparent rounded-full" />
 
                 <div className="relative z-10">
                   <div className="h-16 w-16 bg-gradient-to-br from-slate-600 to-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">

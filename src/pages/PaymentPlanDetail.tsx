@@ -457,15 +457,15 @@ const getStatusIcon = (status: PlanTrackingStatus) => {
 const getStatusStyles = (status: PlanTrackingStatus) => {
   switch (status) {
     case "paid-auto":
-      return "bg-blue-100 text-blue-700 border-blue-200";
+      return "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/50";
     case "paid":
-      return "bg-primary/10 text-primary border-primary/20";
+      return "bg-primary/10 text-primary border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30";
     case "extra":
-      return "bg-purple-100 text-purple-700 border-purple-200";
+      return "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/30 dark:text-purple-300 dark:border-purple-800/50";
     case "paid-extra":
-      return "bg-purple-100 text-purple-700 border-purple-200";
+      return "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/30 dark:text-purple-300 dark:border-purple-800/50";
     case "missed":
-      return "bg-red-100 text-red-700 border-red-200";
+      return "bg-red-100 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/50";
     case "unpaid":
       return "bg-muted text-muted-foreground border-border";
   }
@@ -765,9 +765,9 @@ const PlanTrackingTable = ({
               return displayedRows.map((row, index) => {
                 if (row.rowType === "filler-extra") {
                   return (
-                    <TableRow key={row.id} className="bg-purple-50/50 border-purple-100">
+                    <TableRow key={row.id} className="bg-purple-100/80 dark:bg-purple-900/30 border-purple-200 dark:border-purple-800/50">
                       <TableCell colSpan={6} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-4 text-sm text-purple-600">
+                        <div className="flex items-center justify-center gap-4 text-sm text-purple-700 dark:text-purple-300">
                           <div className="flex items-center gap-2">
                             <RotateCcw className="h-4 w-4" />
                             <span className="font-medium">Debt recalculated due to an extra payment</span>
@@ -776,7 +776,7 @@ const PlanTrackingTable = ({
                             href="#"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-purple-600/80 hover:text-purple-700 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-purple-700/80 dark:text-purple-300/80 hover:text-purple-800 dark:hover:text-purple-200 transition-colors"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                             <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
@@ -789,9 +789,9 @@ const PlanTrackingTable = ({
 
                 if (row.rowType === "filler-missed") {
                   return (
-                    <TableRow key={row.id} className="bg-red-50/50 border-red-100">
+                    <TableRow key={row.id} className="bg-red-100/80 dark:bg-red-900/30 border-red-200 dark:border-red-800/50">
                       <TableCell colSpan={6} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-4 text-sm text-red-600">
+                        <div className="flex items-center justify-center gap-4 text-sm text-red-700 dark:text-red-300">
                           <div className="flex items-center gap-2">
                             <RotateCcw className="h-4 w-4" />
                             <span className="font-medium">Debt recalculated due to a missed payment</span>
@@ -800,7 +800,7 @@ const PlanTrackingTable = ({
                             href="#"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-red-600/80 hover:text-red-700 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-red-700/80 dark:text-red-300/80 hover:text-red-800 dark:hover:text-red-200 transition-colors"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                             <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
@@ -813,7 +813,7 @@ const PlanTrackingTable = ({
 
                 if (row.rowType === "filler-plan-change") {
                   return (
-                    <TableRow key={row.id} className="bg-muted/50 border-border">
+                    <TableRow key={row.id} className="bg-muted dark:bg-muted/80 border-border">
                       <TableCell colSpan={6} className="text-center py-2">
                         <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
                           <div className="flex items-center gap-2">
@@ -944,7 +944,7 @@ const PlanTrackingTable = ({
 // "category" = tint matches debt category
 // "none" = no tint, default card styling
 type CardTintMode = "blue" | "green" | "red" | "purple" | "orange" | "category" | "none";
-const CARD_TINT_MODE = "blue" as CardTintMode;
+const CARD_TINT_MODE = "none" as CardTintMode;
 
 // Tab style options:
 // "1" = original tabs (TabsList component)
@@ -957,19 +957,19 @@ const getCardTintClasses = (tintMode: CardTintMode = CARD_TINT_MODE) => {
     return "";
   }
   if (tintMode === "blue") {
-    return "bg-gradient-to-br from-blue-50/40 via-white to-white border-blue-100/60";
+    return "bg-gradient-to-br from-blue-50/40 via-white to-white border-blue-100/60 dark:from-blue-950/30 dark:via-zinc-900 dark:to-zinc-900 dark:border-blue-800/30";
   }
   if (tintMode === "green") {
-    return "bg-gradient-to-br from-green-50/40 via-white to-white border-green-100/60";
+    return "bg-gradient-to-br from-green-50/40 via-white to-white border-green-100/60 dark:from-green-950/30 dark:via-zinc-900 dark:to-zinc-900 dark:border-green-800/30";
   }
   if (tintMode === "red") {
-    return "bg-gradient-to-br from-red-50/40 via-white to-white border-red-100/60";
+    return "bg-gradient-to-br from-red-50/40 via-white to-white border-red-100/60 dark:from-red-950/30 dark:via-zinc-900 dark:to-zinc-900 dark:border-red-800/30";
   }
   if (tintMode === "purple") {
-    return "bg-gradient-to-br from-purple-50/40 via-white to-white border-purple-100/60";
+    return "bg-gradient-to-br from-purple-50/40 via-white to-white border-purple-100/60 dark:from-purple-950/30 dark:via-zinc-900 dark:to-zinc-900 dark:border-purple-800/30";
   }
   if (tintMode === "orange") {
-    return "bg-gradient-to-br from-orange-50/40 via-white to-white border-orange-100/60";
+    return "bg-gradient-to-br from-orange-50/40 via-white to-white border-orange-100/60 dark:from-orange-950/30 dark:via-zinc-900 dark:to-zinc-900 dark:border-orange-800/30";
   }
   return "";
 };
@@ -1095,15 +1095,15 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   const getDebtTypeBadgeColors = () => {
     switch (debt.type) {
       case "credit-card":
-        return "bg-red-50 text-red-700 border-red-200";
+        return "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/50";
       case "student-loan":
-        return "bg-blue-50 text-blue-700 border-blue-200";
+        return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/50";
       case "mortgage":
-        return "bg-green-50 text-green-700 border-green-200";
+        return "bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-300 dark:border-green-800/50";
       case "auto-loan":
-        return "bg-purple-50 text-purple-700 border-purple-200";
+        return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/30 dark:text-purple-300 dark:border-purple-800/50";
       case "loan":
-        return "bg-orange-50 text-orange-700 border-orange-200";
+        return "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/30 dark:text-orange-300 dark:border-orange-800/50";
       default:
         return "bg-secondary/50 text-secondary-foreground";
     }
@@ -1312,7 +1312,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
             <div className="h-full flex">
               <div className="bg-primary transition-all duration-500" style={{ width: `${principalPercent}%` }} />
               <div className="bg-orange-500 transition-all duration-500" style={{ width: `${interestPercent}%` }} />
-              <div className="bg-gray-300 transition-all duration-500" style={{ width: `${remainingInterestPercent}%` }} />
+              <div className="bg-gray-300 dark:bg-gray-700 transition-all duration-500" style={{ width: `${remainingInterestPercent}%` }} />
             </div>
           </div>
 
@@ -1327,7 +1327,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
               Interest: ${debt.interestPaid.toLocaleString()}
             </span>
             <span className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-gray-300" />
+              <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-700" />
               Remaining interest: ${remainingInterestEstimate.toFixed(0) === '0' ? '0' : Math.ceil(remainingInterestEstimate).toLocaleString()}
             </span>
           </div>
@@ -1365,14 +1365,14 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
             onClick={handleAutopayToggle}
             className={`group cursor-pointer rounded-lg px-2 py-1.5 -mx-1 transition-all duration-200 ${
               isAutopayEnabled
-                ? "hover:bg-emerald-50 border border-transparent hover:border-emerald-200"
-                : "hover:bg-muted/50 border border-transparent hover:border-border"
+                ? "hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-800/50"
+                : "hover:bg-muted/50 dark:hover:bg-muted/80 border border-transparent hover:border-border"
             }`}
           >
             <span className="text-muted-foreground text-xs flex items-center gap-1">
               Autopay
               <Zap
-                className={`h-3 w-3 transition-colors ${isAutopayEnabled ? "text-emerald-500" : "text-muted-foreground/50"}`}
+                className={`h-3 w-3 transition-colors ${isAutopayEnabled ? "text-emerald-500 dark:text-emerald-400" : "text-muted-foreground/50"}`}
               />
             </span>
             <div className="font-medium flex items-center gap-1.5 mt-0.5">
@@ -1384,7 +1384,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                 className={`data-[state=checked]:bg-emerald-500 h-4 w-11 shrink-0 ${isAutopayEnabled ? "" : "bg-muted-foreground/30"}`}
               />
               <span
-                className={`text-sm transition-colors min-w-[28px] ${isAutopayEnabled ? "text-emerald-600 font-semibold" : "text-muted-foreground"}`}
+                className={`text-sm transition-colors min-w-[28px] ${isAutopayEnabled ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-muted-foreground"}`}
               >
                 {isAutopayEnabled ? "On" : "Off"}
               </span>
@@ -1426,14 +1426,14 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Autopay Scheduled - Auto pay on due date */}
             {debt.paymentState === "autopay-scheduled" && (
-              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-blue-50 border border-blue-200">
-                <Zap className="h-5 w-5 text-blue-600" />
+              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50">
+                <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-blue-700">Auto-pay</span>
-                    <span className="text-sm font-bold text-blue-800">${debt.minimumPayment}</span>
+                    <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">Auto-pay</span>
+                    <span className="text-sm font-bold text-blue-800 dark:text-blue-200">${debt.minimumPayment}</span>
                   </div>
-                  <span className="text-xs text-blue-600">
+                  <span className="text-xs text-blue-600 dark:text-blue-400">
                     Due {debt.dueDate}
                     {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
                   </span>
@@ -1443,19 +1443,19 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
             {/* Autopay Paid - Auto paid on due date */}
             {debt.paymentState === "autopay-paid" && (
-              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 border border-blue-200">
+              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 dark:from-blue-950/30 dark:to-primary/20 border border-blue-200 dark:border-blue-800/50">
                 <div className="relative">
-                  <Zap className="h-5 w-5 text-blue-600" />
+                  <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   <CheckCircle className="h-3 w-3 text-primary absolute -bottom-0.5 -right-0.5" />
                 </div>
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary bg-clip-text text-transparent">
+                    <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary dark:from-blue-300 dark:to-primary bg-clip-text text-transparent">
                       Auto-paid
                     </span>
                     <span className="text-sm font-bold text-primary">${debt.minimumPayment}</span>
                   </div>
-                  <span className="text-xs text-blue-600">{debt.paidDate}</span>
+                  <span className="text-xs text-blue-600 dark:text-blue-400">{debt.paidDate}</span>
                 </div>
               </div>
             )}
@@ -1684,10 +1684,10 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                             <span
                               className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                                 notification.type === "reminder"
-                                  ? "bg-amber-100 text-amber-700 border border-amber-200"
+                                  ? "bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800/50"
                                   : notification.type === "overdue"
-                                    ? "bg-red-100 text-red-700 border border-red-200"
-                                    : "bg-blue-100 text-blue-700 border border-blue-200"
+                                    ? "bg-red-100 text-red-700 border border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/50"
+                                    : "bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/50"
                               }`}
                             >
                               {notification.type === "reminder"
@@ -2653,8 +2653,8 @@ const PaymentPlanDetail = () => {
               <Card className={`${getCardTintClasses()} shadow-sm hover:shadow-lg`}>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 bg-red-100 rounded-lg">
-                      <DollarSign className="h-5 w-5 text-red-600" />
+                    <div className="p-2 bg-red-100 dark:bg-red-950/30 rounded-lg">
+                      <DollarSign className="h-5 w-5 text-red-600 dark:text-red-400" />
                     </div>
                     <div>
                       <div className="text-2xl font-bold text-foreground">${totalRemaining.toLocaleString()}</div>
@@ -2711,8 +2711,8 @@ const PaymentPlanDetail = () => {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="p-1.5 bg-blue-100 rounded-md">
-                          <CreditCard className="h-3.5 w-3.5 text-blue-600" />
+                        <div className="p-1.5 bg-blue-100 dark:bg-blue-950/30 rounded-md">
+                          <CreditCard className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                         </div>
                         <span className="text-sm text-muted-foreground">Active Debts</span>
                       </div>
@@ -2729,8 +2729,8 @@ const PaymentPlanDetail = () => {
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="p-1.5 bg-gray-100 rounded-md">
-                          <XCircle className="h-3.5 w-3.5 text-gray-500" />
+                        <div className="p-1.5 bg-gray-100 dark:bg-gray-800/50 rounded-md">
+                          <XCircle className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                         </div>
                         <span className="text-sm text-muted-foreground">Closed Debts</span>
                       </div>
@@ -2743,8 +2743,8 @@ const PaymentPlanDetail = () => {
               <Card className={`${getCardTintClasses()} shadow-sm hover:shadow-lg`}>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 bg-purple-100 rounded-lg">
-                      <Percent className="h-5 w-5 text-purple-600" />
+                    <div className="p-2 bg-purple-100 dark:bg-purple-950/30 rounded-lg">
+                      <Percent className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                     </div>
                     <div>
                       <div className="text-2xl font-bold text-foreground">{overallProgress}%</div>
