@@ -10,6 +10,7 @@
    DollarSign,
  } from "lucide-react";
  import { cn } from "@/lib/utils";
+import { createPortal } from "react-dom";
  
  type PaymentState =
    | "pending"
@@ -41,6 +42,19 @@
    onPayNow,
  }) => {
    const [isHovered, setIsHovered] = useState(false);
+  const [buttonRef, setButtonRef] = useState<HTMLDivElement | null>(null);
+  const [panelPosition, setPanelPosition] = useState({ top: 0, left: 0 });
+
+  const handleMouseEnter = () => {
+    if (buttonRef) {
+      const rect = buttonRef.getBoundingClientRect();
+      setPanelPosition({
+        top: rect.top + rect.height / 2,
+        left: rect.right + 8,
+      });
+    }
+    setIsHovered(true);
+  };
  
    const getDueDateSuffix = (day: number) => {
      if (day === 1) return "st";
@@ -49,43 +63,58 @@
      return "th";
    };
  
-   // Secondary action button styles
-   const secondaryButtonClasses =
-    "h-8 px-3 text-xs font-medium rounded-md transition-all duration-200 shadow-sm w-full justify-start";
- 
-  // Action buttons container that appears on hover
-  const ActionPanel = ({ children }: { children: React.ReactNode }) => (
-    <div
-      className={cn(
-        "absolute right-0 top-full mt-1 z-50 transition-all duration-300 ease-out",
-        "bg-background/95 backdrop-blur-sm border border-border rounded-lg shadow-lg p-1.5",
-        "min-w-[120px]",
-        isHovered
-          ? "opacity-100 translate-y-0 pointer-events-auto"
-          : "opacity-0 -translate-y-2 pointer-events-none"
-      )}
-    >
-      <div className="flex flex-col gap-1">
-        {children}
-      </div>
-    </div>
-  );
+  // Speed dial action button styles
+  const actionButtonClasses =
+    "h-9 px-4 text-xs font-medium rounded-full transition-all duration-200 shadow-md hover:shadow-lg whitespace-nowrap";
+
+  // Glassmorphic panel that appears to the right
+  const ActionPanel = ({ children }: { children: React.ReactNode }) => {
+    if (!isHovered) return null;
+    
+    return createPortal(
+      <div
+        className="fixed z-[9999] pointer-events-auto"
+        style={{
+          top: panelPosition.top,
+          left: panelPosition.left,
+          transform: "translateY(-50%)",
+        }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <div
+          className={cn(
+            "flex flex-col gap-2 p-2 rounded-2xl",
+            "bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl",
+            "border border-white/50 dark:border-gray-700/50",
+            "shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]",
+            "animate-in fade-in-0 slide-in-from-left-2 duration-200"
+          )}
+        >
+          {children}
+        </div>
+      </div>,
+      document.body
+    );
+  };
 
   // Withdraw button
    const WithdrawButton = () => (
      <Button
        size="sm"
-       variant="outline"
+      variant="secondary"
        className={cn(
-         secondaryButtonClasses,
-         "border-muted-foreground/30 text-muted-foreground hover:border-destructive/50 hover:text-destructive hover:bg-destructive/5"
+        actionButtonClasses,
+        "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700",
+        "text-muted-foreground hover:text-destructive hover:border-destructive/30 hover:bg-destructive/5"
        )}
        onClick={(e) => {
          e.stopPropagation();
          onWithdraw?.();
+        setIsHovered(false);
        }}
      >
-       <Undo2 className="h-3 w-3 mr-1" />
+      <Undo2 className="h-3.5 w-3.5 mr-1.5" />
        Withdraw
      </Button>
    );
@@ -94,17 +123,19 @@
    const PayExtraButton = () => (
      <Button
        size="sm"
-       variant="outline"
+      variant="secondary"
        className={cn(
-         secondaryButtonClasses,
-         "border-purple-300 dark:border-purple-700 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/30"
+        actionButtonClasses,
+        "bg-white dark:bg-gray-800 border border-purple-200 dark:border-purple-800",
+        "text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/50"
        )}
        onClick={(e) => {
          e.stopPropagation();
          onPayExtra?.();
+        setIsHovered(false);
        }}
      >
-       <Sparkles className="h-3 w-3 mr-1" />
+      <Sparkles className="h-3.5 w-3.5 mr-1.5" />
        Pay Extra
      </Button>
    );
@@ -113,17 +144,19 @@
    const PayNowButton = () => (
      <Button
        size="sm"
-       variant="outline"
+      variant="secondary"
        className={cn(
-         secondaryButtonClasses,
-         "border-primary/30 text-primary hover:bg-primary/10"
+        actionButtonClasses,
+        "bg-white dark:bg-gray-800 border border-primary/30",
+        "text-primary hover:bg-primary/10"
        )}
        onClick={(e) => {
          e.stopPropagation();
          onPayNow?.();
+        setIsHovered(false);
        }}
      >
-       <DollarSign className="h-3 w-3 mr-1" />
+      <DollarSign className="h-3.5 w-3.5 mr-1.5" />
        Pay Now
      </Button>
    );
@@ -132,8 +165,9 @@
    if (paymentState === "pending") {
      return (
        <div
-        className="relative"
-         onMouseEnter={() => setIsHovered(true)}
+        ref={setButtonRef}
+        className="relative inline-flex"
+        onMouseEnter={handleMouseEnter}
          onMouseLeave={() => setIsHovered(false)}
        >
          {/* Primary button */}
@@ -159,8 +193,9 @@
    if (paymentState === "overdue") {
      return (
        <div
-        className="relative"
-         onMouseEnter={() => setIsHovered(true)}
+        ref={setButtonRef}
+        className="relative inline-flex"
+        onMouseEnter={handleMouseEnter}
          onMouseLeave={() => setIsHovered(false)}
        >
          {/* Primary button */}
@@ -185,8 +220,9 @@
    if (paymentState === "paid") {
      return (
        <div
-        className="relative"
-         onMouseEnter={() => setIsHovered(true)}
+        ref={setButtonRef}
+        className="relative inline-flex"
+        onMouseEnter={handleMouseEnter}
          onMouseLeave={() => setIsHovered(false)}
        >
          {/* Primary status display */}
@@ -211,8 +247,9 @@
    if (paymentState === "autopay-scheduled") {
      return (
        <div
-        className="relative"
-         onMouseEnter={() => setIsHovered(true)}
+        ref={setButtonRef}
+        className="relative inline-flex"
+        onMouseEnter={handleMouseEnter}
          onMouseLeave={() => setIsHovered(false)}
        >
          {/* Primary status display */}
@@ -242,8 +279,9 @@
    if (paymentState === "autopay-paid") {
      return (
        <div
-        className="relative"
-         onMouseEnter={() => setIsHovered(true)}
+        ref={setButtonRef}
+        className="relative inline-flex"
+        onMouseEnter={handleMouseEnter}
          onMouseLeave={() => setIsHovered(false)}
        >
          {/* Primary status display */}
