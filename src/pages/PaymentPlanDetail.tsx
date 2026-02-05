@@ -79,6 +79,7 @@ import StrategyVisualization from "@/components/StrategyVisualization";
 import { PaymentModal } from "@/components/PaymentModal";
 import { ChangeStrategyModal } from "@/components/ChangeStrategyModal";
 import PaymentCalendar from "@/components/PaymentCalendar";
+import { PaymentActionButton } from "@/components/PaymentActionButton";
 
 type PaymentState =
   | "pending" // Add Payment (to be paid on due date)
@@ -1393,93 +1394,25 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
           {/* Payment State Actions */}
           <div className="col-span-2 sm:col-span-1 flex items-center">
-            {/* Pending - Add Payment (due date upcoming) */}
-            {debt.paymentState === "pending" && (
-              <Button size="sm" variant="hero" className="w-full sm:w-auto" onClick={() => setPaymentModalOpen(true)}>
-                <Plus className="h-3.5 w-3.5 mr-1.5" />
-                Add Payment
-              </Button>
-            )}
-
-            {/* Overdue - Add Payment (past due date) */}
-            {debt.paymentState === "overdue" && (
-              <Button
-                size="sm"
-                className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300"
-                onClick={() => setPaymentModalOpen(true)}
-              >
-                <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
-                Overdue - Pay Now
-              </Button>
-            )}
-
-            {/* Paid - Paid on date */}
-            {debt.paymentState === "paid" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-primary/10 border border-primary/20">
-                <CheckCircle className="h-5 w-5 text-primary" />
-                <div className="flex flex-col">
-                  <span className="text-sm font-semibold text-primary">Paid</span>
-                  <span className="text-xs text-primary/80">{debt.paidDate}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Autopay Scheduled - Auto pay on due date */}
-            {debt.paymentState === "autopay-scheduled" && (
-              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50">
-                <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">Auto-pay</span>
-                    <span className="text-sm font-bold text-blue-800 dark:text-blue-200">${debt.minimumPayment}</span>
-                  </div>
-                  <span className="text-xs text-blue-600 dark:text-blue-400">
-                    Due {debt.dueDate}
-                    {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Autopay Paid - Auto paid on due date */}
-            {debt.paymentState === "autopay-paid" && (
-              <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 dark:from-blue-950/30 dark:to-primary/20 border border-blue-200 dark:border-blue-800/50">
-                <div className="relative">
-                  <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                  <CheckCircle className="h-3 w-3 text-primary absolute -bottom-0.5 -right-0.5" />
-                </div>
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary dark:from-blue-300 dark:to-primary bg-clip-text text-transparent">
-                      Auto-paid
-                    </span>
-                    <span className="text-sm font-bold text-primary">${debt.minimumPayment}</span>
-                  </div>
-                  <span className="text-xs text-blue-600 dark:text-blue-400">{debt.paidDate}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Completed - Debt paid off */}
-            {debt.paymentState === "completed" && (
-              <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/30">
-                <div className="p-1 rounded-full bg-primary">
-                  <CheckCircle className="h-4 w-4 text-white" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-bold text-primary">Completed</span>
-                  <span className="text-xs text-primary/80">Debt paid off! 🎉</span>
-                </div>
-              </div>
-            )}
-
-            {/* Fallback for no payment state */}
-            {!debt.paymentState && (
-              <Button size="sm" variant="hero" className="w-full sm:w-auto">
-                <Plus className="h-3.5 w-3.5 mr-1.5" />
-                Add Payment
-              </Button>
-            )}
+            <PaymentActionButton
+              paymentState={debt.paymentState || "pending"}
+              minimumPayment={debt.minimumPayment}
+              dueDate={debt.dueDate}
+              paidDate={debt.paidDate}
+              onAddPayment={() => setPaymentModalOpen(true)}
+              onWithdraw={() => {
+                toast({
+                  title: "Withdraw Payment",
+                  description: `Withdraw action for ${debt.name}`,
+                });
+              }}
+              onPayExtra={() => {
+                setPaymentModalOpen(true);
+              }}
+              onPayNow={() => {
+                setPaymentModalOpen(true);
+              }}
+            />
           </div>
         </div>
       </div>
