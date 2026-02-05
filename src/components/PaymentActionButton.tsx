@@ -51,9 +51,27 @@
  
    // Secondary action button styles
    const secondaryButtonClasses =
-     "h-8 px-3 text-xs font-medium rounded-md transition-all duration-300 shadow-sm";
+    "h-8 px-3 text-xs font-medium rounded-md transition-all duration-200 shadow-sm w-full justify-start";
  
-   // Withdraw button (appears for most states)
+  // Action buttons container that appears on hover
+  const ActionPanel = ({ children }: { children: React.ReactNode }) => (
+    <div
+      className={cn(
+        "absolute right-0 top-full mt-1 z-50 transition-all duration-300 ease-out",
+        "bg-background/95 backdrop-blur-sm border border-border rounded-lg shadow-lg p-1.5",
+        "min-w-[120px]",
+        isHovered
+          ? "opacity-100 translate-y-0 pointer-events-auto"
+          : "opacity-0 -translate-y-2 pointer-events-none"
+      )}
+    >
+      <div className="flex flex-col gap-1">
+        {children}
+      </div>
+    </div>
+  );
+
+  // Withdraw button
    const WithdrawButton = () => (
      <Button
        size="sm"
@@ -114,20 +132,10 @@
    if (paymentState === "pending") {
      return (
        <div
-         className="relative flex items-center gap-2"
+        className="relative"
          onMouseEnter={() => setIsHovered(true)}
          onMouseLeave={() => setIsHovered(false)}
        >
-         {/* Secondary action - Withdraw (appears on left) */}
-         <div
-           className={cn(
-             "transition-all duration-300 ease-out overflow-hidden",
-             isHovered ? "opacity-100 max-w-[120px] translate-x-0" : "opacity-0 max-w-0 -translate-x-2"
-           )}
-         >
-           <WithdrawButton />
-         </div>
- 
          {/* Primary button */}
          <Button
            size="sm"
@@ -138,6 +146,11 @@
            <Plus className="h-3.5 w-3.5 mr-1.5" />
            Add Payment
          </Button>
+
+        {/* Action panel */}
+        <ActionPanel>
+          <WithdrawButton />
+        </ActionPanel>
        </div>
      );
    }
@@ -146,20 +159,10 @@
    if (paymentState === "overdue") {
      return (
        <div
-         className="relative flex items-center gap-2"
+        className="relative"
          onMouseEnter={() => setIsHovered(true)}
          onMouseLeave={() => setIsHovered(false)}
        >
-         {/* Secondary action - Withdraw */}
-         <div
-           className={cn(
-             "transition-all duration-300 ease-out overflow-hidden",
-             isHovered ? "opacity-100 max-w-[120px] translate-x-0" : "opacity-0 max-w-0 -translate-x-2"
-           )}
-         >
-           <WithdrawButton />
-         </div>
- 
          {/* Primary button */}
          <Button
            size="sm"
@@ -169,6 +172,11 @@
            <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
            Overdue - Pay Now
          </Button>
+
+        {/* Action panel */}
+        <ActionPanel>
+          <WithdrawButton />
+        </ActionPanel>
        </div>
      );
    }
@@ -177,20 +185,10 @@
    if (paymentState === "paid") {
      return (
        <div
-         className="relative flex items-center gap-2"
+        className="relative"
          onMouseEnter={() => setIsHovered(true)}
          onMouseLeave={() => setIsHovered(false)}
        >
-         {/* Secondary action - Withdraw */}
-         <div
-           className={cn(
-             "transition-all duration-300 ease-out overflow-hidden",
-             isHovered ? "opacity-100 max-w-[120px] translate-x-0" : "opacity-0 max-w-0 -translate-x-2"
-           )}
-         >
-           <WithdrawButton />
-         </div>
- 
          {/* Primary status display */}
          <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-primary/10 border border-primary/20 shrink-0">
            <CheckCircle className="h-5 w-5 text-primary" />
@@ -200,15 +198,11 @@
            </div>
          </div>
  
-         {/* Secondary action - Pay Extra */}
-         <div
-           className={cn(
-             "transition-all duration-300 ease-out overflow-hidden",
-             isHovered ? "opacity-100 max-w-[120px] translate-x-0" : "opacity-0 max-w-0 translate-x-2"
-           )}
-         >
-           <PayExtraButton />
-         </div>
+        {/* Action panel */}
+        <ActionPanel>
+          <WithdrawButton />
+          <PayExtraButton />
+        </ActionPanel>
        </div>
      );
    }
@@ -217,20 +211,10 @@
    if (paymentState === "autopay-scheduled") {
      return (
        <div
-         className="relative flex items-center gap-2"
+        className="relative"
          onMouseEnter={() => setIsHovered(true)}
          onMouseLeave={() => setIsHovered(false)}
        >
-         {/* Secondary action - Withdraw */}
-         <div
-           className={cn(
-             "transition-all duration-300 ease-out overflow-hidden",
-             isHovered ? "opacity-100 max-w-[120px] translate-x-0" : "opacity-0 max-w-0 -translate-x-2"
-           )}
-         >
-           <WithdrawButton />
-         </div>
- 
          {/* Primary status display */}
          <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 shrink-0">
            <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -245,15 +229,11 @@
            </div>
          </div>
  
-         {/* Secondary action - Pay Now */}
-         <div
-           className={cn(
-             "transition-all duration-300 ease-out overflow-hidden",
-             isHovered ? "opacity-100 max-w-[120px] translate-x-0" : "opacity-0 max-w-0 translate-x-2"
-           )}
-         >
-           <PayNowButton />
-         </div>
+        {/* Action panel */}
+        <ActionPanel>
+          <WithdrawButton />
+          <PayNowButton />
+        </ActionPanel>
        </div>
      );
    }
@@ -262,20 +242,10 @@
    if (paymentState === "autopay-paid") {
      return (
        <div
-         className="relative flex items-center gap-2"
+        className="relative"
          onMouseEnter={() => setIsHovered(true)}
          onMouseLeave={() => setIsHovered(false)}
        >
-         {/* Secondary action - Withdraw */}
-         <div
-           className={cn(
-             "transition-all duration-300 ease-out overflow-hidden",
-             isHovered ? "opacity-100 max-w-[120px] translate-x-0" : "opacity-0 max-w-0 -translate-x-2"
-           )}
-         >
-           <WithdrawButton />
-         </div>
- 
          {/* Primary status display */}
          <div className="min-w-[180px] flex items-center gap-3 px-4 py-2 rounded-md bg-gradient-to-r from-blue-50 to-primary/10 dark:from-blue-950/30 dark:to-primary/20 border border-blue-200 dark:border-blue-800/50 shrink-0">
            <div className="relative">
@@ -293,15 +263,11 @@
            </div>
          </div>
  
-         {/* Secondary action - Pay Extra */}
-         <div
-           className={cn(
-             "transition-all duration-300 ease-out overflow-hidden",
-             isHovered ? "opacity-100 max-w-[120px] translate-x-0" : "opacity-0 max-w-0 translate-x-2"
-           )}
-         >
-           <PayExtraButton />
-         </div>
+        {/* Action panel */}
+        <ActionPanel>
+          <WithdrawButton />
+          <PayExtraButton />
+        </ActionPanel>
        </div>
      );
    }
