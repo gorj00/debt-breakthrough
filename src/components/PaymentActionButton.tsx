@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import {
   Plus,
@@ -41,6 +42,20 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
   onPayNow,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [portalPosition, setPortalPosition] = useState({ top: 0, left: 0, height: 0 });
+
+  // Update portal position when hovered
+  useEffect(() => {
+    if (isHovered && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      setPortalPosition({
+        top: rect.top + window.scrollY,
+        left: rect.right + 12, // 12px gap from the button
+        height: rect.height,
+      });
+    }
+  }, [isHovered]);
 
   const getDueDateSuffix = (day: number) => {
     if (day === 1) return "st";
@@ -51,15 +66,15 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
 
   // Shared action button styling
   const actionBtnClass = cn(
-    "h-8 px-3 text-xs font-medium rounded-lg",
-    "transition-all duration-200",
-    "bg-card/80 backdrop-blur-sm border border-border/50",
+    "h-9 px-4 text-xs font-medium rounded-xl whitespace-nowrap",
+    "transition-all duration-200 ease-out",
+    "bg-card border border-border/60",
     "hover:bg-accent hover:border-border",
     "text-muted-foreground hover:text-foreground",
     "shadow-sm hover:shadow-md"
   );
 
-  // Withdraw button - common across states
+  // Withdraw button
   const WithdrawBtn = () => (
     <Button
       size="sm"
@@ -71,7 +86,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
         setIsHovered(false);
       }}
     >
-      <Undo2 className="h-3.5 w-3.5 mr-1.5" />
+      <Undo2 className="h-3.5 w-3.5 mr-2" />
       Withdraw
     </Button>
   );
@@ -88,7 +103,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
         setIsHovered(false);
       }}
     >
-      <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+      <Sparkles className="h-3.5 w-3.5 mr-2" />
       Pay Extra
     </Button>
   );
@@ -105,12 +120,46 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
         setIsHovered(false);
       }}
     >
-      <DollarSign className="h-3.5 w-3.5 mr-1.5" />
+      <DollarSign className="h-3.5 w-3.5 mr-2" />
       Pay Now
     </Button>
   );
 
-  // The sliding container with actions panel
+  // Portal-based action panel that renders outside container
+  const ActionPanel = ({ children }: { children: React.ReactNode }) => {
+    if (!isHovered) return null;
+
+    return createPortal(
+      <div
+        className="fixed z-[9999] pointer-events-auto"
+        style={{
+          top: portalPosition.top,
+          left: portalPosition.left,
+          minHeight: portalPosition.height,
+        }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <div
+          className={cn(
+            "flex flex-col gap-1.5 p-2 rounded-2xl",
+            "bg-card/95 backdrop-blur-xl",
+            "border border-border/40",
+            "shadow-xl shadow-black/5 dark:shadow-black/20",
+            "transform transition-all duration-300 ease-out",
+            isHovered
+              ? "opacity-100 translate-x-0 scale-100"
+              : "opacity-0 -translate-x-4 scale-95"
+          )}
+        >
+          {children}
+        </div>
+      </div>,
+      document.body
+    );
+  };
+
+  // The sliding container wrapper
   const SlideWrapper = ({
     children,
     actions,
@@ -119,38 +168,27 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
     actions: React.ReactNode;
   }) => (
     <div
+      ref={containerRef}
       className="relative inline-flex items-center"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Main button container - slides left on hover */}
+      {/* Main button container - slides left significantly on hover */}
       <div
         className={cn(
-          "relative z-10 transition-transform duration-300 ease-out",
-          isHovered && "-translate-x-2"
+          "relative transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+          isHovered && "-translate-x-6"
         )}
+        style={{
+          transform: isHovered ? "translateX(-24px)" : "translateX(0)",
+          transition: "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)",
+        }}
       >
         {children}
       </div>
 
-      {/* Actions panel - slides in from right */}
-      <div
-        className={cn(
-          "absolute left-full ml-1 flex items-center gap-1.5 pl-2",
-          "transition-all duration-300 ease-out",
-          isHovered
-            ? "opacity-100 translate-x-0"
-            : "opacity-0 -translate-x-4 pointer-events-none"
-        )}
-      >
-        {/* Glassmorphic backdrop */}
-        <div className="absolute inset-y-0 -left-3 right-0 -z-10 rounded-xl bg-gradient-to-r from-transparent via-background/60 to-background/80 backdrop-blur-md" />
-        
-        {/* Action buttons container */}
-        <div className="flex flex-col gap-1">
-          {actions}
-        </div>
-      </div>
+      {/* Portal-rendered action panel */}
+      <ActionPanel>{actions}</ActionPanel>
     </div>
   );
 
