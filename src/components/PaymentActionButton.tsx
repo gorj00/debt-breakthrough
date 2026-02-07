@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,20 +42,23 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
   onPayNow,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [portalPosition, setPortalPosition] = useState({ top: 0, left: 0, height: 0 });
+  const [position, setPosition] = useState({ top: 0, right: 0 });
+  const buttonRef = useRef<HTMLDivElement>(null);
 
-  // Update portal position when hovered
-  useEffect(() => {
-    if (isHovered && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      setPortalPosition({
-        top: rect.top + window.scrollY,
-        left: rect.right + 12, // 12px gap from the button
-        height: rect.height,
+  const updatePosition = useCallback(() => {
+    if (buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setPosition({
+        top: rect.top + rect.height / 2,
+        right: window.innerWidth - rect.left + 8,
       });
     }
-  }, [isHovered]);
+  }, []);
+
+  const handleMouseEnter = useCallback(() => {
+    updatePosition();
+    setIsHovered(true);
+  }, [updatePosition]);
 
   const getDueDateSuffix = (day: number) => {
     if (day === 1) return "st";
@@ -64,94 +67,102 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
     return "th";
   };
 
-  // Shared action button styling
-  const actionBtnClass = cn(
-    "h-9 px-4 text-xs font-medium rounded-xl whitespace-nowrap",
-    "transition-all duration-200 ease-out",
-    "bg-card border border-border/60",
-    "hover:bg-accent hover:border-border",
-    "text-muted-foreground hover:text-foreground",
-    "shadow-sm hover:shadow-md"
+  // Modern floating pill button style
+  const floatingBtnClass = cn(
+    "h-10 px-5 text-sm font-medium",
+    "rounded-full whitespace-nowrap",
+    "transition-all duration-300 ease-out",
+    "bg-background border-2 border-border",
+    "hover:border-primary/50 hover:shadow-lg",
+    "text-foreground/80 hover:text-foreground",
+    "backdrop-blur-sm"
   );
 
   // Withdraw button
-  const WithdrawBtn = () => (
-    <Button
-      size="sm"
-      variant="ghost"
-      className={cn(actionBtnClass, "hover:text-destructive hover:border-destructive/30")}
+  const WithdrawBtn = ({ index = 0 }: { index?: number }) => (
+    <button
+      className={cn(
+        floatingBtnClass,
+        "hover:border-destructive/50 hover:text-destructive",
+        "transform transition-all duration-300",
+        isHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8"
+      )}
+      style={{ transitionDelay: `${index * 50}ms` }}
       onClick={(e) => {
         e.stopPropagation();
         onWithdraw?.();
         setIsHovered(false);
       }}
     >
-      <Undo2 className="h-3.5 w-3.5 mr-2" />
-      Withdraw
-    </Button>
+      <span className="flex items-center gap-2">
+        <Undo2 className="h-4 w-4" />
+        Withdraw
+      </span>
+    </button>
   );
 
   // Pay Extra button
-  const PayExtraBtn = () => (
-    <Button
-      size="sm"
-      variant="ghost"
-      className={cn(actionBtnClass, "hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-300 dark:hover:border-purple-700")}
+  const PayExtraBtn = ({ index = 0 }: { index?: number }) => (
+    <button
+      className={cn(
+        floatingBtnClass,
+        "hover:border-purple-500/50 hover:text-purple-600 dark:hover:text-purple-400",
+        "transform transition-all duration-300",
+        isHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8"
+      )}
+      style={{ transitionDelay: `${index * 50}ms` }}
       onClick={(e) => {
         e.stopPropagation();
         onPayExtra?.();
         setIsHovered(false);
       }}
     >
-      <Sparkles className="h-3.5 w-3.5 mr-2" />
-      Pay Extra
-    </Button>
+      <span className="flex items-center gap-2">
+        <Sparkles className="h-4 w-4" />
+        Pay Extra
+      </span>
+    </button>
   );
 
   // Pay Now button
-  const PayNowBtn = () => (
-    <Button
-      size="sm"
-      variant="ghost"
-      className={cn(actionBtnClass, "hover:text-primary hover:border-primary/30")}
+  const PayNowBtn = ({ index = 0 }: { index?: number }) => (
+    <button
+      className={cn(
+        floatingBtnClass,
+        "hover:border-primary/50 hover:text-primary",
+        "transform transition-all duration-300",
+        isHovered ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8"
+      )}
+      style={{ transitionDelay: `${index * 50}ms` }}
       onClick={(e) => {
         e.stopPropagation();
         onPayNow?.();
         setIsHovered(false);
       }}
     >
-      <DollarSign className="h-3.5 w-3.5 mr-2" />
-      Pay Now
-    </Button>
+      <span className="flex items-center gap-2">
+        <DollarSign className="h-4 w-4" />
+        Pay Now
+      </span>
+    </button>
   );
 
-  // Portal-based action panel that renders outside container
-  const ActionPanel = ({ children }: { children: React.ReactNode }) => {
+  // Floating action panel - no background, just floating buttons
+  const FloatingActions = ({ children }: { children: React.ReactNode }) => {
     if (!isHovered) return null;
 
     return createPortal(
       <div
-        className="fixed z-[9999] pointer-events-auto"
+        className="fixed z-[9999]"
         style={{
-          top: portalPosition.top,
-          left: portalPosition.left,
-          minHeight: portalPosition.height,
+          top: position.top,
+          right: position.right,
+          transform: "translateY(-50%)",
         }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        <div
-          className={cn(
-            "flex flex-col gap-1.5 p-2 rounded-2xl",
-            "bg-card/95 backdrop-blur-xl",
-            "border border-border/40",
-            "shadow-xl shadow-black/5 dark:shadow-black/20",
-            "transform transition-all duration-300 ease-out",
-            isHovered
-              ? "opacity-100 translate-x-0 scale-100"
-              : "opacity-0 -translate-x-4 scale-95"
-          )}
-        >
+        <div className="flex flex-col gap-2 items-end">
           {children}
         </div>
       </div>,
@@ -159,8 +170,8 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
     );
   };
 
-  // The sliding container wrapper
-  const SlideWrapper = ({
+  // Slide wrapper for main button
+  const SlideContainer = ({
     children,
     actions,
   }: {
@@ -168,34 +179,30 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
     actions: React.ReactNode;
   }) => (
     <div
-      ref={containerRef}
+      ref={buttonRef}
       className="relative inline-flex items-center"
-      onMouseEnter={() => setIsHovered(true)}
+      onMouseEnter={handleMouseEnter}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Main button container - slides left significantly on hover */}
+      {/* Main button with slide animation */}
       <div
-        className={cn(
-          "relative transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-          isHovered && "-translate-x-6"
-        )}
+        className="transition-transform duration-500"
         style={{
-          transform: isHovered ? "translateX(-24px)" : "translateX(0)",
-          transition: "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)",
+          transform: isHovered ? "translateX(-32px)" : "translateX(0)",
+          transition: "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         {children}
       </div>
 
-      {/* Portal-rendered action panel */}
-      <ActionPanel>{actions}</ActionPanel>
+      <FloatingActions>{actions}</FloatingActions>
     </div>
   );
 
   // === PENDING STATE ===
   if (paymentState === "pending") {
     return (
-      <SlideWrapper actions={<WithdrawBtn />}>
+      <SlideContainer actions={<WithdrawBtn index={0} />}>
         <Button
           size="sm"
           variant="hero"
@@ -205,14 +212,14 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
           <Plus className="h-3.5 w-3.5 mr-1.5" />
           Add Payment
         </Button>
-      </SlideWrapper>
+      </SlideContainer>
     );
   }
 
   // === OVERDUE STATE ===
   if (paymentState === "overdue") {
     return (
-      <SlideWrapper actions={<WithdrawBtn />}>
+      <SlideContainer actions={<WithdrawBtn index={0} />}>
         <Button
           size="sm"
           className="w-auto shrink-0 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md hover:shadow-lg transition-all duration-300"
@@ -221,18 +228,18 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
           <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
           Overdue - Pay Now
         </Button>
-      </SlideWrapper>
+      </SlideContainer>
     );
   }
 
   // === PAID STATE ===
   if (paymentState === "paid") {
     return (
-      <SlideWrapper
+      <SlideContainer
         actions={
           <>
-            <WithdrawBtn />
-            <PayExtraBtn />
+            <WithdrawBtn index={0} />
+            <PayExtraBtn index={1} />
           </>
         }
       >
@@ -243,18 +250,18 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
             <span className="text-xs text-primary/80">{paidDate}</span>
           </div>
         </div>
-      </SlideWrapper>
+      </SlideContainer>
     );
   }
 
   // === AUTOPAY SCHEDULED STATE ===
   if (paymentState === "autopay-scheduled") {
     return (
-      <SlideWrapper
+      <SlideContainer
         actions={
           <>
-            <WithdrawBtn />
-            <PayNowBtn />
+            <WithdrawBtn index={0} />
+            <PayNowBtn index={1} />
           </>
         }
       >
@@ -270,18 +277,18 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
             </span>
           </div>
         </div>
-      </SlideWrapper>
+      </SlideContainer>
     );
   }
 
   // === AUTOPAY PAID STATE ===
   if (paymentState === "autopay-paid") {
     return (
-      <SlideWrapper
+      <SlideContainer
         actions={
           <>
-            <WithdrawBtn />
-            <PayExtraBtn />
+            <WithdrawBtn index={0} />
+            <PayExtraBtn index={1} />
           </>
         }
       >
@@ -300,7 +307,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
             <span className="text-xs text-blue-600 dark:text-blue-400">{paidDate}</span>
           </div>
         </div>
-      </SlideWrapper>
+      </SlideContainer>
     );
   }
 
