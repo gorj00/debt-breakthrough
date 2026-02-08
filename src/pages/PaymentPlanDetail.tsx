@@ -2443,18 +2443,53 @@ const PaymentPlanDetail = () => {
   const [isStrategyVisualizationOpen, setIsStrategyVisualizationOpen] = useState(false);
   const [changeStrategyModalOpen, setChangeStrategyModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("debts");
+  const [previousActiveTab, setPreviousActiveTab] = useState<string>("debts");
   const [mergedPlanSheetOpen, setMergedPlanSheetOpen] = useState(false);
   const [mergedPlanTimeFilter, setMergedPlanTimeFilter] = useState<"1 year" | "3 years" | "5 years" | "All">("1 year");
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const tabParam = params.get("tab");
-    if (tabParam === "debts" || tabParam === "notifications" || tabParam === "calculate") {
+    if (tabParam === "debts" || tabParam === "calendar" || tabParam === "notifications") {
       setActiveTab(tabParam);
+    } else if (tabParam === "calculate") {
+      // If URL has "calculate" tab, open the merged plan sheet and default to "debts" tab
+      setPreviousActiveTab("debts");
+      setActiveTab("debts");
+      setMergedPlanSheetOpen(true);
     } else {
       setActiveTab("debts");
     }
   }, [location.search]);
+
+  // Safety check: ensure activeTab is always a valid tab (not "calculate")
+  useEffect(() => {
+    if (activeTab !== "debts" && activeTab !== "calendar" && activeTab !== "notifications") {
+      setActiveTab("debts");
+    }
+  }, [activeTab]);
+
+  // Handlers for merged plan sheet to preserve active tab
+  const handleOpenMergedPlanSheet = () => {
+    // Store current active tab if it's a valid tab (not "calculate")
+    if (activeTab === "debts" || activeTab === "calendar" || activeTab === "notifications") {
+      setPreviousActiveTab(activeTab);
+    }
+    setMergedPlanSheetOpen(true);
+  };
+
+  const handleCloseMergedPlanSheet = (open: boolean) => {
+    setMergedPlanSheetOpen(open);
+    if (!open) {
+      // Restore previous active tab when sheet closes
+      // If previous tab was "calculate" or invalid, default to "debts"
+      if (previousActiveTab === "debts" || previousActiveTab === "calendar" || previousActiveTab === "notifications") {
+        setActiveTab(previousActiveTab);
+      } else {
+        setActiveTab("debts");
+      }
+    }
+  };
 
   // Notification settings state
   const [notificationsPaused, setNotificationsPaused] = useState(false);
@@ -3387,13 +3422,22 @@ const PaymentPlanDetail = () => {
             </div>
 
             {/* Main Content Tabs */}
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <Tabs 
+              value={activeTab} 
+              onValueChange={(value) => {
+                // Prevent setting activeTab to "calculate" since it opens a sheet instead
+                if (value !== "calculate") {
+                  setActiveTab(value);
+                }
+              }} 
+              className="w-full"
+            >
               {TAB_STYLE_MODE === "1" ? (
                 <TabsList className="grid w-full grid-cols-4">
                   <TabsTrigger value="debts" className={getTabTintClasses()}>Debts</TabsTrigger>
                   <TabsTrigger value="calendar" className={getTabTintClasses()}>Calendar</TabsTrigger>
                   <TabsTrigger value="notifications" className={getTabTintClasses()}>Notification Settings</TabsTrigger>
-                  <TabsTrigger value="calculate" className={getTabTintClasses()} onClick={(e) => { e.preventDefault(); setMergedPlanSheetOpen(true); }}>Merged Plan</TabsTrigger>
+                  <TabsTrigger value="calculate" className={getTabTintClasses()} onClick={(e) => { e.preventDefault(); handleOpenMergedPlanSheet(); }}>Merged Plan</TabsTrigger>
                 </TabsList>
               ) : (
                 <div className="flex items-center gap-2 mb-6 pb-4 border-b border-border/50">
@@ -3431,7 +3475,7 @@ const PaymentPlanDetail = () => {
                     Notifications
                   </button>
                   <button
-                    onClick={() => setMergedPlanSheetOpen(true)}
+                    onClick={handleOpenMergedPlanSheet}
                     className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 ${
                       activeTab === "calculate"
                         ? "bg-primary/10 text-primary shadow-sm"
@@ -3457,7 +3501,7 @@ const PaymentPlanDetail = () => {
 
                 <div className="grid gap-6">
                   {paymentPlan.debts.map((debt) => (
-                    <DebtTile key={debt.id} debt={debt} onShowMergedPlan={() => setMergedPlanSheetOpen(true)} />
+                    <DebtTile key={debt.id} debt={debt} onShowMergedPlan={handleOpenMergedPlanSheet} />
                   ))}
                 </div>
               </TabsContent>
@@ -4015,7 +4059,7 @@ const PaymentPlanDetail = () => {
         />
 
         {/* Merged Plan Sheet */}
-        <Sheet open={mergedPlanSheetOpen} onOpenChange={setMergedPlanSheetOpen}>
+        <Sheet open={mergedPlanSheetOpen} onOpenChange={handleCloseMergedPlanSheet}>
           <SheetContent
             side="right"
             className="!w-[90vw] !max-w-[90vw] p-0 overflow-hidden [&>button]:hidden sheet-ultra-wide"
@@ -4038,7 +4082,7 @@ const PaymentPlanDetail = () => {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => setMergedPlanSheetOpen(false)}
+                    onClick={() => handleCloseMergedPlanSheet(false)}
                     className="rounded-full"
                   >
                     <X className="h-5 w-5" />
