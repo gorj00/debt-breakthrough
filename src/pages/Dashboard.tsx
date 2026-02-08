@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { CreatePlanModal } from "@/components/CreatePlanModal";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UnifiedFilter } from "@/components/UnifiedFilter";
+import { FirstSignInModal } from "@/components/FirstSignInModal";
 import {
   Search,
   Plus,
@@ -22,6 +23,9 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Landing/Header";
+
+// Toggle this to show/hide the first sign-in modal for testing
+const SHOW_FIRST_SIGNIN_MODAL = true;
 
 interface PaymentPlan {
   id: string;
@@ -118,6 +122,14 @@ const Dashboard = () => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [strategyFilter, setStrategyFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("created-desc");
+  const [showFirstSignInModal, setShowFirstSignInModal] = useState(false);
+
+  // Show first sign-in modal on mount if enabled
+  useEffect(() => {
+    if (SHOW_FIRST_SIGNIN_MODAL) {
+      setShowFirstSignInModal(true);
+    }
+  }, []);
 
   // Calculate quick stats
   const stats = useMemo(() => {
@@ -212,9 +224,25 @@ const Dashboard = () => {
     }).format(amount);
   };
 
+  const handleFirstSignInComplete = (data: {
+    country: string;
+    currency: string;
+    dataConsent?: boolean;
+  }) => {
+    console.log("First sign-in completed:", data);
+    // In the future, this data would be saved to the user profile
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
+
+      {/* First Sign-In Modal */}
+      <FirstSignInModal
+        open={showFirstSignInModal}
+        onOpenChange={setShowFirstSignInModal}
+        onComplete={handleFirstSignInComplete}
+      />
 
       <main className="pt-24 pb-12 px-4">
         <div className="container mx-auto max-w-7xl">
