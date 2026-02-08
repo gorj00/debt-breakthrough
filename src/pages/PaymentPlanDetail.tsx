@@ -423,7 +423,7 @@ const mockPaymentPlans: Record<string, PaymentPlan> = {
   },
 };
 
-type PlanTrackingStatus = "paid-auto" | "paid" | "extra" | "missed" | "unpaid" | "paid-extra";
+type PlanTrackingStatus = "paid-auto" | "paid" | "extra" | "missed" | "unpaid" | "paid-extra" | "completed";
 type PlanTrackingRowType = "normal" | "filler-extra" | "filler-missed" | "filler-plan-change" | "parent" | "subrow";
 
 interface PlanTrackingRow {
@@ -436,6 +436,30 @@ interface PlanTrackingRow {
   status: PlanTrackingStatus;
   rowType: PlanTrackingRowType;
   subRows?: PlanTrackingRow[];
+}
+
+interface MergedPlanDebtData {
+  debtId: string;
+  debtName: string;
+  payment: number;
+  principal: number;
+  interest: number;
+  status: PlanTrackingStatus;
+}
+
+interface MergedPlanRow {
+  id: string;
+  month: string;
+  debts: MergedPlanDebtData[];
+  strategyEffect: number;
+  totalPayment: number;
+  totalPrincipal: number;
+  totalInterest: number;
+  totalSaved: number;
+  totalRemainingBalance: number;
+  overallStatus: PlanTrackingStatus;
+  rowType: PlanTrackingRowType;
+  subRows?: MergedPlanRow[];
 }
 
 const getStatusIcon = (status: PlanTrackingStatus) => {
@@ -452,6 +476,8 @@ const getStatusIcon = (status: PlanTrackingStatus) => {
       return <XCircle className="h-4 w-4" />;
     case "unpaid":
       return <Clock className="h-4 w-4" />;
+    case "completed":
+      return <CheckCircle2 className="h-4 w-4" />;
   }
 };
 
@@ -469,6 +495,8 @@ const getStatusStyles = (status: PlanTrackingStatus) => {
       return "bg-red-100 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/50";
     case "unpaid":
       return "bg-muted text-muted-foreground border-border";
+    case "completed":
+      return "bg-green-100 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-300 dark:border-green-800/50";
   }
 };
 
@@ -486,7 +514,325 @@ const getStatusLabel = (status: PlanTrackingStatus) => {
       return "Missed";
     case "unpaid":
       return "Unpaid";
+    case "completed":
+      return "Paid off";
   }
+};
+
+// Helper to format number: max 2 decimal places, but only if there are decimals
+const formatNumber = (num: number): string => {
+  if (num % 1 === 0) {
+    return num.toString();
+  }
+  return num.toFixed(2);
+};
+
+// Generate merged plan tracking data showing all debts side-by-side (all mocked)
+const generateMergedPlanTrackingData = (debts: Debt[]): MergedPlanRow[] => {
+  const rows: MergedPlanRow[] = [];
+
+  // Track which debts are paid off (index 0 = first debt, index 1 = second debt, index 2 = third debt)
+  // First debt (index 0) paid off after row 5 (May 2024)
+  // Second debt (index 1) paid off after row 7 (Jul 2024)
+  // Third debt (index 2) paid off after row 10 (Aug 2024)
+  const getDebtStatus = (debtIdx: number, rowNum: number): PlanTrackingStatus => {
+    if (debtIdx === 0 && rowNum > 5) return "completed";
+    if (debtIdx === 1 && rowNum > 7) return "completed";
+    if (debtIdx === 2 && rowNum > 10) return "completed";
+    return "paid-auto" as PlanTrackingStatus;
+  };
+
+  const getDebtData = (debtIdx: number, rowNum: number, basePayment: number[], basePrincipal: number[], baseInterest: number[], statusOverride?: PlanTrackingStatus) => {
+    // Check if debt is completed first - if so, always return completed status
+    const completedStatus = getDebtStatus(debtIdx, rowNum);
+    if (completedStatus === "completed") {
+      return {
+        debtId: debts[debtIdx].id,
+        debtName: debts[debtIdx].name,
+        payment: 0,
+        principal: 0,
+        interest: 0,
+        status: "completed" as PlanTrackingStatus,
+      };
+    }
+    // If not completed, use the override or default status
+    const status = statusOverride || completedStatus;
+    return {
+      debtId: debts[debtIdx].id,
+      debtName: debts[debtIdx].name,
+      payment: basePayment[debtIdx] || 250.00,
+      principal: basePrincipal[debtIdx] || 220.00,
+      interest: baseInterest[debtIdx] || 30.00,
+      status: status,
+    };
+  };
+
+  // Row 1: Jan 2024 - Paid auto (all debts)
+  rows.push({
+    id: "merged-row-1",
+    month: "Jan 2024",
+    debts: debts.map((debt, idx) => getDebtData(idx, 1, [485.00, 180.00, 1200.00, 340.00, 120.00], [450.00, 175.00, 1180.00, 330.00, 115.00], [35.00, 5.00, 20.00, 10.00, 5.00])),
+    strategyEffect: 1250.50,
+    totalPayment: 2325.00,
+    totalPrincipal: 2250.00,
+    totalInterest: 75.00,
+    totalSaved: 1250.50,
+    totalRemainingBalance: 198750.00,
+    overallStatus: "paid-auto",
+    rowType: "normal",
+  });
+
+  // Row 2: Feb 2024 - Paid auto
+  rows.push({
+    id: "merged-row-2",
+    month: "Feb 2024",
+    debts: debts.map((debt, idx) => getDebtData(idx, 2, [485.00, 180.00, 1200.00, 340.00, 120.00], [452.00, 176.00, 1182.00, 331.00, 116.00], [33.00, 4.00, 18.00, 9.00, 4.00])),
+    strategyEffect: 1318.50,
+    totalPayment: 2325.00,
+    totalPrincipal: 2257.00,
+    totalInterest: 68.00,
+    totalSaved: 1318.50,
+    totalRemainingBalance: 196493.00,
+    overallStatus: "paid-auto",
+    rowType: "normal",
+  });
+
+  // Row 3: Mar 2024 - Parent row with Paid + Extra
+  const regularDebtData: MergedPlanDebtData[] = debts.map((debt, idx) => getDebtData(idx, 3, [485.00, 180.00, 1200.00, 340.00, 120.00], [454.00, 177.00, 1184.00, 332.00, 117.00], [31.00, 3.00, 16.00, 8.00, 3.00], "paid"));
+
+  const extraDebtData: MergedPlanDebtData[] = debts.map((debt, idx) => {
+    if (getDebtStatus(idx, 3) === "completed") {
+      return {
+        debtId: debt.id,
+        debtName: debt.name,
+        payment: 0,
+        principal: 0,
+        interest: 0,
+        status: "completed" as PlanTrackingStatus,
+      };
+    }
+    return {
+      debtId: debt.id,
+      debtName: debt.name,
+      payment: [200.00, 50.00, 150.00, 75.00, 25.00][idx] || 100.00,
+      principal: [200.00, 50.00, 150.00, 75.00, 25.00][idx] || 100.00,
+      interest: 0,
+      status: "extra" as PlanTrackingStatus,
+    };
+  });
+
+  rows.push({
+    id: "merged-row-3",
+    month: "Mar 2024",
+    debts: regularDebtData.map((d, idx) => {
+      // If debt is completed, don't add extra payment
+      if (d.status === "completed") {
+        return d;
+      }
+      return {
+        ...d,
+        payment: d.payment + extraDebtData[idx].payment,
+        principal: d.principal + extraDebtData[idx].principal,
+      };
+    }),
+    strategyEffect: 1393.50,
+    totalPayment: 2825.00,
+    totalPrincipal: 2750.00,
+    totalInterest: 75.00,
+    totalSaved: 1393.50,
+    totalRemainingBalance: 193743.00,
+    overallStatus: "paid-extra",
+    rowType: "parent",
+    subRows: [
+      {
+        id: "merged-row-3-sub-1",
+        month: "",
+        debts: regularDebtData,
+        strategyEffect: 0,
+        totalPayment: 2325.00,
+        totalPrincipal: 2264.00,
+        totalInterest: 75.00,
+        totalSaved: 0,
+        totalRemainingBalance: 0,
+        overallStatus: "paid",
+        rowType: "subrow",
+      },
+      {
+        id: "merged-row-3-sub-2",
+        month: "",
+        debts: extraDebtData,
+        strategyEffect: 0,
+        totalPayment: 500.00,
+        totalPrincipal: 500.00,
+        totalInterest: 0,
+        totalSaved: 0,
+        totalRemainingBalance: 0,
+        overallStatus: "extra",
+        rowType: "subrow",
+      },
+    ],
+  });
+
+  // Row 4: Filler - Extra payment recalculation
+  rows.push({
+    id: "merged-row-4",
+    month: "",
+    debts: [],
+    strategyEffect: 0,
+    totalPayment: 0,
+    totalPrincipal: 0,
+    totalInterest: 0,
+    totalSaved: 0,
+    totalRemainingBalance: 0,
+    overallStatus: "extra",
+    rowType: "filler-extra",
+  });
+
+  // Row 5: Apr 2024 - Paid auto
+  rows.push({
+    id: "merged-row-5",
+    month: "Apr 2024",
+    debts: debts.map((debt, idx) => getDebtData(idx, 5, [485.00, 180.00, 1200.00, 340.00, 120.00], [456.00, 178.00, 1186.00, 333.00, 118.00], [29.00, 2.00, 14.00, 7.00, 2.00])),
+    strategyEffect: 1447.50,
+    totalPayment: 2325.00,
+    totalPrincipal: 2271.00,
+    totalInterest: 54.00,
+    totalSaved: 1447.50,
+    totalRemainingBalance: 191472.00,
+    overallStatus: "paid-auto",
+    rowType: "normal",
+  });
+
+  // Row 6: May 2024 - Paid auto (first debt still active, will be paid off after this)
+  rows.push({
+    id: "merged-row-6",
+    month: "May 2024",
+    debts: debts.map((debt, idx) => getDebtData(idx, 6, [485.00, 180.00, 1200.00, 340.00, 120.00], [458.00, 179.00, 1188.00, 334.00, 119.00], [27.00, 1.00, 12.00, 6.00, 1.00])),
+    strategyEffect: 1494.50,
+    totalPayment: 2325.00,
+    totalPrincipal: 2278.00,
+    totalInterest: 47.00,
+    totalSaved: 1494.50,
+    totalRemainingBalance: 189194.00,
+    overallStatus: "paid-auto",
+    rowType: "normal",
+  });
+
+  // Row 7: Jun 2024 - Missed (first debt now paid off)
+  rows.push({
+    id: "merged-row-7",
+    month: "Jun 2024",
+    debts: debts.map((debt, idx) => {
+      // Check if debt is completed first
+      if (getDebtStatus(idx, 7) === "completed") {
+        return {
+          debtId: debt.id,
+          debtName: debt.name,
+          payment: 0,
+          principal: 0,
+          interest: 0,
+          status: "completed" as PlanTrackingStatus,
+        };
+      }
+      // For non-completed debts, show missed payment
+      return {
+        debtId: debt.id,
+        debtName: debt.name,
+        payment: 0,
+        principal: 0,
+        interest: [40.00, 8.00, 25.00, 12.00, 5.00][idx] || 30.00,
+        status: "missed" as PlanTrackingStatus,
+      };
+    }),
+    strategyEffect: 1494.50,
+    totalPayment: 0,
+    totalPrincipal: 0,
+    totalInterest: 90.00,
+    totalSaved: 1494.50,
+    totalRemainingBalance: 189284.00,
+    overallStatus: "missed",
+    rowType: "normal",
+  });
+
+  // Row 8: Filler - Missed payment recalculation
+  rows.push({
+    id: "merged-row-8",
+    month: "",
+    debts: [],
+    strategyEffect: 0,
+    totalPayment: 0,
+    totalPrincipal: 0,
+    totalInterest: 0,
+    totalSaved: 0,
+    totalRemainingBalance: 0,
+    overallStatus: "missed",
+    rowType: "filler-missed",
+  });
+
+  // Row 9: Jul 2024 - Paid (first debt paid off, second debt still active, will be paid off after this)
+  rows.push({
+    id: "merged-row-9",
+    month: "Jul 2024",
+    debts: debts.map((debt, idx) => getDebtData(idx, 9, [485.00, 180.00, 1200.00, 340.00, 120.00], [460.00, 180.00, 1190.00, 335.00, 120.00], [25.00, 0.00, 10.00, 5.00, 0.00], "paid")),
+    strategyEffect: 1534.50,
+    totalPayment: 2325.00,
+    totalPrincipal: 2285.00,
+    totalInterest: 40.00,
+    totalSaved: 1534.50,
+    totalRemainingBalance: 186999.00,
+    overallStatus: "paid",
+    rowType: "normal",
+  });
+
+  // Row 10: Filler - Plan change recalculation
+  rows.push({
+    id: "merged-row-10",
+    month: "",
+    debts: [],
+    strategyEffect: 0,
+    totalPayment: 0,
+    totalPrincipal: 0,
+    totalInterest: 0,
+    totalSaved: 0,
+    totalRemainingBalance: 0,
+    overallStatus: "paid",
+    rowType: "filler-plan-change",
+  });
+
+  // Row 11: Aug 2024 - Paid auto (first and second debts paid off, third debt still active, will be paid off after this)
+  rows.push({
+    id: "merged-row-11",
+    month: "Aug 2024",
+    debts: debts.map((debt, idx) => getDebtData(idx, 11, [485.00, 180.00, 1200.00, 340.00, 120.00], [462.00, 181.00, 1192.00, 336.00, 121.00], [23.00, 0.00, 8.00, 4.00, 0.00])),
+    strategyEffect: 1567.50,
+    totalPayment: 2325.00,
+    totalPrincipal: 2292.00,
+    totalInterest: 33.00,
+    totalSaved: 1567.50,
+    totalRemainingBalance: 184707.00,
+    overallStatus: "paid-auto",
+    rowType: "normal",
+  });
+
+  // Row 12-14: Sep, Oct, Nov 2024 - Unpaid (first, second, and third debts now paid off)
+  const unpaidMonths = ["Sep 2024", "Oct 2024", "Nov 2024"];
+  unpaidMonths.forEach((month, i) => {
+    rows.push({
+      id: `merged-row-${12 + i}`,
+      month,
+      debts: debts.map((debt, idx) => getDebtData(idx, 12 + i, [485.00, 180.00, 1200.00, 340.00, 120.00], [464.00, 182.00, 1194.00, 337.00, 122.00], [21.00, 0.00, 6.00, 3.00, 0.00], "unpaid")),
+      strategyEffect: 1593.50 + (i * 31.00),
+      totalPayment: 2325.00,
+      totalPrincipal: 2299.00,
+      totalInterest: 26.00,
+      totalSaved: 1593.50 + (i * 31.00),
+      totalRemainingBalance: 182408.00 - (i * 2299.00),
+      overallStatus: "unpaid",
+      rowType: "normal",
+    });
+  });
+
+  return rows;
 };
 
 // Generate sample data with specific sequence: Paid auto, paid auto, paid + Extra (same month), filler-extra, Paid auto, paid auto, Missed, filler-missed, Paid, filler-plan-change, Paid auto, Unpaid, Unpaid, Unpaid
@@ -708,6 +1054,335 @@ const generatePlanTrackingData = (): PlanTrackingRow[] => {
   });
 
   return rows;
+};
+
+const MergedPlanTrackingTable = ({
+  debts,
+  timeFilter,
+}: {
+  debts: Debt[];
+  timeFilter?: "1 year" | "3 years" | "5 years" | "All";
+}) => {
+  const [visibleRows, setVisibleRows] = useState(10);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showDebtDetails, setShowDebtDetails] = useState(false);
+  const allRows = generateMergedPlanTrackingData(debts);
+  const displayedRows = allRows.slice(0, visibleRows);
+  const hasMore = visibleRows < allRows.length;
+
+  const loadMore = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setVisibleRows((prev) => Math.min(prev + 10, allRows.length));
+      setIsLoading(false);
+    }, 500);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Switch
+            id="show-debt-details"
+            checked={showDebtDetails}
+            onCheckedChange={setShowDebtDetails}
+          />
+          <Label htmlFor="show-debt-details" className="cursor-pointer">
+            Show debt principle and interest
+          </Label>
+        </div>
+      </div>
+      <div className="rounded-lg border border-border overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50">
+                <TableHead className="font-semibold sticky left-0 bg-muted/50 z-10 min-w-[120px]">Month</TableHead>
+                {debts.map((debt) => (
+                  <React.Fragment key={debt.id}>
+                    <TableHead className="font-semibold text-right min-w-[120px] border-l-2 border-border">
+                      {debt.name}
+                    </TableHead>
+                    {showDebtDetails && (
+                      <>
+                        <TableHead className="font-semibold text-right min-w-[100px]">Principal</TableHead>
+                        <TableHead className="font-semibold text-right min-w-[100px]">Interest</TableHead>
+                      </>
+                    )}
+                  </React.Fragment>
+                ))}
+                <TableHead className="font-semibold text-right min-w-[100px] border-l-4 border-border bg-muted/50 dark:bg-muted/30">Strategy Effect</TableHead>
+                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Payment</TableHead>
+                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Principal</TableHead>
+                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Interest</TableHead>
+                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Saved</TableHead>
+                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Remaining Balance</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(() => {
+                const firstUnpaidIndex = displayedRows.findIndex((r) => r.overallStatus === "unpaid");
+                return displayedRows.map((row, index) => {
+                if (row.rowType === "filler-extra") {
+                  const colSpan = 1 + (debts.length * (showDebtDetails ? 3 : 1)) + 6; // Month + (debts * columns) + totals (6: Strategy Effect, Total Payment, Total Principal, Total Interest, Total Saved, Total Remaining Balance)
+                  return (
+                    <TableRow key={row.id} className="bg-purple-100/80 dark:bg-purple-900/30 border-purple-200 dark:border-purple-800/50">
+                      <TableCell colSpan={colSpan} className="text-center py-2">
+                        <div className="flex items-center justify-center gap-4 text-sm text-purple-700 dark:text-purple-300">
+                          <div className="flex items-center gap-2">
+                            <RotateCcw className="h-4 w-4" />
+                            <span className="font-medium">Plan recalculated due to an extra payment</span>
+                          </div>
+                          <a
+                            href="#"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-purple-700/80 dark:text-purple-300/80 hover:text-purple-800 dark:hover:text-purple-200 transition-colors"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+                          </a>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                }
+
+                if (row.rowType === "filler-missed") {
+                  const colSpan = 1 + (debts.length * (showDebtDetails ? 3 : 1)) + 6; // Month + (debts * columns) + totals (6)
+                  return (
+                    <TableRow key={row.id} className="bg-red-100/80 dark:bg-red-900/30 border-red-200 dark:border-red-800/50">
+                      <TableCell colSpan={colSpan} className="text-center py-2">
+                        <div className="flex items-center justify-center gap-4 text-sm text-red-700 dark:text-red-300">
+                          <div className="flex items-center gap-2">
+                            <RotateCcw className="h-4 w-4" />
+                            <span className="font-medium">Plan recalculated due to a missed payment</span>
+                          </div>
+                          <a
+                            href="#"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-red-700/80 dark:text-red-300/80 hover:text-red-800 dark:hover:text-red-200 transition-colors"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+                          </a>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                }
+
+                if (row.rowType === "filler-plan-change") {
+                  const colSpan = 1 + (debts.length * (showDebtDetails ? 3 : 1)) + 6; // Month + (debts * columns) + totals (6)
+                  return (
+                    <TableRow key={row.id} className="bg-muted dark:bg-muted/80 border-border">
+                      <TableCell colSpan={colSpan} className="text-center py-2">
+                        <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-2">
+                            <RotateCcw className="h-4 w-4" />
+                            <span className="font-medium">Plan recalculated due to a plan change</span>
+                          </div>
+                          <a
+                            href="#"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+                          </a>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                }
+
+                const isUnpaid = row.overallStatus === "unpaid";
+                const isFirstUnpaid = index === firstUnpaidIndex;
+                const isParent = row.rowType === "parent";
+
+                // Render parent row with merged month cell spanning subrows
+                if (isParent && row.subRows && row.subRows.length > 0) {
+                  return (
+                    <React.Fragment key={row.id}>
+                      {row.subRows.map((subRow, subIndex) => {
+                        const unpaidTextClass = subRow.overallStatus === "unpaid" ? "text-muted-foreground/70" : "";
+                        return (
+                          <TableRow key={subRow.id} className="hover:bg-muted/30 transition-colors">
+                            {subIndex === 0 && (
+                              <TableCell rowSpan={row.subRows!.length} className="font-medium align-middle sticky left-0 bg-background z-10">
+                                {row.month}
+                              </TableCell>
+                            )}
+                            {debts.map((debt) => {
+                              const debtData = subRow.debts.find(d => d.debtId === debt.id) || {
+                                debtId: debt.id,
+                                debtName: debt.name,
+                                payment: 0,
+                                principal: 0,
+                                interest: 0,
+                                status: "paid" as PlanTrackingStatus,
+                              };
+                              return (
+                                <React.Fragment key={debt.id}>
+                                  <TableCell className={`text-right border-l-2 border-border ${unpaidTextClass}`}>
+                                    <div className="flex flex-col items-end gap-1">
+                                      <span>{debtData.status === "completed" ? "-" : `$${formatNumber(debtData.payment)}`}</span>
+                                      {debtData.status !== "completed" && (
+                                        <span
+                                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium border ${getStatusStyles(debtData.status)}`}
+                                        >
+                                          {getStatusIcon(debtData.status)}
+                                          {getStatusLabel(debtData.status)}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </TableCell>
+                                  {showDebtDetails && (
+                                    <>
+                                      <TableCell className={`text-right ${unpaidTextClass || "text-primary"}`}>
+                                        {debtData.status === "completed" ? "-" : `$${formatNumber(debtData.principal)}`}
+                                      </TableCell>
+                                      <TableCell className={`text-right ${unpaidTextClass || "text-orange-500"}`}>
+                                        {debtData.status === "completed" ? "-" : `$${formatNumber(debtData.interest)}`}
+                                      </TableCell>
+                                    </>
+                                  )}
+                                </React.Fragment>
+                              );
+                            })}
+                            <TableCell className={`text-right border-l-4 border-border bg-muted/50 dark:bg-muted/30 ${unpaidTextClass}`}>
+                              ${formatNumber(subRow.strategyEffect)}
+                            </TableCell>
+                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass}`}>
+                              ${formatNumber(subRow.totalPayment)}
+                            </TableCell>
+                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-primary"}`}>
+                              ${formatNumber(subRow.totalPrincipal)}
+                            </TableCell>
+                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-orange-500"}`}>
+                              ${formatNumber(subRow.totalInterest)}
+                            </TableCell>
+                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-green-600"}`}>
+                              ${formatNumber(subRow.totalSaved)}
+                            </TableCell>
+                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "font-medium"}`}>
+                              ${formatNumber(subRow.totalRemainingBalance)}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </React.Fragment>
+                  );
+                }
+
+                const unpaidTextClass = isUnpaid ? "text-muted-foreground/70" : "";
+
+                return (
+                  <TableRow
+                    key={row.id}
+                    className={`transition-colors ${isUnpaid ? "bg-muted/40" : "hover:bg-muted/30"} ${isFirstUnpaid ? "border-t-2 border-t-border" : ""}`}
+                  >
+                    <TableCell className={`font-medium sticky left-0 bg-background z-10 ${unpaidTextClass}`}>
+                      {row.month}
+                    </TableCell>
+                    {debts.map((debt) => {
+                      const debtData = row.debts.find(d => d.debtId === debt.id) || {
+                        debtId: debt.id,
+                        debtName: debt.name,
+                        payment: 0,
+                        principal: 0,
+                        interest: 0,
+                        status: "paid" as PlanTrackingStatus,
+                      };
+                      return (
+                        <React.Fragment key={debt.id}>
+                          <TableCell className={`text-right border-l-2 border-border ${unpaidTextClass}`}>
+                            <div className="flex flex-col items-end gap-1">
+                              <span>{debtData.status === "completed" ? "-" : `$${formatNumber(debtData.payment)}`}</span>
+                              {debtData.status !== "completed" && (
+                                <span
+                                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium border ${getStatusStyles(debtData.status)}`}
+                                >
+                                  {getStatusIcon(debtData.status)}
+                                  {getStatusLabel(debtData.status)}
+                                </span>
+                              )}
+                            </div>
+                          </TableCell>
+                          {showDebtDetails && (
+                            <>
+                              <TableCell className={`text-right ${unpaidTextClass || "text-primary"}`}>
+                                {debtData.status === "completed" ? "-" : `$${formatNumber(debtData.principal)}`}
+                              </TableCell>
+                              <TableCell className={`text-right ${unpaidTextClass || "text-orange-500"}`}>
+                                {debtData.status === "completed" ? "-" : `$${formatNumber(debtData.interest)}`}
+                              </TableCell>
+                            </>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
+                    <TableCell className={`text-right border-l-4 border-border bg-muted/50 dark:bg-muted/30 ${unpaidTextClass}`}>
+                      ${formatNumber(row.strategyEffect)}
+                    </TableCell>
+                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass}`}>
+                      ${formatNumber(row.totalPayment)}
+                    </TableCell>
+                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-primary"}`}>
+                      ${formatNumber(row.totalPrincipal)}
+                    </TableCell>
+                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-orange-500"}`}>
+                      ${formatNumber(row.totalInterest)}
+                    </TableCell>
+                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-green-600"}`}>
+                      ${formatNumber(row.totalSaved)}
+                    </TableCell>
+                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "font-medium"}`}>
+                      ${formatNumber(row.totalRemainingBalance)}
+                    </TableCell>
+                  </TableRow>
+                );
+              });
+            })()}
+          </TableBody>
+        </Table>
+        </div>
+      </div>
+
+      {hasMore ? (
+        <div className="flex flex-col items-center gap-4 mb-12 pb-8">
+          <div className="flex flex-col items-center gap-1.5">
+            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/60" />
+            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
+            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/20" />
+          </div>
+          <Button 
+            variant="default" 
+            size="default"
+            onClick={loadMore} 
+            disabled={isLoading} 
+            className="min-w-[180px] shadow-md hover:shadow-lg transition-shadow"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Loading...
+              </>
+            ) : (
+              <>
+                <Plus className="h-4 w-4 mr-2" />
+                Load More
+              </>
+            )}
+          </Button>
+        </div>
+      ) : (
+        <div className="mb-16 pb-12" />
+      )}
+    </div>
+  );
 };
 
 const PlanTrackingTable = ({
@@ -1029,7 +1704,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
   const handleViewMergedPlan = () => {
     setPlanTrackingSheetOpen(false);
-    // Delay tab switch slightly so the sheet close animation can play
+    // Delay opening merged plan sheet slightly so the sheet close animation can play
     setTimeout(() => {
       onShowMergedPlan();
     }, 250);
@@ -1768,6 +2443,8 @@ const PaymentPlanDetail = () => {
   const [isStrategyVisualizationOpen, setIsStrategyVisualizationOpen] = useState(false);
   const [changeStrategyModalOpen, setChangeStrategyModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("debts");
+  const [mergedPlanSheetOpen, setMergedPlanSheetOpen] = useState(false);
+  const [mergedPlanTimeFilter, setMergedPlanTimeFilter] = useState<"1 year" | "3 years" | "5 years" | "All">("1 year");
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -2716,7 +3393,7 @@ const PaymentPlanDetail = () => {
                   <TabsTrigger value="debts" className={getTabTintClasses()}>Debts</TabsTrigger>
                   <TabsTrigger value="calendar" className={getTabTintClasses()}>Calendar</TabsTrigger>
                   <TabsTrigger value="notifications" className={getTabTintClasses()}>Notification Settings</TabsTrigger>
-                  <TabsTrigger value="calculate" className={getTabTintClasses()}>Merged Plan</TabsTrigger>
+                  <TabsTrigger value="calculate" className={getTabTintClasses()} onClick={(e) => { e.preventDefault(); setMergedPlanSheetOpen(true); }}>Merged Plan</TabsTrigger>
                 </TabsList>
               ) : (
                 <div className="flex items-center gap-2 mb-6 pb-4 border-b border-border/50">
@@ -2754,7 +3431,7 @@ const PaymentPlanDetail = () => {
                     Notifications
                   </button>
                   <button
-                    onClick={() => setActiveTab("calculate")}
+                    onClick={() => setMergedPlanSheetOpen(true)}
                     className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 ${
                       activeTab === "calculate"
                         ? "bg-primary/10 text-primary shadow-sm"
@@ -2780,7 +3457,7 @@ const PaymentPlanDetail = () => {
 
                 <div className="grid gap-6">
                   {paymentPlan.debts.map((debt) => (
-                    <DebtTile key={debt.id} debt={debt} onShowMergedPlan={() => setActiveTab("calculate")} />
+                    <DebtTile key={debt.id} debt={debt} onShowMergedPlan={() => setMergedPlanSheetOpen(true)} />
                   ))}
                 </div>
               </TabsContent>
@@ -3105,286 +3782,6 @@ const PaymentPlanDetail = () => {
                 </div>
               </TabsContent>
 
-              <TabsContent value="calculate" className="space-y-6">
-                <div className="flex justify-between items-start mb-6">
-                  <div>
-                    <h2 className="text-2xl font-bold text-foreground mb-2">Debt Payoff Calculator</h2>
-                    <p className="text-muted-foreground">
-                      Month-by-month breakdown of your {paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"}{" "}
-                      strategy vs minimum payments
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="secondary">
-                      <Share2 className="h-4 w-4 mr-2" />
-                      Share
-                    </Button>
-                    <Button variant="secondary">
-                      <Mail className="h-4 w-4 mr-2" />
-                      Send in email
-                    </Button>
-                    <Button variant="secondary">
-                      <FileText className="h-4 w-4 mr-2" />
-                      Export to CSV
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Calculation Table */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Calendar className="h-5 w-5" />
-                      Payment Schedule & Projections
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead className="border-b">
-                          <tr className="text-left">
-                            <th className="p-3 font-medium">#</th>
-                            <th className="p-3 font-medium">Month</th>
-                            <th className="p-3 font-medium">Credit Cards</th>
-                            <th className="p-3 font-medium">Student Loan</th>
-                            <th className="p-3 font-medium">Auto Loan</th>
-                            <th className="p-3 font-medium">Extra Payment</th>
-                            <th className="p-3 font-medium">Total Interest</th>
-                            <th className="p-3 font-medium">Remaining Balance</th>
-                            <th className="p-3 font-medium">Total Payments</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {/* Sample calculation rows - first few months */}
-                          <tr className="border-b hover:bg-muted/50">
-                            <td className="p-3">1</td>
-                            <td className="p-3">Jan 2025</td>
-                            <td className="p-3">$485.00</td>
-                            <td className="p-3">$180.00</td>
-                            <td className="p-3">$340.00</td>
-                            <td className="p-3 text-primary font-medium">$200.00</td>
-                            <td className="p-3">$89.23</td>
-                            <td className="p-3">$30,910.77</td>
-                            <td className="p-3">$1,205.00</td>
-                          </tr>
-                          <tr className="border-b hover:bg-muted/50">
-                            <td className="p-3">2</td>
-                            <td className="p-3">Feb 2025</td>
-                            <td className="p-3">$485.00</td>
-                            <td className="p-3">$180.00</td>
-                            <td className="p-3">$340.00</td>
-                            <td className="p-3 text-primary font-medium">$200.00</td>
-                            <td className="p-3">$86.45</td>
-                            <td className="p-3">$30,392.22</td>
-                            <td className="p-3">$1,205.00</td>
-                          </tr>
-                          <tr className="border-b hover:bg-muted/50">
-                            <td className="p-3">3</td>
-                            <td className="p-3">Mar 2025</td>
-                            <td className="p-3">$485.00</td>
-                            <td className="p-3">$180.00</td>
-                            <td className="p-3">$340.00</td>
-                            <td className="p-3 text-primary font-medium">$200.00</td>
-                            <td className="p-3">$83.62</td>
-                            <td className="p-3">$29,870.84</td>
-                            <td className="p-3">$1,205.00</td>
-                          </tr>
-                          <tr className="border-b hover:bg-muted/50">
-                            <td className="p-3">4</td>
-                            <td className="p-3">Apr 2025</td>
-                            <td className="p-3">$485.00</td>
-                            <td className="p-3">$180.00</td>
-                            <td className="p-3">$340.00</td>
-                            <td className="p-3 text-primary font-medium">$200.00</td>
-                            <td className="p-3">$80.74</td>
-                            <td className="p-3">$29,346.58</td>
-                            <td className="p-3">$1,205.00</td>
-                          </tr>
-                          <tr className="border-b hover:bg-muted/50">
-                            <td className="p-3">5</td>
-                            <td className="p-3">May 2025</td>
-                            <td className="p-3">$285.00</td>
-                            <td className="p-3">$180.00</td>
-                            <td className="p-3">$340.00</td>
-                            <td className="p-3 text-primary font-medium">$400.00</td>
-                            <td className="p-3">$77.81</td>
-                            <td className="p-3">$28,619.39</td>
-                            <td className="p-3">$1,205.00</td>
-                          </tr>
-                          <tr className="border-b hover:bg-muted/50 bg-primary/5">
-                            <td className="p-3">6</td>
-                            <td className="p-3">Jun 2025</td>
-                            <td className="p-3 text-primary font-medium">Paid Off!</td>
-                            <td className="p-3">$180.00</td>
-                            <td className="p-3">$340.00</td>
-                            <td className="p-3 text-primary font-medium">$685.00</td>
-                            <td className="p-3">$74.83</td>
-                            <td className="p-3">$28,089.22</td>
-                            <td className="p-3">$1,205.00</td>
-                          </tr>
-                          <tr className="text-center text-muted-foreground">
-                            <td colSpan={9} className="p-4">
-                              ... continuing monthly payments until debt free ...
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Comparison Results - Modernized */}
-                <div className="grid md:grid-cols-2 gap-8">
-                  {/* Minimum Payment Approach */}
-                  <div className="relative group">
-                    <div className="absolute inset-0 bg-gradient-to-br from-destructive/20 to-destructive/5 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
-                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-destructive/5 overflow-hidden">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-destructive/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                      <CardHeader className="pb-4 pt-6">
-                        <div className="flex items-center gap-4">
-                          <div className="p-3 rounded-xl bg-destructive/10 ring-1 ring-destructive/20">
-                            <AlertTriangle className="h-6 w-6 text-destructive" />
-                          </div>
-                          <div>
-                            <p className="text-xs uppercase tracking-wider text-destructive/70 font-semibold mb-1">Without Strategy</p>
-                            <CardTitle className="text-xl text-foreground">Minimum Payments Only</CardTitle>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-5 pb-6">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
-                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
-                            <p className="text-2xl font-bold text-destructive">$34,250</p>
-                          </div>
-                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
-                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
-                            <p className="text-2xl font-bold text-destructive">$3,250</p>
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center py-2 border-b border-border/50">
-                            <span className="text-sm text-muted-foreground">Interest Rate</span>
-                            <span className="font-semibold text-destructive">9.48%</span>
-                          </div>
-                          <div className="flex justify-between items-center py-2 border-b border-border/50">
-                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
-                            <span className="font-semibold text-destructive">4.2 years <span className="text-xs text-muted-foreground">(50 mo)</span></span>
-                          </div>
-                        </div>
-
-                        <div className="pt-2">
-                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
-                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 border border-destructive/20">
-                            <Calendar className="h-4 w-4 text-destructive" />
-                            <span className="font-bold text-destructive">February 2029</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  {/* Strategic Approach */}
-                  <div className="relative group">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/5 rounded-2xl blur-xl opacity-60 group-hover:opacity-80 transition-opacity" />
-                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-primary/5 overflow-hidden ring-2 ring-primary/20">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                      <div className="absolute top-4 right-4">
-                        <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-primary text-primary-foreground rounded-full shadow-lg">
-                          Recommended
-                        </span>
-                      </div>
-                      <CardHeader className="pb-4 pt-6">
-                        <div className="flex items-center gap-4">
-                          <div className="p-3 rounded-xl bg-primary/10 ring-1 ring-primary/30">
-                            <CheckCircle className="h-6 w-6 text-primary" />
-                          </div>
-                          <div>
-                            <p className="text-xs uppercase tracking-wider text-primary/70 font-semibold mb-1">Your Strategy</p>
-                            <CardTitle className="text-xl text-foreground">{paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Method</CardTitle>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-5 pb-6">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
-                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
-                            <p className="text-2xl font-bold text-primary">$32,890</p>
-                          </div>
-                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
-                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
-                            <p className="text-2xl font-bold text-primary">$1,890</p>
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center py-2 border-b border-border/50">
-                            <span className="text-sm text-muted-foreground">Interest Rate</span>
-                            <span className="font-semibold text-primary">5.75%</span>
-                          </div>
-                          <div className="flex justify-between items-center py-2 border-b border-border/50">
-                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
-                            <span className="font-semibold text-primary">2.3 years <span className="text-xs text-muted-foreground">(28 mo)</span></span>
-                          </div>
-                        </div>
-
-                        <div className="pt-2">
-                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
-                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
-                            <Calendar className="h-4 w-4 text-primary" />
-                            <span className="font-bold text-primary">June 2027</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </div>
-
-                {/* Savings Summary - Modernized */}
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-primary/30 to-primary/20 rounded-3xl blur-2xl opacity-40" />
-                  <Card className="relative border-0 shadow-2xl overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/80">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15)_0%,transparent_50%)]" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.1)_0%,transparent_40%)]" />
-                    <CardContent className="relative p-8 md:p-10">
-                      <div className="text-center mb-8">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white/90 text-sm font-medium mb-4">
-                          <Zap className="h-4 w-4" />
-                          Strategy Impact
-                        </div>
-                        <h3 className="text-2xl md:text-3xl font-bold text-white">Your Potential Savings</h3>
-                      </div>
-                      
-                      <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
-                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
-                            <DollarSign className="h-7 w-7 text-white" />
-                          </div>
-                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">$1,360</div>
-                          <div className="text-white/70 font-medium">Interest Saved</div>
-                        </div>
-                        
-                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
-                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
-                            <Clock className="h-7 w-7 text-white" />
-                          </div>
-                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">22</div>
-                          <div className="text-white/70 font-medium">Months Earlier</div>
-                        </div>
-                        
-                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
-                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
-                            <TrendingDown className="h-7 w-7 text-white" />
-                          </div>
-                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">3.73%</div>
-                          <div className="text-white/70 font-medium">Less Interest</div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </TabsContent>
             </Tabs>
           </>
         )}
@@ -3616,6 +4013,244 @@ const PaymentPlanDetail = () => {
             // In real app, this would update the plan's method
           }}
         />
+
+        {/* Merged Plan Sheet */}
+        <Sheet open={mergedPlanSheetOpen} onOpenChange={setMergedPlanSheetOpen}>
+          <SheetContent
+            side="right"
+            className="!w-[90vw] !max-w-[90vw] p-0 overflow-hidden [&>button]:hidden sheet-ultra-wide"
+          >
+            <div className="h-full flex flex-col">
+              {/* Header */}
+              <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-muted/50 to-background">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-primary/10">
+                      <FileText className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-semibold text-foreground">Merged Plan</h2>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
+                        {paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Strategy
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setMergedPlanSheetOpen(false)}
+                    className="rounded-full"
+                  >
+                    <X className="h-5 w-5" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Filter Bar */}
+              <div className="px-6 py-3 bg-background flex items-center justify-between">
+                <div className="flex items-center gap-1">
+                  {(["1 year", "3 years", "5 years", "All"] as const).map((period) => (
+                    <Button
+                      key={period}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setMergedPlanTimeFilter(period)}
+                      className={`text-sm ${mergedPlanTimeFilter === period ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}
+                    >
+                      {period}
+                    </Button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button variant="secondary" size="sm" className="gap-1.5">
+                    <Share2 className="h-4 w-4" />
+                    Share
+                  </Button>
+                  <Button variant="secondary" size="sm" className="gap-1.5">
+                    <Mail className="h-4 w-4" />
+                    Send in email
+                  </Button>
+                  <Button variant="secondary" size="sm" className="gap-1.5">
+                    <FileText className="h-4 w-4" />
+                    CSV
+                  </Button>
+                  <Button variant="secondary" size="sm" className="gap-1.5">
+                    <Printer className="h-4 w-4" />
+                    Print
+                  </Button>
+                  <Button variant="secondary" size="sm" className="gap-1.5">
+                    <FileDown className="h-4 w-4" />
+                    PDF
+                  </Button>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="flex-1 overflow-auto p-6 animate-slide-down space-y-6">
+                <div className="mb-6">
+                  <p className="text-muted-foreground">
+                    Combined payment schedule for all debts in your {paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} plan
+                  </p>
+                </div>
+
+                {/* Merged Plan Tracking Table */}
+                <MergedPlanTrackingTable debts={paymentPlan.debts.filter(d => d.balance > 0)} timeFilter={mergedPlanTimeFilter} />
+
+                {/* Comparison Results - Modernized */}
+                <div className="grid md:grid-cols-2 gap-8">
+                  {/* Minimum Payment Approach */}
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-destructive/20 to-destructive/5 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
+                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-destructive/5 overflow-hidden">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-destructive/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+                      <CardHeader className="pb-4 pt-6">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-xl bg-destructive/10 ring-1 ring-destructive/20">
+                            <AlertTriangle className="h-6 w-6 text-destructive" />
+                          </div>
+                          <div>
+                            <p className="text-xs uppercase tracking-wider text-destructive/70 font-semibold mb-1">Without Strategy</p>
+                            <CardTitle className="text-xl text-foreground">Minimum Payments Only</CardTitle>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-5 pb-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
+                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
+                            <p className="text-2xl font-bold text-destructive">$34,250</p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
+                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
+                            <p className="text-2xl font-bold text-destructive">$3,250</p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Interest Rate</span>
+                            <span className="font-semibold text-destructive">9.48%</span>
+                          </div>
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
+                            <span className="font-semibold text-destructive">4.2 years <span className="text-xs text-muted-foreground">(50 mo)</span></span>
+                          </div>
+                        </div>
+
+                        <div className="pt-2">
+                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
+                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 border border-destructive/20">
+                            <Calendar className="h-4 w-4 text-destructive" />
+                            <span className="font-bold text-destructive">February 2029</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Strategic Approach */}
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/5 rounded-2xl blur-xl opacity-60 group-hover:opacity-80 transition-opacity" />
+                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-primary/5 overflow-hidden ring-2 ring-primary/20">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+                      <div className="absolute top-4 right-4">
+                        <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-primary text-primary-foreground rounded-full shadow-lg">
+                          Recommended
+                        </span>
+                      </div>
+                      <CardHeader className="pb-4 pt-6">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-xl bg-primary/10 ring-1 ring-primary/30">
+                            <CheckCircle className="h-6 w-6 text-primary" />
+                          </div>
+                          <div>
+                            <p className="text-xs uppercase tracking-wider text-primary/70 font-semibold mb-1">Your Strategy</p>
+                            <CardTitle className="text-xl text-foreground">{paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Method</CardTitle>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-5 pb-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
+                            <p className="text-2xl font-bold text-primary">$32,890</p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
+                            <p className="text-2xl font-bold text-primary">$1,890</p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Interest Rate</span>
+                            <span className="font-semibold text-primary">5.75%</span>
+                          </div>
+                          <div className="flex justify-between items-center py-2 border-b border-border/50">
+                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
+                            <span className="font-semibold text-primary">2.3 years <span className="text-xs text-muted-foreground">(28 mo)</span></span>
+                          </div>
+                        </div>
+
+                        <div className="pt-2">
+                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
+                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
+                            <Calendar className="h-4 w-4 text-primary" />
+                            <span className="font-bold text-primary">June 2027</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+
+                {/* Savings Summary - Modernized */}
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-primary/30 to-primary/20 rounded-3xl blur-2xl opacity-40" />
+                  <Card className="relative border-0 shadow-2xl overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/80">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15)_0%,transparent_50%)]" />
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.1)_0%,transparent_40%)]" />
+                    <CardContent className="relative p-8 md:p-10">
+                      <div className="text-center mb-8">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white/90 text-sm font-medium mb-4">
+                          <Zap className="h-4 w-4" />
+                          Strategy Impact
+                        </div>
+                        <h3 className="text-2xl md:text-3xl font-bold text-white">Your Potential Savings</h3>
+                      </div>
+                      
+                      <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <DollarSign className="h-7 w-7 text-white" />
+                          </div>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">$1,360</div>
+                          <div className="text-white/70 font-medium">Interest Saved</div>
+                        </div>
+                        
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <Clock className="h-7 w-7 text-white" />
+                          </div>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">22</div>
+                          <div className="text-white/70 font-medium">Months Earlier</div>
+                        </div>
+                        
+                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
+                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
+                            <TrendingDown className="h-7 w-7 text-white" />
+                          </div>
+                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">3.73%</div>
+                          <div className="text-white/70 font-medium">Less Interest</div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </div>
   );
