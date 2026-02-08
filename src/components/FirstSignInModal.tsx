@@ -19,7 +19,11 @@ import {
 import {
   Globe,
   Wallet,
-  Shield,
+  Users,
+  Calendar,
+  Heart,
+  TrendingUp,
+  Gift,
   CheckCircle2,
   Sparkles,
   ArrowRight,
@@ -69,12 +73,33 @@ const CURRENCIES = [
   { code: "AED", name: "UAE Dirham", symbol: "د.إ" },
 ];
 
+// Gender options
+const GENDERS = [
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "non-binary", label: "Non-binary" },
+  { value: "prefer-not-to-say", label: "Prefer not to say" },
+];
+
+// Age range options
+const AGE_RANGES = [
+  { value: "18-24", label: "18-24" },
+  { value: "25-34", label: "25-34" },
+  { value: "35-44", label: "35-44" },
+  { value: "45-54", label: "45-54" },
+  { value: "55-64", label: "55-64" },
+  { value: "65+", label: "65+" },
+  { value: "prefer-not-to-say", label: "Prefer not to say" },
+];
+
 interface FirstSignInModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onComplete: (data: {
     country: string;
     currency: string;
+    gender?: string;
+    ageRange?: string;
     dataConsent?: boolean;
   }) => void;
 }
@@ -86,6 +111,8 @@ export function FirstSignInModal({
 }: FirstSignInModalProps) {
   const [country, setCountry] = useState<string>("");
   const [currency, setCurrency] = useState<string>("");
+  const [gender, setGender] = useState<string>("");
+  const [ageRange, setAgeRange] = useState<string>("");
   const [dataConsent, setDataConsent] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
@@ -97,6 +124,8 @@ export function FirstSignInModal({
     if (open) {
       setCountry("");
       setCurrency("");
+      setGender("");
+      setAgeRange("");
       setDataConsent(false);
       setShowSuccess(false);
     }
@@ -129,6 +158,8 @@ export function FirstSignInModal({
     onComplete({
       country,
       currency,
+      gender: gender || undefined,
+      ageRange: ageRange || undefined,
       dataConsent: isEuCountry ? dataConsent : undefined,
     });
   };
@@ -290,17 +321,76 @@ export function FirstSignInModal({
             </Select>
           </div>
 
-          {/* EU GDPR Consent Section */}
+          {/* Optional Demographics Section */}
+          <div className="space-y-4 pt-2">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Optional</span>
+              <div className="flex-1 h-px bg-border" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              {/* Gender Selection */}
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                  <Users className="h-3.5 w-3.5" />
+                  Gender
+                </Label>
+                <Select value={gender} onValueChange={setGender}>
+                  <SelectTrigger className={cn(
+                    "h-11 transition-all duration-200",
+                    gender && "border-primary/50 bg-primary/5"
+                  )}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GENDERS.map((g) => (
+                      <SelectItem key={g.value} value={g.value}>
+                        {g.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Age Range Selection */}
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                  <Calendar className="h-3.5 w-3.5" />
+                  Age Range
+                </Label>
+                <Select value={ageRange} onValueChange={setAgeRange}>
+                  <SelectTrigger className={cn(
+                    "h-11 transition-all duration-200",
+                    ageRange && "border-primary/50 bg-primary/5"
+                  )}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AGE_RANGES.map((a) => (
+                      <SelectItem key={a.value} value={a.value}>
+                        {a.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+
+          {/* EU GDPR Consent Section - Made more inviting */}
           {isEuCountry && (
-            <div className="animate-fade-in rounded-xl border border-border bg-gradient-to-br from-muted/30 to-muted/50 p-5 space-y-4">
+            <div className="animate-fade-in rounded-xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-emerald-500/5 to-primary/10 p-5 space-y-4">
               <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-blue-500/10 shrink-0">
-                  <Shield className="h-4 w-4 text-blue-500" />
+                <div className="p-2.5 rounded-lg bg-gradient-to-br from-primary to-emerald-500 shadow-md shrink-0">
+                  <Heart className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <h4 className="font-semibold text-foreground text-sm">Data Sharing Preferences</h4>
+                  <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
+                    Help Us Help You
+                    <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                  </h4>
                   <p className="text-xs text-muted-foreground mt-1">
-                    As an EU resident, you have control over how your data is used.
+                    Join our mission to make debt freedom accessible to everyone.
                   </p>
                 </div>
               </div>
@@ -309,8 +399,8 @@ export function FirstSignInModal({
                 className={cn(
                   "flex items-start gap-3 p-4 rounded-lg border-2 transition-all duration-200 cursor-pointer",
                   dataConsent 
-                    ? "border-primary bg-primary/5" 
-                    : "border-muted hover:border-muted-foreground/30"
+                    ? "border-primary bg-primary/10 shadow-md" 
+                    : "border-border hover:border-primary/40 hover:bg-primary/5"
                 )}
                 onClick={() => setDataConsent(!dataConsent)}
               >
@@ -323,19 +413,38 @@ export function FirstSignInModal({
                 <div className="flex-1">
                   <Label 
                     htmlFor="data-consent" 
-                    className="text-sm font-medium cursor-pointer"
+                    className="text-sm font-medium cursor-pointer flex items-center gap-2"
                   >
-                    Share anonymized data with third parties
+                    Contribute to Better Financial Tools
+                    {dataConsent && <Gift className="h-4 w-4 text-primary" />}
                   </Label>
                   <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                    Allow us to share anonymized usage data with trusted partners to improve our services. 
-                    Your personal information is never shared. You can change this setting anytime in your profile.
+                    Share anonymized insights to help us build smarter features and help others on their debt-free journey. 
+                    Your personal data stays private—always.
                   </p>
+                  
+                  {/* Benefits when enabled */}
+                  {dataConsent && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <span className="inline-flex items-center gap-1 text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full">
+                        <TrendingUp className="h-3 w-3" />
+                        Better insights
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full">
+                        <Users className="h-3 w-3" />
+                        Help the community
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {dataConsent && (
                   <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
                 )}
               </div>
+
+              <p className="text-xs text-muted-foreground text-center">
+                You can change this anytime in your profile settings.
+              </p>
             </div>
           )}
 
