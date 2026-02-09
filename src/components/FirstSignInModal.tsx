@@ -30,6 +30,12 @@ import {
   Plus,
   Rocket,
   PartyPopper,
+  Briefcase,
+  GraduationCap,
+  Home,
+  DollarSign,
+  CreditCard,
+  Baby,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +83,7 @@ const CURRENCIES = [
 const GENDERS = [
   { value: "male", label: "Male" },
   { value: "female", label: "Female" },
-  { value: "non-binary", label: "Non-binary" },
+  { value: "other", label: "Other" },
   { value: "prefer-not-to-say", label: "Prefer not to say" },
 ];
 
@@ -89,7 +95,72 @@ const AGE_RANGES = [
   { value: "45-54", label: "45-54" },
   { value: "55-64", label: "55-64" },
   { value: "65+", label: "65+" },
-  { value: "prefer-not-to-say", label: "Prefer not to say" },
+];
+
+// Marital status options
+const MARITAL_STATUSES = [
+  { value: "single", label: "Single" },
+  { value: "married", label: "Married" },
+  { value: "divorced", label: "Divorced" },
+  { value: "widowed", label: "Widowed" },
+  { value: "domestic-partnership", label: "Domestic Partnership" },
+];
+
+// Income range options
+const INCOME_RANGES = [
+  { value: "under-25k", label: "Under $25,000" },
+  { value: "25k-50k", label: "$25,000 - $50,000" },
+  { value: "50k-75k", label: "$50,000 - $75,000" },
+  { value: "75k-100k", label: "$75,000 - $100,000" },
+  { value: "100k-150k", label: "$100,000 - $150,000" },
+  { value: "150k-plus", label: "$150,000+" },
+];
+
+// Employment status options
+const EMPLOYMENT_STATUSES = [
+  { value: "full-time", label: "Full-time employed" },
+  { value: "part-time", label: "Part-time employed" },
+  { value: "self-employed", label: "Self-employed" },
+  { value: "unemployed", label: "Unemployed" },
+  { value: "retired", label: "Retired" },
+  { value: "student", label: "Student" },
+];
+
+// Number of dependents options
+const DEPENDENTS_OPTIONS = [
+  { value: "0", label: "None" },
+  { value: "1", label: "1" },
+  { value: "2", label: "2" },
+  { value: "3", label: "3" },
+  { value: "4-plus", label: "4 or more" },
+];
+
+// Education level options
+const EDUCATION_LEVELS = [
+  { value: "high-school", label: "High School" },
+  { value: "some-college", label: "Some College" },
+  { value: "bachelors", label: "Bachelor's Degree" },
+  { value: "masters", label: "Master's Degree" },
+  { value: "doctorate", label: "Doctorate" },
+  { value: "trade-school", label: "Trade/Vocational" },
+];
+
+// Home ownership options
+const HOME_OWNERSHIP_OPTIONS = [
+  { value: "own-outright", label: "Own (no mortgage)" },
+  { value: "own-mortgage", label: "Own (with mortgage)" },
+  { value: "rent", label: "Rent" },
+  { value: "live-with-family", label: "Live with family" },
+];
+
+// Primary debt type options
+const DEBT_TYPES = [
+  { value: "credit-cards", label: "Credit Cards" },
+  { value: "student-loans", label: "Student Loans" },
+  { value: "medical", label: "Medical Debt" },
+  { value: "personal-loans", label: "Personal Loans" },
+  { value: "auto-loans", label: "Auto Loans" },
+  { value: "mixed", label: "Mixed/Multiple Types" },
 ];
 
 interface FirstSignInModalProps {
@@ -100,6 +171,13 @@ interface FirstSignInModalProps {
     currency: string;
     gender?: string;
     ageRange?: string;
+    maritalStatus?: string;
+    incomeRange?: string;
+    employmentStatus?: string;
+    dependents?: string;
+    educationLevel?: string;
+    homeOwnership?: string;
+    primaryDebtType?: string;
     dataConsent?: boolean;
   }) => void;
 }
@@ -113,6 +191,13 @@ export function FirstSignInModal({
   const [currency, setCurrency] = useState<string>("");
   const [gender, setGender] = useState<string>("");
   const [ageRange, setAgeRange] = useState<string>("");
+  const [maritalStatus, setMaritalStatus] = useState<string>("");
+  const [incomeRange, setIncomeRange] = useState<string>("");
+  const [employmentStatus, setEmploymentStatus] = useState<string>("");
+  const [dependents, setDependents] = useState<string>("");
+  const [educationLevel, setEducationLevel] = useState<string>("");
+  const [homeOwnership, setHomeOwnership] = useState<string>("");
+  const [primaryDebtType, setPrimaryDebtType] = useState<string>("");
   const [dataConsent, setDataConsent] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
@@ -126,6 +211,13 @@ export function FirstSignInModal({
       setCurrency("");
       setGender("");
       setAgeRange("");
+      setMaritalStatus("");
+      setIncomeRange("");
+      setEmploymentStatus("");
+      setDependents("");
+      setEducationLevel("");
+      setHomeOwnership("");
+      setPrimaryDebtType("");
       setDataConsent(false);
       setShowSuccess(false);
     }
@@ -160,6 +252,13 @@ export function FirstSignInModal({
       currency,
       gender: gender || undefined,
       ageRange: ageRange || undefined,
+      maritalStatus: maritalStatus || undefined,
+      incomeRange: incomeRange || undefined,
+      employmentStatus: employmentStatus || undefined,
+      dependents: dependents || undefined,
+      educationLevel: educationLevel || undefined,
+      homeOwnership: homeOwnership || undefined,
+      primaryDebtType: primaryDebtType || undefined,
       dataConsent: isEuCountry ? dataConsent : undefined,
     });
   };
@@ -250,7 +349,9 @@ export function FirstSignInModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[520px] p-0 overflow-hidden bg-background border-border">
+      <DialogContent className="sm:max-w-[720px] max-h-[90vh] p-0 overflow-hidden bg-background border-border">
+        {/* Scrollable content wrapper */}
+        <div className="max-h-[90vh] overflow-y-auto">
         {/* Header with gradient */}
         <div className="px-6 py-5 bg-gradient-to-r from-primary/5 via-violet-500/5 to-primary/10 border-b border-primary/10">
           <DialogHeader>
@@ -270,74 +371,77 @@ export function FirstSignInModal({
           </DialogHeader>
         </div>
 
-        <div className="px-6 py-6 space-y-6">
-          {/* Country Selection */}
-          <div className="space-y-3">
-            <Label className="flex items-center gap-2 text-sm font-medium">
-              <Globe className="h-4 w-4 text-primary" />
-              Country of Residence
-            </Label>
-            <Select value={country} onValueChange={setCountry}>
-              <SelectTrigger className={cn(
-                "h-12 transition-all duration-200",
-                country && "border-primary/50 bg-primary/5"
-              )}>
-                <SelectValue placeholder="Select your country" />
-              </SelectTrigger>
-              <SelectContent className="max-h-[280px]">
-                {COUNTRIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="px-6 py-6 space-y-5">
+          {/* Required Fields - Country & Currency */}
+          <div className="grid grid-cols-2 gap-4">
+            {/* Country Selection */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2 text-sm font-medium">
+                <Globe className="h-4 w-4 text-primary" />
+                Country of Residence
+              </Label>
+              <Select value={country} onValueChange={setCountry}>
+                <SelectTrigger className={cn(
+                  "h-11 transition-all duration-200",
+                  country && "border-primary/50 bg-primary/5"
+                )}>
+                  <SelectValue placeholder="Select country" />
+                </SelectTrigger>
+                <SelectContent className="max-h-[280px]">
+                  {COUNTRIES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          {/* Currency Selection */}
-          <div className="space-y-3">
-            <Label className="flex items-center gap-2 text-sm font-medium">
-              <Wallet className="h-4 w-4 text-primary" />
-              Main Account Currency
-            </Label>
-            <Select value={currency} onValueChange={setCurrency}>
-              <SelectTrigger className={cn(
-                "h-12 transition-all duration-200",
-                currency && "border-primary/50 bg-primary/5"
-              )}>
-                <SelectValue placeholder="Select your currency" />
-              </SelectTrigger>
-              <SelectContent className="max-h-[280px]">
-                {CURRENCIES.map((c) => (
-                  <SelectItem key={c.code} value={c.code}>
-                    <span className="flex items-center gap-2">
-                      <span className="font-medium">{c.symbol}</span>
-                      <span>{c.name}</span>
-                      <span className="text-muted-foreground">({c.code})</span>
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {/* Currency Selection */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2 text-sm font-medium">
+                <Wallet className="h-4 w-4 text-primary" />
+                Main Currency
+              </Label>
+              <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger className={cn(
+                  "h-11 transition-all duration-200",
+                  currency && "border-primary/50 bg-primary/5"
+                )}>
+                  <SelectValue placeholder="Select currency" />
+                </SelectTrigger>
+                <SelectContent className="max-h-[280px]">
+                  {CURRENCIES.map((c) => (
+                    <SelectItem key={c.code} value={c.code}>
+                      <span className="flex items-center gap-2">
+                        <span className="font-medium">{c.symbol}</span>
+                        <span>{c.name}</span>
+                        <span className="text-muted-foreground">({c.code})</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Optional Demographics Section */}
-          <div className="space-y-4 pt-2">
+          <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Optional</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Optional — Help us personalize your experience</span>
               <div className="flex-1 h-px bg-border" />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-4 gap-3">
               {/* Gender Selection */}
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <Users className="h-3.5 w-3.5" />
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Users className="h-3 w-3" />
                   Gender
                 </Label>
                 <Select value={gender} onValueChange={setGender}>
                   <SelectTrigger className={cn(
-                    "h-11 transition-all duration-200",
+                    "h-10 text-sm transition-all duration-200",
                     gender && "border-primary/50 bg-primary/5"
                   )}>
                     <SelectValue placeholder="Select" />
@@ -353,14 +457,14 @@ export function FirstSignInModal({
               </div>
 
               {/* Age Range Selection */}
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <Calendar className="h-3.5 w-3.5" />
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Calendar className="h-3 w-3" />
                   Age Range
                 </Label>
                 <Select value={ageRange} onValueChange={setAgeRange}>
                   <SelectTrigger className={cn(
-                    "h-11 transition-all duration-200",
+                    "h-10 text-sm transition-all duration-200",
                     ageRange && "border-primary/50 bg-primary/5"
                   )}>
                     <SelectValue placeholder="Select" />
@@ -374,22 +478,183 @@ export function FirstSignInModal({
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* Marital Status */}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Heart className="h-3 w-3" />
+                  Marital Status
+                </Label>
+                <Select value={maritalStatus} onValueChange={setMaritalStatus}>
+                  <SelectTrigger className={cn(
+                    "h-10 text-sm transition-all duration-200",
+                    maritalStatus && "border-primary/50 bg-primary/5"
+                  )}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MARITAL_STATUSES.map((m) => (
+                      <SelectItem key={m.value} value={m.value}>
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Employment Status */}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Briefcase className="h-3 w-3" />
+                  Employment
+                </Label>
+                <Select value={employmentStatus} onValueChange={setEmploymentStatus}>
+                  <SelectTrigger className={cn(
+                    "h-10 text-sm transition-all duration-200",
+                    employmentStatus && "border-primary/50 bg-primary/5"
+                  )}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EMPLOYMENT_STATUSES.map((e) => (
+                      <SelectItem key={e.value} value={e.value}>
+                        {e.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Income Range */}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <DollarSign className="h-3 w-3" />
+                  Income Range
+                </Label>
+                <Select value={incomeRange} onValueChange={setIncomeRange}>
+                  <SelectTrigger className={cn(
+                    "h-10 text-sm transition-all duration-200",
+                    incomeRange && "border-primary/50 bg-primary/5"
+                  )}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {INCOME_RANGES.map((i) => (
+                      <SelectItem key={i.value} value={i.value}>
+                        {i.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Education Level */}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <GraduationCap className="h-3 w-3" />
+                  Education
+                </Label>
+                <Select value={educationLevel} onValueChange={setEducationLevel}>
+                  <SelectTrigger className={cn(
+                    "h-10 text-sm transition-all duration-200",
+                    educationLevel && "border-primary/50 bg-primary/5"
+                  )}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EDUCATION_LEVELS.map((e) => (
+                      <SelectItem key={e.value} value={e.value}>
+                        {e.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Home Ownership */}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Home className="h-3 w-3" />
+                  Home
+                </Label>
+                <Select value={homeOwnership} onValueChange={setHomeOwnership}>
+                  <SelectTrigger className={cn(
+                    "h-10 text-sm transition-all duration-200",
+                    homeOwnership && "border-primary/50 bg-primary/5"
+                  )}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {HOME_OWNERSHIP_OPTIONS.map((h) => (
+                      <SelectItem key={h.value} value={h.value}>
+                        {h.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Dependents */}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Baby className="h-3 w-3" />
+                  Dependents
+                </Label>
+                <Select value={dependents} onValueChange={setDependents}>
+                  <SelectTrigger className={cn(
+                    "h-10 text-sm transition-all duration-200",
+                    dependents && "border-primary/50 bg-primary/5"
+                  )}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DEPENDENTS_OPTIONS.map((d) => (
+                      <SelectItem key={d.value} value={d.value}>
+                        {d.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Primary Debt Type - Full Width */}
+            <div className="space-y-1.5">
+              <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <CreditCard className="h-3 w-3" />
+                Primary Debt Type
+              </Label>
+              <Select value={primaryDebtType} onValueChange={setPrimaryDebtType}>
+                <SelectTrigger className={cn(
+                  "h-10 text-sm transition-all duration-200",
+                  primaryDebtType && "border-primary/50 bg-primary/5"
+                )}>
+                  <SelectValue placeholder="What type of debt are you primarily focused on?" />
+                </SelectTrigger>
+                <SelectContent>
+                  {DEBT_TYPES.map((d) => (
+                    <SelectItem key={d.value} value={d.value}>
+                      {d.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           {/* EU GDPR Consent Section - Made more inviting */}
           {isEuCountry && (
-            <div className="animate-fade-in rounded-xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-emerald-500/5 to-primary/10 p-5 space-y-4">
+            <div className="animate-fade-in rounded-xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-emerald-500/5 to-primary/10 p-4 space-y-3">
               <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-lg bg-gradient-to-br from-primary to-emerald-500 shadow-md shrink-0">
-                  <Heart className="h-4 w-4 text-white" />
+                <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-emerald-500 shadow-md shrink-0">
+                  <Gift className="h-4 w-4 text-white" />
                 </div>
                 <div>
                   <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
                     Help Us Help You
                     <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                   </h4>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     Join our mission to make debt freedom accessible to everyone.
                   </p>
                 </div>
@@ -397,7 +662,7 @@ export function FirstSignInModal({
 
               <div 
                 className={cn(
-                  "flex items-start gap-3 p-4 rounded-lg border-2 transition-all duration-200 cursor-pointer",
+                  "flex items-start gap-3 p-3 rounded-lg border-2 transition-all duration-200 cursor-pointer",
                   dataConsent 
                     ? "border-primary bg-primary/10 shadow-md" 
                     : "border-border hover:border-primary/40 hover:bg-primary/5"
@@ -416,30 +681,26 @@ export function FirstSignInModal({
                     className="text-sm font-medium cursor-pointer flex items-center gap-2"
                   >
                     Contribute to Better Financial Tools
-                    {dataConsent && <Gift className="h-4 w-4 text-primary" />}
+                    {dataConsent && <CheckCircle2 className="h-4 w-4 text-primary" />}
                   </Label>
-                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                    Share anonymized insights to help us build smarter features and help others on their debt-free journey. 
-                    Your personal data stays private—always.
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    Share anonymized insights to help us build smarter features. Your personal data stays private—always.
                   </p>
                   
                   {/* Benefits when enabled */}
                   {dataConsent && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <span className="inline-flex items-center gap-1 text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full">
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <span className="inline-flex items-center gap-1 text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-full">
                         <TrendingUp className="h-3 w-3" />
                         Better insights
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-full">
                         <Users className="h-3 w-3" />
                         Help the community
                       </span>
                     </div>
                   )}
                 </div>
-                {dataConsent && (
-                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
-                )}
               </div>
 
               <p className="text-xs text-muted-foreground text-center">
@@ -464,6 +725,7 @@ export function FirstSignInModal({
           <p className="text-xs text-center text-muted-foreground">
             Your information is stored securely and used only to personalize your experience.
           </p>
+        </div>
         </div>
       </DialogContent>
     </Dialog>
