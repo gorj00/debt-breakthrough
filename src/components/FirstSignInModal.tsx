@@ -199,10 +199,12 @@ export function FirstSignInModal({
   const [homeOwnership, setHomeOwnership] = useState<string>("");
   const [primaryDebtType, setPrimaryDebtType] = useState<string>("");
   const [dataConsent, setDataConsent] = useState(false);
+  const [termsAgreed, setTermsAgreed] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
   const isEuCountry = EU_COUNTRIES.includes(country);
-  const isFormValid = country && currency;
+  const isFormValid = country && currency && termsAgreed;
 
   // Reset state when modal opens
   useEffect(() => {
@@ -219,6 +221,8 @@ export function FirstSignInModal({
       setHomeOwnership("");
       setPrimaryDebtType("");
       setDataConsent(false);
+      setTermsAgreed(false);
+      setTermsError(false);
       setShowSuccess(false);
     }
   }, [open]);
@@ -246,6 +250,10 @@ export function FirstSignInModal({
   }, [country]);
 
   const handleConfirm = () => {
+    if (!termsAgreed) {
+      setTermsError(true);
+      return;
+    }
     setShowSuccess(true);
     onComplete({
       country,
@@ -709,12 +717,76 @@ export function FirstSignInModal({
             </div>
           )}
 
+          {/* Terms & Services Agreement */}
+          <div 
+            className={cn(
+              "flex items-start gap-3 p-3 rounded-lg border-2 transition-all duration-200 cursor-pointer",
+              termsError && !termsAgreed
+                ? "border-destructive bg-destructive/10 animate-shake" 
+                : termsAgreed 
+                  ? "border-primary bg-primary/5" 
+                  : "border-border hover:border-primary/40"
+            )}
+            onClick={() => {
+              setTermsAgreed(!termsAgreed);
+              setTermsError(false);
+            }}
+          >
+            <Checkbox
+              id="terms-agreement"
+              checked={termsAgreed}
+              onCheckedChange={(checked) => {
+                setTermsAgreed(checked as boolean);
+                setTermsError(false);
+              }}
+              className={cn(
+                "mt-0.5",
+                termsError && !termsAgreed && "border-destructive"
+              )}
+            />
+            <div className="flex-1">
+              <Label 
+                htmlFor="terms-agreement" 
+                className={cn(
+                  "text-sm font-medium cursor-pointer",
+                  termsError && !termsAgreed && "text-destructive"
+                )}
+              >
+                I agree to the{" "}
+                <a 
+                  href="/terms" 
+                  target="_blank" 
+                  className="text-primary hover:underline"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Terms of Service
+                </a>
+                {" "}and{" "}
+                <a 
+                  href="/privacy" 
+                  target="_blank" 
+                  className="text-primary hover:underline"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Privacy Policy
+                </a>
+              </Label>
+              {termsError && !termsAgreed && (
+                <p className="text-xs text-destructive mt-1">
+                  You must agree to continue
+                </p>
+              )}
+            </div>
+            {termsAgreed && (
+              <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
+            )}
+          </div>
+
           {/* Confirm Button */}
           <Button
             variant="hero"
             size="lg"
             className="w-full gap-2"
-            disabled={!isFormValid}
             onClick={handleConfirm}
           >
             Continue to Dashboard
