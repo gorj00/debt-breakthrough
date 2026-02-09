@@ -25,7 +25,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Landing/Header";
 
 // Toggle this to show/hide the first sign-in modal for testing
-const SHOW_FIRST_SIGNIN_MODAL = false;
+const SHOW_FIRST_SIGNIN_MODAL = true;
 
 interface PaymentPlan {
   id: string;
