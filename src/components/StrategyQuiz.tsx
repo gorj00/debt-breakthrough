@@ -1,42 +1,64 @@
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, ArrowLeft } from "lucide-react";
+import { ArrowRight, ArrowLeft, CreditCard, Target, TrendingUp } from "lucide-react";
 
 interface QuizQuestion {
   id: number;
   question: string;
-  yesLabel?: string;
-  noLabel?: string;
-  yesResult?: "avalanche" | "snowball" | null;
-  noResult?: "avalanche" | "snowball" | null;
-  finalOptions?: { label: string; description: string; value: "snowball" | "avalanche" }[];
+  subtitle: string;
+  icon: React.ElementType;
+  iconGradient: string;
+  iconBg: string;
+  yesLabel: string;
+  yesDescription: string;
+  noLabel: string;
+  noDescription: string;
+  yesResult: "avalanche" | "snowball" | null;
+  noResult: "avalanche" | "snowball" | null;
 }
 
 const QUESTIONS: QuizQuestion[] = [
   {
     id: 1,
     question: "Do you have credit cards with over 20% interest?",
+    subtitle: "High-interest debt can cost you thousands over time",
+    icon: CreditCard,
+    iconGradient: "from-rose-500 to-orange-500",
+    iconBg: "bg-rose-500/10",
     yesLabel: "Yes, I do",
+    yesDescription: "I have cards above 20% APR",
     noLabel: "No, I don't",
+    noDescription: "My rates are lower than that",
     yesResult: "avalanche",
     noResult: null,
   },
   {
     id: 2,
     question: "Do you need quick wins to stay motivated?",
+    subtitle: "Some people thrive on visible progress early on",
+    icon: Target,
+    iconGradient: "from-blue-500 to-cyan-500",
+    iconBg: "bg-blue-500/10",
     yesLabel: "Yes, definitely",
+    yesDescription: "I need to see progress fast",
     noLabel: "Not really",
+    noDescription: "I'm patient with results",
     yesResult: "snowball",
-    noResult: null as "snowball" | "avalanche" | null,
+    noResult: null,
   },
   {
     id: 3,
     question: "Is the interest rate difference between your debts greater than 5%?",
+    subtitle: "A large gap means bigger savings with the right strategy",
+    icon: TrendingUp,
+    iconGradient: "from-emerald-500 to-teal-500",
+    iconBg: "bg-emerald-500/10",
     yesLabel: "Yes, it is",
+    yesDescription: "There's a big gap between rates",
     noLabel: "No, it's close",
+    noDescription: "The rates are fairly similar",
     yesResult: "avalanche",
-    noResult: "snowball" as "snowball",
+    noResult: "snowball",
   },
 ];
 
@@ -45,28 +67,26 @@ interface StrategyQuizProps {
   onBack: () => void;
 }
 
+const reasons: Record<number, Record<string, string>> = {
+  0: {
+    avalanche: "You have high-interest credit cards above 20%. Avalanche targets these first, saving you the most money over time.",
+  },
+  1: {
+    snowball: "Quick wins keep you motivated! Snowball pays off your smallest debts first so you see progress faster.",
+  },
+  2: {
+    avalanche: "With a significant interest rate gap, Avalanche saves you meaningfully more money — it's worth the patience.",
+    snowball: "Your interest rates are similar, so the savings difference is minimal. Snowball's quick wins make it the better choice.",
+  },
+};
+
 export const StrategyQuiz: React.FC<StrategyQuizProps> = ({ onResult, onBack }) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [isAnimating, setIsAnimating] = useState(false);
   const [showFinal, setShowFinal] = useState(false);
 
-  const reasons: Record<number, Record<string, string>> = {
-    0: {
-      avalanche: "You have high-interest credit cards above 20%. Avalanche targets these first, saving you the most money over time.",
-    },
-    1: {
-      snowball: "Quick wins keep you motivated! Snowball pays off your smallest debts first so you see progress faster.",
-    },
-    2: {
-      avalanche: "With a significant interest rate gap, Avalanche saves you meaningfully more money — it's worth the patience.",
-      snowball: "Your interest rates are similar, so the savings difference is minimal. Snowball's quick wins make it the better choice.",
-    },
-  };
-
   const handleAnswer = (answer: "yes" | "no") => {
     const q = QUESTIONS[currentStep];
-    setDirection("forward");
     setIsAnimating(true);
 
     setTimeout(() => {
@@ -98,10 +118,13 @@ export const StrategyQuiz: React.FC<StrategyQuizProps> = ({ onResult, onBack }) 
     ? 100
     : ((currentStep + 1) / (QUESTIONS.length + 1)) * 100;
 
+  const currentQ = QUESTIONS[currentStep];
+  const Icon = currentQ?.icon;
+
   return (
-    <div className="flex flex-col items-center text-center px-2 py-4 min-h-[340px]">
+    <div className="flex flex-col items-center text-center px-2 py-4 min-h-[380px]">
       {/* Progress bar */}
-      <div className="w-full max-w-sm mb-8">
+      <div className="w-full max-w-sm mb-6">
         <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
           <div
             className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-400 transition-all duration-500 ease-out"
@@ -132,9 +155,20 @@ export const StrategyQuiz: React.FC<StrategyQuizProps> = ({ onResult, onBack }) 
       >
         {!showFinal ? (
           <>
-            <h3 className="text-xl sm:text-2xl font-bold text-foreground leading-tight mb-8 max-w-md">
-              {QUESTIONS[currentStep].question}
+            {/* Icon */}
+            <div className={cn("p-4 rounded-2xl mb-5", currentQ.iconBg)}>
+              <div className={cn("p-3 rounded-xl bg-gradient-to-br", currentQ.iconGradient)}>
+                <Icon className="h-7 w-7 text-white" />
+              </div>
+            </div>
+
+            <h3 className="text-xl sm:text-2xl font-bold text-foreground leading-tight mb-2 max-w-md">
+              {currentQ.question}
             </h3>
+            <p className="text-sm text-muted-foreground mb-8 max-w-sm">
+              {currentQ.subtitle}
+            </p>
+
             <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
               <button
                 onClick={() => handleAnswer("yes")}
@@ -145,8 +179,9 @@ export const StrategyQuiz: React.FC<StrategyQuizProps> = ({ onResult, onBack }) 
                 )}
               >
                 <span className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
-                  {QUESTIONS[currentStep].yesLabel}
+                  {currentQ.yesLabel}
                 </span>
+                <p className="text-xs text-muted-foreground mt-1">{currentQ.yesDescription}</p>
                 <ArrowRight className="h-4 w-4 text-primary/50 group-hover:text-primary mx-auto mt-2 transition-all group-hover:translate-x-1" />
               </button>
               <button
@@ -158,14 +193,22 @@ export const StrategyQuiz: React.FC<StrategyQuizProps> = ({ onResult, onBack }) 
                 )}
               >
                 <span className="text-lg font-semibold text-foreground group-hover:text-muted-foreground transition-colors">
-                  {QUESTIONS[currentStep].noLabel}
+                  {currentQ.noLabel}
                 </span>
+                <p className="text-xs text-muted-foreground mt-1">{currentQ.noDescription}</p>
                 <ArrowRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-muted-foreground mx-auto mt-2 transition-all group-hover:translate-x-1" />
               </button>
             </div>
           </>
         ) : (
           <>
+            {/* Final choice icon */}
+            <div className="p-4 rounded-2xl bg-primary/10 mb-5">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-primary to-emerald-500">
+                <Target className="h-7 w-7 text-white" />
+              </div>
+            </div>
+
             <p className="text-sm text-muted-foreground mb-2 uppercase tracking-wider font-medium">Still unsure? No worries!</p>
             <h3 className="text-xl sm:text-2xl font-bold text-foreground leading-tight mb-8 max-w-md">
               Pick the approach that feels right for you
