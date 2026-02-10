@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ArrowRight, ArrowLeft, CreditCard, Target, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowLeft, CreditCard, Target, TrendingUp, Sparkles } from "lucide-react";
 
 interface QuizQuestion {
   id: number;
@@ -9,10 +9,12 @@ interface QuizQuestion {
   icon: React.ElementType;
   iconGradient: string;
   iconBg: string;
+  iconBorder: string;
+  iconShadow: string;
+  sparkleColor: string;
+  sparkle2Color: string;
   yesLabel: string;
-  yesDescription: string;
   noLabel: string;
-  noDescription: string;
   yesResult: "avalanche" | "snowball" | null;
   noResult: "avalanche" | "snowball" | null;
 }
@@ -25,10 +27,12 @@ const QUESTIONS: QuizQuestion[] = [
     icon: CreditCard,
     iconGradient: "from-rose-500 to-orange-500",
     iconBg: "bg-rose-500/10",
+    iconBorder: "border-rose-500/30",
+    iconShadow: "shadow-rose-500/30",
+    sparkleColor: "text-amber-400",
+    sparkle2Color: "text-rose-400",
     yesLabel: "Yes, I do",
-    yesDescription: "I have cards above 20% APR",
     noLabel: "No, I don't",
-    noDescription: "My rates are lower than that",
     yesResult: "avalanche",
     noResult: null,
   },
@@ -39,10 +43,12 @@ const QUESTIONS: QuizQuestion[] = [
     icon: Target,
     iconGradient: "from-blue-500 to-cyan-500",
     iconBg: "bg-blue-500/10",
+    iconBorder: "border-blue-500/30",
+    iconShadow: "shadow-blue-500/30",
+    sparkleColor: "text-cyan-400",
+    sparkle2Color: "text-blue-400",
     yesLabel: "Yes, definitely",
-    yesDescription: "I need to see progress fast",
     noLabel: "Not really",
-    noDescription: "I'm patient with results",
     yesResult: "snowball",
     noResult: null,
   },
@@ -53,10 +59,12 @@ const QUESTIONS: QuizQuestion[] = [
     icon: TrendingUp,
     iconGradient: "from-emerald-500 to-teal-500",
     iconBg: "bg-emerald-500/10",
+    iconBorder: "border-emerald-500/30",
+    iconShadow: "shadow-emerald-500/30",
+    sparkleColor: "text-amber-400",
+    sparkle2Color: "text-emerald-400",
     yesLabel: "Yes, it is",
-    yesDescription: "There's a big gap between rates",
     noLabel: "No, it's close",
-    noDescription: "The rates are fairly similar",
     yesResult: "avalanche",
     noResult: "snowball",
   },
@@ -155,11 +163,23 @@ export const StrategyQuiz: React.FC<StrategyQuizProps> = ({ onResult, onBack }) 
       >
         {!showFinal ? (
           <>
-            {/* Icon */}
-            <div className={cn("p-4 rounded-2xl mb-5", currentQ.iconBg)}>
-              <div className={cn("p-3 rounded-xl bg-gradient-to-br", currentQ.iconGradient)}>
-                <Icon className="h-7 w-7 text-white" />
+            {/* Animated icon — matching payment confirmation style */}
+            <div className="relative mb-2">
+              {/* Outer ping */}
+              <div className={cn("absolute inset-0 rounded-full animate-ping opacity-20", currentQ.iconBg)} style={{ animationDuration: "2s" }} />
+              {/* Middle decorative ring */}
+              <div className={cn("absolute -inset-3 rounded-full border-4 opacity-30 animate-[spin_6s_linear_infinite]", currentQ.iconBorder)} />
+              {/* Main icon circle */}
+              <div className={cn(
+                "relative w-20 h-20 rounded-full bg-gradient-to-br flex items-center justify-center shadow-lg animate-scale-in",
+                currentQ.iconGradient,
+                currentQ.iconShadow
+              )}>
+                <Icon className="h-9 w-9 text-white" />
               </div>
+              {/* Sparkle decorations */}
+              <Sparkles className={cn("absolute -top-2 -right-2 h-5 w-5 animate-bounce", currentQ.sparkleColor)} style={{ animationDelay: "0.3s" }} />
+              <Sparkles className={cn("absolute -bottom-1 -left-3 h-4 w-4 animate-bounce", currentQ.sparkle2Color)} style={{ animationDelay: "0.6s" }} />
             </div>
 
             <h3 className="text-xl sm:text-2xl font-bold text-foreground leading-tight mb-2 max-w-md">
@@ -181,7 +201,6 @@ export const StrategyQuiz: React.FC<StrategyQuizProps> = ({ onResult, onBack }) 
                 <span className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
                   {currentQ.yesLabel}
                 </span>
-                <p className="text-xs text-muted-foreground mt-1">{currentQ.yesDescription}</p>
                 <ArrowRight className="h-4 w-4 text-primary/50 group-hover:text-primary mx-auto mt-2 transition-all group-hover:translate-x-1" />
               </button>
               <button
@@ -195,7 +214,6 @@ export const StrategyQuiz: React.FC<StrategyQuizProps> = ({ onResult, onBack }) 
                 <span className="text-lg font-semibold text-foreground group-hover:text-muted-foreground transition-colors">
                   {currentQ.noLabel}
                 </span>
-                <p className="text-xs text-muted-foreground mt-1">{currentQ.noDescription}</p>
                 <ArrowRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-muted-foreground mx-auto mt-2 transition-all group-hover:translate-x-1" />
               </button>
             </div>
