@@ -171,7 +171,7 @@ const Dashboard = () => {
     // Sort
     switch (sortBy) {
       case "created-desc":
-        result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        result.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
         break;
       case "created-asc":
         result.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
