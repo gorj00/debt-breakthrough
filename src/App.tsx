@@ -19,6 +19,7 @@ import EmailPreview from "./email-templates/EmailPreview";
 import Billing from "./pages/settings/Billing";
 import TermsOfService from "./pages/TermsOfService";
 import Wiki from "./pages/Wiki";
+import Marketing from "./pages/Marketing";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/terms" element={<TermsOfService />} />
               <Route path="/wiki/*" element={<Wiki />} />
+              <Route path="/marketing" element={<Marketing />} />
               <Route path="/email-preview" element={<EmailPreview />} />
               <Route path="/payment-plan/:id" element={<PaymentPlanDetail />} />
               <Route path="/settings/billing" element={<Billing />} />
