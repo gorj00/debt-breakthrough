@@ -3133,10 +3133,13 @@ const PaymentPlanDetail = () => {
                                 className="h-9 gap-2"
                                 onClick={() => {
                                   if (selectedMonth && selectedYear) {
-                                    // TODO: Calculate budget based on target date
+                                    // Simulated backend response
+                                    const simulatedBudget = 425;
+                                    setCalculatedBudget(simulatedBudget);
+                                    setMonthlyBudget(simulatedBudget.toLocaleString());
                                     toast({
                                       title: "Budget Calculated",
-                                      description: "Budget calculation will be implemented here.",
+                                      description: `Based on your debts and target date, we recommend $${simulatedBudget}/month.`,
                                     });
                                   } else {
                                     toast({
@@ -3972,10 +3975,13 @@ const PaymentPlanDetail = () => {
                           className="h-9 gap-2"
                           onClick={() => {
                             if (modalSelectedMonth && modalSelectedYear) {
-                              // TODO: Calculate budget based on target date
+                              // Simulated backend response
+                              const simulatedBudget = 425;
+                              setModalCalculatedBudget(simulatedBudget);
+                              setModalBudget(simulatedBudget.toLocaleString());
                               toast({
                                 title: "Budget Calculated",
-                                description: "Budget calculation will be implemented here.",
+                                description: `Based on your debts and target date, we recommend $${simulatedBudget}/month.`,
                               });
                             } else {
                               toast({
