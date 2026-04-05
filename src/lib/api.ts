@@ -15,6 +15,82 @@ export interface User {
   ssoType?: 'GOOGLE' | 'FACEBOOK' | 'X_TWITTER';
 }
 
+export interface PageResponse<T> {
+  page: number;
+  totalCount: number;
+  items: T[];
+}
+
+export interface CurrencyOut {
+  id: number;
+  name: string;
+  symbol: string;
+  symbolPosition: 'PREFIX' | 'SUFFIX';
+  decimalPlaces: number;
+}
+
+export enum EPlanType {
+  SNOWBALL = 'SNOWBALL',
+  AVALANCHE = 'AVALANCHE',
+  AI_DYNAMIC = 'AI_DYNAMIC',
+}
+
+export enum EPlanStatus {
+  INITIATED = 'INITIATED',
+  ACTIVE = 'ACTIVE',
+  CLOSED = 'CLOSED',
+  PAID_OFF = 'PAID_OFF',
+  BLOCKED = 'BLOCKED',
+  PAUSED = 'PAUSED',
+}
+
+export interface PlanOut {
+  planId: number;
+  userId: number;
+  name: string;
+  type: EPlanType;
+  status: EPlanStatus;
+  currency: CurrencyOut;
+  debtsOriginalTotal: number;
+  debtsCurrentTotal: number;
+  debtsRemaining: number;
+  monthlyBudget: number | null;
+  debtFreeDate: string | null;
+  planProgress: number;
+  debtsCount: number;
+}
+
+export interface FindPlansPageParams {
+  page?: number;
+  size?: number;
+  type?: EPlanType;
+  status?: EPlanStatus;
+  searchTerm?: string;
+  sort?: string[];
+}
+
+export const PLAN_LIST_SORT_DEFAULT: readonly string[] = ['createdAt,desc'];
+
+export const PLAN_LIST_SORT_BY_UI_KEY = {
+  'created-desc': ['createdAt,desc'],
+  'created-asc': ['createdAt,asc'],
+  'balance-desc': ['debtsCurrentTotal,desc'],
+  'balance-asc': ['debtsCurrentTotal,asc'],
+  'progress-desc': ['planProgress,asc'],
+  'progress-asc': ['planProgress,desc'],
+} as const satisfies Record<string, readonly string[]>;
+
+export type PlanListSortUiKey = keyof typeof PLAN_LIST_SORT_BY_UI_KEY;
+
+export interface PlansOverviewSummaryOut {
+  totalRemaining: number;
+  totalPaid: number;
+  totalInterestAlreadySaved: number;
+  totalInterestToBeSaved: number;
+  totalMonthlyBudget: number;
+  activePlansCount: number;
+}
+
 class ApiService {
   // Token getters - read from localStorage for persistence
   private getAuthToken(): string | null {
@@ -149,6 +225,158 @@ class ApiService {
    */
   isAuthenticated(): boolean {
     return !!this.getAuthToken();
+  }
+
+  private buildAuthHeaders(token: string, init?: RequestInit): Headers {
+    const headers = new Headers(init?.headers);
+    headers.set('Authorization', `Bearer ${token}`);
+    return headers;
+  }
+
+  /**
+   * Any HTTP method with Bearer token; on 401 attempts refresh once and retries the same request.
+   */
+  async authorizedFetch(path: string, init: RequestInit = {}): Promise<Response> {
+    const token = this.getAuthToken();
+    if (!token) {
+      throw new Error('Not authenticated');
+    }
+
+    const doFetch = (t: string) =>
+      fetch(`${API_BASE_URL}${path}`, {
+        ...init,
+        headers: this.buildAuthHeaders(t, init),
+      });
+
+    let response = await doFetch(token);
+    if (response.status === 401) {
+      const refreshed = await this.refreshAccessToken();
+      if (refreshed) {
+        response = await doFetch(refreshed.accessToken);
+      } else {
+        this.clearTokens();
+      }
+    }
+    return response;
+  }
+
+  /**
+   * GET with Bearer token (optional extra `RequestInit` except `method` / `body`).
+   */
+  async authorizedGet(path: string, init?: Omit<RequestInit, 'method' | 'body'>): Promise<Response> {
+    return this.authorizedFetch(path, { ...init, method: 'GET' });
+  }
+
+  /**
+   * True if `body` should be sent as JSON (`Content-Type: application/json` unless already set).
+   */
+  private isJsonObjectBody(body: unknown): body is Record<string, unknown> {
+    return (
+      body !== null &&
+      typeof body === 'object' &&
+      !(body instanceof FormData) &&
+      !(body instanceof Blob) &&
+      !(body instanceof ArrayBuffer) &&
+      !ArrayBuffer.isView(body) &&
+      !(body instanceof URLSearchParams)
+    );
+  }
+
+  /**
+   * POST with Bearer token. Plain objects are JSON-stringified; `FormData`, `Blob`, `string`, etc. pass through as `body`.
+   */
+  async authorizedPost(
+    path: string,
+    body?: BodyInit | Record<string, unknown> | null,
+    init?: Omit<RequestInit, 'body' | 'method'>
+  ): Promise<Response> {
+    const next: RequestInit = { ...init, method: 'POST' };
+    if (body !== undefined && body !== null) {
+      if (this.isJsonObjectBody(body)) {
+        const headers = new Headers(init?.headers);
+        if (!headers.has('Content-Type')) {
+          headers.set('Content-Type', 'application/json');
+        }
+        next.headers = headers;
+        next.body = JSON.stringify(body);
+      } else {
+        next.body = body as BodyInit;
+      }
+    }
+    return this.authorizedFetch(path, next);
+  }
+
+  /**
+   * PUT with Bearer token (same body rules as {@link authorizedPost}).
+   */
+  async authorizedPut(
+    path: string,
+    body?: BodyInit | Record<string, unknown> | null,
+    init?: Omit<RequestInit, 'body' | 'method'>
+  ): Promise<Response> {
+    const next: RequestInit = { ...init, method: 'PUT' };
+    if (body !== undefined && body !== null) {
+      if (this.isJsonObjectBody(body)) {
+        const headers = new Headers(init?.headers);
+        if (!headers.has('Content-Type')) {
+          headers.set('Content-Type', 'application/json');
+        }
+        next.headers = headers;
+        next.body = JSON.stringify(body);
+      } else {
+        next.body = body as BodyInit;
+      }
+    }
+    return this.authorizedFetch(path, next);
+  }
+
+  /**
+   * DELETE with Bearer token.
+   */
+  async authorizedDelete(path: string, init?: Omit<RequestInit, 'method'>): Promise<Response> {
+    return this.authorizedFetch(path, { ...init, method: 'DELETE' });
+  }
+
+  async getPlansPage(params: FindPlansPageParams = {}): Promise<PageResponse<PlanOut>> {
+    const {
+      page = 0,
+      size = 12,
+      type,
+      status,
+      searchTerm,
+      sort = [...PLAN_LIST_SORT_DEFAULT],
+    } = params;
+
+    const query = new URLSearchParams();
+    query.set('page', String(page));
+    query.set('size', String(size));
+    if (type != null) {
+      query.set('type', type);
+    }
+    if (status != null) {
+      query.set('status', status);
+    }
+    const term = searchTerm?.trim();
+    if (term) {
+      query.set('searchTerm', term);
+    }
+    for (const s of sort) {
+      query.append('sort', s);
+    }
+
+    const response = await this.authorizedGet(`/api/v1/plan?${query.toString()}`);
+    if (!response.ok) {
+      throw new Error(`Failed to load plans (${response.status})`);
+    }
+    return response.json();
+  }
+
+  async getPlansOverview(): Promise<PlansOverviewSummaryOut> {
+    const response = await this.authorizedGet('/api/v1/plan/overview');
+    if (!response.ok) {
+      throw new Error(`Failed to load plan overview (${response.status})`);
+    }
+    return response.json();
   }
 }
 

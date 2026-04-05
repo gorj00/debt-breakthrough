@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { CreatePlanModal } from "@/components/CreatePlanModal";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,108 +21,54 @@ import {
   CreditCard,
   Clock,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Header from "@/components/Landing/Header";
+import {
+  apiService,
+  EPlanStatus,
+  EPlanType,
+  PLAN_LIST_SORT_BY_UI_KEY,
+  type PlanListSortUiKey,
+  type PlanOut,
+  type PlansOverviewSummaryOut,
+} from "@/lib/api";
+import { formatCurrencyAmount } from "@/lib/formatCurrency";
 
-// Toggle this to show/hide the first sign-in modal for testing
+// Toggle this to show/hide the first sign-in modal for testingy
 const SHOW_FIRST_SIGNIN_MODAL = false;
 
-interface PaymentPlan {
-  id: string;
-  name: string;
-  method: "snowball" | "avalanche";
-  status: "active" | "completed" | "paused" | "initiated";
-  totalDebt: number;
-  totalPaid: number;
-  debtCount: number;
-  monthlyBudget: number;
-  createdAt: string;
-  estimatedPayoff: string;
+const PLANS_PAGE_SIZE = 10;
+
+function paidProgressPercent(plan: PlanOut): number {
+  return Math.round(plan.planProgress * 100);
 }
 
-// Mock data for multiple plans
-const mockPlans: PaymentPlan[] = [
-  {
-    id: "1",
-    name: "Debt Freedom Journey",
-    method: "snowball",
-    status: "active",
-    totalDebt: 216200,
-    totalPaid: 22800,
-    debtCount: 6,
-    monthlyBudget: 2500,
-    createdAt: "2024-01-01",
-    estimatedPayoff: "Dec 2028",
-  },
-  {
-    id: "2",
-    name: "Student Loans Payoff",
-    method: "avalanche",
-    status: "active",
-    totalDebt: 45000,
-    totalPaid: 12000,
-    debtCount: 3,
-    monthlyBudget: 800,
-    createdAt: "2023-06-15",
-    estimatedPayoff: "Mar 2027",
-  },
-  {
-    id: "3",
-    name: "Credit Card Elimination",
-    method: "snowball",
-    status: "completed",
-    totalDebt: 15000,
-    totalPaid: 15000,
-    debtCount: 4,
-    monthlyBudget: 1200,
-    createdAt: "2022-03-10",
-    estimatedPayoff: "Completed",
-  },
-  {
-    id: "4",
-    name: "Emergency Fund First",
-    method: "avalanche",
-    status: "initiated",
-    totalDebt: 8500,
-    totalPaid: 0,
-    debtCount: 2,
-    monthlyBudget: 0,
-    createdAt: "2024-02-20",
-    estimatedPayoff: "—",
-  },
-  {
-    id: "5",
-    name: "Fresh Start Plan",
-    method: "snowball",
-    status: "initiated",
-    totalDebt: 0,
-    totalPaid: 0,
-    debtCount: 0,
-    monthlyBudget: 0,
-    createdAt: "2024-12-28",
-    estimatedPayoff: "—",
-  },
-  {
-    id: "7",
-    name: "Quick Payoff Plan",
-    method: "avalanche",
-    status: "initiated",
-    totalDebt: 5200,
-    totalPaid: 0,
-    debtCount: 1,
-    monthlyBudget: 0,
-    createdAt: "2024-12-30",
-    estimatedPayoff: "—",
-  },
-];
+function formatDebtFreeDate(iso: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+
+function estimatePayoffLabel(plan: PlanOut): string {
+  if (plan.status === EPlanStatus.PAID_OFF) return "Completed";
+  return formatDebtFreeDate(plan.debtFreeDate);
+}
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [strategyFilter, setStrategyFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<string>("created-desc");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<PlanListSortUiKey>("created-desc");
+  const [page, setPage] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   const [showFirstSignInModal, setShowFirstSignInModal] = useState(false);
+  const [plans, setPlans] = useState<PlanOut[]>([]);
+  const [plansLoadState, setPlansLoadState] = useState<"idle" | "loading" | "error">("idle");
+  const [plansError, setPlansError] = useState<string | null>(null);
+  const [overview, setOverview] = useState<PlansOverviewSummaryOut | null>(null);
 
   // Show first sign-in modal on mount if enabled
   useEffect(() => {
@@ -131,97 +77,117 @@ const Dashboard = () => {
     }
   }, []);
 
-  // Calculate quick stats
-  const stats = useMemo(() => {
-    const activePlans = mockPlans.filter((p) => p.status === "active");
-    const totalDebt = activePlans.reduce((sum, p) => sum + p.totalDebt, 0);
-    const totalPaid = activePlans.reduce((sum, p) => sum + p.totalPaid, 0);
-    const totalMonthlyBudget = activePlans.reduce((sum, p) => sum + p.monthlyBudget, 0);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchInput.trim()), 400);
+    return () => clearTimeout(t);
+  }, [searchInput]);
 
-    return {
-      totalPlans: mockPlans.length,
-      activePlans: activePlans.length,
-      totalDebt,
-      totalPaid,
-      totalMonthlyBudget,
-      overallProgress: totalDebt > 0 ? (totalPaid / totalDebt) * 100 : 0,
+  useLayoutEffect(() => {
+    setPage(0);
+  }, [debouncedSearch, statusFilter, typeFilter, sortBy]);
+
+  useEffect(() => {
+    if (!apiService.isAuthenticated()) {
+      setPlans([]);
+      setTotalCount(0);
+      setOverview(null);
+      setPlansLoadState("idle");
+      setPlansError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setPlansLoadState("loading");
+    setPlansError(null);
+
+    const sort =
+      PLAN_LIST_SORT_BY_UI_KEY[sortBy] ?? PLAN_LIST_SORT_BY_UI_KEY["created-desc"];
+
+    apiService
+      .getPlansPage({
+        page,
+        size: PLANS_PAGE_SIZE,
+        type: typeFilter === "all" ? undefined : (typeFilter as EPlanType),
+        status: statusFilter === "all" ? undefined : (statusFilter as EPlanStatus),
+        searchTerm: debouncedSearch || undefined,
+        sort: [...sort],
+      })
+      .then((res) => {
+        if (!cancelled) {
+          setPlans(res.items);
+          setTotalCount(Number(res.totalCount));
+          setPlansLoadState("idle");
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setPlansLoadState("error");
+          setPlansError(e instanceof Error ? e.message : "Failed to load plans");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [page, debouncedSearch, statusFilter, typeFilter, sortBy]);
+
+  useEffect(() => {
+    if (!apiService.isAuthenticated()) {
+      setOverview(null);
+      return;
+    }
+    let cancelled = false;
+    apiService
+      .getPlansOverview()
+      .then((o) => {
+        if (!cancelled) setOverview(o);
+      })
+      .catch(() => {
+        if (!cancelled) setOverview(null);
+      });
+    return () => {
+      cancelled = true;
     };
   }, []);
 
-  // Filter and sort plans
-  const filteredPlans = useMemo(() => {
-    let result = [...mockPlans];
-
-    // Search filter
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter((plan) => plan.name.toLowerCase().includes(query));
-    }
-
-    // Status filter
-    if (statusFilter !== "all") {
-      result = result.filter((plan) => plan.status === statusFilter);
-    }
-
-    // Strategy filter
-    if (strategyFilter !== "all") {
-      result = result.filter((plan) => plan.method === strategyFilter);
-    }
-
-    // Sort
-    switch (sortBy) {
-      case "created-desc":
-        result.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-        break;
-      case "created-asc":
-        result.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-        break;
-      case "balance-desc":
-        result.sort((a, b) => b.totalDebt - b.totalPaid - (a.totalDebt - a.totalPaid));
-        break;
-      case "balance-asc":
-        result.sort((a, b) => a.totalDebt - a.totalPaid - (b.totalDebt - b.totalPaid));
-        break;
-      case "progress-desc":
-        result.sort((a, b) => b.totalPaid / b.totalDebt - a.totalPaid / a.totalDebt);
-        break;
-      case "progress-asc":
-        result.sort((a, b) => a.totalPaid / a.totalDebt - b.totalPaid / b.totalDebt);
-        break;
-    }
-
-    return result;
-  }, [searchQuery, statusFilter, strategyFilter, sortBy]);
-
-  const getStatusBadge = (status: PaymentPlan["status"]) => {
-    switch (status) {
-      case "active":
-        return <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">Active</Badge>;
-      case "completed":
-        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Completed</Badge>;
-      case "paused":
-        return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Paused</Badge>;
-      case "initiated":
-        return <Badge className="bg-violet-500/10 text-violet-600 border-violet-500/20">Initiated</Badge>;
-    }
-  };
-
-  const getMethodBadge = (method: PaymentPlan["method"]) => {
-    return (
-      <Badge variant="outline" className="text-xs">
-        <Zap className="h-3 w-3 mr-1" />
-        {method === "snowball" ? "Snowball" : "Avalanche"}
-      </Badge>
-    );
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
+  const formatOverviewMoney = (amount: number) =>
+    new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(amount);
+
+  const getStatusBadge = (status: EPlanStatus) => {
+    switch (status) {
+      case EPlanStatus.INITIATED:
+        return <Badge className="bg-violet-500/10 text-violet-600 border-violet-500/20">Initiated</Badge>;
+      case EPlanStatus.ACTIVE:
+        return <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">Active</Badge>;
+      case EPlanStatus.CLOSED:
+        return <Badge className="bg-slate-500/10 text-slate-600 border-slate-500/20">Closed</Badge>;
+      case EPlanStatus.PAID_OFF:
+        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Paid off</Badge>;
+      case EPlanStatus.BLOCKED:
+        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20">Blocked</Badge>;
+      case EPlanStatus.PAUSED:
+        return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Paused</Badge>;
+    }
+  };
+
+  const getMethodBadge = (plan: PlanOut) => {
+    const label =
+      plan.type === EPlanType.SNOWBALL
+        ? "Snowball"
+        : plan.type === EPlanType.AVALANCHE
+          ? "Avalanche"
+          : "AI Dynamic";
+    return (
+      <Badge variant="outline" className="text-xs">
+        <Zap className="h-3 w-3 mr-1" />
+        {label}
+      </Badge>
+    );
   };
 
   const handleFirstSignInComplete = (data: {
@@ -268,7 +234,7 @@ const Dashboard = () => {
                   <div>
                     <p className="text-sm text-muted-foreground">Total Remaining</p>
                     <p className="text-2xl font-bold text-foreground mt-1">
-                      {formatCurrency(stats.totalDebt - stats.totalPaid)}
+                      {formatOverviewMoney(overview?.totalRemaining ?? 0)}
                     </p>
                   </div>
                   <div className="p-3 rounded-full bg-primary/10">
@@ -283,7 +249,9 @@ const Dashboard = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Total Paid</p>
-                    <p className="text-2xl font-bold text-foreground mt-1">{formatCurrency(stats.totalPaid)}</p>
+                    <p className="text-2xl font-bold text-foreground mt-1">
+                      {formatOverviewMoney(overview?.totalPaid ?? 0)}
+                    </p>
                   </div>
                   <div className="p-3 rounded-full bg-emerald-500/10">
                     <TrendingUp className="h-5 w-5 text-emerald-600" />
@@ -297,7 +265,7 @@ const Dashboard = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground">Active Plans</p>
-                    <p className="text-2xl font-bold text-foreground mt-1">{stats.activePlans}</p>
+                    <p className="text-2xl font-bold text-foreground mt-1">{overview?.activePlansCount ?? 0}</p>
                   </div>
                   <div className="p-3 rounded-full bg-blue-500/10">
                     <Target className="h-5 w-5 text-blue-600" />
@@ -312,7 +280,7 @@ const Dashboard = () => {
                   <div>
                     <p className="text-sm text-muted-foreground">Monthly Budget</p>
                     <p className="text-2xl font-bold text-foreground mt-1">
-                      {formatCurrency(stats.totalMonthlyBudget)}
+                      {formatOverviewMoney(overview?.totalMonthlyBudget ?? 0)}
                     </p>
                   </div>
                   <div className="p-3 rounded-full bg-violet-500/10">
@@ -329,8 +297,8 @@ const Dashboard = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search plans..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 className="pl-10"
               />
             </div>
@@ -338,12 +306,12 @@ const Dashboard = () => {
             <div className="flex gap-3">
               <UnifiedFilter
                 statusFilter={statusFilter}
-                strategyFilter={strategyFilter}
+                strategyFilter={typeFilter}
                 onStatusChange={setStatusFilter}
-                onStrategyChange={setStrategyFilter}
+                onStrategyChange={setTypeFilter}
               />
 
-              <Select value={sortBy} onValueChange={setSortBy}>
+              <Select value={sortBy} onValueChange={(v) => setSortBy(v as PlanListSortUiKey)}>
                 <SelectTrigger className="w-[180px]">
                   <ArrowUpDown className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Sort by" />
@@ -360,21 +328,32 @@ const Dashboard = () => {
             </div>
           </div>
 
+          {plansLoadState === "loading" && (
+            <p className="text-sm text-muted-foreground mb-6">Loading plans…</p>
+          )}
+          {plansLoadState === "error" && plansError && (
+            <p className="text-sm text-destructive mb-6" role="alert">
+              {plansError}
+            </p>
+          )}
+
           {/* Plans Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {filteredPlans.map((plan) => {
-              const remaining = plan.totalDebt - plan.totalPaid;
-              const progress = plan.totalDebt > 0 ? (plan.totalPaid / plan.totalDebt) * 100 : 0;
-              const isInitiated = plan.status === "initiated";
-              const hasNoDebts = plan.debtCount === 0;
-              const hasOneDebt = plan.debtCount === 1;
-              const needsBudget = isInitiated && plan.debtCount >= 2 && plan.monthlyBudget === 0;
+            {plans.map((plan) => {
+              const remaining = plan.debtsCurrentTotal;
+              const progress = paidProgressPercent(plan);
+              const isInitiated = plan.status === EPlanStatus.INITIATED;
+              const hasNoDebts = plan.debtsCount === 0;
+              const hasOneDebt = plan.debtsCount === 1;
+              const budget = plan.monthlyBudget ?? 0;
+              const needsBudget = isInitiated && plan.debtsCount >= 2 && budget === 0;
+              const planIdStr = String(plan.planId);
 
               return (
                 <Card
-                  key={plan.id}
+                  key={plan.planId}
                   className={`group hover:shadow-lg hover:border-primary/30 transition-all duration-300 cursor-pointer ${isInitiated ? "border-dashed border-2" : ""}`}
-                  onClick={() => navigate(`/payment-plan/${plan.id}`)}
+                  onClick={() => navigate(`/payment-plan/${planIdStr}`)}
                 >
                   <CardContent className="p-6">
                     {/* Header */}
@@ -385,7 +364,7 @@ const Dashboard = () => {
                         </h3>
                         <div className="flex items-center gap-2 mt-2">
                           {getStatusBadge(plan.status)}
-                          {getMethodBadge(plan.method)}
+                          {getMethodBadge(plan)}
                         </div>
                       </div>
                       <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
@@ -407,7 +386,7 @@ const Dashboard = () => {
                             className="gap-2"
                             onClick={(e) => {
                               e.stopPropagation();
-                              navigate(`/payment-plan/${plan.id}`);
+                              navigate(`/payment-plan/${planIdStr}`);
                             }}
                           >
                             Add Debts
@@ -424,7 +403,7 @@ const Dashboard = () => {
                           </div>
                           <p className="text-sm text-muted-foreground mb-2">
                             <span className="font-medium text-foreground">1 debt</span> added •{" "}
-                            {formatCurrency(plan.totalDebt)} total
+                            {formatCurrencyAmount(plan.debtsCurrentTotal, plan.currency)} total
                           </p>
                           <p className="text-sm text-muted-foreground mb-4">
                             Add at least one more debt to start your payoff strategy.
@@ -435,7 +414,7 @@ const Dashboard = () => {
                             className="gap-2"
                             onClick={(e) => {
                               e.stopPropagation();
-                              navigate(`/payment-plan/${plan.id}`);
+                              navigate(`/payment-plan/${planIdStr}`);
                             }}
                           >
                             Add Another Debt
@@ -451,8 +430,8 @@ const Dashboard = () => {
                             <DollarSign className="h-6 w-6 text-amber-500" />
                           </div>
                           <p className="text-sm text-muted-foreground mb-2">
-                            <span className="font-medium text-foreground">{plan.debtCount} debts</span> added •{" "}
-                            {formatCurrency(plan.totalDebt)} total
+                            <span className="font-medium text-foreground">{plan.debtsCount} debts</span> added •{" "}
+                            {formatCurrencyAmount(plan.debtsCurrentTotal, plan.currency)} total
                           </p>
                           <p className="text-sm text-muted-foreground mb-4">
                             Set your monthly budget to activate the plan.
@@ -463,7 +442,7 @@ const Dashboard = () => {
                             className="gap-2"
                             onClick={(e) => {
                               e.stopPropagation();
-                              navigate(`/payment-plan/${plan.id}`);
+                              navigate(`/payment-plan/${planIdStr}`);
                             }}
                           >
                             Set Budget & Activate
@@ -485,22 +464,22 @@ const Dashboard = () => {
                         <div className="grid grid-cols-2 gap-4 mb-4">
                           <div className="bg-muted/50 rounded-lg p-3">
                             <p className="text-xs text-muted-foreground mb-1">Remaining</p>
-                            <p className="font-semibold text-foreground">{formatCurrency(remaining)}</p>
+                            <p className="font-semibold text-foreground">{formatCurrencyAmount(remaining, plan.currency)}</p>
                           </div>
                           <div className="bg-muted/50 rounded-lg p-3">
                             <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
-                            <p className="font-semibold text-foreground">{formatCurrency(plan.monthlyBudget)}</p>
+                            <p className="font-semibold text-foreground">{formatCurrencyAmount(budget, plan.currency)}</p>
                           </div>
                         </div>
 
                         <div className="flex items-center justify-between pt-4 border-t border-border">
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
                             <CreditCard className="h-4 w-4" />
-                            <span>{plan.debtCount} debts</span>
+                            <span>{plan.debtsCount} debts</span>
                           </div>
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
                             <Clock className="h-4 w-4" />
-                            <span>{plan.estimatedPayoff}</span>
+                            <span>{estimatePayoffLabel(plan)}</span>
                           </div>
                         </div>
                       </>
@@ -512,7 +491,7 @@ const Dashboard = () => {
           </div>
 
           {/* Empty State */}
-          {filteredPlans.length === 0 && (
+          {plansLoadState !== "loading" && plansLoadState !== "error" && plans.length === 0 && (
             <div className="text-center py-16">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
                 <Search className="h-8 w-8 text-muted-foreground" />
@@ -522,12 +501,51 @@ const Dashboard = () => {
               <Button
                 variant="outline"
                 onClick={() => {
-                  setSearchQuery("");
+                  setSearchInput("");
+                  setDebouncedSearch("");
                   setStatusFilter("all");
+                  setTypeFilter("all");
+                  setPage(0);
                 }}
               >
-                Clear Filters
+                Clear filters
               </Button>
+            </div>
+          )}
+
+          {totalCount > 0 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-6 border-t border-border">
+              <p className="text-sm text-muted-foreground">
+                Showing{" "}
+                <span className="font-medium text-foreground">
+                  {plans.length === 0 ? 0 : page * PLANS_PAGE_SIZE + 1}–
+                  {page * PLANS_PAGE_SIZE + plans.length}
+                </span>{" "}
+                of <span className="font-medium text-foreground">{totalCount}</span>
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 0 || plansLoadState === "loading"}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                >
+                  Previous
+                </Button>
+                <span className="text-sm text-muted-foreground tabular-nums px-2">
+                  Page {page + 1} of {Math.max(1, Math.ceil(totalCount / PLANS_PAGE_SIZE))}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={
+                    plansLoadState === "loading" || (page + 1) * PLANS_PAGE_SIZE >= totalCount
+                  }
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
             </div>
           )}
         </div>

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ChevronDown, X, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EPlanStatus, EPlanType } from "@/lib/api";
 
 interface UnifiedFilterProps {
   statusFilter: string;
@@ -10,16 +11,19 @@ interface UnifiedFilterProps {
   onStrategyChange: (value: string) => void;
 }
 
-const statusOptions = [
-  { value: "active", label: "Active", color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" },
-  { value: "initiated", label: "Initiated", color: "bg-violet-500/10 text-violet-600 border-violet-500/20" },
-  { value: "completed", label: "Completed", color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
-  { value: "paused", label: "Paused", color: "bg-amber-500/10 text-amber-600 border-amber-500/20" },
+const statusOptions: { value: EPlanStatus; label: string; color: string }[] = [
+  { value: EPlanStatus.INITIATED, label: "Initiated", color: "bg-violet-500/10 text-violet-600 border-violet-500/20" },
+  { value: EPlanStatus.ACTIVE, label: "Active", color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" },
+  { value: EPlanStatus.CLOSED, label: "Closed", color: "bg-slate-500/10 text-slate-600 border-slate-500/20" },
+  { value: EPlanStatus.PAID_OFF, label: "Paid off", color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
+  { value: EPlanStatus.BLOCKED, label: "Blocked", color: "bg-red-500/10 text-red-600 border-red-500/20" },
+  { value: EPlanStatus.PAUSED, label: "Paused", color: "bg-amber-500/10 text-amber-600 border-amber-500/20" },
 ];
 
-const strategyOptions = [
-  { value: "snowball", label: "Snowball", color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
-  { value: "avalanche", label: "Avalanche", color: "bg-purple-500/10 text-purple-600 border-purple-500/20" },
+const strategyOptions: { value: EPlanType; label: string; color: string }[] = [
+  { value: EPlanType.SNOWBALL, label: "Snowball", color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
+  { value: EPlanType.AVALANCHE, label: "Avalanche", color: "bg-purple-500/10 text-purple-600 border-purple-500/20" },
+  { value: EPlanType.AI_DYNAMIC, label: "AI Dynamic", color: "bg-fuchsia-500/10 text-fuchsia-600 border-fuchsia-500/20" },
 ];
 
 export function UnifiedFilter({
