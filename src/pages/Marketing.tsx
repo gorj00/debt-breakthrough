@@ -140,6 +140,54 @@ const Marketing = () => {
               </div>
             </div>
           </div>
+
+          {/* Banner 2 — Square */}
+          <div className="mb-12">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Banner 2 — Square</h2>
+            <div className="w-full max-w-[50%] mx-auto">
+              <div
+                className="relative w-full overflow-hidden"
+                style={{ aspectRatio: "1 / 1" }}
+              >
+                {/* Background image */}
+                <img
+                  src={heroImage}
+                  alt="Debt stress background"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+                {/* Dark overlay for text readability */}
+                <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/40 to-black/70" />
+
+                {/* Content */}
+                <div className="relative z-10 flex flex-col justify-center h-full px-8 sm:px-12 md:px-16 py-10 max-w-[55%]">
+                  <div className="space-y-8">
+                    <p className="text-3xl sm:text-4xl md:text-4xl lg:text-4xl font-bold text-primary">
+                      Outsmart Banks!
+                    </p>
+                    <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-white leading-tight">
+                     Debts Payoff <br /><span className="text-primary">Planner</span>
+                    </h3>
+                  </div>
+                </div>
+
+                {/* Logo top-left area */}
+                <div className="absolute top-5 left-5 sm:top-8 sm:left-8 z-10">
+                  <img
+                    src={owinoLogo}
+                    alt="Owino logo"
+                    className="w-32 h-32 sm:w-44 sm:h-44 md:w-56 md:h-56 object-contain"
+                  />
+                </div>
+
+              {/* Text at bottom-right */}
+              <div className="absolute bottom-4 right-8 sm:bottom-6 sm:right-10 md:bottom-8 md:right-12 z-10">
+                <p className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight text-right" style={{ textShadow: '2px 2px 12px rgba(0, 0, 0, 0.4), 0 0 40px rgba(0, 0, 0, 0.3)' }}>
+                  Don't Stress About <span className="text-primary">Debts</span>!
+                </p>
+              </div>
+              </div>
+            </div>
+          </div>
         </div>
       </main>
       <Footer />
