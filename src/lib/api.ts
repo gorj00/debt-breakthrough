@@ -60,6 +60,27 @@ export interface PlanOut {
   debtsCount: number;
 }
 
+export interface CreatePlanIn {
+  name: string;
+  type: EPlanType;
+}
+
+export interface CreatePlanOut {
+  planId: number;
+}
+
+export class ApiHttpError extends Error {
+  status: number;
+  errorCode?: string;
+
+  constructor(message: string, status: number, errorCode?: string) {
+    super(message);
+    this.name = 'ApiHttpError';
+    this.status = status;
+    this.errorCode = errorCode;
+  }
+}
+
 export interface FindPlansPageParams {
   page?: number;
   size?: number;
@@ -375,6 +396,23 @@ class ApiService {
     const response = await this.authorizedGet('/api/v1/plan/overview');
     if (!response.ok) {
       throw new Error(`Failed to load plan overview (${response.status})`);
+    }
+    return response.json();
+  }
+
+  async createPlan(payload: CreatePlanIn): Promise<CreatePlanOut> {
+    const response = await this.authorizedPost('/api/v1/plan', payload);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to create plan (${response.status})`, response.status, errorCode);
     }
     return response.json();
   }

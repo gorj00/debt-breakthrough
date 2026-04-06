@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -9,10 +9,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "@/hooks/use-toast";
-import { Snowflake, TrendingDown, Check, Sparkles, Lock, HelpCircle, ArrowRight } from "lucide-react";
+import { Snowflake, TrendingDown, Check, Sparkles, Lock, HelpCircle, ArrowRight, CheckCircle2, PartyPopper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StrategyQuiz } from "@/components/StrategyQuiz";
 import { StrategyConfirmation } from "@/components/StrategyConfirmation";
+import { ApiHttpError, apiService, EPlanType } from "@/lib/api";
 
 const createPlanSchema = z.object({
   name: z.string().min(1, "Plan name is required").max(50, "Plan name must be less than 50 characters"),
@@ -23,7 +24,7 @@ type CreatePlanFormData = z.infer<typeof createPlanSchema>;
 
 interface CreatePlanModalProps {
   children: React.ReactNode;
-  onPlanCreated?: (data: CreatePlanFormData) => void;
+  onPlanCreated?: () => void;
 }
 
 type ModalPhase = "form" | "quiz" | "confirmation";
@@ -32,6 +33,17 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<ModalPhase>("form");
   const [quizResult, setQuizResult] = useState<{ strategy: "snowball" | "avalanche"; reason: string } | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [createdPlanName, setCreatedPlanName] = useState("");
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
 
   const form = useForm<CreatePlanFormData>({
     resolver: zodResolver(createPlanSchema),
@@ -46,19 +58,66 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
     if (!isOpen) {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
       setPhase("form");
       setQuizResult(null);
+      setShowSuccess(false);
+      setCreatedPlanName("");
       form.reset({ name: "", method: undefined as unknown as "snowball" | "avalanche" });
     }
   };
 
-  const onSubmit = (data: CreatePlanFormData) => {
-    toast({
-      title: "Plan Created Successfully",
-      description: `"${data.name}" has been created using the ${data.method} method.`,
-    });
-    onPlanCreated?.(data);
-    handleOpenChange(false);
+  const onSubmit = async (data: CreatePlanFormData) => {
+    const typeByMethod = {
+      snowball: EPlanType.SNOWBALL,
+      avalanche: EPlanType.AVALANCHE,
+      "ai-dynamic": EPlanType.AI_DYNAMIC,
+    } as const;
+    const type = typeByMethod[data.method];
+    try {
+      await apiService.createPlan({ name: data.name, type });
+      setCreatedPlanName(data.name);
+      setShowSuccess(true);
+      onPlanCreated?.();
+      closeTimerRef.current = window.setTimeout(() => {
+        handleOpenChange(false);
+      }, 1800);
+    } catch (error) {
+      if (error instanceof ApiHttpError) {
+        if (error.errorCode === "E014") {
+          toast({
+            title: "Could not create plan",
+            description: "This user already has a plan of this name.",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (error.errorCode === "E001") {
+          toast({
+            title: "Could not create plan",
+            description: "User exceeded lifetime plans count.",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (error.errorCode === "E002") {
+          toast({
+            title: "Could not create plan",
+            description: "User exceeded monthly plans count.",
+            variant: "destructive",
+          });
+          return;
+        }
+      }
+      toast({
+        title: "Could not create plan",
+        description: "Request was not successful.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleQuizResult = (strategy: "snowball" | "avalanche", reason: string) => {
@@ -111,6 +170,67 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
       disabled: true,
     },
   ];
+
+  if (showSuccess) {
+    return (
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogTrigger asChild>
+          {children}
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden bg-background border-border">
+          <div className="relative py-12 px-6">
+            <div className="absolute inset-0 overflow-hidden">
+              <div className="absolute -top-20 -left-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl animate-pulse" />
+              <div className="absolute -bottom-20 -right-20 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "0.5s" }} />
+            </div>
+
+            <div className="relative z-10 flex flex-col items-center text-center space-y-6">
+              <div className="relative">
+                <div className="absolute inset-0 rounded-full bg-primary/20 animate-ping" style={{ animationDuration: "1.5s" }} />
+                <div className="absolute -inset-3 rounded-full border-4 border-primary/30 animate-[spin_3s_linear_infinite]" />
+                <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-primary to-emerald-500 flex items-center justify-center shadow-lg shadow-primary/30 animate-scale-in">
+                  <CheckCircle2 className="h-10 w-10 text-white animate-fade-in" style={{ animationDelay: "0.2s" }} />
+                </div>
+                <Sparkles className="absolute -top-2 -right-2 h-5 w-5 text-amber-400 animate-bounce" style={{ animationDelay: "0.3s" }} />
+                <PartyPopper className="absolute -bottom-1 -left-3 h-4 w-4 text-primary animate-bounce" style={{ animationDelay: "0.5s" }} />
+              </div>
+
+              <div className="animate-fade-in space-y-2" style={{ animationDelay: "0.3s" }}>
+                <h3 className="text-xl font-bold text-foreground">Plan Created Successfully</h3>
+                <p className="text-muted-foreground max-w-xs">Your new plan is ready to use.</p>
+              </div>
+
+              <div className="animate-fade-in px-4 py-2 rounded-full bg-muted/50 border border-border" style={{ animationDelay: "0.5s" }}>
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">{createdPlanName}</span>
+                </p>
+              </div>
+
+              <div className="w-full max-w-[200px] animate-fade-in" style={{ animationDelay: "0.7s" }}>
+                <div className="h-1 bg-muted rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-primary to-emerald-500 rounded-full transition-all duration-1000 ease-out"
+                    style={{
+                      width: "100%",
+                      animation: "slideIn 1.3s ease-out forwards"
+                    }}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">Closing automatically...</p>
+              </div>
+            </div>
+          </div>
+
+          <style>{`
+            @keyframes slideIn {
+              from { width: 0%; }
+              to { width: 100%; }
+            }
+          `}</style>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>

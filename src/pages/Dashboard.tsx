@@ -63,6 +63,7 @@ const Dashboard = () => {
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<PlanListSortUiKey>("created-desc");
   const [page, setPage] = useState(0);
+  const [plansReloadVersion, setPlansReloadVersion] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [showFirstSignInModal, setShowFirstSignInModal] = useState(false);
   const [plans, setPlans] = useState<PlanOut[]>([]);
@@ -129,7 +130,7 @@ const Dashboard = () => {
     return () => {
       cancelled = true;
     };
-  }, [page, debouncedSearch, statusFilter, typeFilter, sortBy]);
+  }, [page, debouncedSearch, statusFilter, typeFilter, sortBy, plansReloadVersion]);
 
   useEffect(() => {
     if (!apiService.isAuthenticated()) {
@@ -199,6 +200,11 @@ const Dashboard = () => {
     // In the future, this data would be saved to the user profile
   };
 
+  const handlePlanCreated = () => {
+    setPage(0);
+    setPlansReloadVersion((prev) => prev + 1);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -218,7 +224,7 @@ const Dashboard = () => {
               <h1 className="text-3xl font-bold text-foreground">My Plans</h1>
               <p className="text-muted-foreground mt-1">Manage and track all your debt payoff plans</p>
             </div>
-            <CreatePlanModal>
+            <CreatePlanModal onPlanCreated={handlePlanCreated}>
               <Button variant="hero" className="gap-2">
                 <Plus className="h-4 w-4" />
                 Create New Plan
