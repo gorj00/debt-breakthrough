@@ -80,6 +80,48 @@ import { PaymentModal } from "@/components/PaymentModal";
 import { ChangeStrategyModal } from "@/components/ChangeStrategyModal";
 import PaymentCalendar from "@/components/PaymentCalendar";
 import { PaymentActionButton } from "@/components/PaymentActionButton";
+import type { LucideIcon } from "lucide-react";
+import {
+  ApiHttpError,
+  apiService,
+  EDebtType,
+  EPlanStatus,
+  type DebtListInitiatedPlanOut,
+  type PlanDetailSummaryOut,
+} from "@/lib/api";
+import { formatCurrencyAmount } from "@/lib/formatCurrency";
+
+/** Backend rate is a fraction; show as % with at most 2 decimal places (integer rounding avoids float noise). */
+function formatInitiatedDebtAprPercent(backendRate: number): string {
+  const percent = backendRate * 100;
+  const roundedPercent = Math.round(percent * 100) / 100;
+  return roundedPercent.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+}
+
+function initiatedPlanDebtTypeIcon(debtType: EDebtType): LucideIcon {
+  switch (debtType) {
+    case EDebtType.CREDIT_CARD:
+      return CreditCard;
+    case EDebtType.STUDENT_LOAN:
+      return GraduationCap;
+    case EDebtType.MORTGAGE:
+      return Home;
+    case EDebtType.AUTO_LOAN:
+      return Car;
+    case EDebtType.LOAN:
+    case EDebtType.FAMILY_LOAN:
+    case EDebtType.FRIENDS_LOAN:
+    case EDebtType.EMPLOYEE_LOAN:
+    case EDebtType.MEDICAL_LOAN:
+      return Banknote;
+    case EDebtType.OTHER:
+    default:
+      return DollarSign;
+  }
+}
 
 type PaymentState =
   | "pending" // Add Payment (to be paid on due date)
@@ -2427,6 +2469,9 @@ const PaymentPlanDetail = () => {
   // Get the plan based on ID, default to plan "1" if not found
   const currentPlan = mockPaymentPlans[id || "1"] || mockPaymentPlans["1"];
   const [paymentPlan] = useState<PaymentPlan>(currentPlan);
+  const [planDetailSummary, setPlanDetailSummary] = useState<PlanDetailSummaryOut | null>(null);
+  const [initiatedPlanDebts, setInitiatedPlanDebts] = useState<DebtListInitiatedPlanOut | null>(null);
+  const [loadingInitiatedPlanDebts, setLoadingInitiatedPlanDebts] = useState(false);
   const [isEditingBudget, setIsEditingBudget] = useState(false);
   const [monthlyBudget, setMonthlyBudget] = useState(
     paymentPlan.monthlyBudget > 0 ? paymentPlan.monthlyBudget.toLocaleString() : "",
@@ -2461,6 +2506,110 @@ const PaymentPlanDetail = () => {
       setActiveTab("debts");
     }
   }, [location.search]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const planId = Number(id);
+
+    if (!Number.isFinite(planId)) {
+      toast({
+        title: "Could not load plan detail",
+        description: "Request was not successful.",
+        variant: "destructive",
+      });
+      navigate("/plans");
+      return;
+    }
+
+    apiService
+      .getPlanDetailOverview(planId)
+      .then((summary) => {
+        if (!cancelled) {
+          setPlanDetailSummary(summary);
+        }
+      })
+      .catch((error) => {
+        if (cancelled) {
+          return;
+        }
+        if (error instanceof ApiHttpError && error.errorCode === "E010") {
+          toast({
+            title: "Could not load plan detail",
+            description: "Plan not found.",
+            variant: "destructive",
+          });
+          return;
+        }
+        toast({
+          title: "Could not load plan detail",
+          description: "Request was not successful.",
+          variant: "destructive",
+        });
+        navigate("/plans");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, navigate]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const planId = Number(id);
+
+    if (!Number.isFinite(planId) || planDetailSummary?.status !== EPlanStatus.INITIATED) {
+      setInitiatedPlanDebts(null);
+      setLoadingInitiatedPlanDebts(false);
+      return;
+    }
+
+    setLoadingInitiatedPlanDebts(true);
+    setInitiatedPlanDebts(null);
+
+    apiService
+      .getInitiatedPlanDebts(planId)
+      .then((data) => {
+        if (!cancelled) {
+          setInitiatedPlanDebts(data);
+        }
+      })
+      .catch((error) => {
+        if (cancelled) {
+          return;
+        }
+        if (error instanceof ApiHttpError && error.errorCode === "E010") {
+          toast({
+            title: "Could not load plan debts",
+            description: "Plan not found.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Could not load plan debts",
+            description: "Request was not successful.",
+            variant: "destructive",
+          });
+        }
+        if (planDetailSummary) {
+          setInitiatedPlanDebts({
+            planId,
+            currency: planDetailSummary.currency,
+            initiatedDebts: [],
+            initiatedDebtsBalancesSum: 0,
+            initiatedDebtsMinPaymentsSum: 0,
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingInitiatedPlanDebts(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, planDetailSummary?.status, planDetailSummary?.currency]);
 
   // Safety check: ensure activeTab is always a valid tab (not "calculate")
   useEffect(() => {
@@ -2593,48 +2742,42 @@ const PaymentPlanDetail = () => {
   }, [modalSelectedMonth, modalSelectedYear, months]);
 
   // Determine plan state
-  const isInitiated = paymentPlan.status === "initiated";
-  const hasNoDebts = paymentPlan.debts.length === 0;
-  const hasOneDebt = paymentPlan.debts.length === 1;
-  const needsBudget = isInitiated && paymentPlan.debts.length >= 2 && paymentPlan.monthlyBudget === 0;
-  const isActivePlan = !isInitiated;
+  const isInitiated = planDetailSummary?.status === EPlanStatus.INITIATED;
+  const hasNoDebts = isInitiated && planDetailSummary.activeDebtsCount === 0;
+  const hasOneDebt = isInitiated && planDetailSummary.activeDebtsCount === 1;
+  const needsBudget = isInitiated && planDetailSummary.activeDebtsCount >= 2;
+  const isActivePlan = planDetailSummary?.status === EPlanStatus.ACTIVE && (planDetailSummary.activeDebtsCount ?? 0) >= 2;
 
-  // Calculate minimum required budget
-  const minimumBudget = paymentPlan.debts.reduce((sum, debt) => sum + debt.minimumPayment, 0);
+  const isInitiatedDebtsUi = isInitiated && (hasOneDebt || needsBudget);
 
-  const totalRemaining = paymentPlan.debts.reduce((acc, debt) => acc + debt.balance, 0);
+  // Initiated debt UI only: from DebtListInitiatedPlanOut. `?? 0` = response not in state yet (loading).
+  // When `isInitiatedDebtsUi` is false, these are not used for mock plan math — see `activePlanDebts*` below.
+  const minimumBudget = isInitiatedDebtsUi
+    ? (initiatedPlanDebts?.initiatedDebtsMinPaymentsSum ?? 0)
+    : 0;
+
+  const totalRemaining = isInitiatedDebtsUi
+    ? (initiatedPlanDebts?.initiatedDebtsBalancesSum ?? 0)
+    : 0;
+
+  const activePlanDebtsMinimumSum = isActivePlan
+    ? paymentPlan.debts.reduce((sum, debt) => sum + debt.minimumPayment, 0)
+    : 0;
+  const activePlanDebtsBalanceSum = isActivePlan
+    ? paymentPlan.debts.reduce((acc, debt) => acc + debt.balance, 0)
+    : 0;
+
   const totalPaid = paymentPlan.debts.reduce((acc, debt) => acc + debt.principalPaid + debt.interestPaid, 0);
-  const overallProgress =
-    totalRemaining + totalPaid > 0 ? Math.round((totalPaid / (totalRemaining + totalPaid)) * 100) : 0;
+  const overallProgress = isActivePlan ? 37 : 0; // mock (no real calculation in prototype)
 
-  // Calculate debt-free date
+  // Mock debt-free date (no real calculation in prototype)
   const calculateDebtFreeDate = () => {
-    if (!isActivePlan || !monthlyBudget || totalRemaining === 0) return null;
+    if (!isActivePlan || !monthlyBudget || activePlanDebtsBalanceSum === 0) return null;
 
     const budgetValue = parseInt(monthlyBudget.replace(/,/g, "")) || 0;
     if (budgetValue === 0) return null;
 
-    // Simple estimation: calculate based on average monthly payment towards principal
-    // This is a simplified calculation - a real implementation would account for interest rates and strategy
-    const avgInterestRate =
-      paymentPlan.debts.reduce((sum, debt) => {
-        if (debt.balance > 0) {
-          return sum + debt.interestRate * debt.balance;
-        }
-        return sum;
-      }, 0) / totalRemaining;
-
-    const monthlyInterest = (totalRemaining * avgInterestRate) / (12 * 100);
-    const monthlyPrincipalPayment = Math.max(budgetValue - monthlyInterest, budgetValue - budgetValue * 0.1); // At least 90% goes to principal
-
-    if (monthlyPrincipalPayment <= 0) return null;
-
-    const monthsToPayoff = Math.ceil(totalRemaining / monthlyPrincipalPayment);
-    const today = new Date();
-    const debtFreeDate = new Date(today.getFullYear(), today.getMonth(), 1);
-    debtFreeDate.setMonth(debtFreeDate.getMonth() + monthsToPayoff);
-
-    return debtFreeDate;
+    return new Date(2028, 5, 15); // June 15, 2028
   };
 
   const debtFreeDate = calculateDebtFreeDate();
@@ -2657,10 +2800,10 @@ const PaymentPlanDetail = () => {
 
   const handleBudgetSave = () => {
     const budgetValue = parseInt(tempBudget.replace(/,/g, "")) || 0;
-    if (budgetValue < minimumBudget) {
+    if (budgetValue < activePlanDebtsMinimumSum) {
       toast({
         title: "Budget Too Low",
-        description: `Your budget must be at least $${minimumBudget.toLocaleString()} to cover minimum payments.`,
+        description: `Your budget must be at least $${activePlanDebtsMinimumSum.toLocaleString()} to cover minimum payments.`,
         variant: "destructive",
       });
       return;
@@ -2692,10 +2835,10 @@ const PaymentPlanDetail = () => {
 
   const handleModalBudgetSave = () => {
     const budgetValue = parseInt(modalBudget.replace(/,/g, "")) || 0;
-    if (budgetValue < minimumBudget) {
+    if (budgetValue < activePlanDebtsMinimumSum) {
       toast({
         title: "Budget Too Low",
-        description: `Your budget must be at least $${minimumBudget.toLocaleString()} to cover minimum payments.`,
+        description: `Your budget must be at least $${activePlanDebtsMinimumSum.toLocaleString()} to cover minimum payments.`,
         variant: "destructive",
       });
       return;
@@ -2927,42 +3070,50 @@ const PaymentPlanDetail = () => {
                 <h2 className="text-2xl font-bold text-foreground mb-3">Add Another Debt</h2>
                 <p className="text-sm text-muted-foreground mb-6">
                   <span className="font-medium text-foreground">1 debt</span> added •{" "}
-                  ${paymentPlan.totalDebt.toLocaleString()} total
+                  {loadingInitiatedPlanDebts ? (
+                    <span className="text-muted-foreground">…</span>
+                  ) : initiatedPlanDebts ? (
+                    <>
+                      {formatCurrencyAmount(totalRemaining, initiatedPlanDebts.currency)}{" "}
+                      total
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">…</span>
+                  )}
                 </p>
 
                 {/* Already Added Debt Info Box - Same as needsBudget state */}
                 <div className="space-y-3 mb-8">
-                  {paymentPlan.debts.map((debt) => {
-                    const getDebtIcon = () => {
-                      switch (debt.type) {
-                        case "credit-card": return CreditCard;
-                        case "student-loan": return GraduationCap;
-                        case "mortgage": return Home;
-                        case "auto-loan": return Car;
-                        case "loan": return Banknote;
-                        default: return DollarSign;
-                      }
-                    };
-                    const DebtIcon = getDebtIcon();
-                    
-                    return (
-                      <div key={debt.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                        <div className="flex items-center gap-3">
-                          <div className="p-1.5 rounded-md bg-primary/10">
-                            <DebtIcon className="h-4 w-4 text-primary" />
+                  {loadingInitiatedPlanDebts ? (
+                    <div className="flex justify-center py-8">
+                      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : initiatedPlanDebts ? (
+                    initiatedPlanDebts.initiatedDebts.map((debt) => {
+                      const DebtIcon = initiatedPlanDebtTypeIcon(debt.debtType);
+                      return (
+                        <div key={debt.debtId} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                          <div className="flex items-center gap-3">
+                            <div className="p-1.5 rounded-md bg-primary/10">
+                              <DebtIcon className="h-4 w-4 text-primary" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-foreground line-clamp-1">{debt.name}</p>
+                              <p className="text-xs text-muted-foreground">{formatInitiatedDebtAprPercent(debt.interestRate)}% APR</p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-sm font-medium text-foreground line-clamp-1">{debt.name}</p>
-                            <p className="text-xs text-muted-foreground">{debt.interestRate}% APR</p>
+                          <div className="text-right">
+                            <p className="text-sm font-semibold text-foreground">
+                              {formatCurrencyAmount(debt.currentBalance, initiatedPlanDebts.currency)}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {formatCurrencyAmount(debt.minimumPayment, initiatedPlanDebts.currency)}/mo min
+                            </p>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm font-semibold text-foreground">${debt.balance.toLocaleString()}</p>
-                          <p className="text-xs text-muted-foreground">${debt.minimumPayment}/mo min</p>
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  ) : null}
                 </div>
 
                 <p className="text-muted-foreground mb-8">
@@ -3002,7 +3153,12 @@ const PaymentPlanDetail = () => {
                       <div className="flex items-start gap-3">
                         <div>
                           <p className="font-medium text-foreground">
-                            Minimum required: ${minimumBudget.toLocaleString()}/month
+                            Minimum required:{" "}
+                            {loadingInitiatedPlanDebts || !initiatedPlanDebts ? (
+                              <span className="text-muted-foreground">…</span>
+                            ) : (
+                              <>{formatCurrencyAmount(minimumBudget, initiatedPlanDebts.currency)}/month</>
+                            )}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             This covers all your minimum payments. Every dollar above minimum activates your payoff
@@ -3225,35 +3381,58 @@ const PaymentPlanDetail = () => {
                   <div className="lg:w-80 bg-background/50 border-t lg:border-t-0 lg:border-l border-border p-6">
                     <h3 className="font-semibold text-foreground mb-4">Debts</h3>
                     <div className="space-y-3">
-                      {paymentPlan.debts.map((debt) => (
-                        <div key={debt.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                          <div className="flex items-center gap-3">
-                            <div className="p-1.5 rounded-md bg-primary/10">
-                              <CreditCard className="h-4 w-4 text-primary" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium text-foreground line-clamp-1">{debt.name}</p>
-                              <p className="text-xs text-muted-foreground">{debt.interestRate}% APR</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-sm font-semibold text-foreground">${debt.balance.toLocaleString()}</p>
-                            <p className="text-xs text-muted-foreground">${debt.minimumPayment}/mo min</p>
-                          </div>
+                      {loadingInitiatedPlanDebts ? (
+                        <div className="flex justify-center py-8">
+                          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                         </div>
-                      ))}
+                      ) : initiatedPlanDebts ? (
+                        initiatedPlanDebts.initiatedDebts.map((debt) => {
+                          const DebtIcon = initiatedPlanDebtTypeIcon(debt.debtType);
+                          return (
+                            <div key={debt.debtId} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                              <div className="flex items-center gap-3">
+                                <div className="p-1.5 rounded-md bg-primary/10">
+                                  <DebtIcon className="h-4 w-4 text-primary" />
+                                </div>
+                                <div>
+                                  <p className="text-sm font-medium text-foreground line-clamp-1">{debt.name}</p>
+                                  <p className="text-xs text-muted-foreground">{formatInitiatedDebtAprPercent(debt.interestRate)}% APR</p>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-sm font-semibold text-foreground">
+                                  {formatCurrencyAmount(debt.currentBalance, initiatedPlanDebts.currency)}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  {formatCurrencyAmount(debt.minimumPayment, initiatedPlanDebts.currency)}/mo min
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })
+                      ) : null}
                     </div>
                     <div className="mt-4 pt-4 border-t border-border">
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Total Debt</span>
-                        <span className="text-lg font-bold text-foreground">${totalRemaining.toLocaleString()}</span>
-                      </div>
-                      <div className="flex justify-between items-center mt-1">
-                        <span className="text-sm text-muted-foreground">Min. Payment</span>
-                        <span className="text-sm font-medium text-foreground">
-                          ${minimumBudget.toLocaleString()}/mo
-                        </span>
-                      </div>
+                      {loadingInitiatedPlanDebts || !initiatedPlanDebts ? (
+                        <div className="flex justify-center py-4">
+                          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex justify-between items-center">
+                            <span className="text-sm text-muted-foreground">Total Debt</span>
+                            <span className="text-lg font-bold text-foreground">
+                              {formatCurrencyAmount(totalRemaining, initiatedPlanDebts.currency)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center mt-1">
+                            <span className="text-sm text-muted-foreground">Min. Payment</span>
+                            <span className="text-sm font-medium text-foreground">
+                              {formatCurrencyAmount(minimumBudget, initiatedPlanDebts.currency)}/mo
+                            </span>
+                          </div>
+                        </>
+                      )}
                     </div>
                     <AddNewDebtModal>
                       <Button variant="outline" size="sm" className="w-full mt-4 gap-2">
@@ -3305,7 +3484,7 @@ const PaymentPlanDetail = () => {
                       <DollarSign className="h-5 w-5 text-red-600 dark:text-red-400" />
                     </div>
                     <div>
-                      <div className="text-2xl font-bold text-foreground">${totalRemaining.toLocaleString()}</div>
+                      <div className="text-2xl font-bold text-foreground">${activePlanDebtsBalanceSum.toLocaleString()}</div>
                       <div className="text-sm text-muted-foreground">Total Remaining</div>
                     </div>
                   </div>
@@ -3313,13 +3492,13 @@ const PaymentPlanDetail = () => {
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Principal</span>
                       <span className="font-medium">
-                        ${(totalRemaining * 0.85).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        ${(activePlanDebtsBalanceSum * 0.85).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Interest</span>
                       <span className="font-medium">
-                        ${(totalRemaining * 0.15).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        ${(activePlanDebtsBalanceSum * 0.15).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                       </span>
                     </div>
                   </div>
@@ -3845,7 +4024,7 @@ const PaymentPlanDetail = () => {
               {/* Minimum Required */}
               <div className="p-4 rounded-lg bg-muted/50 border border-border">
                 <p className="font-medium text-foreground mb-1">
-                  Minimum required: ${minimumBudget.toLocaleString()}/month
+                  Minimum required: ${activePlanDebtsMinimumSum.toLocaleString()}/month
                 </p>
                 <p className="text-sm text-muted-foreground">
                   This covers all your minimum payments. Every dollar above minimum activates your payoff strategy.
@@ -4022,7 +4201,7 @@ const PaymentPlanDetail = () => {
                   <Input
                     id="modal-budget-input"
                     type="text"
-                    placeholder={minimumBudget.toLocaleString()}
+                    placeholder={activePlanDebtsMinimumSum.toLocaleString()}
                     value={modalBudget}
                     onChange={(e) => setModalBudget(e.target.value)}
                     className="pl-10 h-12 text-lg font-semibold"

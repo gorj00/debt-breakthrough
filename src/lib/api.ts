@@ -44,6 +44,37 @@ export enum EPlanStatus {
   PAUSED = 'PAUSED',
 }
 
+/** Mirrors `owino.app.entity.EDebtType` (backend source of truth). */
+export enum EDebtType {
+  CREDIT_CARD = 'CREDIT_CARD',
+  STUDENT_LOAN = 'STUDENT_LOAN',
+  AUTO_LOAN = 'AUTO_LOAN',
+  FAMILY_LOAN = 'FAMILY_LOAN',
+  FRIENDS_LOAN = 'FRIENDS_LOAN',
+  EMPLOYEE_LOAN = 'EMPLOYEE_LOAN',
+  LOAN = 'LOAN',
+  MORTGAGE = 'MORTGAGE',
+  MEDICAL_LOAN = 'MEDICAL_LOAN',
+  OTHER = 'OTHER',
+}
+
+export interface DebtInitiatedPlanOut {
+  debtId: number;
+  name: string;
+  debtType: EDebtType;
+  interestRate: number;
+  minimumPayment: number;
+  currentBalance: number;
+}
+
+export interface DebtListInitiatedPlanOut {
+  planId: number;
+  currency: CurrencyOut;
+  initiatedDebts: DebtInitiatedPlanOut[];
+  initiatedDebtsBalancesSum: number;
+  initiatedDebtsMinPaymentsSum: number;
+}
+
 export interface PlanOut {
   planId: number;
   userId: number;
@@ -110,6 +141,26 @@ export interface PlansOverviewSummaryOut {
   totalInterestToBeSaved: number;
   totalMonthlyBudget: number;
   activePlansCount: number;
+}
+
+export interface PlanDetailSummaryOut {
+  totalRemaining: number;
+  totalRemainingInterest: number;
+  totalRemainingPrincipal: number;
+  totalPaid: number;
+  totalPaidInterest: number;
+  totalPaidPrincipal: number;
+  totalInterestAlreadySaved: number;
+  totalInterestToBeSaved: number;
+  maximalStrategyContribution: number;
+  currentStrategyContribution: number;
+  progress: number;
+  activeDebtsCount: number;
+  paidOffDebts: number;
+  closedDebts: number;
+  type: EPlanType;
+  status: EPlanStatus;
+  currency: CurrencyOut;
 }
 
 class ApiService {
@@ -400,8 +451,42 @@ class ApiService {
     return response.json();
   }
 
+  async getPlanDetailOverview(planId: number): Promise<PlanDetailSummaryOut> {
+    const response = await this.authorizedGet(`/api/v1/plan/${planId}/overview`);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to load plan detail overview (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async getInitiatedPlanDebts(planId: number): Promise<DebtListInitiatedPlanOut> {
+    const response = await this.authorizedGet(`/api/v1/plan/${planId}/initiated-debts`);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to load initiated plan debts (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
   async createPlan(payload: CreatePlanIn): Promise<CreatePlanOut> {
-    const response = await this.authorizedPost('/api/v1/plan', payload);
+    const response = await this.authorizedPost('/api/v1/plan', payload as unknown as Record<string, unknown>);
     if (!response.ok) {
       let errorCode: string | undefined;
       try {
