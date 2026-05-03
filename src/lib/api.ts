@@ -1,4 +1,20 @@
+import { toast } from 'sonner';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
+function notifyApiUnreachable(path: string, cause?: unknown): void {
+  const detail =
+    cause instanceof Error ? cause.message : 'Request could not be completed.';
+  toast.error('Cannot reach the server', {
+    description: `${API_BASE_URL}${path} — ${detail}`,
+  });
+}
+
+function notifyApiHttpError(path: string, status: number): void {
+  toast.error(`Server responded with ${status}`, {
+    description: `${API_BASE_URL}${path}`,
+  });
+}
 
 export interface TokenResponse {
   accessToken: string;
@@ -25,8 +41,13 @@ export interface CurrencyOut {
   id: number;
   name: string;
   symbol: string;
+  displaySymbol: string;
   symbolPosition: 'PREFIX' | 'SUFFIX';
   decimalPlaces: number;
+}
+
+export interface CurrencyListOut {
+  items: CurrencyOut[];
 }
 
 export enum EPlanType {
@@ -56,6 +77,40 @@ export enum EDebtType {
   MORTGAGE = 'MORTGAGE',
   MEDICAL_LOAN = 'MEDICAL_LOAN',
   OTHER = 'OTHER',
+}
+
+/** Mirrors `owino.app.entity.ECompoundingFrequency`. */
+export enum ECompoundingFrequency {
+  DAILY = 'DAILY',
+  MONTHLY = 'MONTHLY',
+  QUARTERLY = 'QUARTERLY',
+  SEMESTERLY = 'SEMESTERLY',
+  ANNUALLY = 'ANNUALLY',
+}
+
+/** Mirrors `owino.app.entity.EPayoffFrequency`. */
+export enum EPayoffFrequency {
+  MONTHLY = 'MONTHLY',
+  QUARTERLY = 'QUARTERLY',
+  SEMESTERLY = 'SEMESTERLY',
+  ANNUALLY = 'ANNUALLY',
+}
+
+export interface CreateDebtIn {
+  name: string;
+  originalBalance: number;
+  currentBalance: number;
+  interestRate: number;
+  lumpSumFeeRate?: number;
+  debtType: EDebtType;
+  compoundingFrequency: ECompoundingFrequency;
+  payoffFrequency: EPayoffFrequency;
+  minimumPayment: number;
+  monthlyDueDate: number;
+}
+
+export interface CreateDebtOut {
+  debtId: number;
 }
 
 export interface DebtInitiatedPlanOut {
@@ -189,8 +244,9 @@ class ApiService {
       return null;
     }
 
+    const path = '/api/auth/refresh';
     try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+      const response = await fetch(`${API_BASE_URL}${path}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -207,6 +263,7 @@ class ApiService {
       return data;
     } catch (error) {
       console.error('Failed to refresh token:', error);
+      notifyApiUnreachable(path, error);
       return null;
     }
   }
@@ -220,8 +277,9 @@ class ApiService {
       return null;
     }
 
+    const path = '/api/auth/me';
     try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      const response = await fetch(`${API_BASE_URL}${path}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -229,11 +287,9 @@ class ApiService {
 
       if (!response.ok) {
         if (response.status === 401) {
-          // Try to refresh token
           const refreshed = await this.refreshAccessToken();
           if (refreshed) {
-            // Retry with new token
-            const retryResponse = await fetch(`${API_BASE_URL}/api/auth/me`, {
+            const retryResponse = await fetch(`${API_BASE_URL}${path}`, {
               headers: {
                 'Authorization': `Bearer ${refreshed.accessToken}`,
               },
@@ -241,8 +297,13 @@ class ApiService {
             if (retryResponse.ok) {
               return await retryResponse.json();
             }
+            if (!retryResponse.ok) {
+              notifyApiHttpError(path, retryResponse.status);
+            }
           }
           this.clearTokens();
+        } else {
+          notifyApiHttpError(path, response.status);
         }
         return null;
       }
@@ -250,6 +311,7 @@ class ApiService {
       return await response.json();
     } catch (error) {
       console.error('Failed to get current user:', error);
+      notifyApiUnreachable(path, error);
       return null;
     }
   }
@@ -320,16 +382,24 @@ class ApiService {
         headers: this.buildAuthHeaders(t, init),
       });
 
-    let response = await doFetch(token);
-    if (response.status === 401) {
-      const refreshed = await this.refreshAccessToken();
-      if (refreshed) {
-        response = await doFetch(refreshed.accessToken);
-      } else {
-        this.clearTokens();
+    try {
+      let response = await doFetch(token);
+      if (response.status === 401) {
+        const refreshed = await this.refreshAccessToken();
+        if (refreshed) {
+          response = await doFetch(refreshed.accessToken);
+        } else {
+          this.clearTokens();
+        }
       }
+      if (!response.ok) {
+        notifyApiHttpError(path, response.status);
+      }
+      return response;
+    } catch (error) {
+      notifyApiUnreachable(path, error);
+      throw error;
     }
-    return response;
   }
 
   /**
@@ -407,6 +477,14 @@ class ApiService {
    */
   async authorizedDelete(path: string, init?: Omit<RequestInit, 'method'>): Promise<Response> {
     return this.authorizedFetch(path, { ...init, method: 'DELETE' });
+  }
+
+  async getCurrencies(): Promise<CurrencyListOut> {
+    const response = await this.authorizedGet('/api/v1/currency');
+    if (!response.ok) {
+      throw new Error(`Failed to load currencies (${response.status})`);
+    }
+    return response.json();
   }
 
   async getPlansPage(params: FindPlansPageParams = {}): Promise<PageResponse<PlanOut>> {
@@ -498,6 +576,26 @@ class ApiService {
         errorCode = undefined;
       }
       throw new ApiHttpError(`Failed to create plan (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async createDebt(planId: number, payload: CreateDebtIn): Promise<CreateDebtOut> {
+    const response = await this.authorizedPost(
+      `/api/v1/plan/${planId}/debt`,
+      payload as unknown as Record<string, unknown>,
+    );
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to create debt (${response.status})`, response.status, errorCode);
     }
     return response.json();
   }

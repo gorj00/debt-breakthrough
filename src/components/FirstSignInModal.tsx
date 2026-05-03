@@ -38,6 +38,7 @@ import {
   Baby,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { apiService, type CurrencyOut } from "@/lib/api";
 
 // EU countries list
 const EU_COUNTRIES = [
@@ -55,29 +56,6 @@ const COUNTRIES = [
   "Switzerland", "Norway", "New Zealand", "Japan", "Singapore", "Brazil",
   "Mexico", "India", "South Africa", "United Arab Emirates"
 ].sort();
-
-// Currencies list
-const CURRENCIES = [
-  { code: "USD", name: "US Dollar", symbol: "$" },
-  { code: "EUR", name: "Euro", symbol: "€" },
-  { code: "GBP", name: "British Pound", symbol: "£" },
-  { code: "CAD", name: "Canadian Dollar", symbol: "C$" },
-  { code: "AUD", name: "Australian Dollar", symbol: "A$" },
-  { code: "CHF", name: "Swiss Franc", symbol: "CHF" },
-  { code: "JPY", name: "Japanese Yen", symbol: "¥" },
-  { code: "CNY", name: "Chinese Yuan", symbol: "¥" },
-  { code: "INR", name: "Indian Rupee", symbol: "₹" },
-  { code: "BRL", name: "Brazilian Real", symbol: "R$" },
-  { code: "MXN", name: "Mexican Peso", symbol: "$" },
-  { code: "SGD", name: "Singapore Dollar", symbol: "S$" },
-  { code: "NZD", name: "New Zealand Dollar", symbol: "NZ$" },
-  { code: "SEK", name: "Swedish Krona", symbol: "kr" },
-  { code: "NOK", name: "Norwegian Krone", symbol: "kr" },
-  { code: "DKK", name: "Danish Krone", symbol: "kr" },
-  { code: "PLN", name: "Polish Złoty", symbol: "zł" },
-  { code: "ZAR", name: "South African Rand", symbol: "R" },
-  { code: "AED", name: "UAE Dirham", symbol: "د.إ" },
-];
 
 // Gender options
 const GENDERS = [
@@ -163,12 +141,35 @@ const DEBT_TYPES = [
   { value: "mixed", label: "Mixed/Multiple Types" },
 ];
 
+function defaultCurrencySymbolForCountry(country: string): string | undefined {
+  if (country === "United States") return "USD";
+  if (country === "United Kingdom") return "GBP";
+  if (country === "Canada") return "CAD";
+  if (country === "Australia") return "AUD";
+  if (country === "Switzerland") return "CHF";
+  if (country === "Japan") return "JPY";
+  if (country === "Singapore") return "SGD";
+  if (country === "New Zealand") return "NZD";
+  if (country === "Brazil") return "BRL";
+  if (country === "Mexico") return "MXN";
+  if (country === "India") return "INR";
+  if (country === "South Africa") return "ZAR";
+  if (country === "United Arab Emirates") return "AED";
+  if (country === "Norway") return "NOK";
+  if (country === "Sweden") return "SEK";
+  if (country === "Denmark") return "DKK";
+  if (country === "Poland") return "PLN";
+  if (country === "Czech Republic") return "CZK";
+  if (EU_COUNTRIES.includes(country)) return "EUR";
+  return undefined;
+}
+
 interface FirstSignInModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onComplete: (data: {
     country: string;
-    currency: string;
+    currencyId: number;
     gender?: string;
     ageRange?: string;
     maritalStatus?: string;
@@ -188,7 +189,7 @@ export function FirstSignInModal({
   onComplete,
 }: FirstSignInModalProps) {
   const [country, setCountry] = useState<string>("");
-  const [currency, setCurrency] = useState<string>("");
+  const [currencyId, setCurrencyId] = useState<string>("");
   const [gender, setGender] = useState<string>("");
   const [ageRange, setAgeRange] = useState<string>("");
   const [maritalStatus, setMaritalStatus] = useState<string>("");
@@ -202,15 +203,17 @@ export function FirstSignInModal({
   const [termsAgreed, setTermsAgreed] = useState(false);
   const [termsError, setTermsError] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [currencies, setCurrencies] = useState<CurrencyOut[]>([]);
+  const [currenciesLoading, setCurrenciesLoading] = useState(false);
 
   const isEuCountry = EU_COUNTRIES.includes(country);
-  const isFormValid = country && currency && termsAgreed;
+  const isFormValid = country && currencyId && termsAgreed;
 
   // Reset state when modal opens
   useEffect(() => {
     if (open) {
       setCountry("");
-      setCurrency("");
+      setCurrencyId("");
       setGender("");
       setAgeRange("");
       setMaritalStatus("");
@@ -227,37 +230,45 @@ export function FirstSignInModal({
     }
   }, [open]);
 
-  // Auto-select currency based on country
   useEffect(() => {
-    if (country === "United States") setCurrency("USD");
-    else if (country === "United Kingdom") setCurrency("GBP");
-    else if (country === "Canada") setCurrency("CAD");
-    else if (country === "Australia") setCurrency("AUD");
-    else if (country === "Switzerland") setCurrency("CHF");
-    else if (country === "Japan") setCurrency("JPY");
-    else if (country === "Singapore") setCurrency("SGD");
-    else if (country === "New Zealand") setCurrency("NZD");
-    else if (country === "Brazil") setCurrency("BRL");
-    else if (country === "Mexico") setCurrency("MXN");
-    else if (country === "India") setCurrency("INR");
-    else if (country === "South Africa") setCurrency("ZAR");
-    else if (country === "United Arab Emirates") setCurrency("AED");
-    else if (country === "Norway") setCurrency("NOK");
-    else if (country === "Sweden") setCurrency("SEK");
-    else if (country === "Denmark") setCurrency("DKK");
-    else if (country === "Poland") setCurrency("PLN");
-    else if (EU_COUNTRIES.includes(country)) setCurrency("EUR");
-  }, [country]);
+    if (!open) {
+      return;
+    }
+    setCurrenciesLoading(true);
+    apiService
+      .getCurrencies()
+      .then((res) => setCurrencies(res.items))
+      .catch(() => setCurrencies([]))
+      .finally(() => setCurrenciesLoading(false));
+  }, [open]);
+
+  useEffect(() => {
+    if (!country || currencies.length === 0) {
+      return;
+    }
+    const sym = defaultCurrencySymbolForCountry(country);
+    if (!sym) {
+      return;
+    }
+    const row = currencies.find((c) => c.symbol === sym);
+    if (row) {
+      setCurrencyId(String(row.id));
+    }
+  }, [country, currencies]);
 
   const handleConfirm = () => {
     if (!termsAgreed) {
       setTermsError(true);
       return;
     }
+    const parsedId = Number.parseInt(currencyId, 10);
+    if (!Number.isFinite(parsedId)) {
+      return;
+    }
     setShowSuccess(true);
     onComplete({
       country,
-      currency,
+      currencyId: parsedId,
       gender: gender || undefined,
       ageRange: ageRange || undefined,
       maritalStatus: maritalStatus || undefined,
@@ -274,7 +285,7 @@ export function FirstSignInModal({
   // Success State View
   if (showSuccess) {
     return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden bg-background border-border">
           <div className="relative py-12 px-6">
             {/* Animated Background */}
@@ -356,7 +367,7 @@ export function FirstSignInModal({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[720px] max-h-[90vh] p-0 overflow-hidden bg-background border-border">
         {/* Scrollable content wrapper */}
         <div className="max-h-[90vh] overflow-y-auto">
@@ -395,7 +406,7 @@ export function FirstSignInModal({
                 )}>
                   <SelectValue placeholder="Select country" />
                 </SelectTrigger>
-                <SelectContent className="max-h-[280px]">
+                <SelectContent className="z-[200] max-h-[280px]">
                   {COUNTRIES.map((c) => (
                     <SelectItem key={c} value={c}>
                       {c}
@@ -411,20 +422,24 @@ export function FirstSignInModal({
                 <Wallet className="h-4 w-4 text-primary" />
                 Main Currency
               </Label>
-              <Select value={currency} onValueChange={setCurrency}>
+              <Select
+                value={currencyId || undefined}
+                onValueChange={setCurrencyId}
+                disabled={currenciesLoading}
+              >
                 <SelectTrigger className={cn(
                   "h-11 transition-all duration-200",
-                  currency && "border-primary/50 bg-primary/5"
+                  currencyId && "border-primary/50 bg-primary/5"
                 )}>
-                  <SelectValue placeholder="Select currency" />
+                  <SelectValue placeholder={currenciesLoading ? "Loading currencies…" : "Select currency"} />
                 </SelectTrigger>
-                <SelectContent className="max-h-[280px]">
-                  {CURRENCIES.map((c) => (
-                    <SelectItem key={c.code} value={c.code}>
+                <SelectContent className="z-[200] max-h-[280px]">
+                  {currencies.map((c) => (
+                    <SelectItem key={c.id} value={String(c.id)}>
                       <span className="flex items-center gap-2">
-                        <span className="font-medium">{c.symbol}</span>
+                        <span className="font-medium">{c.displaySymbol}</span>
                         <span>{c.name}</span>
-                        <span className="text-muted-foreground">({c.code})</span>
+                        <span className="text-muted-foreground">({c.symbol})</span>
                       </span>
                     </SelectItem>
                   ))}

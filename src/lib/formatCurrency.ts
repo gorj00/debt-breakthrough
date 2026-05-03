@@ -18,11 +18,11 @@ export function formatCurrencyAmount(amount: number, currency: CurrencyOut): str
     useGrouping: true,
   }).format(abs);
 
-  const gap = symbolGap(currency.symbol, currency.symbolPosition);
+  const gap = symbolGap(currency.displaySymbol, currency.symbolPosition);
   const sign = amount < 0 ? "-" : "";
 
   if (currency.symbolPosition === "PREFIX") {
-    return `${sign}${currency.symbol}${gap}${formatted}`;
+    return `${sign}${currency.displaySymbol}${gap}${formatted}`;
   }
-  return `${sign}${formatted}${gap}${currency.symbol}`;
+  return `${sign}${formatted}${gap}${currency.displaySymbol}`;
 }

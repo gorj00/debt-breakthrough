@@ -2491,6 +2491,7 @@ const PaymentPlanDetail = () => {
   const [previousActiveTab, setPreviousActiveTab] = useState<string>("debts");
   const [mergedPlanSheetOpen, setMergedPlanSheetOpen] = useState(false);
   const [mergedPlanTimeFilter, setMergedPlanTimeFilter] = useState<"1 year" | "3 years" | "5 years" | "All">("1 year");
+  const [planDetailRefreshKey, setPlanDetailRefreshKey] = useState(0);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -2551,7 +2552,7 @@ const PaymentPlanDetail = () => {
     return () => {
       cancelled = true;
     };
-  }, [id, navigate]);
+  }, [id, navigate, planDetailRefreshKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -2609,7 +2610,7 @@ const PaymentPlanDetail = () => {
     return () => {
       cancelled = true;
     };
-  }, [id, planDetailSummary?.status, planDetailSummary?.currency]);
+  }, [id, planDetailSummary?.status, planDetailSummary?.currency, planDetailRefreshKey]);
 
   // Safety check: ensure activeTab is always a valid tab (not "calculate")
   useEffect(() => {
@@ -3048,7 +3049,7 @@ const PaymentPlanDetail = () => {
                 Start your debt-free journey by adding the debts you want to pay off. We'll help you create a
                 personalized payoff strategy.
               </p>
-              <AddNewDebtModal>
+              <AddNewDebtModal planId={Number(id)} onDebtCreated={() => setPlanDetailRefreshKey((k) => k + 1)}>
                 <Button variant="hero" size="lg" className="gap-2">
                   <Plus className="h-5 w-5" />
                   Add Your First Debt
@@ -3119,7 +3120,7 @@ const PaymentPlanDetail = () => {
                 <p className="text-muted-foreground mb-8">
                   Add at least one more debt to start your payoff strategy. We'll optimize your payments to help you become debt-free faster.
                 </p>
-                <AddNewDebtModal>
+                <AddNewDebtModal planId={Number(id)} onDebtCreated={() => setPlanDetailRefreshKey((k) => k + 1)}>
                   <Button variant="hero" size="lg" className="gap-2">
                     <Plus className="h-5 w-5" />
                     Add Another Debt
@@ -3434,7 +3435,7 @@ const PaymentPlanDetail = () => {
                         </>
                       )}
                     </div>
-                    <AddNewDebtModal>
+                    <AddNewDebtModal planId={Number(id)} onDebtCreated={() => setPlanDetailRefreshKey((k) => k + 1)}>
                       <Button variant="outline" size="sm" className="w-full mt-4 gap-2">
                         <Plus className="h-4 w-4" />
                         Add Another Debt
@@ -3673,7 +3674,7 @@ const PaymentPlanDetail = () => {
               <TabsContent value="debts" className="space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-2xl font-bold text-foreground">Debts</h2>
-                  <AddNewDebtModal>
+                  <AddNewDebtModal planId={Number(id)} onDebtCreated={() => setPlanDetailRefreshKey((k) => k + 1)}>
                     <Button variant="hero">
                       <Plus className="h-4 w-4 mr-2" />
                       Add New Debt
