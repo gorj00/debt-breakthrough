@@ -50,6 +50,20 @@ export interface CurrencyListOut {
   items: CurrencyOut[];
 }
 
+export interface CountryOut {
+  id: number;
+  isoCode2: string;
+  isoCode3: string;
+  name: string;
+  niceName: string;
+  euMember: boolean;
+  defaultCurrency: CurrencyOut | null;
+}
+
+export interface CountryListOut {
+  items: CountryOut[];
+}
+
 export enum EPlanType {
   SNOWBALL = 'SNOWBALL',
   AVALANCHE = 'AVALANCHE',
@@ -483,6 +497,14 @@ class ApiService {
     const response = await this.authorizedGet('/api/v1/currency');
     if (!response.ok) {
       throw new Error(`Failed to load currencies (${response.status})`);
+    }
+    return response.json();
+  }
+
+  async getCountries(): Promise<CountryListOut> {
+    const response = await this.authorizedGet('/api/v1/country');
+    if (!response.ok) {
+      throw new Error(`Failed to load countries (${response.status})`);
     }
     return response.json();
   }

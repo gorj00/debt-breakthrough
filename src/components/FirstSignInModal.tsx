@@ -38,24 +38,7 @@ import {
   Baby,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { apiService, type CurrencyOut } from "@/lib/api";
-
-// EU countries list
-const EU_COUNTRIES = [
-  "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czech Republic",
-  "Denmark", "Estonia", "Finland", "France", "Germany", "Greece", "Hungary",
-  "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg", "Malta",
-  "Netherlands", "Poland", "Portugal", "Romania", "Slovakia", "Slovenia",
-  "Spain", "Sweden"
-];
-
-// Popular countries list
-const COUNTRIES = [
-  "United States", "United Kingdom", "Canada", "Australia",
-  ...EU_COUNTRIES,
-  "Switzerland", "Norway", "New Zealand", "Japan", "Singapore", "Brazil",
-  "Mexico", "India", "South Africa", "United Arab Emirates"
-].sort();
+import { apiService, type CountryOut, type CurrencyOut } from "@/lib/api";
 
 // Gender options
 const GENDERS = [
@@ -141,34 +124,11 @@ const DEBT_TYPES = [
   { value: "mixed", label: "Mixed/Multiple Types" },
 ];
 
-function defaultCurrencySymbolForCountry(country: string): string | undefined {
-  if (country === "United States") return "USD";
-  if (country === "United Kingdom") return "GBP";
-  if (country === "Canada") return "CAD";
-  if (country === "Australia") return "AUD";
-  if (country === "Switzerland") return "CHF";
-  if (country === "Japan") return "JPY";
-  if (country === "Singapore") return "SGD";
-  if (country === "New Zealand") return "NZD";
-  if (country === "Brazil") return "BRL";
-  if (country === "Mexico") return "MXN";
-  if (country === "India") return "INR";
-  if (country === "South Africa") return "ZAR";
-  if (country === "United Arab Emirates") return "AED";
-  if (country === "Norway") return "NOK";
-  if (country === "Sweden") return "SEK";
-  if (country === "Denmark") return "DKK";
-  if (country === "Poland") return "PLN";
-  if (country === "Czech Republic") return "CZK";
-  if (EU_COUNTRIES.includes(country)) return "EUR";
-  return undefined;
-}
-
 interface FirstSignInModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onComplete: (data: {
-    country: string;
+    countryId: number;
     currencyId: number;
     gender?: string;
     ageRange?: string;
@@ -188,7 +148,7 @@ export function FirstSignInModal({
   onOpenChange,
   onComplete,
 }: FirstSignInModalProps) {
-  const [country, setCountry] = useState<string>("");
+  const [countryId, setCountryId] = useState<string>("");
   const [currencyId, setCurrencyId] = useState<string>("");
   const [gender, setGender] = useState<string>("");
   const [ageRange, setAgeRange] = useState<string>("");
@@ -204,15 +164,18 @@ export function FirstSignInModal({
   const [termsError, setTermsError] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [currencies, setCurrencies] = useState<CurrencyOut[]>([]);
+  const [countries, setCountries] = useState<CountryOut[]>([]);
   const [currenciesLoading, setCurrenciesLoading] = useState(false);
+  const [countriesLoading, setCountriesLoading] = useState(false);
 
-  const isEuCountry = EU_COUNTRIES.includes(country);
-  const isFormValid = country && currencyId && termsAgreed;
+  const selectedCountry = countries.find((c) => String(c.id) === countryId);
+  const isEuCountry = selectedCountry?.euMember ?? false;
+  const isFormValid = Boolean(countryId && currencyId && termsAgreed);
 
   // Reset state when modal opens
   useEffect(() => {
     if (open) {
-      setCountry("");
+      setCountryId("");
       setCurrencyId("");
       setGender("");
       setAgeRange("");
@@ -235,18 +198,22 @@ export function FirstSignInModal({
       return;
     }
     setCurrenciesLoading(true);
-    apiService
-      .getCurrencies()
-      .then((res) => setCurrencies(res.items))
-      .catch(() => setCurrencies([]))
-      .finally(() => setCurrenciesLoading(false));
+    setCountriesLoading(true);
+    Promise.all([
+      apiService.getCurrencies().then((res) => setCurrencies(res.items)).catch(() => setCurrencies([])),
+      apiService.getCountries().then((res) => setCountries(res.items)).catch(() => setCountries([])),
+    ]).finally(() => {
+      setCurrenciesLoading(false);
+      setCountriesLoading(false);
+    });
   }, [open]);
 
   useEffect(() => {
-    if (!country || currencies.length === 0) {
+    if (!countryId || currencies.length === 0 || countries.length === 0) {
       return;
     }
-    const sym = defaultCurrencySymbolForCountry(country);
+    const rowCountry = countries.find((c) => String(c.id) === countryId);
+    const sym = rowCountry?.defaultCurrency?.symbol;
     if (!sym) {
       return;
     }
@@ -254,21 +221,22 @@ export function FirstSignInModal({
     if (row) {
       setCurrencyId(String(row.id));
     }
-  }, [country, currencies]);
+  }, [countryId, currencies, countries]);
 
   const handleConfirm = () => {
     if (!termsAgreed) {
       setTermsError(true);
       return;
     }
-    const parsedId = Number.parseInt(currencyId, 10);
-    if (!Number.isFinite(parsedId)) {
+    const parsedCurrencyId = Number.parseInt(currencyId, 10);
+    const parsedCountryId = Number.parseInt(countryId, 10);
+    if (!Number.isFinite(parsedCurrencyId) || !Number.isFinite(parsedCountryId)) {
       return;
     }
     setShowSuccess(true);
     onComplete({
-      country,
-      currencyId: parsedId,
+      countryId: parsedCountryId,
+      currencyId: parsedCurrencyId,
       gender: gender || undefined,
       ageRange: ageRange || undefined,
       maritalStatus: maritalStatus || undefined,
@@ -399,17 +367,17 @@ export function FirstSignInModal({
                 <Globe className="h-4 w-4 text-primary" />
                 Country of Residence
               </Label>
-              <Select value={country} onValueChange={setCountry}>
+              <Select value={countryId || undefined} onValueChange={setCountryId} disabled={countriesLoading}>
                 <SelectTrigger className={cn(
                   "h-11 transition-all duration-200",
-                  country && "border-primary/50 bg-primary/5"
+                  countryId && "border-primary/50 bg-primary/5"
                 )}>
-                  <SelectValue placeholder="Select country" />
+                  <SelectValue placeholder={countriesLoading ? "Loading countries…" : "Select country"} />
                 </SelectTrigger>
                 <SelectContent className="z-[200] max-h-[280px]">
-                  {COUNTRIES.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
+                  {countries.map((c) => (
+                    <SelectItem key={c.id} value={String(c.id)}>
+                      {c.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

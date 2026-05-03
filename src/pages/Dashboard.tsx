@@ -192,7 +192,7 @@ const Dashboard = () => {
   };
 
   const handleFirstSignInComplete = (data: {
-    country: string;
+    countryId: number;
     currencyId: number;
     dataConsent?: boolean;
   }) => {
