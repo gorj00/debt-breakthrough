@@ -122,6 +122,7 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
       payoffFrequency: EPayoffFrequency.MONTHLY,
       minimumPayment,
       monthlyDueDate,
+      autoPayoff: data.autopay,
     };
 
     const lumpStr =
@@ -176,6 +177,23 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
           toast({
             title: "Could not add debt",
             description: "This plan does not belong to your account.",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (code === "E016") {
+          toast({
+            title: "Could not add debt",
+            description:
+              "Auto-payoff is not included in your current subscription. Upgrade to Plus or Pro to use autopay for debts.",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (code === "E015") {
+          toast({
+            title: "Could not add debt",
+            description: "Periodic payment must be greater than the first payment's interest portion.",
             variant: "destructive",
           });
           return;

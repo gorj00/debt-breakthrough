@@ -121,6 +121,7 @@ export interface CreateDebtIn {
   payoffFrequency: EPayoffFrequency;
   minimumPayment: number;
   monthlyDueDate: number;
+  autoPayoff: boolean;
 }
 
 export interface CreateDebtOut {
@@ -166,6 +167,14 @@ export interface CreatePlanIn {
 }
 
 export interface CreatePlanOut {
+  planId: number;
+}
+
+export interface ActivatePlanIn {
+  monthlyBudget: number;
+}
+
+export interface ActivatePlanOut {
   planId: number;
 }
 
@@ -406,9 +415,6 @@ class ApiService {
           this.clearTokens();
         }
       }
-      if (!response.ok) {
-        notifyApiHttpError(path, response.status);
-      }
       return response;
     } catch (error) {
       notifyApiUnreachable(path, error);
@@ -598,6 +604,24 @@ class ApiService {
         errorCode = undefined;
       }
       throw new ApiHttpError(`Failed to create plan (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async activatePlan(planId: number, payload: ActivatePlanIn): Promise<ActivatePlanOut> {
+    const path = `/api/v1/plan/${planId}/activate`;
+    const response = await this.authorizedPut(path, payload as unknown as Record<string, unknown>);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to activate plan (${response.status})`, response.status, errorCode);
     }
     return response.json();
   }

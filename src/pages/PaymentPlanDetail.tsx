@@ -68,7 +68,7 @@ import {
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { format, addMonths } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -2482,6 +2482,8 @@ const PaymentPlanDetail = () => {
   const [modalSelectedMonth, setModalSelectedMonth] = useState<string>("");
   const [modalSelectedYear, setModalSelectedYear] = useState<string>("");
   const [modalCalculatedBudget, setModalCalculatedBudget] = useState<number | null>(null);
+  const [selectedBudgetOption, setSelectedBudgetOption] = useState<1 | 2 | null>(null);
+  const [selectedModalBudgetOption, setSelectedModalBudgetOption] = useState<1 | 2 | null>(null);
   const [selectedMonth, setSelectedMonth] = useState<string>("");
   const [selectedYear, setSelectedYear] = useState<string>("");
   const [calculatedBudget, setCalculatedBudget] = useState<number | null>(null);
@@ -2492,6 +2494,13 @@ const PaymentPlanDetail = () => {
   const [mergedPlanSheetOpen, setMergedPlanSheetOpen] = useState(false);
   const [mergedPlanTimeFilter, setMergedPlanTimeFilter] = useState<"1 year" | "3 years" | "5 years" | "All">("1 year");
   const [planDetailRefreshKey, setPlanDetailRefreshKey] = useState(0);
+
+  /** Seed activate-plan budget field from GET initiated-debts `initiatedDebtsMinPaymentsSum`. */
+  const hasSeededBudgetFromBackend = useRef(false);
+
+  useEffect(() => {
+    hasSeededBudgetFromBackend.current = false;
+  }, [id, planDetailRefreshKey]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -2757,6 +2766,24 @@ const PaymentPlanDetail = () => {
     ? (initiatedPlanDebts?.initiatedDebtsMinPaymentsSum ?? 0)
     : 0;
 
+  useEffect(() => {
+    if (!needsBudget || loadingInitiatedPlanDebts || !initiatedPlanDebts) {
+      return;
+    }
+    if (hasSeededBudgetFromBackend.current) {
+      return;
+    }
+    const sum = initiatedPlanDebts.initiatedDebtsMinPaymentsSum;
+    if (typeof sum !== "number" || !Number.isFinite(sum) || sum <= 0) {
+      return;
+    }
+    const formatted = Math.round(sum).toLocaleString();
+    setMonthlyBudget(formatted);
+    setTempBudget(formatted);
+    setModalBudget(formatted);
+    hasSeededBudgetFromBackend.current = true;
+  }, [needsBudget, loadingInitiatedPlanDebts, initiatedPlanDebts]);
+
   const totalRemaining = isInitiatedDebtsUi
     ? (initiatedPlanDebts?.initiatedDebtsBalancesSum ?? 0)
     : 0;
@@ -2827,11 +2854,44 @@ const PaymentPlanDetail = () => {
       });
       return;
     }
-    toast({
-      title: "Plan Activated!",
-      description: "Your debt payoff plan is now active. Start tracking your progress!",
-    });
-    navigate("/plans");
+    apiService
+      .activatePlan(Number(id), { monthlyBudget: budgetValue })
+      .then(() => {
+        setPlanDetailRefreshKey((k) => k + 1);
+      })
+      .catch((error) => {
+        if (error instanceof ApiHttpError && error.errorCode === "E003") {
+          toast({
+            title: "Budget too low",
+            description: "Budget must be at least the sum of minimum payments.",
+            variant: "destructive",
+          });
+        } else if (error instanceof ApiHttpError && error.errorCode === "E010") {
+          toast({
+            title: "Plan not found",
+            description: "The plan could not be found.",
+            variant: "destructive",
+          });
+        } else if (error instanceof ApiHttpError && error.errorCode === "E009") {
+          toast({
+            title: "Access denied",
+            description: "This plan does not belong to you.",
+            variant: "destructive",
+          });
+        } else if (error instanceof ApiHttpError && error.errorCode === "E005") {
+          toast({
+            title: "Cannot activate plan",
+            description: "The plan does not meet the minimum debt count requirement.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Could not activate plan",
+            description: "Request was not successful.",
+            variant: "destructive",
+          });
+        }
+      });
   };
 
   const handleModalBudgetSave = () => {
@@ -3169,7 +3229,15 @@ const PaymentPlanDetail = () => {
                       </div>
 
                       {/* Option #1 */}
-                      <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border-2 border-dashed border-amber-500/30 shadow-sm">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBudgetOption(selectedBudgetOption === 1 ? null : 1)}
+                        className={`w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                          selectedBudgetOption === 1
+                            ? "bg-amber-500/15 border-amber-500/60 shadow-sm"
+                            : "bg-amber-500/10 border-dashed border-amber-500/30 hover:bg-amber-500/15 hover:border-amber-500/50 hover:shadow-sm"
+                        }`}
+                      >
                         <div className="p-2 rounded-lg bg-amber-500/20 shrink-0">
                           <Info className="h-5 w-5 text-amber-600" />
                         </div>
@@ -3178,203 +3246,242 @@ const PaymentPlanDetail = () => {
                             <span className="text-xs font-bold text-amber-600 bg-amber-500/20 px-2 py-0.5 rounded">
                               Option #1
                             </span>
-                            <p className="font-semibold text-foreground">I know I can afford this budget</p>
+                            <p className="font-semibold text-foreground">I know I can afford this certain budget</p>
                           </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">
                             Set your budget based on how much extra you know you can provide monthly.
                           </p>
                         </div>
-                      </div>
+                      </button>
+
+                      {selectedBudgetOption === 1 && (
+                        <div className="flex items-center gap-4 pt-1">
+                          <div className="relative flex-1 max-w-xs">
+                            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                              type="text"
+                              placeholder={
+                                loadingInitiatedPlanDebts || !initiatedPlanDebts
+                                  ? "…"
+                                  : minimumBudget > 0
+                                    ? minimumBudget.toLocaleString()
+                                    : "0"
+                              }
+                              value={monthlyBudget}
+                              onChange={(e) => setMonthlyBudget(e.target.value)}
+                              className="pl-10 h-12 text-lg font-semibold"
+                            />
+                          </div>
+                          <Button variant="hero" size="lg" className="gap-2 h-12" onClick={handleActivatePlan}>
+                            <Zap className="h-5 w-5" />
+                            Activate Plan
+                          </Button>
+                        </div>
+                      )}
 
                       {/* Option #2 */}
-                      <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border-2 border-dashed border-amber-500/30 shadow-sm">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBudgetOption(selectedBudgetOption === 2 ? null : 2)}
+                        className={`w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                          selectedBudgetOption === 2
+                            ? "bg-amber-500/15 border-amber-500/60 shadow-sm"
+                            : "bg-amber-500/10 border-dashed border-amber-500/30 hover:bg-amber-500/15 hover:border-amber-500/50 hover:shadow-sm"
+                        }`}
+                      >
                         <div className="p-2 rounded-lg bg-amber-500/20 shrink-0">
                           <Calendar className="h-5 w-5 text-amber-600" />
                         </div>
-                        <div className="flex-1 space-y-3">
-                          <div className="flex items-center gap-2">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
                             <span className="text-xs font-bold text-amber-600 bg-amber-500/20 px-2 py-0.5 rounded">
                               Option #2
                             </span>
                             <p className="font-semibold text-foreground">I know exactly when I want to be debt-free</p>
                           </div>
-                          <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                            Pick a target date to pay off your debts, and we'll calculate the monthly budget needed.
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            Pick a target date and we'll calculate the monthly budget needed.
                           </p>
-                          <div className="space-y-3 max-w-full">
-                            <div className="flex items-end gap-3">
-                              <div className="flex items-center gap-2 flex-1">
-                                <Label
-                                  htmlFor="month-select"
-                                  className="text-xs font-medium text-foreground whitespace-nowrap"
-                                >
-                                  Month
-                                </Label>
-                                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                                  <SelectTrigger
-                                    id="month-select"
-                                    className="h-9 min-w-[120px] !border-amber-500/30 focus:!ring-amber-500 focus:!ring-2"
-                                  >
-                                    <SelectValue placeholder="Select month">
-                                      {selectedMonth && (
-                                        <span className="font-medium">{selectedMonth.slice(0, 3)}</span>
-                                      )}
-                                    </SelectValue>
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {months.map((month, index) => {
-                                      const today = new Date();
-                                      const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-                                      const monthDate = new Date(
-                                        selectedYear ? parseInt(selectedYear) : today.getFullYear(),
-                                        index,
-                                        1,
-                                      );
-                                      const isDisabled = !selectedYear ? false : monthDate < firstOfCurrentMonth;
+                        </div>
+                      </button>
 
-                                      return (
-                                        <SelectItem
-                                          key={month}
-                                          value={month}
-                                          disabled={isDisabled}
-                                          className={isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                                        >
-                                          <div className="flex items-center justify-between w-full">
-                                            <span>{month}</span>
-                                            {isDisabled && (
-                                              <span className="text-xs text-muted-foreground ml-2">(Past)</span>
-                                            )}
-                                          </div>
-                                        </SelectItem>
-                                      );
-                                    })}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <div className="flex items-center gap-2 flex-1">
-                                <Label
-                                  htmlFor="year-select"
-                                  className="text-xs font-medium text-foreground whitespace-nowrap"
-                                >
-                                  Year
-                                </Label>
-                                <Select value={selectedYear} onValueChange={setSelectedYear}>
-                                  <SelectTrigger
-                                    id="year-select"
-                                    className="h-9 min-w-[100px] !border-amber-500/30 focus:!ring-amber-500 focus:!ring-2"
-                                  >
-                                    <SelectValue placeholder="Select year" />
-                                  </SelectTrigger>
-                                  <SelectContent className="max-h-[300px]">
-                                    {years.map((year) => {
-                                      const isCurrentYear = year === currentYear;
-                                      return (
-                                        <SelectItem key={year} value={year.toString()} className="cursor-pointer">
-                                          <div className="flex items-center gap-2">
-                                            <span>{year}</span>
-                                            {isCurrentYear && (
-                                              <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 font-medium">
-                                                This year
-                                              </span>
-                                            )}
-                                          </div>
-                                        </SelectItem>
-                                      );
-                                    })}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                className="h-9 gap-2"
-                                onClick={() => {
-                                  if (selectedMonth && selectedYear) {
-                                    // Simulated backend response
-                                    const simulatedBudget = 425;
-                                    setCalculatedBudget(simulatedBudget);
-                                    setMonthlyBudget(simulatedBudget.toLocaleString());
-                                    toast({
-                                      title: "Budget Calculated",
-                                      description: `Based on your debts and target date, we recommend $${simulatedBudget}/month.`,
-                                    });
-                                  } else {
-                                    toast({
-                                      title: "Select Date",
-                                      description: "Please select both month and year to calculate budget.",
-                                      variant: "destructive",
-                                    });
-                                  }
-                                }}
+                      {selectedBudgetOption === 2 && (
+                        <div className="space-y-3 pt-1">
+                          <div className="flex items-end gap-3">
+                            <div className="flex flex-1 max-w-xs gap-2">
+                            <div className="flex flex-col gap-1.5 flex-1">
+                              <Label
+                                htmlFor="month-select"
+                                className="text-xs font-medium text-foreground"
                               >
-                                <Calculator className="h-4 w-4" />
-                                Calculate Budget
-                              </Button>
-                            </div>
+                                Month
+                              </Label>
+                              <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                                <SelectTrigger
+                                  id="month-select"
+                                  className="h-9 w-full !border-amber-500/30 focus:!ring-amber-500 focus:!ring-2"
+                                >
+                                  <SelectValue placeholder="Select month">
+                                    {selectedMonth && (
+                                      <span className="font-medium">{selectedMonth.slice(0, 3)}</span>
+                                    )}
+                                  </SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {months.map((month, index) => {
+                                    const today = new Date();
+                                    const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                                    const monthDate = new Date(
+                                      selectedYear ? parseInt(selectedYear) : today.getFullYear(),
+                                      index,
+                                      1,
+                                    );
+                                    const isDisabled = !selectedYear ? false : monthDate < firstOfCurrentMonth;
 
-                            {/* Selected Date Display */}
-                            {targetDate && isDateValid && (
-                              <div className="p-3 rounded-lg bg-gradient-to-r from-amber-500/10 to-amber-500/5 border border-amber-500/20">
-                                <div className="flex items-center justify-between">
-                                  <div>
-                                    <p className="text-xs text-muted-foreground mb-0.5">Target date</p>
-                                    <p className="text-sm font-semibold text-foreground">
-                                      {selectedMonth} {selectedYear}
+                                    return (
+                                      <SelectItem
+                                        key={month}
+                                        value={month}
+                                        disabled={isDisabled}
+                                        className={isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                                      >
+                                        <div className="flex items-center justify-between w-full">
+                                          <span>{month}</span>
+                                          {isDisabled && (
+                                            <span className="text-xs text-muted-foreground ml-2">(Past)</span>
+                                          )}
+                                        </div>
+                                      </SelectItem>
+                                    );
+                                  })}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="flex flex-col gap-1.5 flex-1">
+                              <Label
+                                htmlFor="year-select"
+                                className="text-xs font-medium text-foreground"
+                              >
+                                Year
+                              </Label>
+                              <Select value={selectedYear} onValueChange={setSelectedYear}>
+                                <SelectTrigger
+                                  id="year-select"
+                                  className="h-9 w-full !border-amber-500/30 focus:!ring-amber-500 focus:!ring-2"
+                                >
+                                  <SelectValue placeholder="Select year" />
+                                </SelectTrigger>
+                                <SelectContent className="max-h-[300px]">
+                                  {years.map((year) => {
+                                    const isCurrentYear = year === currentYear;
+                                    return (
+                                      <SelectItem key={year} value={year.toString()} className="cursor-pointer">
+                                        <div className="flex items-center gap-2">
+                                          <span>{year}</span>
+                                          {isCurrentYear && (
+                                            <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 font-medium">
+                                              This year
+                                            </span>
+                                          )}
+                                        </div>
+                                      </SelectItem>
+                                    );
+                                  })}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="h-9 gap-2"
+                              onClick={() => {
+                                if (selectedMonth && selectedYear) {
+                                  const simulatedBudget = 425;
+                                  setCalculatedBudget(simulatedBudget);
+                                  setMonthlyBudget(simulatedBudget.toLocaleString());
+                                  toast({
+                                    title: "Budget Calculated",
+                                    description: `Based on your debts and target date, we recommend $${simulatedBudget}/month.`,
+                                  });
+                                } else {
+                                  toast({
+                                    title: "Select Date",
+                                    description: "Please select both month and year to calculate budget.",
+                                    variant: "destructive",
+                                  });
+                                }
+                              }}
+                            >
+                              <Calculator className="h-4 w-4" />
+                              Calculate Budget
+                            </Button>
+                          </div>
+
+                          {targetDate && isDateValid && (
+                            <div className="p-3 rounded-lg bg-gradient-to-r from-amber-500/10 to-amber-500/5 border border-amber-500/20">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="text-xs text-muted-foreground mb-0.5">Target date</p>
+                                  <p className="text-sm font-semibold text-foreground">
+                                    {selectedMonth} {selectedYear}
+                                  </p>
+                                </div>
+                                {monthsUntilTarget !== null && monthsUntilTarget > 0 && (
+                                  <div className="text-right">
+                                    <p className="text-xs text-muted-foreground mb-0.5">Timeframe</p>
+                                    <p className="text-sm font-semibold text-amber-700">
+                                      {monthsUntilTarget === 1 ? "1 month" : `${monthsUntilTarget} months`}
                                     </p>
                                   </div>
-                                  {monthsUntilTarget !== null && monthsUntilTarget > 0 && (
-                                    <div className="text-right">
-                                      <p className="text-xs text-muted-foreground mb-0.5">Timeframe</p>
-                                      <p className="text-sm font-semibold text-amber-700">
-                                        {monthsUntilTarget === 1 ? "1 month" : `${monthsUntilTarget} months`}
-                                      </p>
-                                    </div>
-                                  )}
-                                </div>
+                                )}
                               </div>
-                            )}
+                            </div>
+                          )}
 
-                            {/* Validation Message */}
-                            {targetDate && !isDateValid && (
-                              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200">
-                                <p className="text-xs text-red-700">
-                                  Please select a date in the future. The selected date has already passed.
-                                </p>
-                              </div>
-                            )}
+                          {targetDate && !isDateValid && (
+                            <div className="p-2.5 rounded-lg bg-red-50 border border-red-200">
+                              <p className="text-xs text-red-700">
+                                Please select a date in the future. The selected date has already passed.
+                              </p>
+                            </div>
+                          )}
 
-                            {/* Calculated Budget Display */}
-                            {calculatedBudget !== null && (
-                              <div className="p-3 rounded-lg bg-amber-500/20 border border-amber-500/30">
-                                <p className="text-sm font-medium text-foreground">
-                                  Required monthly budget:{" "}
-                                  <span className="text-amber-700 font-bold">
-                                    ${calculatedBudget.toLocaleString()}/month
-                                  </span>
-                                </p>
-                              </div>
-                            )}
+                          {calculatedBudget !== null && (
+                            <div className="p-3 rounded-lg bg-amber-500/20 border border-amber-500/30">
+                              <p className="text-sm font-medium text-foreground">
+                                Required monthly budget:{" "}
+                                <span className="text-amber-700 font-bold">
+                                  ${calculatedBudget.toLocaleString()}/month
+                                </span>
+                              </p>
+                            </div>
+                          )}
+
+                          <div className="flex items-center gap-4 pt-1">
+                            <div className="relative flex-1 max-w-xs">
+                              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                              <Input
+                                type="text"
+                                placeholder={
+                                  loadingInitiatedPlanDebts || !initiatedPlanDebts
+                                    ? "…"
+                                    : minimumBudget > 0
+                                      ? minimumBudget.toLocaleString()
+                                      : "0"
+                                }
+                                value={monthlyBudget}
+                                onChange={(e) => setMonthlyBudget(e.target.value)}
+                                className="pl-10 h-12 text-lg font-semibold"
+                              />
+                            </div>
+                            <Button variant="hero" size="lg" className="gap-2 h-12" onClick={handleActivatePlan}>
+                              <Zap className="h-5 w-5" />
+                              Activate Plan
+                            </Button>
                           </div>
                         </div>
-                      </div>
-                    </div>
-
-                    {/* Budget Input */}
-                    <div className="flex items-center gap-4">
-                      <div className="relative flex-1 max-w-xs">
-                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input
-                          type="text"
-                          placeholder={minimumBudget.toLocaleString()}
-                          value={monthlyBudget}
-                          onChange={(e) => setMonthlyBudget(e.target.value)}
-                          className="pl-10 h-12 text-lg font-semibold"
-                        />
-                      </div>
-                      <Button variant="hero" size="lg" className="gap-2 h-12" onClick={handleActivatePlan}>
-                        <Zap className="h-5 w-5" />
-                        Activate Plan
-                      </Button>
+                      )}
                     </div>
                   </div>
 
@@ -4033,182 +4140,212 @@ const PaymentPlanDetail = () => {
               </div>
 
               {/* Option #1 */}
-              <div className="p-4 rounded-lg border-2 border-dashed border-primary/30 bg-primary/5">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-primary/20 shrink-0">
-                    <Info className="h-5 w-5 text-primary" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded">
-                        Option #1
-                      </span>
-                      <p className="font-semibold text-foreground">I know I can afford this budget</p>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Set your budget based on how much extra you know you can provide monthly.
-                    </p>
-                  </div>
+              <button
+                type="button"
+                onClick={() => setSelectedModalBudgetOption(selectedModalBudgetOption === 1 ? null : 1)}
+                className={`w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                  selectedModalBudgetOption === 1
+                    ? "bg-primary/10 border-primary/60 shadow-sm"
+                    : "bg-primary/5 border-dashed border-primary/30 hover:bg-primary/10 hover:border-primary/50 hover:shadow-sm"
+                }`}
+              >
+                <div className="p-2 rounded-lg bg-primary/20 shrink-0">
+                  <Info className="h-5 w-5 text-primary" />
                 </div>
-              </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded">
+                      Option #1
+                    </span>
+                    <p className="font-semibold text-foreground">I know I can afford this certain budget</p>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Set your budget based on how much extra you know you can provide monthly.
+                  </p>
+                </div>
+              </button>
+
+              {selectedModalBudgetOption === 1 && (
+                <div className="flex items-center gap-4 pt-1">
+                  <div className="relative flex-1 max-w-xs">
+                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                      id="modal-budget-input"
+                      type="text"
+                      placeholder={activePlanDebtsMinimumSum.toLocaleString()}
+                      value={modalBudget}
+                      onChange={(e) => setModalBudget(e.target.value)}
+                      className="pl-10 h-12 text-lg font-semibold"
+                    />
+                  </div>
+                  <Button variant="hero" onClick={handleModalBudgetSave} className="gap-2 h-12">
+                    <Zap className="h-4 w-4" />
+                    Set New Budget
+                  </Button>
+                </div>
+              )}
 
               {/* Option #2 */}
-              <div className="p-4 rounded-lg border-2 border-dashed border-primary/30 bg-primary/5">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-primary/20 shrink-0">
-                    <Calendar className="h-5 w-5 text-primary" />
+              <button
+                type="button"
+                onClick={() => setSelectedModalBudgetOption(selectedModalBudgetOption === 2 ? null : 2)}
+                className={`w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                  selectedModalBudgetOption === 2
+                    ? "bg-primary/10 border-primary/60 shadow-sm"
+                    : "bg-primary/5 border-dashed border-primary/30 hover:bg-primary/10 hover:border-primary/50 hover:shadow-sm"
+                }`}
+              >
+                <div className="p-2 rounded-lg bg-primary/20 shrink-0">
+                  <Calendar className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded">
+                      Option #2
+                    </span>
+                    <p className="font-semibold text-foreground">I know exactly when I want to be debt-free</p>
                   </div>
-                  <div className="flex-1 space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded">
-                        Option #2
-                      </span>
-                      <p className="font-semibold text-foreground">I know exactly when I want to be debt-free</p>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Pick a target date to pay off your debts, and we'll calculate the monthly budget needed.
-                    </p>
-                    <div className="space-y-3 max-w-full">
-                      <div className="flex items-end gap-3">
-                        <div className="flex items-center gap-2 flex-1">
-                          <Label
-                            htmlFor="modal-month-select"
-                            className="text-xs font-medium text-foreground whitespace-nowrap"
-                          >
-                            Month
-                          </Label>
-                          <Select value={modalSelectedMonth} onValueChange={setModalSelectedMonth}>
-                            <SelectTrigger
-                              id="modal-month-select"
-                              className="h-9 min-w-[120px] !border-primary/30 focus:!ring-primary focus:!ring-2"
-                            >
-                              <SelectValue placeholder="Select month">
-                                {modalSelectedMonth && (
-                                  <span className="font-medium">{modalSelectedMonth.slice(0, 3)}</span>
-                                )}
-                              </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                              {months.map((month, index) => {
-                                const today = new Date();
-                                const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-                                const monthDate = new Date(
-                                  modalSelectedYear ? parseInt(modalSelectedYear) : today.getFullYear(),
-                                  index,
-                                  1,
-                                );
-                                const isDisabled = !modalSelectedYear ? false : monthDate < firstOfCurrentMonth;
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Pick a target date and we'll calculate the monthly budget needed.
+                  </p>
+                </div>
+              </button>
 
-                                return (
-                                  <SelectItem
-                                    key={month}
-                                    value={month}
-                                    disabled={isDisabled}
-                                    className={isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                                  >
-                                    <div className="flex items-center justify-between w-full">
-                                      <span>{month}</span>
-                                      {isDisabled && <span className="text-xs text-muted-foreground ml-2">(Past)</span>}
-                                    </div>
-                                  </SelectItem>
-                                );
-                              })}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="flex items-center gap-2 flex-1">
-                          <Label
-                            htmlFor="modal-year-select"
-                            className="text-xs font-medium text-foreground whitespace-nowrap"
+              {selectedModalBudgetOption === 2 && (
+                <div className="space-y-3 pt-1">
+                  <div className="flex items-end gap-3">
+                    <div className="flex flex-1 max-w-xs gap-2">
+                      <div className="flex flex-col gap-1.5 flex-1">
+                        <Label htmlFor="modal-month-select" className="text-xs font-medium text-foreground">
+                          Month
+                        </Label>
+                        <Select value={modalSelectedMonth} onValueChange={setModalSelectedMonth}>
+                          <SelectTrigger
+                            id="modal-month-select"
+                            className="h-9 w-full !border-primary/30 focus:!ring-primary focus:!ring-2"
                           >
-                            Year
-                          </Label>
-                          <Select value={modalSelectedYear} onValueChange={setModalSelectedYear}>
-                            <SelectTrigger
-                              id="modal-year-select"
-                              className="h-9 min-w-[100px] !border-primary/30 focus:!ring-primary focus:!ring-2"
-                            >
-                              <SelectValue placeholder="Select year" />
-                            </SelectTrigger>
-                            <SelectContent className="max-h-[300px]">
-                              {years.map((year) => {
-                                const isCurrentYear = year === currentYear;
-                                return (
-                                  <SelectItem key={year} value={year.toString()} className="cursor-pointer">
-                                    <div className="flex items-center gap-2">
-                                      <span>{year}</span>
-                                      {isCurrentYear && (
-                                        <span className="text-xs px-1.5 py-0.5 rounded bg-primary/20 text-primary font-medium">
-                                          This year
-                                        </span>
-                                      )}
-                                    </div>
-                                  </SelectItem>
-                                );
-                              })}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          className="h-9 gap-2"
-                          onClick={() => {
-                            if (modalSelectedMonth && modalSelectedYear) {
-                              // Simulated backend response
-                              const simulatedBudget = 425;
-                              setModalCalculatedBudget(simulatedBudget);
-                              setModalBudget(simulatedBudget.toLocaleString());
-                              toast({
-                                title: "Budget Calculated",
-                                description: `Based on your debts and target date, we recommend $${simulatedBudget}/month.`,
-                              });
-                            } else {
-                              toast({
-                                title: "Select Date",
-                                description: "Please select both month and year to calculate budget.",
-                                variant: "destructive",
-                              });
-                            }
-                          }}
-                        >
-                          <Calculator className="h-4 w-4" />
-                          Calculate Budget
-                        </Button>
+                            <SelectValue placeholder="Select month">
+                              {modalSelectedMonth && (
+                                <span className="font-medium">{modalSelectedMonth.slice(0, 3)}</span>
+                              )}
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            {months.map((month, index) => {
+                              const today = new Date();
+                              const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                              const monthDate = new Date(
+                                modalSelectedYear ? parseInt(modalSelectedYear) : today.getFullYear(),
+                                index,
+                                1,
+                              );
+                              const isDisabled = !modalSelectedYear ? false : monthDate < firstOfCurrentMonth;
+
+                              return (
+                                <SelectItem
+                                  key={month}
+                                  value={month}
+                                  disabled={isDisabled}
+                                  className={isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                                >
+                                  <div className="flex items-center justify-between w-full">
+                                    <span>{month}</span>
+                                    {isDisabled && <span className="text-xs text-muted-foreground ml-2">(Past)</span>}
+                                  </div>
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
                       </div>
-
-                      {modalSelectedMonth && modalSelectedYear && modalCalculatedBudget !== null && (
-                        <div className="p-3 rounded-lg bg-primary/20 border border-primary/30">
-                          <p className="text-sm font-medium text-foreground">
-                            Required monthly budget:{" "}
-                            <span className="text-primary font-bold">
-                              ${modalCalculatedBudget.toLocaleString()}/month
-                            </span>
-                          </p>
-                        </div>
-                      )}
+                      <div className="flex flex-col gap-1.5 flex-1">
+                        <Label htmlFor="modal-year-select" className="text-xs font-medium text-foreground">
+                          Year
+                        </Label>
+                        <Select value={modalSelectedYear} onValueChange={setModalSelectedYear}>
+                          <SelectTrigger
+                            id="modal-year-select"
+                            className="h-9 w-full !border-primary/30 focus:!ring-primary focus:!ring-2"
+                          >
+                            <SelectValue placeholder="Select year" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-[300px]">
+                            {years.map((year) => {
+                              const isCurrentYear = year === currentYear;
+                              return (
+                                <SelectItem key={year} value={year.toString()} className="cursor-pointer">
+                                  <div className="flex items-center gap-2">
+                                    <span>{year}</span>
+                                    {isCurrentYear && (
+                                      <span className="text-xs px-1.5 py-0.5 rounded bg-primary/20 text-primary font-medium">
+                                        This year
+                                      </span>
+                                    )}
+                                  </div>
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-9 gap-2"
+                      onClick={() => {
+                        if (modalSelectedMonth && modalSelectedYear) {
+                          const simulatedBudget = 425;
+                          setModalCalculatedBudget(simulatedBudget);
+                          setModalBudget(simulatedBudget.toLocaleString());
+                          toast({
+                            title: "Budget Calculated",
+                            description: `Based on your debts and target date, we recommend $${simulatedBudget}/month.`,
+                          });
+                        } else {
+                          toast({
+                            title: "Select Date",
+                            description: "Please select both month and year to calculate budget.",
+                            variant: "destructive",
+                          });
+                        }
+                      }}
+                    >
+                      <Calculator className="h-4 w-4" />
+                      Calculate Budget
+                    </Button>
+                  </div>
+
+                  {modalSelectedMonth && modalSelectedYear && modalCalculatedBudget !== null && (
+                    <div className="p-3 rounded-lg bg-primary/20 border border-primary/30">
+                      <p className="text-sm font-medium text-foreground">
+                        Required monthly budget:{" "}
+                        <span className="text-primary font-bold">
+                          ${modalCalculatedBudget.toLocaleString()}/month
+                        </span>
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-4 pt-1">
+                    <div className="relative flex-1 max-w-xs">
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                      <Input
+                        id="modal-budget-input"
+                        type="text"
+                        placeholder={activePlanDebtsMinimumSum.toLocaleString()}
+                        value={modalBudget}
+                        onChange={(e) => setModalBudget(e.target.value)}
+                        className="pl-10 h-12 text-lg font-semibold"
+                      />
+                    </div>
+                    <Button variant="hero" onClick={handleModalBudgetSave} className="gap-2 h-12">
+                      <Zap className="h-4 w-4" />
+                      Set New Budget
+                    </Button>
                   </div>
                 </div>
-              </div>
-
-              {/* Budget Input */}
-              <div className="pt-4">
-                <Label htmlFor="modal-budget-input" className="text-sm font-medium text-foreground mb-2 block">
-                  Monthly Budget
-                </Label>
-                <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  <Input
-                    id="modal-budget-input"
-                    type="text"
-                    placeholder={activePlanDebtsMinimumSum.toLocaleString()}
-                    value={modalBudget}
-                    onChange={(e) => setModalBudget(e.target.value)}
-                    className="pl-10 h-12 text-lg font-semibold"
-                  />
-                </div>
-              </div>
+              )}
             </div>
 
             <DialogFooter>
@@ -4219,13 +4356,10 @@ const PaymentPlanDetail = () => {
                   setModalBudget(monthlyBudget);
                   setModalSelectedMonth("");
                   setModalSelectedYear("");
+                  setSelectedModalBudgetOption(null);
                 }}
               >
                 Cancel
-              </Button>
-              <Button variant="hero" onClick={handleModalBudgetSave} className="gap-2">
-                <Zap className="h-4 w-4" />
-                Set New Budget
               </Button>
             </DialogFooter>
           </DialogContent>

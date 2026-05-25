@@ -65,7 +65,7 @@ const Dashboard = () => {
   const [page, setPage] = useState(0);
   const [plansReloadVersion, setPlansReloadVersion] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
-  const [showFirstSignInModal, setShowFirstSignInModal] = useState(true);
+  const [showFirstSignInModal, setShowFirstSignInModal] = useState(false);
   const [plans, setPlans] = useState<PlanOut[]>([]);
   const [plansLoadState, setPlansLoadState] = useState<"idle" | "loading" | "error">("idle");
   const [plansError, setPlansError] = useState<string | null>(null);
