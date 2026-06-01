@@ -22,6 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   ArrowLeft,
   Plus,
@@ -61,6 +62,7 @@ import {
   Brain,
   ExternalLink,
   Info,
+  HelpCircle,
   Bell,
   MessageSquare,
   CheckCircle2,
@@ -69,7 +71,7 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
-import { format, addMonths } from "date-fns";
+import { format, addMonths, parse, isValid } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -86,6 +88,7 @@ import {
   apiService,
   EDebtType,
   EPlanStatus,
+  EPlanType,
   type DebtListInitiatedPlanOut,
   type PlanDetailSummaryOut,
 } from "@/lib/api";
@@ -99,6 +102,30 @@ function formatInitiatedDebtAprPercent(backendRate: number): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });
+}
+
+type PlanUiMethod = "snowball" | "avalanche" | "ai-dynamic";
+
+function planTypeToUiMethod(type: EPlanType): PlanUiMethod {
+  switch (type) {
+    case EPlanType.SNOWBALL:
+      return "snowball";
+    case EPlanType.AVALANCHE:
+      return "avalanche";
+    case EPlanType.AI_DYNAMIC:
+      return "ai-dynamic";
+  }
+}
+
+function planMethodDisplayName(method: PlanUiMethod, variant: "short" | "long" = "long"): string {
+  switch (method) {
+    case "snowball":
+      return variant === "short" ? "Snowball" : "Snowball Strategy";
+    case "avalanche":
+      return variant === "short" ? "Avalanche" : "Avalanche Strategy";
+    case "ai-dynamic":
+      return variant === "short" ? "AI Dynamic" : "AI Dynamic Strategy";
+  }
 }
 
 function initiatedPlanDebtTypeIcon(debtType: EDebtType): LucideIcon {
@@ -2758,6 +2785,10 @@ const PaymentPlanDetail = () => {
   const needsBudget = isInitiated && planDetailSummary.activeDebtsCount >= 2;
   const isActivePlan = planDetailSummary?.status === EPlanStatus.ACTIVE && (planDetailSummary.activeDebtsCount ?? 0) >= 2;
 
+  const planMethod: PlanUiMethod | null = planDetailSummary
+    ? planTypeToUiMethod(planDetailSummary.type)
+    : null;
+
   const isInitiatedDebtsUi = isInitiated && (hasOneDebt || needsBudget);
 
   // Initiated debt UI only: from DebtListInitiatedPlanOut. `?? 0` = response not in state yet (loading).
@@ -2788,27 +2819,62 @@ const PaymentPlanDetail = () => {
     ? (initiatedPlanDebts?.initiatedDebtsBalancesSum ?? 0)
     : 0;
 
-  const activePlanDebtsMinimumSum = isActivePlan
-    ? paymentPlan.debts.reduce((sum, debt) => sum + debt.minimumPayment, 0)
-    : 0;
-  const activePlanDebtsBalanceSum = isActivePlan
-    ? paymentPlan.debts.reduce((acc, debt) => acc + debt.balance, 0)
-    : 0;
+  const activeDebtsMinPaymentsSum = planDetailSummary?.activeDebtsMinPaymentsSum ?? 0;
 
-  const totalPaid = paymentPlan.debts.reduce((acc, debt) => acc + debt.principalPaid + debt.interestPaid, 0);
-  const overallProgress = isActivePlan ? 37 : 0; // mock (no real calculation in prototype)
-
-  // Mock debt-free date (no real calculation in prototype)
-  const calculateDebtFreeDate = () => {
-    if (!isActivePlan || !monthlyBudget || activePlanDebtsBalanceSum === 0) return null;
-
-    const budgetValue = parseInt(monthlyBudget.replace(/,/g, "")) || 0;
-    if (budgetValue === 0) return null;
-
-    return new Date(2028, 5, 15); // June 15, 2028
+  const formatBudgetInputAmount = (amount: number) => {
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return "";
+    }
+    return Math.round(amount).toLocaleString();
   };
 
-  const debtFreeDate = calculateDebtFreeDate();
+  const openBudgetEditModal = () => {
+    setModalBudget(planDetailSummary ? formatBudgetInputAmount(planDetailSummary.budget) : "");
+    setBudgetEditModalOpen(true);
+  };
+
+  const resetBudgetEditModal = () => {
+    setModalBudget(planDetailSummary ? formatBudgetInputAmount(planDetailSummary.budget) : "");
+    setModalSelectedMonth("");
+    setModalSelectedYear("");
+    setModalCalculatedBudget(null);
+    setSelectedModalBudgetOption(null);
+  };
+
+  const overallProgress = planDetailSummary
+    ? Math.round(Number(planDetailSummary.progress) * 100)
+    : 0;
+
+  const strategyEffectPercent =
+    planDetailSummary && planDetailSummary.maximalStrategyContribution > 0
+      ? Math.round(
+          (planDetailSummary.currentStrategyContribution / planDetailSummary.maximalStrategyContribution) * 100,
+        )
+      : 0;
+
+  const savedInterestPercent = (() => {
+    if (!planDetailSummary) {
+      return 0;
+    }
+    const { totalInterestToBeSaved, totalInterestAlreadySaved } = planDetailSummary;
+    const total = totalInterestToBeSaved + totalInterestAlreadySaved;
+    if (total <= 0) {
+      return 0;
+    }
+    return Math.round((totalInterestAlreadySaved / total) * 100);
+  })();
+
+  const totalInterestSavingPotential = planDetailSummary
+    ? planDetailSummary.totalInterestToBeSaved + planDetailSummary.totalInterestAlreadySaved
+    : 0;
+
+  const debtFreeDate = (() => {
+    if (!planDetailSummary?.debtFreeDate) {
+      return null;
+    }
+    const parsed = parse(planDetailSummary.debtFreeDate, "yyyy-MM", new Date());
+    return isValid(parsed) ? parsed : null;
+  })();
 
   const getTimeUntilDebtFree = () => {
     if (!debtFreeDate) return null;
@@ -2817,7 +2883,7 @@ const PaymentPlanDetail = () => {
     const yearsDiff = debtFreeDate.getFullYear() - today.getFullYear();
     const monthsDiff = debtFreeDate.getMonth() - today.getMonth();
 
-    const totalMonths = yearsDiff * 12 + monthsDiff;
+    const totalMonths = Math.max(0, yearsDiff * 12 + monthsDiff);
     const years = Math.floor(totalMonths / 12);
     const months = totalMonths % 12;
 
@@ -2828,10 +2894,12 @@ const PaymentPlanDetail = () => {
 
   const handleBudgetSave = () => {
     const budgetValue = parseInt(tempBudget.replace(/,/g, "")) || 0;
-    if (budgetValue < activePlanDebtsMinimumSum) {
+    if (budgetValue < activeDebtsMinPaymentsSum) {
       toast({
         title: "Budget Too Low",
-        description: `Your budget must be at least $${activePlanDebtsMinimumSum.toLocaleString()} to cover minimum payments.`,
+        description: planDetailSummary
+          ? `Your budget must be at least ${formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency)} to cover minimum payments.`
+          : "Your budget must be at least the sum of minimum payments.",
         variant: "destructive",
       });
       return;
@@ -2840,7 +2908,9 @@ const PaymentPlanDetail = () => {
     setIsEditingBudget(false);
     toast({
       title: "Budget Updated",
-      description: `Monthly budget set to $${tempBudget}`,
+      description: planDetailSummary
+        ? `Monthly budget set to ${formatCurrencyAmount(budgetValue, planDetailSummary.currency)}`
+        : `Monthly budget set to $${tempBudget}`,
     });
   };
 
@@ -2896,10 +2966,12 @@ const PaymentPlanDetail = () => {
 
   const handleModalBudgetSave = () => {
     const budgetValue = parseInt(modalBudget.replace(/,/g, "")) || 0;
-    if (budgetValue < activePlanDebtsMinimumSum) {
+    if (budgetValue < activeDebtsMinPaymentsSum) {
       toast({
         title: "Budget Too Low",
-        description: `Your budget must be at least $${activePlanDebtsMinimumSum.toLocaleString()} to cover minimum payments.`,
+        description: planDetailSummary
+          ? `Your budget must be at least ${formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency)} to cover minimum payments.`
+          : "Your budget must be at least the sum of minimum payments.",
         variant: "destructive",
       });
       return;
@@ -2908,7 +2980,9 @@ const PaymentPlanDetail = () => {
     setBudgetEditModalOpen(false);
     toast({
       title: "Budget Updated",
-      description: `Monthly budget updated to $${modalBudget}`,
+      description: planDetailSummary
+        ? `Monthly budget updated to ${formatCurrencyAmount(budgetValue, planDetailSummary.currency)}`
+        : `Monthly budget updated to $${modalBudget}`,
     });
   };
 
@@ -2917,7 +2991,7 @@ const PaymentPlanDetail = () => {
       <Header />
       <div className="container max-w-7xl mx-auto px-4 py-8 pt-24">
         {/* Header */}
-        {isActivePlan && paymentPlan.method !== "ai-dynamic" ? (
+        {isActivePlan && planMethod != null && planMethod !== "ai-dynamic" ? (
           <Collapsible open={isStrategyVisualizationOpen} onOpenChange={setIsStrategyVisualizationOpen}>
             <div className="flex items-start justify-between mb-8 gap-6">
               <div className="flex gap-4 flex-1">
@@ -2929,53 +3003,52 @@ const PaymentPlanDetail = () => {
                 <div className="flex-1">
                   <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
                   <div className="flex items-center gap-2 mt-2">
+                    {planMethod && (
                     <CollapsibleTrigger asChild>
                       <button
                         className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full transition-all hover:opacity-80 ${
-                          paymentPlan.method === "snowball"
+                          planMethod === "snowball"
                             ? "bg-blue-100 dark:bg-blue-900/30"
-                            : paymentPlan.method === "avalanche"
+                            : planMethod === "avalanche"
                               ? "bg-purple-100 dark:bg-purple-900/30"
                               : "bg-emerald-100 dark:bg-emerald-900/30"
                         }`}
                       >
-                        {paymentPlan.method === "snowball" ? (
+                        {planMethod === "snowball" ? (
                           <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                        ) : paymentPlan.method === "avalanche" ? (
+                        ) : planMethod === "avalanche" ? (
                           <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                         ) : (
                           <Brain className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                         )}
                         <span
                           className={`text-sm font-medium ${
-                            paymentPlan.method === "snowball"
+                            planMethod === "snowball"
                               ? "text-blue-700 dark:text-blue-300"
-                              : paymentPlan.method === "avalanche"
+                              : planMethod === "avalanche"
                                 ? "text-purple-700 dark:text-purple-300"
                                 : "text-emerald-700 dark:text-emerald-300"
                           }`}
                         >
-                          {paymentPlan.method === "snowball"
-                            ? "Snowball Strategy"
-                            : paymentPlan.method === "avalanche"
-                              ? "Avalanche Strategy"
-                              : "AI Dynamic Strategy"}
+                          {planMethodDisplayName(planMethod)}
                         </span>
                         <ChevronRight
                           className={`h-4 w-4 transition-transform duration-200 ${
                             isStrategyVisualizationOpen ? "rotate-90" : ""
                           } ${
-                            paymentPlan.method === "snowball"
+                            planMethod === "snowball"
                               ? "text-blue-600 dark:text-blue-400"
-                              : paymentPlan.method === "avalanche"
+                              : planMethod === "avalanche"
                                 ? "text-purple-600 dark:text-purple-400"
                                 : "text-emerald-600 dark:text-emerald-400"
                           }`}
                         />
                       </button>
                     </CollapsibleTrigger>
-                    
+                    )}
+
                     {/* Change Strategy Button - only visible when expanded */}
+                    {planMethod && (
                     <div
                       className={`transition-all duration-300 ease-out ${
                         isStrategyVisualizationOpen
@@ -2993,6 +3066,7 @@ const PaymentPlanDetail = () => {
                         Change Strategy
                       </Button>
                     </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -3001,16 +3075,17 @@ const PaymentPlanDetail = () => {
                   <div className="flex items-center gap-3">
                     <div className="text-right">
                       <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
-                      <p className="text-2xl font-bold text-foreground">${monthlyBudget}</p>
+                      <p className="text-2xl font-bold text-foreground">
+                        {planDetailSummary
+                          ? formatCurrencyAmount(planDetailSummary.budget, planDetailSummary.currency)
+                          : "—"}
+                      </p>
                     </div>
                     <Button
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8 shrink-0"
-                      onClick={() => {
-                        setModalBudget(monthlyBudget);
-                        setBudgetEditModalOpen(true);
-                      }}
+                      onClick={openBudgetEditModal}
                     >
                       <Edit className="h-4 w-4" />
                     </Button>
@@ -3036,7 +3111,7 @@ const PaymentPlanDetail = () => {
             </div>
             <CollapsibleContent className="w-full -mt-8 mb-8 data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up overflow-visible">
               <StrategyVisualization
-                method={paymentPlan.method}
+                method={planMethod}
                 debts={paymentPlan.debts.map((d) => ({
                   id: d.id,
                   name: d.name,
@@ -3059,38 +3134,36 @@ const PaymentPlanDetail = () => {
               <div className="flex-1">
                 <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
                 <div className="flex items-center gap-4 mt-2">
+                  {planMethod && (
                   <div
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full ${
-                      paymentPlan.method === "snowball"
+                      planMethod === "snowball"
                         ? "bg-blue-100 dark:bg-blue-900/30"
-                        : paymentPlan.method === "avalanche"
+                        : planMethod === "avalanche"
                           ? "bg-purple-100 dark:bg-purple-900/30"
                           : "bg-emerald-100 dark:bg-emerald-900/30"
                     }`}
                   >
-                    {paymentPlan.method === "snowball" ? (
+                    {planMethod === "snowball" ? (
                       <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    ) : paymentPlan.method === "avalanche" ? (
+                    ) : planMethod === "avalanche" ? (
                       <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                     ) : (
                       <Brain className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     )}
                     <span
                       className={`text-sm font-medium ${
-                        paymentPlan.method === "snowball"
+                        planMethod === "snowball"
                           ? "text-blue-700 dark:text-blue-300"
-                          : paymentPlan.method === "avalanche"
+                          : planMethod === "avalanche"
                             ? "text-purple-700 dark:text-purple-300"
                             : "text-emerald-700 dark:text-emerald-300"
                       }`}
                     >
-                      {paymentPlan.method === "snowball"
-                        ? "Snowball Strategy"
-                        : paymentPlan.method === "avalanche"
-                          ? "Avalanche Strategy"
-                          : "AI Dynamic Strategy"}
+                      {planMethodDisplayName(planMethod)}
                     </span>
                   </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -3592,7 +3665,11 @@ const PaymentPlanDetail = () => {
                       <DollarSign className="h-5 w-5 text-red-600 dark:text-red-400" />
                     </div>
                     <div>
-                      <div className="text-2xl font-bold text-foreground">${activePlanDebtsBalanceSum.toLocaleString()}</div>
+                      <div className="text-2xl font-bold text-foreground">
+                        {planDetailSummary
+                          ? formatCurrencyAmount(planDetailSummary.totalRemaining, planDetailSummary.currency)
+                          : "—"}
+                      </div>
                       <div className="text-sm text-muted-foreground">Total Remaining</div>
                     </div>
                   </div>
@@ -3600,13 +3677,23 @@ const PaymentPlanDetail = () => {
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Principal</span>
                       <span className="font-medium">
-                        ${(activePlanDebtsBalanceSum * 0.85).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        {planDetailSummary
+                          ? formatCurrencyAmount(
+                              planDetailSummary.totalRemainingPrincipal,
+                              planDetailSummary.currency,
+                            )
+                          : "—"}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Interest</span>
                       <span className="font-medium">
-                        ${(activePlanDebtsBalanceSum * 0.15).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        {planDetailSummary
+                          ? formatCurrencyAmount(
+                              planDetailSummary.totalRemainingInterest,
+                              planDetailSummary.currency,
+                            )
+                          : "—"}
                       </span>
                     </div>
                   </div>
@@ -3620,7 +3707,11 @@ const PaymentPlanDetail = () => {
                       <DollarSign className="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                      <div className="text-2xl font-bold text-foreground">${totalPaid.toLocaleString()}</div>
+                      <div className="text-2xl font-bold text-foreground">
+                        {planDetailSummary
+                          ? formatCurrencyAmount(planDetailSummary.totalPaid, planDetailSummary.currency)
+                          : "—"}
+                      </div>
                       <div className="text-sm text-muted-foreground">Total Paid</div>
                     </div>
                   </div>
@@ -3628,13 +3719,17 @@ const PaymentPlanDetail = () => {
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Principal</span>
                       <span className="font-medium">
-                        ${(totalPaid * 0.75).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        {planDetailSummary
+                          ? formatCurrencyAmount(planDetailSummary.totalPaidPrincipal, planDetailSummary.currency)
+                          : "—"}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Interest</span>
                       <span className="font-medium">
-                        ${(totalPaid * 0.25).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        {planDetailSummary
+                          ? formatCurrencyAmount(planDetailSummary.totalPaidInterest, planDetailSummary.currency)
+                          : "—"}
                       </span>
                     </div>
                   </div>
@@ -3651,7 +3746,9 @@ const PaymentPlanDetail = () => {
                         </div>
                         <span className="text-sm text-muted-foreground">Active Debts</span>
                       </div>
-                      <span className="text-lg font-bold text-foreground">{paymentPlan.debts.length}</span>
+                      <span className="text-lg font-bold text-foreground">
+                        {planDetailSummary?.activeDebtsCount ?? 0}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -3660,7 +3757,7 @@ const PaymentPlanDetail = () => {
                         </div>
                         <span className="text-sm text-muted-foreground">Paid-off Debts</span>
                       </div>
-                      <span className="text-lg font-bold text-primary">0</span>
+                      <span className="text-lg font-bold text-primary">{planDetailSummary?.paidOffDebts ?? 0}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -3669,7 +3766,7 @@ const PaymentPlanDetail = () => {
                         </div>
                         <span className="text-sm text-muted-foreground">Closed Debts</span>
                       </div>
-                      <span className="text-lg font-bold text-foreground">0</span>
+                      <span className="text-lg font-bold text-foreground">{planDetailSummary?.closedDebts ?? 0}</span>
                     </div>
                   </div>
                 </CardContent>
@@ -3686,27 +3783,99 @@ const PaymentPlanDetail = () => {
                       <div className="text-sm text-muted-foreground">Progress</div>
                     </div>
                   </div>
-                  <div className="border-t pt-3 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Strategy Effect</span>
-                      <div className="text-right">
-                        <span className="text-sm font-bold text-primary">
-                          $
-                          {(Number(monthlyBudget.replace(",", "")) * 0.32).toLocaleString(undefined, {
-                            maximumFractionDigits: 0,
-                          })}
-                        </span>
-                        <span className="text-xs text-muted-foreground ml-1">(32%)</span>
+                  <TooltipProvider delayDuration={100}>
+                    <div className="border-t pt-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm text-muted-foreground">Strategy Effect</span>
+                        <div className="text-right">
+                          <span className="text-sm font-bold text-primary">
+                            {planDetailSummary
+                              ? formatCurrencyAmount(
+                                  planDetailSummary.currentStrategyContribution,
+                                  planDetailSummary.currency,
+                                )
+                              : "—"}
+                          </span>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                type="button"
+                                className="inline-flex items-center gap-0.5 text-xs text-muted-foreground ml-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                aria-label="Strategy effect progress explained"
+                              >
+                                <span>({strategyEffectPercent}%)</span>
+                                <HelpCircle className="h-3 w-3 shrink-0 opacity-70" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" align="end" className="max-w-xs text-left">
+                              <p className="text-xs leading-relaxed text-left">
+                                {planDetailSummary ? (
+                                  <>
+                                    Keep paying off debts with Owino — at the end, your strategy effect can reach{" "}
+                                    <span className="font-semibold">
+                                      {formatCurrencyAmount(
+                                        planDetailSummary.maximalStrategyContribution,
+                                        planDetailSummary.currency,
+                                      )}
+                                    </span>
+                                    . You&apos;re currently at{" "}
+                                    <span className="font-semibold">{strategyEffectPercent}%</span> of that potential.
+                                  </>
+                                ) : (
+                                  "Strategy effect progress will appear once plan data is loaded."
+                                )}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm text-muted-foreground">Saved Interest</span>
+                        <div className="text-right">
+                          <span className="text-sm font-bold text-primary">
+                            {planDetailSummary
+                              ? formatCurrencyAmount(
+                                  planDetailSummary.totalInterestAlreadySaved,
+                                  planDetailSummary.currency,
+                                )
+                              : "—"}
+                          </span>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                type="button"
+                                className="inline-flex items-center gap-0.5 text-xs text-muted-foreground ml-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                aria-label="Interest savings progress explained"
+                              >
+                                <span>({savedInterestPercent}%)</span>
+                                <HelpCircle className="h-3 w-3 shrink-0 opacity-70" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" align="end" className="max-w-xs text-left">
+                              <p className="text-xs leading-relaxed text-left">
+                                {planDetailSummary ? (
+                                  <>
+                                    Keep paying off debts with Owino — in total, you could save{" "}
+                                    <span className="font-semibold">
+                                      {formatCurrencyAmount(
+                                        totalInterestSavingPotential,
+                                        planDetailSummary.currency,
+                                      )}
+                                    </span>{" "}
+                                    in interest. You&apos;ve already reached{" "}
+                                    <span className="font-semibold">{savedInterestPercent}%</span> of that saving
+                                    potential.
+                                  </>
+                                ) : (
+                                  "Interest savings progress will appear once plan data is loaded."
+                                )}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Saved Interest</span>
-                      <div className="text-right">
-                        <span className="text-sm font-bold text-primary">$4,280</span>
-                        <span className="text-xs text-muted-foreground ml-1">(18%)</span>
-                      </div>
-                    </div>
-                  </div>
+                  </TooltipProvider>
                 </CardContent>
               </Card>
             </div>
@@ -4121,7 +4290,15 @@ const PaymentPlanDetail = () => {
         )}
 
         {/* Budget Edit Modal */}
-        <Dialog open={budgetEditModalOpen} onOpenChange={setBudgetEditModalOpen}>
+        <Dialog
+          open={budgetEditModalOpen}
+          onOpenChange={(open) => {
+            setBudgetEditModalOpen(open);
+            if (!open) {
+              resetBudgetEditModal();
+            }
+          }}
+        >
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Edit Monthly Budget</DialogTitle>
@@ -4132,7 +4309,10 @@ const PaymentPlanDetail = () => {
               {/* Minimum Required */}
               <div className="p-4 rounded-lg bg-muted/50 border border-border">
                 <p className="font-medium text-foreground mb-1">
-                  Minimum required: ${activePlanDebtsMinimumSum.toLocaleString()}/month
+                  Minimum required:{" "}
+                  {planDetailSummary
+                    ? `${formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency)}/month`
+                    : "—"}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   This covers all your minimum payments. Every dollar above minimum activates your payoff strategy.
@@ -4172,7 +4352,7 @@ const PaymentPlanDetail = () => {
                     <Input
                       id="modal-budget-input"
                       type="text"
-                      placeholder={activePlanDebtsMinimumSum.toLocaleString()}
+                      placeholder={formatBudgetInputAmount(activeDebtsMinPaymentsSum)}
                       value={modalBudget}
                       onChange={(e) => setModalBudget(e.target.value)}
                       className="pl-10 h-12 text-lg font-semibold"
@@ -4295,12 +4475,10 @@ const PaymentPlanDetail = () => {
                       className="h-9 gap-2"
                       onClick={() => {
                         if (modalSelectedMonth && modalSelectedYear) {
-                          const simulatedBudget = 425;
-                          setModalCalculatedBudget(simulatedBudget);
-                          setModalBudget(simulatedBudget.toLocaleString());
                           toast({
-                            title: "Budget Calculated",
-                            description: `Based on your debts and target date, we recommend $${simulatedBudget}/month.`,
+                            title: "Not available",
+                            description: "Budget calculation from a target date is not available yet.",
+                            variant: "destructive",
                           });
                         } else {
                           toast({
@@ -4333,7 +4511,7 @@ const PaymentPlanDetail = () => {
                       <Input
                         id="modal-budget-input"
                         type="text"
-                        placeholder={activePlanDebtsMinimumSum.toLocaleString()}
+                        placeholder={formatBudgetInputAmount(activeDebtsMinPaymentsSum)}
                         value={modalBudget}
                         onChange={(e) => setModalBudget(e.target.value)}
                         className="pl-10 h-12 text-lg font-semibold"
@@ -4353,10 +4531,7 @@ const PaymentPlanDetail = () => {
                 variant="outline"
                 onClick={() => {
                   setBudgetEditModalOpen(false);
-                  setModalBudget(monthlyBudget);
-                  setModalSelectedMonth("");
-                  setModalSelectedYear("");
-                  setSelectedModalBudgetOption(null);
+                  resetBudgetEditModal();
                 }}
               >
                 Cancel
@@ -4366,10 +4541,11 @@ const PaymentPlanDetail = () => {
         </Dialog>
 
         {/* Change Strategy Modal */}
+        {planMethod && (
         <ChangeStrategyModal
           open={changeStrategyModalOpen}
           onOpenChange={setChangeStrategyModalOpen}
-          currentMethod={paymentPlan.method}
+          currentMethod={planMethod}
           totalInterest={12450}
           payoffDate={debtFreeDate ? format(debtFreeDate, "MMM yyyy") : "Dec 2027"}
           onStrategyChange={(newMethod) => {
@@ -4377,6 +4553,7 @@ const PaymentPlanDetail = () => {
             // In real app, this would update the plan's method
           }}
         />
+        )}
 
         {/* Merged Plan Sheet */}
         <Sheet open={mergedPlanSheetOpen} onOpenChange={handleCloseMergedPlanSheet}>
@@ -4394,9 +4571,11 @@ const PaymentPlanDetail = () => {
                     </div>
                     <div>
                       <h2 className="text-xl font-semibold text-foreground">Merged Plan</h2>
+                      {planMethod && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
-                        {paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Strategy
+                        {planMethodDisplayName(planMethod)}
                       </span>
+                      )}
                     </div>
                   </div>
                   <Button
@@ -4453,7 +4632,9 @@ const PaymentPlanDetail = () => {
               <div className="flex-1 overflow-auto p-6 animate-slide-down space-y-6">
                 <div className="mb-6">
                   <p className="text-muted-foreground">
-                    Combined payment schedule for all debts in your {paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} plan
+                    {planMethod
+                      ? `Combined payment schedule for all debts in your ${planMethodDisplayName(planMethod, "short")} plan`
+                      : "Combined payment schedule for all debts in your plan"}
                   </p>
                 </div>
 
@@ -4529,7 +4710,9 @@ const PaymentPlanDetail = () => {
                           </div>
                           <div>
                             <p className="text-xs uppercase tracking-wider text-primary/70 font-semibold mb-1">Your Strategy</p>
-                            <CardTitle className="text-xl text-foreground">{paymentPlan.method === "snowball" ? "Snowball" : "Avalanche"} Method</CardTitle>
+                            <CardTitle className="text-xl text-foreground">
+                              {planMethod ? `${planMethodDisplayName(planMethod, "short")} Method` : "Your Method"}
+                            </CardTitle>
                           </div>
                         </div>
                       </CardHeader>

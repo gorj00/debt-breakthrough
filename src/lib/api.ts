@@ -239,6 +239,10 @@ export interface PlanDetailSummaryOut {
   type: EPlanType;
   status: EPlanStatus;
   currency: CurrencyOut;
+  budget: number;
+  /** ISO-8601 year-month from backend YearMonth, e.g. "2028-06" */
+  debtFreeDate: string;
+  activeDebtsMinPaymentsSum: number;
 }
 
 class ApiService {
