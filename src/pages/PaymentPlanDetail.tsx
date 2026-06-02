@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import Header from "@/components/Landing/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,7 +70,7 @@ import {
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { format, addMonths, parse, isValid } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -86,13 +86,44 @@ import type { LucideIcon } from "lucide-react";
 import {
   ApiHttpError,
   apiService,
+  EDebtStatus,
   EDebtType,
+  EMonthlyPaymentStatus,
+  EPaymentStatus,
   EPlanStatus,
   EPlanType,
+  type CurrencyOut,
+  type DebtPaymentRowOut,
+  type DebtListDisplayedPlanOut,
   type DebtListInitiatedPlanOut,
   type PlanDetailSummaryOut,
 } from "@/lib/api";
+import {
+  debtOutToDisplayedTile,
+  debtTypeLabel,
+  formatPayoffFromYearMonth,
+  type DisplayedDebtTile,
+} from "@/lib/displayedDebt";
+import {
+  DEBT_PLAN_TABLE_COLUMN_COUNT,
+  debtPlanApiRowsToTableRows,
+  debtPlanMonthRowSpans,
+  horizonUiToApi,
+  type DebtPlanHorizonUi,
+  type DebtPlanRowType,
+  type DebtPlanTableRow,
+  type DebtPlanTrackingStatus,
+} from "@/lib/debtPlan";
+import {
+  getDebtPlanFillerRowClass,
+  getDebtPlanFillerTextClass,
+  getDebtPlanStatusIcon,
+  getDebtPlanStatusLabel,
+  getDebtPlanStatusStyles,
+} from "@/lib/debtPlanStatusUi";
+import { MergedPlanTrackingTable } from "@/components/MergedPlanTrackingTable";
 import { formatCurrencyAmount } from "@/lib/formatCurrency";
+import { paymentErrorMessage, paymentInFromModalOption } from "@/lib/payment";
 
 /** Backend rate is a fraction; show as % with at most 2 decimal places (integer rounding avoids float noise). */
 function formatInitiatedDebtAprPercent(backendRate: number): string {
@@ -150,347 +181,8 @@ function initiatedPlanDebtTypeIcon(debtType: EDebtType): LucideIcon {
   }
 }
 
-type PaymentState =
-  | "pending" // Add Payment (to be paid on due date)
-  | "overdue" // Add Payment (past due date)
-  | "paid" // Paid on date
-  | "autopay-scheduled" // Auto pay on due date
-  | "autopay-paid" // Auto paid on due date
-  | "completed"; // Debt paid off
-
-interface Debt {
-  id: string;
-  name: string;
-  type: "loan" | "student-loan" | "credit-card" | "mortgage" | "auto-loan";
-  balance: number;
-  originalBalance: number;
-  interestRate: number;
-  minimumPayment: number;
-  dueDate: number; // Day of month (1-31)
-  principalPaid: number;
-  interestPaid: number;
-  lumpSumFee?: number; // Percentage
-  autopay?: boolean;
-  status?: "behind" | "paid" | "current";
-  chartType?: "donut" | "linear" | "circular" | "cards" | "vertical" | "gauge";
-  paymentState?: PaymentState;
-  paidDate?: string; // For paid state - the actual date paid
-}
-
-interface PaymentPlan {
-  id: string;
-  name: string;
-  method: "snowball" | "avalanche" | "ai-dynamic";
-  status: "active" | "initiated" | "completed" | "paused";
-  debts: Debt[];
-  totalDebt: number;
-  totalPaid: number;
-  monthlyBudget: number;
-  createdAt: string;
-}
-
-// Mock data for different plan states
-const mockPaymentPlans: Record<string, PaymentPlan> = {
-  "1": {
-    id: "1",
-    name: "Debt Freedom Journey",
-    method: "snowball",
-    status: "active",
-    debts: [
-      {
-        id: "1",
-        name: "Chase Freedom Card",
-        type: "credit-card",
-        balance: 3200,
-        originalBalance: 5000,
-        interestRate: 18.5,
-        minimumPayment: 85,
-        dueDate: 15,
-        principalPaid: 1500,
-        interestPaid: 300,
-        lumpSumFee: 0,
-        autopay: false,
-        chartType: "donut",
-        paymentState: "pending", // Add Payment (to be paid on due date)
-      },
-      {
-        id: "2",
-        name: "Federal Student Loan",
-        type: "student-loan",
-        balance: 12500,
-        originalBalance: 15000,
-        interestRate: 4.2,
-        minimumPayment: 180,
-        dueDate: 20,
-        principalPaid: 2200,
-        interestPaid: 300,
-        lumpSumFee: 0,
-        autopay: false,
-        chartType: "linear",
-        paymentState: "overdue", // Add Payment (past due date)
-      },
-      {
-        id: "3",
-        name: "Home Mortgage",
-        type: "mortgage",
-        balance: 185000,
-        originalBalance: 200000,
-        interestRate: 3.5,
-        minimumPayment: 1200,
-        dueDate: 1,
-        principalPaid: 12000,
-        interestPaid: 3000,
-        lumpSumFee: 0,
-        autopay: false,
-        chartType: "circular",
-        paymentState: "paid", // Paid (paid on date)
-        paidDate: "Dec 28, 2024",
-      },
-      {
-        id: "4",
-        name: "Auto Loan - Honda",
-        type: "auto-loan",
-        balance: 15500,
-        originalBalance: 22000,
-        interestRate: 5.8,
-        minimumPayment: 340,
-        dueDate: 12,
-        principalPaid: 5800,
-        interestPaid: 700,
-        lumpSumFee: 0,
-        autopay: true,
-        chartType: "cards",
-        paymentState: "autopay-scheduled", // Auto pay on due date
-      },
-      {
-        id: "5",
-        name: "Personal Loan",
-        type: "loan",
-        balance: 2800,
-        originalBalance: 4000,
-        interestRate: 15.2,
-        minimumPayment: 120,
-        dueDate: 25,
-        principalPaid: 1000,
-        interestPaid: 200,
-        lumpSumFee: 3.5,
-        autopay: true,
-        chartType: "vertical",
-        paymentState: "autopay-paid", // Auto paid on due date
-        paidDate: "Dec 25, 2024",
-      },
-      {
-        id: "6",
-        name: "Car Loan - Paid Off",
-        type: "auto-loan",
-        balance: 0,
-        originalBalance: 18000,
-        interestRate: 4.5,
-        minimumPayment: 0,
-        dueDate: 15,
-        principalPaid: 16500,
-        interestPaid: 1500,
-        lumpSumFee: 0,
-        autopay: true,
-        status: "paid",
-        chartType: "gauge",
-        paymentState: "completed", // Debt paid off
-      },
-    ],
-    totalDebt: 216200,
-    totalPaid: 22800,
-    monthlyBudget: 1200,
-    createdAt: "2024-01-01",
-  },
-  "4": {
-    id: "4",
-    name: "Emergency Fund First",
-    method: "avalanche",
-    status: "initiated",
-    debts: [
-      {
-        id: "1",
-        name: "Visa Platinum Card",
-        type: "credit-card",
-        balance: 4500,
-        originalBalance: 4500,
-        interestRate: 22.9,
-        minimumPayment: 135,
-        dueDate: 10,
-        principalPaid: 0,
-        interestPaid: 0,
-        lumpSumFee: 0,
-        autopay: false,
-      },
-      {
-        id: "2",
-        name: "Personal Line of Credit",
-        type: "loan",
-        balance: 4000,
-        originalBalance: 4000,
-        interestRate: 12.5,
-        minimumPayment: 100,
-        dueDate: 25,
-        principalPaid: 0,
-        interestPaid: 0,
-        lumpSumFee: 0,
-        autopay: false,
-      },
-    ],
-    totalDebt: 8500,
-    totalPaid: 0,
-    monthlyBudget: 0,
-    createdAt: "2024-02-20",
-  },
-  "5": {
-    id: "5",
-    name: "Fresh Start Plan",
-    method: "snowball",
-    status: "initiated",
-    debts: [],
-    totalDebt: 0,
-    totalPaid: 0,
-    monthlyBudget: 0,
-    createdAt: "2024-12-28",
-  },
-  "6": {
-    id: "6",
-    name: "Avalanche Debt Freedom Journey",
-    method: "avalanche",
-    status: "active",
-    debts: [
-      {
-        id: "1",
-        name: "Chase Freedom Card",
-        type: "credit-card",
-        balance: 3200,
-        originalBalance: 5000,
-        interestRate: 18.5,
-        minimumPayment: 85,
-        dueDate: 15,
-        principalPaid: 1500,
-        interestPaid: 300,
-        lumpSumFee: 0,
-        autopay: false,
-        chartType: "donut",
-        paymentState: "pending", // Add Payment (to be paid on due date)
-      },
-      {
-        id: "2",
-        name: "Federal Student Loan",
-        type: "student-loan",
-        balance: 12500,
-        originalBalance: 15000,
-        interestRate: 4.2,
-        minimumPayment: 180,
-        dueDate: 20,
-        principalPaid: 2200,
-        interestPaid: 300,
-        lumpSumFee: 0,
-        autopay: false,
-        chartType: "linear",
-        paymentState: "overdue", // Add Payment (past due date)
-      },
-      {
-        id: "3",
-        name: "Home Mortgage",
-        type: "mortgage",
-        balance: 185000,
-        originalBalance: 200000,
-        interestRate: 3.5,
-        minimumPayment: 1200,
-        dueDate: 1,
-        principalPaid: 12000,
-        interestPaid: 3000,
-        lumpSumFee: 0,
-        autopay: false,
-        chartType: "circular",
-        paymentState: "paid", // Paid (paid on date)
-        paidDate: "Dec 28, 2024",
-      },
-      {
-        id: "4",
-        name: "Auto Loan - Honda",
-        type: "auto-loan",
-        balance: 15500,
-        originalBalance: 22000,
-        interestRate: 5.8,
-        minimumPayment: 340,
-        dueDate: 12,
-        principalPaid: 5800,
-        interestPaid: 700,
-        lumpSumFee: 0,
-        autopay: true,
-        chartType: "cards",
-        paymentState: "autopay-scheduled", // Auto pay on due date
-      },
-      {
-        id: "5",
-        name: "Personal Loan",
-        type: "loan",
-        balance: 2800,
-        originalBalance: 4000,
-        interestRate: 15.2,
-        minimumPayment: 120,
-        dueDate: 25,
-        principalPaid: 1000,
-        interestPaid: 200,
-        lumpSumFee: 3.5,
-        autopay: true,
-        chartType: "vertical",
-        paymentState: "autopay-paid", // Auto paid on due date
-        paidDate: "Dec 25, 2024",
-      },
-      {
-        id: "6",
-        name: "Car Loan - Paid Off",
-        type: "auto-loan",
-        balance: 0,
-        originalBalance: 18000,
-        interestRate: 4.5,
-        minimumPayment: 0,
-        dueDate: 15,
-        principalPaid: 16500,
-        interestPaid: 1500,
-        lumpSumFee: 0,
-        autopay: true,
-        status: "paid",
-        chartType: "gauge",
-        paymentState: "completed", // Debt paid off
-      },
-    ],
-    totalDebt: 216200,
-    totalPaid: 22800,
-    monthlyBudget: 1200,
-    createdAt: "2024-01-01",
-  },
-  "7": {
-    id: "7",
-    name: "Quick Payoff Plan",
-    method: "avalanche",
-    status: "initiated",
-    debts: [
-      {
-        id: "1",
-        name: "Chase Sapphire Card",
-        type: "credit-card",
-        balance: 5200,
-        originalBalance: 5200,
-        interestRate: 19.99,
-        minimumPayment: 150,
-        dueDate: 20,
-        principalPaid: 0,
-        interestPaid: 0,
-        lumpSumFee: 0,
-        autopay: false,
-      },
-    ],
-    totalDebt: 5200,
-    totalPaid: 0,
-    monthlyBudget: 0,
-    createdAt: "2024-12-30",
-  },
-};
+/** Tile model for active-plan debt cards (from GET displayed-debts). */
+type Debt = DisplayedDebtTile;
 
 type PlanTrackingStatus = "paid-auto" | "paid" | "extra" | "missed" | "unpaid" | "paid-extra" | "completed";
 type PlanTrackingRowType = "normal" | "filler-extra" | "filler-missed" | "filler-plan-change" | "parent" | "subrow";
@@ -507,31 +199,7 @@ interface PlanTrackingRow {
   subRows?: PlanTrackingRow[];
 }
 
-interface MergedPlanDebtData {
-  debtId: string;
-  debtName: string;
-  payment: number;
-  principal: number;
-  interest: number;
-  status: PlanTrackingStatus;
-}
-
-interface MergedPlanRow {
-  id: string;
-  month: string;
-  debts: MergedPlanDebtData[];
-  strategyEffect: number;
-  totalPayment: number;
-  totalPrincipal: number;
-  totalInterest: number;
-  totalSaved: number;
-  totalRemainingBalance: number;
-  overallStatus: PlanTrackingStatus;
-  rowType: PlanTrackingRowType;
-  subRows?: MergedPlanRow[];
-}
-
-const getStatusIcon = (status: PlanTrackingStatus) => {
+const getStatusIcon = (status: PlanTrackingStatus | DebtPlanTrackingStatus) => {
   switch (status) {
     case "paid-auto":
       return <Zap className="h-4 w-4" />;
@@ -594,314 +262,6 @@ const formatNumber = (num: number): string => {
     return num.toString();
   }
   return num.toFixed(2);
-};
-
-// Generate merged plan tracking data showing all debts side-by-side (all mocked)
-const generateMergedPlanTrackingData = (debts: Debt[]): MergedPlanRow[] => {
-  const rows: MergedPlanRow[] = [];
-
-  // Track which debts are paid off (index 0 = first debt, index 1 = second debt, index 2 = third debt)
-  // First debt (index 0) paid off after row 5 (May 2024)
-  // Second debt (index 1) paid off after row 7 (Jul 2024)
-  // Third debt (index 2) paid off after row 10 (Aug 2024)
-  const getDebtStatus = (debtIdx: number, rowNum: number): PlanTrackingStatus => {
-    if (debtIdx === 0 && rowNum > 5) return "completed";
-    if (debtIdx === 1 && rowNum > 7) return "completed";
-    if (debtIdx === 2 && rowNum > 10) return "completed";
-    return "paid-auto" as PlanTrackingStatus;
-  };
-
-  const getDebtData = (debtIdx: number, rowNum: number, basePayment: number[], basePrincipal: number[], baseInterest: number[], statusOverride?: PlanTrackingStatus) => {
-    // Check if debt is completed first - if so, always return completed status
-    const completedStatus = getDebtStatus(debtIdx, rowNum);
-    if (completedStatus === "completed") {
-      return {
-        debtId: debts[debtIdx].id,
-        debtName: debts[debtIdx].name,
-        payment: 0,
-        principal: 0,
-        interest: 0,
-        status: "completed" as PlanTrackingStatus,
-      };
-    }
-    // If not completed, use the override or default status
-    const status = statusOverride || completedStatus;
-    return {
-      debtId: debts[debtIdx].id,
-      debtName: debts[debtIdx].name,
-      payment: basePayment[debtIdx] || 250.00,
-      principal: basePrincipal[debtIdx] || 220.00,
-      interest: baseInterest[debtIdx] || 30.00,
-      status: status,
-    };
-  };
-
-  // Row 1: Jan 2024 - Paid auto (all debts)
-  rows.push({
-    id: "merged-row-1",
-    month: "Jan 2024",
-    debts: debts.map((debt, idx) => getDebtData(idx, 1, [485.00, 180.00, 1200.00, 340.00, 120.00], [450.00, 175.00, 1180.00, 330.00, 115.00], [35.00, 5.00, 20.00, 10.00, 5.00])),
-    strategyEffect: 1250.50,
-    totalPayment: 2325.00,
-    totalPrincipal: 2250.00,
-    totalInterest: 75.00,
-    totalSaved: 1250.50,
-    totalRemainingBalance: 198750.00,
-    overallStatus: "paid-auto",
-    rowType: "normal",
-  });
-
-  // Row 2: Feb 2024 - Paid auto
-  rows.push({
-    id: "merged-row-2",
-    month: "Feb 2024",
-    debts: debts.map((debt, idx) => getDebtData(idx, 2, [485.00, 180.00, 1200.00, 340.00, 120.00], [452.00, 176.00, 1182.00, 331.00, 116.00], [33.00, 4.00, 18.00, 9.00, 4.00])),
-    strategyEffect: 1318.50,
-    totalPayment: 2325.00,
-    totalPrincipal: 2257.00,
-    totalInterest: 68.00,
-    totalSaved: 1318.50,
-    totalRemainingBalance: 196493.00,
-    overallStatus: "paid-auto",
-    rowType: "normal",
-  });
-
-  // Row 3: Mar 2024 - Parent row with Paid + Extra
-  const regularDebtData: MergedPlanDebtData[] = debts.map((debt, idx) => getDebtData(idx, 3, [485.00, 180.00, 1200.00, 340.00, 120.00], [454.00, 177.00, 1184.00, 332.00, 117.00], [31.00, 3.00, 16.00, 8.00, 3.00], "paid"));
-
-  const extraDebtData: MergedPlanDebtData[] = debts.map((debt, idx) => {
-    if (getDebtStatus(idx, 3) === "completed") {
-      return {
-        debtId: debt.id,
-        debtName: debt.name,
-        payment: 0,
-        principal: 0,
-        interest: 0,
-        status: "completed" as PlanTrackingStatus,
-      };
-    }
-    return {
-      debtId: debt.id,
-      debtName: debt.name,
-      payment: [200.00, 50.00, 150.00, 75.00, 25.00][idx] || 100.00,
-      principal: [200.00, 50.00, 150.00, 75.00, 25.00][idx] || 100.00,
-      interest: 0,
-      status: "extra" as PlanTrackingStatus,
-    };
-  });
-
-  rows.push({
-    id: "merged-row-3",
-    month: "Mar 2024",
-    debts: regularDebtData.map((d, idx) => {
-      // If debt is completed, don't add extra payment
-      if (d.status === "completed") {
-        return d;
-      }
-      return {
-        ...d,
-        payment: d.payment + extraDebtData[idx].payment,
-        principal: d.principal + extraDebtData[idx].principal,
-      };
-    }),
-    strategyEffect: 1393.50,
-    totalPayment: 2825.00,
-    totalPrincipal: 2750.00,
-    totalInterest: 75.00,
-    totalSaved: 1393.50,
-    totalRemainingBalance: 193743.00,
-    overallStatus: "paid-extra",
-    rowType: "parent",
-    subRows: [
-      {
-        id: "merged-row-3-sub-1",
-        month: "",
-        debts: regularDebtData,
-        strategyEffect: 0,
-        totalPayment: 2325.00,
-        totalPrincipal: 2264.00,
-        totalInterest: 75.00,
-        totalSaved: 0,
-        totalRemainingBalance: 0,
-        overallStatus: "paid",
-        rowType: "subrow",
-      },
-      {
-        id: "merged-row-3-sub-2",
-        month: "",
-        debts: extraDebtData,
-        strategyEffect: 0,
-        totalPayment: 500.00,
-        totalPrincipal: 500.00,
-        totalInterest: 0,
-        totalSaved: 0,
-        totalRemainingBalance: 0,
-        overallStatus: "extra",
-        rowType: "subrow",
-      },
-    ],
-  });
-
-  // Row 4: Filler - Extra payment recalculation
-  rows.push({
-    id: "merged-row-4",
-    month: "",
-    debts: [],
-    strategyEffect: 0,
-    totalPayment: 0,
-    totalPrincipal: 0,
-    totalInterest: 0,
-    totalSaved: 0,
-    totalRemainingBalance: 0,
-    overallStatus: "extra",
-    rowType: "filler-extra",
-  });
-
-  // Row 5: Apr 2024 - Paid auto
-  rows.push({
-    id: "merged-row-5",
-    month: "Apr 2024",
-    debts: debts.map((debt, idx) => getDebtData(idx, 5, [485.00, 180.00, 1200.00, 340.00, 120.00], [456.00, 178.00, 1186.00, 333.00, 118.00], [29.00, 2.00, 14.00, 7.00, 2.00])),
-    strategyEffect: 1447.50,
-    totalPayment: 2325.00,
-    totalPrincipal: 2271.00,
-    totalInterest: 54.00,
-    totalSaved: 1447.50,
-    totalRemainingBalance: 191472.00,
-    overallStatus: "paid-auto",
-    rowType: "normal",
-  });
-
-  // Row 6: May 2024 - Paid auto (first debt still active, will be paid off after this)
-  rows.push({
-    id: "merged-row-6",
-    month: "May 2024",
-    debts: debts.map((debt, idx) => getDebtData(idx, 6, [485.00, 180.00, 1200.00, 340.00, 120.00], [458.00, 179.00, 1188.00, 334.00, 119.00], [27.00, 1.00, 12.00, 6.00, 1.00])),
-    strategyEffect: 1494.50,
-    totalPayment: 2325.00,
-    totalPrincipal: 2278.00,
-    totalInterest: 47.00,
-    totalSaved: 1494.50,
-    totalRemainingBalance: 189194.00,
-    overallStatus: "paid-auto",
-    rowType: "normal",
-  });
-
-  // Row 7: Jun 2024 - Missed (first debt now paid off)
-  rows.push({
-    id: "merged-row-7",
-    month: "Jun 2024",
-    debts: debts.map((debt, idx) => {
-      // Check if debt is completed first
-      if (getDebtStatus(idx, 7) === "completed") {
-        return {
-          debtId: debt.id,
-          debtName: debt.name,
-          payment: 0,
-          principal: 0,
-          interest: 0,
-          status: "completed" as PlanTrackingStatus,
-        };
-      }
-      // For non-completed debts, show missed payment
-      return {
-        debtId: debt.id,
-        debtName: debt.name,
-        payment: 0,
-        principal: 0,
-        interest: [40.00, 8.00, 25.00, 12.00, 5.00][idx] || 30.00,
-        status: "missed" as PlanTrackingStatus,
-      };
-    }),
-    strategyEffect: 1494.50,
-    totalPayment: 0,
-    totalPrincipal: 0,
-    totalInterest: 90.00,
-    totalSaved: 1494.50,
-    totalRemainingBalance: 189284.00,
-    overallStatus: "missed",
-    rowType: "normal",
-  });
-
-  // Row 8: Filler - Missed payment recalculation
-  rows.push({
-    id: "merged-row-8",
-    month: "",
-    debts: [],
-    strategyEffect: 0,
-    totalPayment: 0,
-    totalPrincipal: 0,
-    totalInterest: 0,
-    totalSaved: 0,
-    totalRemainingBalance: 0,
-    overallStatus: "missed",
-    rowType: "filler-missed",
-  });
-
-  // Row 9: Jul 2024 - Paid (first debt paid off, second debt still active, will be paid off after this)
-  rows.push({
-    id: "merged-row-9",
-    month: "Jul 2024",
-    debts: debts.map((debt, idx) => getDebtData(idx, 9, [485.00, 180.00, 1200.00, 340.00, 120.00], [460.00, 180.00, 1190.00, 335.00, 120.00], [25.00, 0.00, 10.00, 5.00, 0.00], "paid")),
-    strategyEffect: 1534.50,
-    totalPayment: 2325.00,
-    totalPrincipal: 2285.00,
-    totalInterest: 40.00,
-    totalSaved: 1534.50,
-    totalRemainingBalance: 186999.00,
-    overallStatus: "paid",
-    rowType: "normal",
-  });
-
-  // Row 10: Filler - Plan change recalculation
-  rows.push({
-    id: "merged-row-10",
-    month: "",
-    debts: [],
-    strategyEffect: 0,
-    totalPayment: 0,
-    totalPrincipal: 0,
-    totalInterest: 0,
-    totalSaved: 0,
-    totalRemainingBalance: 0,
-    overallStatus: "paid",
-    rowType: "filler-plan-change",
-  });
-
-  // Row 11: Aug 2024 - Paid auto (first and second debts paid off, third debt still active, will be paid off after this)
-  rows.push({
-    id: "merged-row-11",
-    month: "Aug 2024",
-    debts: debts.map((debt, idx) => getDebtData(idx, 11, [485.00, 180.00, 1200.00, 340.00, 120.00], [462.00, 181.00, 1192.00, 336.00, 121.00], [23.00, 0.00, 8.00, 4.00, 0.00])),
-    strategyEffect: 1567.50,
-    totalPayment: 2325.00,
-    totalPrincipal: 2292.00,
-    totalInterest: 33.00,
-    totalSaved: 1567.50,
-    totalRemainingBalance: 184707.00,
-    overallStatus: "paid-auto",
-    rowType: "normal",
-  });
-
-  // Row 12-14: Sep, Oct, Nov 2024 - Unpaid (first, second, and third debts now paid off)
-  const unpaidMonths = ["Sep 2024", "Oct 2024", "Nov 2024"];
-  unpaidMonths.forEach((month, i) => {
-    rows.push({
-      id: `merged-row-${12 + i}`,
-      month,
-      debts: debts.map((debt, idx) => getDebtData(idx, 12 + i, [485.00, 180.00, 1200.00, 340.00, 120.00], [464.00, 182.00, 1194.00, 337.00, 122.00], [21.00, 0.00, 6.00, 3.00, 0.00], "unpaid")),
-      strategyEffect: 1593.50 + (i * 31.00),
-      totalPayment: 2325.00,
-      totalPrincipal: 2299.00,
-      totalInterest: 26.00,
-      totalSaved: 1593.50 + (i * 31.00),
-      totalRemainingBalance: 182408.00 - (i * 2299.00),
-      overallStatus: "unpaid",
-      rowType: "normal",
-    });
-  });
-
-  return rows;
 };
 
 // Generate sample data with specific sequence: Paid auto, paid auto, paid + Extra (same month), filler-extra, Paid auto, paid auto, Missed, filler-missed, Paid, filler-plan-change, Paid auto, Unpaid, Unpaid, Unpaid
@@ -1125,359 +485,159 @@ const generatePlanTrackingData = (): PlanTrackingRow[] => {
   return rows;
 };
 
-const MergedPlanTrackingTable = ({
-  debts,
-  timeFilter,
-}: {
-  debts: Debt[];
-  timeFilter?: "1 year" | "3 years" | "5 years" | "All";
-}) => {
-  const [visibleRows, setVisibleRows] = useState(10);
-  const [isLoading, setIsLoading] = useState(false);
-  const [showDebtDetails, setShowDebtDetails] = useState(false);
-  const allRows = generateMergedPlanTrackingData(debts);
-  const displayedRows = allRows.slice(0, visibleRows);
-  const hasMore = visibleRows < allRows.length;
+const DEBT_PLAN_TABLE_MIN_WIDTH = "min-w-[1120px]";
 
-  const loadMore = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setVisibleRows((prev) => Math.min(prev + 10, allRows.length));
-      setIsLoading(false);
-    }, 500);
-  };
+const debtPlanHeaderCellClass =
+  "h-12 px-4 align-middle font-semibold text-foreground whitespace-nowrap bg-muted/95 border-b border-border";
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Switch
-            id="show-debt-details"
-            checked={showDebtDetails}
-            onCheckedChange={setShowDebtDetails}
-          />
-          <Label htmlFor="show-debt-details" className="cursor-pointer">
-            Show debt principle and interest
-          </Label>
-        </div>
-      </div>
-      <div className="rounded-lg border border-border overflow-hidden">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead className="font-semibold sticky left-0 bg-muted/50 z-10 min-w-[120px]">Month</TableHead>
-                {debts.map((debt) => (
-                  <React.Fragment key={debt.id}>
-                    <TableHead className="font-semibold text-right min-w-[120px] border-l-2 border-border">
-                      {debt.name}
-                    </TableHead>
-                    {showDebtDetails && (
-                      <>
-                        <TableHead className="font-semibold text-right min-w-[100px]">Principal</TableHead>
-                        <TableHead className="font-semibold text-right min-w-[100px]">Interest</TableHead>
-                      </>
-                    )}
-                  </React.Fragment>
-                ))}
-                <TableHead className="font-semibold text-right min-w-[100px] border-l-4 border-border bg-muted/50 dark:bg-muted/30">Strategy Effect</TableHead>
-                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Payment</TableHead>
-                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Principal</TableHead>
-                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Interest</TableHead>
-                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Saved</TableHead>
-                <TableHead className="font-semibold text-right min-w-[100px] bg-muted/50 dark:bg-muted/30">Total Remaining Balance</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {(() => {
-                const firstUnpaidIndex = displayedRows.findIndex((r) => r.overallStatus === "unpaid");
-                return displayedRows.map((row, index) => {
-                if (row.rowType === "filler-extra") {
-                  const colSpan = 1 + (debts.length * (showDebtDetails ? 3 : 1)) + 6; // Month + (debts * columns) + totals (6: Strategy Effect, Total Payment, Total Principal, Total Interest, Total Saved, Total Remaining Balance)
-                  return (
-                    <TableRow key={row.id} className="bg-purple-100/80 dark:bg-purple-900/30 border-purple-200 dark:border-purple-800/50">
-                      <TableCell colSpan={colSpan} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-4 text-sm text-purple-700 dark:text-purple-300">
-                          <div className="flex items-center gap-2">
-                            <RotateCcw className="h-4 w-4" />
-                            <span className="font-medium">Plan recalculated due to an extra payment</span>
-                          </div>
-                          <a
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-purple-700/80 dark:text-purple-300/80 hover:text-purple-800 dark:hover:text-purple-200 transition-colors"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
-                          </a>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
+const DebtPlanTableColGroup = () => (
+  <colgroup>
+    <col style={{ width: "7rem" }} />
+    <col span={8} style={{ width: "6.5rem" }} />
+    <col style={{ width: "7.5rem" }} />
+  </colgroup>
+);
 
-                if (row.rowType === "filler-missed") {
-                  const colSpan = 1 + (debts.length * (showDebtDetails ? 3 : 1)) + 6; // Month + (debts * columns) + totals (6)
-                  return (
-                    <TableRow key={row.id} className="bg-red-100/80 dark:bg-red-900/30 border-red-200 dark:border-red-800/50">
-                      <TableCell colSpan={colSpan} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-4 text-sm text-red-700 dark:text-red-300">
-                          <div className="flex items-center gap-2">
-                            <RotateCcw className="h-4 w-4" />
-                            <span className="font-medium">Plan recalculated due to a missed payment</span>
-                          </div>
-                          <a
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-red-700/80 dark:text-red-300/80 hover:text-red-800 dark:hover:text-red-200 transition-colors"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
-                          </a>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-
-                if (row.rowType === "filler-plan-change") {
-                  const colSpan = 1 + (debts.length * (showDebtDetails ? 3 : 1)) + 6; // Month + (debts * columns) + totals (6)
-                  return (
-                    <TableRow key={row.id} className="bg-muted dark:bg-muted/80 border-border">
-                      <TableCell colSpan={colSpan} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-2">
-                            <RotateCcw className="h-4 w-4" />
-                            <span className="font-medium">Plan recalculated due to a plan change</span>
-                          </div>
-                          <a
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
-                          </a>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-
-                const isUnpaid = row.overallStatus === "unpaid";
-                const isFirstUnpaid = index === firstUnpaidIndex;
-                const isParent = row.rowType === "parent";
-
-                // Render parent row with merged month cell spanning subrows
-                if (isParent && row.subRows && row.subRows.length > 0) {
-                  return (
-                    <React.Fragment key={row.id}>
-                      {row.subRows.map((subRow, subIndex) => {
-                        const unpaidTextClass = subRow.overallStatus === "unpaid" ? "text-muted-foreground/70" : "";
-                        return (
-                          <TableRow key={subRow.id} className="hover:bg-muted/30 transition-colors">
-                            {subIndex === 0 && (
-                              <TableCell rowSpan={row.subRows!.length} className="font-medium align-middle sticky left-0 bg-background z-10">
-                                {row.month}
-                              </TableCell>
-                            )}
-                            {debts.map((debt) => {
-                              const debtData = subRow.debts.find(d => d.debtId === debt.id) || {
-                                debtId: debt.id,
-                                debtName: debt.name,
-                                payment: 0,
-                                principal: 0,
-                                interest: 0,
-                                status: "paid" as PlanTrackingStatus,
-                              };
-                              return (
-                                <React.Fragment key={debt.id}>
-                                  <TableCell className={`text-right border-l-2 border-border ${unpaidTextClass}`}>
-                                    <div className="flex flex-col items-end gap-1">
-                                      <span>{debtData.status === "completed" ? "-" : `$${formatNumber(debtData.payment)}`}</span>
-                                      {debtData.status !== "completed" && (
-                                        <span
-                                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium border ${getStatusStyles(debtData.status)}`}
-                                        >
-                                          {getStatusIcon(debtData.status)}
-                                          {getStatusLabel(debtData.status)}
-                                        </span>
-                                      )}
-                                    </div>
-                                  </TableCell>
-                                  {showDebtDetails && (
-                                    <>
-                                      <TableCell className={`text-right ${unpaidTextClass || "text-primary"}`}>
-                                        {debtData.status === "completed" ? "-" : `$${formatNumber(debtData.principal)}`}
-                                      </TableCell>
-                                      <TableCell className={`text-right ${unpaidTextClass || "text-orange-500"}`}>
-                                        {debtData.status === "completed" ? "-" : `$${formatNumber(debtData.interest)}`}
-                                      </TableCell>
-                                    </>
-                                  )}
-                                </React.Fragment>
-                              );
-                            })}
-                            <TableCell className={`text-right border-l-4 border-border bg-muted/50 dark:bg-muted/30 ${unpaidTextClass}`}>
-                              ${formatNumber(subRow.strategyEffect)}
-                            </TableCell>
-                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass}`}>
-                              ${formatNumber(subRow.totalPayment)}
-                            </TableCell>
-                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-primary"}`}>
-                              ${formatNumber(subRow.totalPrincipal)}
-                            </TableCell>
-                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-orange-500"}`}>
-                              ${formatNumber(subRow.totalInterest)}
-                            </TableCell>
-                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-green-600"}`}>
-                              ${formatNumber(subRow.totalSaved)}
-                            </TableCell>
-                            <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "font-medium"}`}>
-                              ${formatNumber(subRow.totalRemainingBalance)}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </React.Fragment>
-                  );
-                }
-
-                const unpaidTextClass = isUnpaid ? "text-muted-foreground/70" : "";
-
-                return (
-                  <TableRow
-                    key={row.id}
-                    className={`transition-colors ${isUnpaid ? "bg-muted/40" : "hover:bg-muted/30"} ${isFirstUnpaid ? "border-t-2 border-t-border" : ""}`}
-                  >
-                    <TableCell className={`font-medium sticky left-0 bg-background z-10 ${unpaidTextClass}`}>
-                      {row.month}
-                    </TableCell>
-                    {debts.map((debt) => {
-                      const debtData = row.debts.find(d => d.debtId === debt.id) || {
-                        debtId: debt.id,
-                        debtName: debt.name,
-                        payment: 0,
-                        principal: 0,
-                        interest: 0,
-                        status: "paid" as PlanTrackingStatus,
-                      };
-                      return (
-                        <React.Fragment key={debt.id}>
-                          <TableCell className={`text-right border-l-2 border-border ${unpaidTextClass}`}>
-                            <div className="flex flex-col items-end gap-1">
-                              <span>{debtData.status === "completed" ? "-" : `$${formatNumber(debtData.payment)}`}</span>
-                              {debtData.status !== "completed" && (
-                                <span
-                                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium border ${getStatusStyles(debtData.status)}`}
-                                >
-                                  {getStatusIcon(debtData.status)}
-                                  {getStatusLabel(debtData.status)}
-                                </span>
-                              )}
-                            </div>
-                          </TableCell>
-                          {showDebtDetails && (
-                            <>
-                              <TableCell className={`text-right ${unpaidTextClass || "text-primary"}`}>
-                                {debtData.status === "completed" ? "-" : `$${formatNumber(debtData.principal)}`}
-                              </TableCell>
-                              <TableCell className={`text-right ${unpaidTextClass || "text-orange-500"}`}>
-                                {debtData.status === "completed" ? "-" : `$${formatNumber(debtData.interest)}`}
-                              </TableCell>
-                            </>
-                          )}
-                        </React.Fragment>
-                      );
-                    })}
-                    <TableCell className={`text-right border-l-4 border-border bg-muted/50 dark:bg-muted/30 ${unpaidTextClass}`}>
-                      ${formatNumber(row.strategyEffect)}
-                    </TableCell>
-                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass}`}>
-                      ${formatNumber(row.totalPayment)}
-                    </TableCell>
-                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-primary"}`}>
-                      ${formatNumber(row.totalPrincipal)}
-                    </TableCell>
-                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-orange-500"}`}>
-                      ${formatNumber(row.totalInterest)}
-                    </TableCell>
-                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "text-green-600"}`}>
-                      ${formatNumber(row.totalSaved)}
-                    </TableCell>
-                    <TableCell className={`text-right bg-muted/50 dark:bg-muted/30 ${unpaidTextClass || "font-medium"}`}>
-                      ${formatNumber(row.totalRemainingBalance)}
-                    </TableCell>
-                  </TableRow>
-                );
-              });
-            })()}
-          </TableBody>
-        </Table>
-        </div>
-      </div>
-
-      {hasMore ? (
-        <div className="flex flex-col items-center gap-4 mb-12 pb-8">
-          <div className="flex flex-col items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/60" />
-            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
-            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/20" />
-          </div>
-          <Button 
-            variant="default" 
-            size="default"
-            onClick={loadMore} 
-            disabled={isLoading} 
-            className="min-w-[180px] shadow-md hover:shadow-lg transition-shadow"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Loading...
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4 mr-2" />
-                Load More
-              </>
-            )}
-          </Button>
-        </div>
-      ) : (
-        <div className="mb-16 pb-12" />
-      )}
-    </div>
-  );
-};
+const DebtPlanTableHeader = () => (
+  <thead>
+    <tr className="hover:bg-transparent">
+      <th className={`${debtPlanHeaderCellClass} text-left`}>Month</th>
+      <th className={`${debtPlanHeaderCellClass} text-right`}>Balance Start</th>
+      <th className={`${debtPlanHeaderCellClass} text-right`}>Payment</th>
+      <th className={`${debtPlanHeaderCellClass} text-right`}>Principal</th>
+      <th className={`${debtPlanHeaderCellClass} text-right`}>Interest</th>
+      <th className={`${debtPlanHeaderCellClass} text-right`}>Balance End</th>
+      <th className={`${debtPlanHeaderCellClass} text-right`}>Strategy Effect</th>
+      <th className={`${debtPlanHeaderCellClass} text-right`}>Total paid</th>
+      <th className={`${debtPlanHeaderCellClass} text-right`}>Total interest</th>
+      <th className={`${debtPlanHeaderCellClass} text-center`}>Status</th>
+    </tr>
+  </thead>
+);
 
 const PlanTrackingTable = ({
+  planId,
   debtId,
+  currency,
+  isOpen,
+  horizon,
+  unpaidOnly,
   onViewMergedPlan,
 }: {
-  debtId: string;
+  planId: number;
+  debtId: number;
+  currency: CurrencyOut;
+  isOpen: boolean;
+  horizon: DebtPlanHorizonUi;
+  unpaidOnly: boolean;
   onViewMergedPlan: () => void;
 }) => {
   const [visibleRows, setVisibleRows] = useState(10);
-  const [isLoading, setIsLoading] = useState(false);
-  const allRows = generatePlanTrackingData();
+  const [loadMoreLoading, setLoadMoreLoading] = useState(false);
+  const [fetchLoading, setFetchLoading] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [allRows, setAllRows] = useState<DebtPlanTableRow[]>([]);
+  const [cutoffAppliedPaymentId, setCutoffAppliedPaymentId] = useState<number | null>(null);
+  const debtPlanHeaderScrollRef = useRef<HTMLDivElement>(null);
+  const debtPlanBodyScrollRef = useRef<HTMLDivElement>(null);
+
+  const syncDebtPlanHeaderScroll = () => {
+    const body = debtPlanBodyScrollRef.current;
+    const header = debtPlanHeaderScrollRef.current;
+    if (body && header) {
+      header.scrollLeft = body.scrollLeft;
+    }
+  };
+
+  const syncDebtPlanBodyScroll = () => {
+    const body = debtPlanBodyScrollRef.current;
+    const header = debtPlanHeaderScrollRef.current;
+    if (body && header) {
+      body.scrollLeft = header.scrollLeft;
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) {
+      setCutoffAppliedPaymentId(null);
+      return;
+    }
+
+    let cancelled = false;
+    setFetchLoading(true);
+    setFetchError(null);
+
+    apiService
+      .getDebtPlan(planId, debtId, {
+        horizon: horizonUiToApi(horizon),
+        unpaidOnly,
+        ...(cutoffAppliedPaymentId != null ? { cutoffAppliedPaymentId } : {}),
+      })
+      .then((out) => {
+        if (cancelled) return;
+        setAllRows(debtPlanApiRowsToTableRows(out.rows));
+        setVisibleRows(10);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const message =
+          err instanceof ApiHttpError
+            ? `${err.message}${err.errorCode ? ` (${err.errorCode})` : ""}`
+            : "Failed to load debt plan";
+        setFetchError(message);
+        setAllRows([]);
+      })
+      .finally(() => {
+        if (!cancelled) setFetchLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, planId, debtId, horizon, unpaidOnly, cutoffAppliedPaymentId]);
+
   const displayedRows = allRows.slice(0, visibleRows);
+  const monthRowSpans = useMemo(() => debtPlanMonthRowSpans(displayedRows), [displayedRows]);
   const hasMore = visibleRows < allRows.length;
+  const fmt = (amount: number) => formatCurrencyAmount(amount, currency);
 
   const loadMore = () => {
-    setIsLoading(true);
+    setLoadMoreLoading(true);
     setTimeout(() => {
       setVisibleRows((prev) => Math.min(prev + 10, allRows.length));
-      setIsLoading(false);
-    }, 500);
+      setLoadMoreLoading(false);
+    }, 300);
+  };
+
+  const renderFillerRow = (row: DebtPlanTableRow) => {
+    const textClass = getDebtPlanFillerTextClass(row.rowType);
+    return (
+      <TableRow key={row.id} className={getDebtPlanFillerRowClass(row.rowType)}>
+        <TableCell colSpan={DEBT_PLAN_TABLE_COLUMN_COUNT} className="text-center py-2">
+          <div className={`flex items-center justify-center gap-4 text-sm ${textClass}`}>
+            <div className="flex items-center gap-2">
+              <RotateCcw className="h-4 w-4" />
+              <span className="font-medium">{row.fillerMessage}</span>
+            </div>
+            {row.snapshotPaymentId != null && cutoffAppliedPaymentId !== row.snapshotPaymentId ? (
+              <button
+                type="button"
+                onClick={() => setCutoffAppliedPaymentId(row.snapshotPaymentId!)}
+                className={`inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity bg-transparent border-0 p-0 cursor-pointer ${textClass}`}
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+              </button>
+            ) : null}
+          </div>
+        </TableCell>
+      </TableRow>
+    );
   };
 
   return (
-    <div className="space-y-4">
-      <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 flex items-start gap-2 text-xs text-muted-foreground">
+    <div className="flex flex-col flex-1 min-h-0 gap-4">
+      <div className="shrink-0 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 flex items-start gap-2 text-xs text-muted-foreground">
         <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
         <p>
           This payoff schedule relates only to this individual debt. To see a plan that combines all of your debts,{" "}
@@ -1492,189 +652,162 @@ const PlanTrackingTable = ({
           .
         </p>
       </div>
-      <div className="rounded-lg border border-border overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-muted/50">
-              <TableHead className="font-semibold">Month</TableHead>
-              <TableHead className="font-semibold text-right">Payment</TableHead>
-              <TableHead className="font-semibold text-right">Principal</TableHead>
-              <TableHead className="font-semibold text-right">Interest</TableHead>
-              <TableHead className="font-semibold text-right">Balance</TableHead>
-              <TableHead className="font-semibold text-center">Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {(() => {
-              const firstUnpaidIndex = displayedRows.findIndex((r) => r.status === "unpaid");
-              return displayedRows.map((row, index) => {
-                if (row.rowType === "filler-extra") {
-                  return (
-                    <TableRow key={row.id} className="bg-purple-100/80 dark:bg-purple-900/30 border-purple-200 dark:border-purple-800/50">
-                      <TableCell colSpan={6} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-4 text-sm text-purple-700 dark:text-purple-300">
-                          <div className="flex items-center gap-2">
-                            <RotateCcw className="h-4 w-4" />
-                            <span className="font-medium">Debt recalculated due to an extra payment</span>
-                          </div>
-                          <a
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-purple-700/80 dark:text-purple-300/80 hover:text-purple-800 dark:hover:text-purple-200 transition-colors"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
-                          </a>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
 
-                if (row.rowType === "filler-missed") {
-                  return (
-                    <TableRow key={row.id} className="bg-red-100/80 dark:bg-red-900/30 border-red-200 dark:border-red-800/50">
-                      <TableCell colSpan={6} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-4 text-sm text-red-700 dark:text-red-300">
-                          <div className="flex items-center gap-2">
-                            <RotateCcw className="h-4 w-4" />
-                            <span className="font-medium">Debt recalculated due to a missed payment</span>
-                          </div>
-                          <a
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-red-700/80 dark:text-red-300/80 hover:text-red-800 dark:hover:text-red-200 transition-colors"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
-                          </a>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-
-                if (row.rowType === "filler-plan-change") {
-                  return (
-                    <TableRow key={row.id} className="bg-muted dark:bg-muted/80 border-border">
-                      <TableCell colSpan={6} className="text-center py-2">
-                        <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-2">
-                            <RotateCcw className="h-4 w-4" />
-                            <span className="font-medium">Debt recalculated due to a plan change</span>
-                          </div>
-                          <a
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
-                          </a>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-
-                const isUnpaid = row.status === "unpaid";
-                const isFirstUnpaid = index === firstUnpaidIndex;
-                const isParent = row.rowType === "parent";
-
-                // Render parent row with merged month cell spanning subrows
-                if (isParent && row.subRows && row.subRows.length > 0) {
-                  // Calculate running balance for subrows
-                  let runningBalance = row.balance + row.subRows.reduce((sum, sr) => sum + sr.principal, 0);
-
-                  return (
-                    <React.Fragment key={row.id}>
-                      {row.subRows.map((subRow, index) => {
-                        runningBalance -= subRow.principal;
-                        return (
-                          <TableRow key={subRow.id} className="hover:bg-muted/30 transition-colors">
-                            {index === 0 && (
-                              <TableCell rowSpan={row.subRows!.length} className="font-medium align-middle">
-                                {row.month}
-                              </TableCell>
-                            )}
-                            <TableCell className="text-right">${subRow.payment.toLocaleString()}</TableCell>
-                            <TableCell className="text-right text-green-600">
-                              ${subRow.principal.toLocaleString()}
-                            </TableCell>
-                            <TableCell className="text-right text-orange-500">
-                              ${subRow.interest.toLocaleString()}
-                            </TableCell>
-                            <TableCell className="text-right font-medium">${runningBalance.toLocaleString()}</TableCell>
-                            <TableCell className="text-center">
-                              <span
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(subRow.status)}`}
-                              >
-                                {getStatusIcon(subRow.status)}
-                                {getStatusLabel(subRow.status)}
-                              </span>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </React.Fragment>
-                  );
-                }
-
-                const unpaidTextClass = isUnpaid ? "text-muted-foreground/70" : "";
-
-                return (
-                  <TableRow
-                    key={row.id}
-                    className={`transition-colors ${isUnpaid ? "bg-muted/40" : "hover:bg-muted/30"} ${isFirstUnpaid ? "border-t-2 border-t-border" : ""}`}
-                  >
-                    <TableCell className={`font-medium ${unpaidTextClass}`}>{row.month}</TableCell>
-                    <TableCell className={`text-right ${unpaidTextClass || ""}`}>
-                      ${row.payment.toLocaleString()}
-                    </TableCell>
-                    <TableCell className={`text-right ${isUnpaid ? "text-muted-foreground/70" : "text-primary"}`}>
-                      ${row.principal.toLocaleString()}
-                    </TableCell>
-                    <TableCell className={`text-right ${isUnpaid ? "text-muted-foreground/70" : "text-orange-500"}`}>
-                      ${row.interest.toLocaleString()}
-                    </TableCell>
-                    <TableCell className={`text-right ${isUnpaid ? "text-muted-foreground/70" : "font-medium"}`}>
-                      ${row.balance.toLocaleString()}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyles(row.status)}`}
-                      >
-                        {getStatusIcon(row.status)}
-                        {getStatusLabel(row.status)}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                );
-              });
-            })()}
-          </TableBody>
-        </Table>
-      </div>
-
-      {hasMore && (
-        <div className="flex justify-center">
-          <Button variant="outline" onClick={loadMore} disabled={isLoading} className="min-w-[200px]">
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Loading...
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4 mr-2" />
-                Load More
-              </>
-            )}
+      {cutoffAppliedPaymentId != null && (
+        <div
+          role="status"
+          className="shrink-0 flex flex-col gap-3 rounded-lg border-2 border-amber-400 bg-amber-50 px-4 py-3 shadow-md ring-1 ring-amber-400/30 sm:flex-row sm:items-center sm:justify-between dark:border-amber-600 dark:bg-amber-950/50 dark:ring-amber-500/20"
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-200 dark:bg-amber-800/70">
+              <AlertTriangle className="h-5 w-5 text-amber-900 dark:text-amber-100" aria-hidden />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-sm font-semibold uppercase tracking-wide text-amber-950 dark:text-amber-50">
+                Snapshot mode
+              </p>
+              <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
+                Viewing schedule as of payment{" "}
+                <span className="font-mono font-bold">#{cutoffAppliedPaymentId}</span>
+              </p>
+              <p className="text-xs text-amber-800/90 dark:text-amber-200/80">
+                Future rows show the plan as it was calculated after that paymentâ€”not today&apos;s live plan.
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            size="default"
+            className="h-10 w-full shrink-0 border-amber-800 bg-amber-700 px-5 text-sm font-semibold text-white shadow-sm hover:bg-amber-800 dark:border-amber-500 dark:bg-amber-600 dark:hover:bg-amber-500 sm:w-auto"
+            onClick={() => setCutoffAppliedPaymentId(null)}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to current plan
           </Button>
         </div>
+      )}
+
+      {fetchLoading ? (
+        <div className="flex justify-center py-16">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      ) : fetchError ? (
+        <p className="text-center text-destructive py-8 text-sm">{fetchError}</p>
+      ) : allRows.length === 0 ? (
+        <p className="text-center text-muted-foreground py-8 text-sm">No schedule rows for this horizon.</p>
+      ) : (
+        <>
+          <div className="flex flex-col flex-1 min-h-0 min-w-0 rounded-lg border border-border overflow-hidden">
+            <div
+              ref={debtPlanHeaderScrollRef}
+              className="shrink-0 overflow-x-auto overflow-y-hidden border-b border-border"
+              onScroll={syncDebtPlanBodyScroll}
+            >
+              <table className={`w-full table-fixed caption-bottom text-sm ${DEBT_PLAN_TABLE_MIN_WIDTH}`}>
+                <DebtPlanTableColGroup />
+                <DebtPlanTableHeader />
+              </table>
+            </div>
+            <div
+              ref={debtPlanBodyScrollRef}
+              className="flex-1 min-h-0 overflow-auto"
+              onScroll={syncDebtPlanHeaderScroll}
+            >
+              <table className={`w-full table-fixed caption-bottom text-sm ${DEBT_PLAN_TABLE_MIN_WIDTH}`}>
+                <DebtPlanTableColGroup />
+                <TableBody>
+                  {(() => {
+                    const firstUnpaidIndex = displayedRows.findIndex(
+                      (r) => r.rowType === "normal" && r.status === "unpaid",
+                    );
+                    return displayedRows.map((row, index) => {
+                      if (row.rowType !== "normal") {
+                        return renderFillerRow(row);
+                      }
+
+                      const isUnpaid = row.status === "unpaid";
+                      const isFirstUnpaid = index === firstUnpaidIndex;
+                      const unpaidTextClass = isUnpaid ? "text-muted-foreground/70" : "";
+                      const monthSpan = monthRowSpans.get(index);
+
+                      return (
+                        <TableRow
+                          key={row.id}
+                          className={`transition-colors ${isUnpaid ? "bg-muted/40" : "hover:bg-muted/30"} ${isFirstUnpaid ? "border-t-2 border-t-border" : ""}`}
+                        >
+                          {monthSpan != null ? (
+                            <TableCell
+                              rowSpan={monthSpan}
+                              className={`font-medium whitespace-nowrap align-middle ${unpaidTextClass}`}
+                            >
+                              {row.month}
+                            </TableCell>
+                          ) : null}
+                          <TableCell className={`text-right whitespace-nowrap ${unpaidTextClass}`}>
+                            {fmt(row.originalBalance)}
+                          </TableCell>
+                          <TableCell className={`text-right whitespace-nowrap ${unpaidTextClass}`}>
+                            {fmt(row.payment)}
+                          </TableCell>
+                          <TableCell
+                            className={`text-right whitespace-nowrap ${isUnpaid ? "text-muted-foreground/70" : "text-primary"}`}
+                          >
+                            {fmt(row.principal)}
+                          </TableCell>
+                          <TableCell
+                            className={`text-right whitespace-nowrap ${isUnpaid ? "text-muted-foreground/70" : "text-orange-500"}`}
+                          >
+                            {fmt(row.interest)}
+                          </TableCell>
+                          <TableCell
+                            className={`text-right whitespace-nowrap ${isUnpaid ? "text-muted-foreground/70" : "font-medium"}`}
+                          >
+                            {fmt(row.balance)}
+                          </TableCell>
+                          <TableCell className={`text-right whitespace-nowrap ${unpaidTextClass}`}>
+                            {fmt(row.strategyContribution)}
+                          </TableCell>
+                          <TableCell className={`text-right whitespace-nowrap ${unpaidTextClass}`}>
+                            {fmt(row.totalPaidSoFar)}
+                          </TableCell>
+                          <TableCell className={`text-right whitespace-nowrap ${unpaidTextClass}`}>
+                            {fmt(row.totalInterestPaidSoFar)}
+                          </TableCell>
+                          <TableCell className="text-center whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getDebtPlanStatusStyles(row.status)}`}
+                            >
+                              {getDebtPlanStatusIcon(row.status)}
+                              {getDebtPlanStatusLabel(row.status)}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    });
+                  })()}
+                </TableBody>
+              </table>
+            </div>
+          </div>
+
+          {hasMore && (
+            <div className="shrink-0 flex justify-center">
+              <Button variant="outline" onClick={loadMore} disabled={loadMoreLoading} className="min-w-[200px]">
+                {loadMoreLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Load More
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -1741,25 +874,151 @@ const getTabTintClasses = (tintMode: CardTintMode = CARD_TINT_MODE) => {
   return "";
 };
 
-const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: () => void }) => {
+const DEBT_PLAN_HORIZON_OPTIONS: DebtPlanHorizonUi[] = ["1 year", "3 years", "5 years", "All"];
+
+const DebtTile = ({
+  planId,
+  debt,
+  currency,
+  onShowMergedPlan,
+  onPaymentCreated,
+}: {
+  planId: number;
+  debt: Debt;
+  currency: CurrencyOut;
+  onShowMergedPlan: () => void;
+  onPaymentCreated?: () => void;
+}) => {
   const navigate = useNavigate();
   const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
+  const [paymentsHistoryLoading, setPaymentsHistoryLoading] = useState(false);
+  const [paymentsHistoryError, setPaymentsHistoryError] = useState<string | null>(null);
+  const [paymentsHistory, setPaymentsHistory] = useState<DebtPaymentRowOut[]>([]);
   const [notificationsSheetOpen, setNotificationsSheetOpen] = useState(false);
   const [planTrackingSheetOpen, setPlanTrackingSheetOpen] = useState(false);
+  const [debtPlanHorizon, setDebtPlanHorizon] = useState<DebtPlanHorizonUi>("1 year");
+  const [debtPlanUnpaidOnly, setDebtPlanUnpaidOnly] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [newPaymentDate, setNewPaymentDate] = useState(new Date().toISOString().split("T")[0]);
-  const [newPaymentAmount, setNewPaymentAmount] = useState("");
-  const [isAutopayEnabled, setIsAutopayEnabled] = useState(debt.autopay ?? false);
+  const [isAutopayEnabled, setIsAutopayEnabled] = useState(debt.autopay);
 
-  // Calculate planned amount (in real app this would come from the strategy)
-  const plannedAmount = Math.round(debt.minimumPayment * 1.2); // Mock: 20% more than minimum
+  const fmt = (amount: number) => formatCurrencyAmount(amount, currency);
+  const plannedAmount = debt.monthlyPayment;
+  const payoffInfo = formatPayoffFromYearMonth(debt.debtFreeDate);
+  const DebtIcon = initiatedPlanDebtTypeIcon(debt.debtType);
+  const typeLabel = debtTypeLabel(debt.debtType);
+  const aprLabel = formatInitiatedDebtAprPercent(debt.interestRate);
 
-  const handleConfirmPayment = (amount: number, option: "planned" | "larger" | "minimum") => {
-    toast({
-      title: "Payment recorded",
-      description: `$${amount.toLocaleString()} payment added to ${debt.name}`,
-    });
+  const formatPaymentDate = (actionAt: string) => {
+    const d = new Date(actionAt);
+    if (!isValid(d)) return actionAt;
+    return format(d, "MMM d, yyyy");
   };
+
+  const getPaymentTypeLabel = (status: EPaymentStatus): string => {
+    switch (status) {
+      case EPaymentStatus.PAID_MINIMAL:
+        return "Minimum";
+      case EPaymentStatus.PAID_EXTRA:
+        return "Extra";
+      case EPaymentStatus.PAID_PLANNED:
+      case EPaymentStatus.PAID_PLANNED_AUTO:
+        return "Planned";
+      case EPaymentStatus.MISSED:
+        return "Missed";
+      case EPaymentStatus.WITHDRAWAL:
+        return "Withdrawal";
+      case EPaymentStatus.CLOSING:
+        return "Closing";
+      case EPaymentStatus.DEPOSIT:
+      case EPaymentStatus.UNPAID:
+      default:
+        return status;
+    }
+  };
+
+  const renderPaymentStatusBadge = (status: EPaymentStatus) => {
+    switch (status) {
+      case EPaymentStatus.MISSED:
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-destructive/10 text-destructive">
+            <XCircle className="h-3 w-3" />
+            Missed
+          </span>
+        );
+      case EPaymentStatus.WITHDRAWAL:
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-muted/40 text-muted-foreground">
+            <XCircle className="h-3 w-3" />
+            Withdrawn
+          </span>
+        );
+      case EPaymentStatus.CLOSING:
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+            <CheckCircle className="h-3 w-3" />
+            Paid off
+          </span>
+        );
+      case EPaymentStatus.PAID_PLANNED:
+      case EPaymentStatus.PAID_PLANNED_AUTO:
+      case EPaymentStatus.PAID_MINIMAL:
+      case EPaymentStatus.PAID_EXTRA:
+      default:
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+            <CheckCircle className="h-3 w-3" />
+            Paid
+          </span>
+        );
+    }
+  };
+
+  const handleConfirmPayment = async (amount: number, option: "planned" | "larger" | "minimum" | "extra") => {
+    if (option === "extra") {
+      await apiService.createExtraPayment(planId, debt.debtId, { amount });
+    } else {
+      const payload = paymentInFromModalOption(amount, option, isAutopayEnabled);
+      await apiService.createPayment(planId, debt.debtId, payload);
+    }
+    onPaymentCreated?.();
+  };
+
+  const openPaymentModal = () => {
+    setPaymentModalOpen(true);
+  };
+
+  useEffect(() => {
+    if (!paymentsSheetOpen) return;
+
+    let cancelled = false;
+    setPaymentsHistoryLoading(true);
+    setPaymentsHistoryError(null);
+    setPaymentsHistory([]);
+
+    apiService
+      .getDebtPayments(planId, debt.debtId)
+      .then((out) => {
+        if (cancelled) return;
+        setPaymentsHistory(out.payments ?? []);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const message =
+          err instanceof ApiHttpError
+            ? `${err.message}${err.errorCode ? ` (${err.errorCode})` : ""}`
+            : "Failed to load payment history";
+        setPaymentsHistoryError(message);
+        setPaymentsHistory([]);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setPaymentsHistoryLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [paymentsSheetOpen, planId, debt.debtId]);
 
   // Mock notification history
   const notificationHistory = [
@@ -1790,64 +1049,33 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
   };
 
   const remaining = debt.balance;
-  const paid = debt.principalPaid + debt.interestPaid;
   const total = debt.originalBalance;
+  const remainingPrincipal = remaining;
+  const remainingInterestEstimate = debt.remainingInterestEstimate;
+  const barTotal =
+    debt.principalPaid +
+    debt.currentInterest +
+    remainingInterestEstimate +
+    remainingPrincipal;
+  const toBarPercent = (part: number) => (barTotal > 0 ? (part / barTotal) * 100 : 0);
+  const principalPercent = toBarPercent(debt.principalPaid);
+  const interestPercent = toBarPercent(debt.currentInterest);
+  const remainingInterestPercent = toBarPercent(remainingInterestEstimate);
 
-  const progressPercentage = (paid / total) * 100;
+  const progressPercentage = total > 0 ? Math.min(100, Math.max(0, debt.progressRatio * 100)) : 0;
   const progressPercentageString = progressPercentage.toFixed(1);
-  const principalPercent = (debt.principalPaid / total) * 100;
-  const interestPercent = (debt.interestPaid / total) * 100;
-  
-  // Remaining interest (hardcoded)
-  const remainingInterestEstimate = 500; // Hardcoded value
-  const remainingInterestPercent = (remainingInterestEstimate / total) * 100;
-
-  // Icon mapping for debt types
-  const getDebtIcon = () => {
-    switch (debt.type) {
-      case "credit-card":
-        return CreditCard;
-      case "student-loan":
-        return GraduationCap;
-      case "mortgage":
-        return Home;
-      case "auto-loan":
-        return Car;
-      case "loan":
-        return Banknote;
-      default:
-        return DollarSign;
-    }
-  };
-
-  const getDebtTypeLabel = () => {
-    switch (debt.type) {
-      case "credit-card":
-        return "Credit Card";
-      case "student-loan":
-        return "Student Loan";
-      case "mortgage":
-        return "Mortgage";
-      case "auto-loan":
-        return "Auto Loan";
-      case "loan":
-        return "Loan";
-      default:
-        return "Debt";
-    }
-  };
 
   const getDebtTypeBadgeColors = () => {
-    switch (debt.type) {
-      case "credit-card":
+    switch (debt.debtType) {
+      case EDebtType.CREDIT_CARD:
         return "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800/50";
-      case "student-loan":
+      case EDebtType.STUDENT_LOAN:
         return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/50";
-      case "mortgage":
+      case EDebtType.MORTGAGE:
         return "bg-green-50 text-green-700 border-green-200 dark:bg-green-950/30 dark:text-green-300 dark:border-green-800/50";
-      case "auto-loan":
+      case EDebtType.AUTO_LOAN:
         return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/30 dark:text-purple-300 dark:border-purple-800/50";
-      case "loan":
+      case EDebtType.LOAN:
         return "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/30 dark:text-orange-300 dark:border-orange-800/50";
       default:
         return "bg-secondary/50 text-secondary-foreground";
@@ -1873,16 +1101,16 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
     if (ACCENT_MODE === "soft-green") {
       return "bg-gradient-to-b from-green-200 via-green-200 to-green-100";
     }
-    switch (debt.type) {
-      case "credit-card":
+    switch (debt.debtType) {
+      case EDebtType.CREDIT_CARD:
         return "bg-gradient-to-b from-red-200 via-red-200 to-red-100";
-      case "student-loan":
+      case EDebtType.STUDENT_LOAN:
         return "bg-gradient-to-b from-blue-200 via-blue-200 to-blue-100";
-      case "mortgage":
+      case EDebtType.MORTGAGE:
         return "bg-gradient-to-b from-green-200 via-green-200 to-green-100";
-      case "auto-loan":
+      case EDebtType.AUTO_LOAN:
         return "bg-gradient-to-b from-purple-200 via-purple-200 to-purple-100";
-      case "loan":
+      case EDebtType.LOAN:
         return "bg-gradient-to-b from-orange-200 via-orange-200 to-orange-100";
       default:
         return "bg-gradient-to-b from-primary via-primary to-primary/70";
@@ -1891,31 +1119,22 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
 
   const getCardBackgroundColor = () => {
     if (CARD_TINT_MODE === "category") {
-      switch (debt.type) {
-        case "credit-card":
+      switch (debt.debtType) {
+        case EDebtType.CREDIT_CARD:
           return getCardTintClasses("red");
-        case "student-loan":
+        case EDebtType.STUDENT_LOAN:
           return getCardTintClasses("blue");
-        case "mortgage":
+        case EDebtType.MORTGAGE:
           return getCardTintClasses("green");
-        case "auto-loan":
+        case EDebtType.AUTO_LOAN:
           return getCardTintClasses("purple");
-        case "loan":
+        case EDebtType.LOAN:
           return getCardTintClasses("orange");
         default:
           return "";
       }
     }
     return getCardTintClasses(CARD_TINT_MODE);
-  };
-
-  const DebtIcon = getDebtIcon();
-
-  // Mock payoff date data
-  const payoffInfo = {
-    date: new Date(2025, 8, 15), // September 2025
-    years: 2,
-    months: 3,
   };
 
   return (
@@ -1941,25 +1160,25 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                     <DebtIcon className="h-4 w-4 text-primary" />
                     <span className="font-semibold text-sm">{debt.name}</span>
                   </div>
-                  <span className="text-xs text-muted-foreground">{getDebtTypeLabel()}</span>
+                  <span className="text-xs text-muted-foreground">{typeLabel}</span>
                 </div>
                 <div className="p-3 space-y-2.5">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-0.5">
                       <span className="text-xs text-muted-foreground">Current Balance</span>
-                      <p className="text-sm font-bold text-foreground">${remaining.toLocaleString()}</p>
+                      <p className="text-sm font-bold text-foreground">{fmt(remaining)}</p>
                     </div>
                     <div className="space-y-0.5">
                       <span className="text-xs text-muted-foreground">Original</span>
-                      <p className="text-sm font-medium text-foreground">${total.toLocaleString()}</p>
+                      <p className="text-sm font-medium text-foreground">{fmt(total)}</p>
                     </div>
                     <div className="space-y-0.5">
                       <span className="text-xs text-muted-foreground">APR</span>
-                      <p className="text-sm font-medium text-foreground">{debt.interestRate}%</p>
+                      <p className="text-sm font-medium text-foreground">{aprLabel}%</p>
                     </div>
                     <div className="space-y-0.5">
                       <span className="text-xs text-muted-foreground">Monthly payment</span>
-                      <p className="text-sm font-medium text-foreground">${debt.minimumPayment}</p>
+                      <p className="text-sm font-medium text-foreground">{fmt(debt.minimumPayment)}</p>
                     </div>
                   </div>
                   <div className="pt-2 border-t border-border">
@@ -1978,12 +1197,12 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                     <div className="flex items-center gap-1.5 text-xs">
                       <TrendingUp className="h-3 w-3 text-primary" />
                       <span className="text-muted-foreground">Principal:</span>
-                      <span className="font-medium">${debt.principalPaid.toLocaleString()}</span>
+                      <span className="font-medium">{fmt(debt.principalPaid)}</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-xs">
                       <Target className="h-3 w-3 text-orange-500" />
                       <span className="text-muted-foreground">Interest:</span>
-                      <span className="font-medium">${debt.interestPaid.toLocaleString()}</span>
+                      <span className="font-medium">{fmt(debt.currentInterest)}</span>
                     </div>
                   </div>
                 </div>
@@ -1995,15 +1214,17 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                 <span
                   className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getDebtTypeBadgeColors()} shrink-0`}
                 >
-                  {getDebtTypeLabel()}
+                  {typeLabel}
                 </span>
-                {debt.status === "behind" && (
+                {debt.debtStatus === EDebtStatus.ACTIVE &&
+                  debt.monthlyPaymentStatus === EMonthlyPaymentStatus.BEHIND_DUE_DATE && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-destructive/50 text-destructive bg-destructive/10 shrink-0">
                     <AlertTriangle className="h-3 w-3" />
                     Behind
                   </span>
                 )}
-                {debt.status === "paid" && (
+                {debt.debtStatus === EDebtStatus.ACTIVE &&
+                  debt.monthlyPaymentStatus === EMonthlyPaymentStatus.PAID && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-primary/50 text-primary bg-primary/10 shrink-0">
                     <CheckCircle className="h-3 w-3" />
                     Paid
@@ -2013,11 +1234,11 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
               <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Banknote className="h-3 w-3" />
-                  Min. ${debt.minimumPayment}/mo
+                  Min. {fmt(debt.minimumPayment)}/mo
                 </span>
                 <span className="flex items-center gap-1">
                   <DollarSign className="h-3 w-3" />
-                  Original: ${debt.originalBalance.toLocaleString()}
+                  Original: {fmt(debt.originalBalance)}
                 </span>
                 <span className="flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
@@ -2043,8 +1264,8 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
         <div className="mt-4">
           <div className="flex items-baseline justify-between mb-2">
             <div>
-              <span className="text-2xl font-bold text-foreground">${remaining.toLocaleString()}</span>
-              <span className="text-sm text-muted-foreground ml-2">remaining</span>
+              <span className="text-2xl font-bold text-foreground">{fmt(remaining)}</span>
+              <span className="text-sm text-muted-foreground ml-2">To pay off</span>
             </div>
             <span className="text-primary">
               <span className="text-xl font-semibold">{progressPercentageString}%</span>
@@ -2065,15 +1286,15 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground flex-wrap">
             <span className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-primary" />
-              Principal: ${debt.principalPaid.toLocaleString()}
+              Paid Principal: {fmt(debt.principalPaid)}
             </span>
             <span className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-orange-500" />
-              Interest: ${debt.interestPaid.toLocaleString()}
+              Paid Interest: {fmt(debt.currentInterest)}
             </span>
             <span className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-700" />
-              Remaining interest: ${remainingInterestEstimate.toFixed(0) === '0' ? '0' : Math.ceil(remainingInterestEstimate).toLocaleString()}
+              Remaining interest: {fmt(remainingInterestEstimate)}
             </span>
           </div>
         </div>
@@ -2084,28 +1305,31 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-2 text-sm">
           <div>
             <p className="text-lg font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded inline-block leading-tight">
-              <span className="text-sm font-medium text-primary/85">{format(new Date(), "MMM")} </span>${debt.minimumPayment}
+              <span className="text-sm font-medium text-primary/85">{format(new Date(), "MMM")} </span>
+              {fmt(debt.monthlyPayment)}
             </p>
             <p className="text-xs text-muted-foreground leading-[1] mt-1 block pl-[6px]">
-              {format(addMonths(new Date(), 1), "MMM")} ${debt.minimumPayment}
+              {format(addMonths(new Date(), 1), "MMM")} {fmt(debt.nextMonthMonthlyPayment)}
             </p>
           </div>
           <div>
             <span className="text-muted-foreground text-xs">APR</span>
-            <p className="font-medium">{debt.interestRate}%</p>
+            <p className="font-medium">{aprLabel}%</p>
           </div>
-          <div>
-            <span className="text-muted-foreground text-xs">Payoff date</span>
-            <p className="font-medium">
-              {format(payoffInfo.date, "MMM yyyy")}{" "}
-              <span className="font-normal text-muted-foreground">
-                ({payoffInfo.years > 0 && `${payoffInfo.years}y`}
-                {payoffInfo.years > 0 && payoffInfo.months > 0 && " "}
-                {payoffInfo.months > 0 && `${payoffInfo.months}m`}
-                {payoffInfo.years === 0 && payoffInfo.months === 0 && "< 1m"})
-              </span>
-            </p>
-          </div>
+          {payoffInfo && (
+            <div>
+              <span className="text-muted-foreground text-xs">Payoff date</span>
+              <p className="font-medium">
+                {payoffInfo.formatted}{" "}
+                <span className="font-normal text-muted-foreground">
+                  ({payoffInfo.years > 0 && `${payoffInfo.years}y`}
+                  {payoffInfo.years > 0 && payoffInfo.months > 0 && " "}
+                  {payoffInfo.months > 0 && `${payoffInfo.months}m`}
+                  {payoffInfo.years === 0 && payoffInfo.months === 0 && "< 1m"})
+                </span>
+              </p>
+            </div>
+          )}
           <div
             onClick={handleAutopayToggle}
             className={`group cursor-pointer rounded-lg px-2 py-1.5 -mx-1 transition-all duration-200 ${
@@ -2139,7 +1363,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
           {/* Payment State Actions */}
           <div className="col-span-2 sm:col-span-1 flex items-center">
             <PaymentActionButton
-              paymentState={debt.paymentState || "pending"}
+              paymentState={debt.paymentState}
               minimumPayment={debt.minimumPayment}
               dueDate={debt.dueDate}
               paidDate={debt.paidDate}
@@ -2206,7 +1430,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                   <div>
                     <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
-                      {getDebtTypeLabel()}
+                      {typeLabel}
                     </span>
                   </div>
                 </div>
@@ -2224,34 +1448,15 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
             {/* Content */}
             <div className="flex-1 overflow-auto p-6 animate-slide-down">
               <div className="space-y-6">
-                {/* Add Payment Form */}
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-lg">Add New Payment</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="paymentDate">Payment Date</Label>
-                        <Input
-                          id="paymentDate"
-                          type="date"
-                          value={newPaymentDate}
-                          onChange={(e) => setNewPaymentDate(e.target.value)}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="paymentAmount">Amount</Label>
-                        <Input
-                          id="paymentAmount"
-                          type="number"
-                          placeholder="0.00"
-                          value={newPaymentAmount}
-                          onChange={(e) => setNewPaymentAmount(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                    <Button className="w-full" variant="hero">
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Record a planned, extra, or minimum payment. Your payoff plan will recalculate automatically.
+                    </p>
+                    <Button className="w-full" variant="hero" onClick={openPaymentModal}>
                       <Plus className="h-4 w-4 mr-2" />
                       Add Payment
                     </Button>
@@ -2274,28 +1479,34 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        <TableRow>
-                          <TableCell>Dec 15, 2024</TableCell>
-                          <TableCell>$85.00</TableCell>
-                          <TableCell>Minimum</TableCell>
-                          <TableCell>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
-                              <CheckCircle className="h-3 w-3" />
-                              Paid
-                            </span>
-                          </TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell>Nov 15, 2024</TableCell>
-                          <TableCell>$150.00</TableCell>
-                          <TableCell>Extra</TableCell>
-                          <TableCell>
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
-                              <CheckCircle className="h-3 w-3" />
-                              Paid
-                            </span>
-                          </TableCell>
-                        </TableRow>
+                        {paymentsHistoryLoading ? (
+                          <TableRow>
+                            <TableCell colSpan={4} className="text-center text-muted-foreground py-4">
+                              Loading...
+                            </TableCell>
+                          </TableRow>
+                        ) : paymentsHistoryError ? (
+                          <TableRow>
+                            <TableCell colSpan={4} className="text-center text-destructive py-4">
+                              {paymentsHistoryError}
+                            </TableCell>
+                          </TableRow>
+                        ) : paymentsHistory.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={4} className="text-center text-muted-foreground py-4">
+                              No payments yet.
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          paymentsHistory.map((p) => (
+                            <TableRow key={`${p.actionAt}-${p.amount}-${p.paymentStatus}`}>
+                              <TableCell>{formatPaymentDate(p.actionAt)}</TableCell>
+                              <TableCell>{fmt(p.amount)}</TableCell>
+                              <TableCell>{getPaymentTypeLabel(p.paymentStatus)}</TableCell>
+                              <TableCell>{renderPaymentStatusBadge(p.paymentStatus)}</TableCell>
+                            </TableRow>
+                          ))
+                        )}
                       </TableBody>
                     </Table>
                   </CardContent>
@@ -2323,7 +1534,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                   <div>
                     <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
-                      {getDebtTypeLabel()}
+                      {typeLabel}
                     </span>
                   </div>
                 </div>
@@ -2417,7 +1628,7 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
                   <div>
                     <h2 className="text-xl font-semibold text-foreground">{debt.name}</h2>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
-                      {getDebtTypeLabel()}
+                      {typeLabel}
                     </span>
                   </div>
                 </div>
@@ -2435,12 +1646,14 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
             {/* Filter Bar */}
             <div className="px-6 py-3 bg-background flex items-center justify-between">
               <div className="flex items-center gap-1">
-                {["1 year", "3 years", "5 years", "All"].map((period) => (
+                {DEBT_PLAN_HORIZON_OPTIONS.map((period) => (
                   <Button
                     key={period}
+                    type="button"
                     variant="ghost"
                     size="sm"
-                    className={`text-sm ${period === "1 year" ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}
+                    onClick={() => setDebtPlanHorizon(period)}
+                    className={`text-sm ${period === debtPlanHorizon ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}
                   >
                     {period}
                   </Button>
@@ -2448,8 +1661,12 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
               </div>
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                  <Switch id="unpaid-only" />
-                  <Label htmlFor="unpaid-only" className="text-sm text-muted-foreground cursor-pointer">
+                  <Switch
+                    id={`unpaid-only-${debt.debtId}`}
+                    checked={debtPlanUnpaidOnly}
+                    onCheckedChange={setDebtPlanUnpaidOnly}
+                  />
+                  <Label htmlFor={`unpaid-only-${debt.debtId}`} className="text-sm text-muted-foreground cursor-pointer">
                     Unpaid only
                   </Label>
                 </div>
@@ -2467,8 +1684,16 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-auto p-6 animate-slide-down">
-              <PlanTrackingTable debtId={debt.id} onViewMergedPlan={handleViewMergedPlan} />
+            <div className="flex flex-1 min-h-0 flex-col overflow-hidden px-6 pb-6 pt-4 animate-slide-down">
+              <PlanTrackingTable
+                planId={planId}
+                debtId={debt.debtId}
+                currency={currency}
+                isOpen={planTrackingSheetOpen}
+                horizon={debtPlanHorizon}
+                unpaidOnly={debtPlanUnpaidOnly}
+                onViewMergedPlan={handleViewMergedPlan}
+              />
             </div>
           </div>
         </SheetContent>
@@ -2479,10 +1704,26 @@ const DebtTile = ({ debt, onShowMergedPlan }: { debt: Debt; onShowMergedPlan: ()
         open={paymentModalOpen}
         onOpenChange={setPaymentModalOpen}
         debtName={debt.name}
+        planId={planId}
+        debtId={debt.debtId}
+        currency={currency}
         plannedAmount={plannedAmount}
         minimumAmount={debt.minimumPayment}
         isOverdue={debt.paymentState === "overdue"}
-        onConfirmPayment={handleConfirmPayment}
+        mode={debt.monthlyPaymentStatus === EMonthlyPaymentStatus.PAID ? "extra-only" : "standard"}
+        onConfirmPayment={async (amount, option) => {
+          try {
+            await handleConfirmPayment(amount, option);
+          } catch (error) {
+            const errorCode = error instanceof ApiHttpError ? error.errorCode : undefined;
+            toast({
+              title: "Payment failed",
+              description: paymentErrorMessage(errorCode),
+              variant: "destructive",
+            });
+            throw error;
+          }
+        }}
       />
     </Card>
   );
@@ -2492,17 +1733,14 @@ const PaymentPlanDetail = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
-
-  // Get the plan based on ID, default to plan "1" if not found
-  const currentPlan = mockPaymentPlans[id || "1"] || mockPaymentPlans["1"];
-  const [paymentPlan] = useState<PaymentPlan>(currentPlan);
   const [planDetailSummary, setPlanDetailSummary] = useState<PlanDetailSummaryOut | null>(null);
+  const planLabel = planDetailSummary?.planName ?? "";
   const [initiatedPlanDebts, setInitiatedPlanDebts] = useState<DebtListInitiatedPlanOut | null>(null);
   const [loadingInitiatedPlanDebts, setLoadingInitiatedPlanDebts] = useState(false);
+  const [displayedPlanDebts, setDisplayedPlanDebts] = useState<DebtListDisplayedPlanOut | null>(null);
+  const [loadingDisplayedPlanDebts, setLoadingDisplayedPlanDebts] = useState(false);
   const [isEditingBudget, setIsEditingBudget] = useState(false);
-  const [monthlyBudget, setMonthlyBudget] = useState(
-    paymentPlan.monthlyBudget > 0 ? paymentPlan.monthlyBudget.toLocaleString() : "",
-  );
+  const [monthlyBudget, setMonthlyBudget] = useState("");
   const [tempBudget, setTempBudget] = useState(monthlyBudget);
   const [budgetEditModalOpen, setBudgetEditModalOpen] = useState(false);
   const [modalBudget, setModalBudget] = useState(monthlyBudget);
@@ -2648,6 +1886,79 @@ const PaymentPlanDetail = () => {
     };
   }, [id, planDetailSummary?.status, planDetailSummary?.currency, planDetailRefreshKey]);
 
+  const displayedDebtTiles = useMemo(
+    () => displayedPlanDebts?.displayedDebts.map(debtOutToDisplayedTile) ?? [],
+    [displayedPlanDebts],
+  );
+  const tileCurrency = displayedPlanDebts?.currency ?? planDetailSummary?.currency ?? null;
+
+  useEffect(() => {
+    let cancelled = false;
+    const planId = Number(id);
+
+    if (!Number.isFinite(planId) || planDetailSummary?.status !== EPlanStatus.ACTIVE) {
+      setDisplayedPlanDebts(null);
+      setLoadingDisplayedPlanDebts(false);
+      return;
+    }
+
+    setLoadingDisplayedPlanDebts(true);
+    setDisplayedPlanDebts(null);
+
+    apiService
+      .getDisplayedPlanDebts(planId)
+      .then((data) => {
+        if (!cancelled) {
+          setDisplayedPlanDebts(data);
+        }
+      })
+      .catch((error) => {
+        if (cancelled) {
+          return;
+        }
+        if (error instanceof ApiHttpError) {
+          if (error.errorCode === "E010") {
+            toast({
+              title: "Could not load debts",
+              description: "Plan not found.",
+              variant: "destructive",
+            });
+            return;
+          }
+          if (error.errorCode === "E017") {
+            toast({
+              title: "Could not load debts",
+              description: "Plan schedule is not ready yet. Try again shortly.",
+              variant: "destructive",
+            });
+            return;
+          }
+          if (error.errorCode === "E018") {
+            toast({
+              title: "Could not load debts",
+              description: "This plan is not active.",
+              variant: "destructive",
+            });
+            return;
+          }
+        }
+        toast({
+          title: "Could not load debts",
+          description: "Request was not successful.",
+          variant: "destructive",
+        });
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingDisplayedPlanDebts(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, planDetailSummary?.status, planDetailRefreshKey]);
+
   // Safety check: ensure activeTab is always a valid tab (not "calculate")
   useEffect(() => {
     if (activeTab !== "debts" && activeTab !== "calendar" && activeTab !== "notifications") {
@@ -2699,16 +2010,26 @@ const PaymentPlanDetail = () => {
         sms: { reminder: boolean; dayOff: boolean; overdue: boolean };
       }
     > = {};
-    paymentPlan.debts.forEach((debt) => {
-      if (debt.balance > 0) {
-        initial[debt.id] = {
-          email: { reminder: true, dayOff: true, overdue: true },
-          sms: { reminder: false, dayOff: true, overdue: true },
-        };
-      }
-    });
     return initial;
   });
+
+  useEffect(() => {
+    if (displayedDebtTiles.length === 0) {
+      return;
+    }
+    setDebtNotifications((prev) => {
+      const next = { ...prev };
+      for (const debt of displayedDebtTiles) {
+        if (debt.balance > 0 && !next[debt.id]) {
+          next[debt.id] = {
+            email: { reminder: true, dayOff: true, overdue: true },
+            sms: { reminder: false, dayOff: true, overdue: true },
+          };
+        }
+      }
+      return next;
+    });
+  }, [displayedDebtTiles]);
 
   // Generate month options
   const months = [
@@ -2792,7 +2113,7 @@ const PaymentPlanDetail = () => {
   const isInitiatedDebtsUi = isInitiated && (hasOneDebt || needsBudget);
 
   // Initiated debt UI only: from DebtListInitiatedPlanOut. `?? 0` = response not in state yet (loading).
-  // When `isInitiatedDebtsUi` is false, these are not used for mock plan math — see `activePlanDebts*` below.
+  // When `isInitiatedDebtsUi` is false, these are not used for mock plan math â€” see `activePlanDebts*` below.
   const minimumBudget = isInitiatedDebtsUi
     ? (initiatedPlanDebts?.initiatedDebtsMinPaymentsSum ?? 0)
     : 0;
@@ -3001,7 +2322,7 @@ const PaymentPlanDetail = () => {
                   </Button>
                 </div>
                 <div className="flex-1">
-                  <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
+                  <h1 className="text-3xl font-bold text-foreground">{planLabel}</h1>
                   <div className="flex items-center gap-2 mt-2">
                     {planMethod && (
                     <CollapsibleTrigger asChild>
@@ -3078,7 +2399,7 @@ const PaymentPlanDetail = () => {
                       <p className="text-2xl font-bold text-foreground">
                         {planDetailSummary
                           ? formatCurrencyAmount(planDetailSummary.budget, planDetailSummary.currency)
-                          : "—"}
+                          : "â€”"}
                       </p>
                     </div>
                     <Button
@@ -3112,13 +2433,18 @@ const PaymentPlanDetail = () => {
             <CollapsibleContent className="w-full -mt-8 mb-8 data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up overflow-visible">
               <StrategyVisualization
                 method={planMethod}
-                debts={paymentPlan.debts.map((d) => ({
+                debts={displayedDebtTiles.map((d) => ({
                   id: d.id,
                   name: d.name,
                   balance: d.balance,
                   originalBalance: d.originalBalance,
-                  interestRate: d.interestRate,
-                  status: d.status,
+                  interestRate: d.interestRate * 100,
+                  status:
+                    d.monthlyPaymentStatus === EMonthlyPaymentStatus.BEHIND_DUE_DATE
+                      ? "behind"
+                      : d.monthlyPaymentStatus === EMonthlyPaymentStatus.PAID
+                        ? "paid"
+                        : "current",
                 }))}
               />
             </CollapsibleContent>
@@ -3132,7 +2458,7 @@ const PaymentPlanDetail = () => {
                 </Button>
               </div>
               <div className="flex-1">
-                <h1 className="text-3xl font-bold text-foreground">{paymentPlan.name}</h1>
+                <h1 className="text-3xl font-bold text-foreground">{planLabel}</h1>
                 <div className="flex items-center gap-4 mt-2">
                   {planMethod && (
                   <div
@@ -3203,16 +2529,16 @@ const PaymentPlanDetail = () => {
                 </div>
                 <h2 className="text-2xl font-bold text-foreground mb-3">Add Another Debt</h2>
                 <p className="text-sm text-muted-foreground mb-6">
-                  <span className="font-medium text-foreground">1 debt</span> added •{" "}
+                  <span className="font-medium text-foreground">1 debt</span> added â€¢{" "}
                   {loadingInitiatedPlanDebts ? (
-                    <span className="text-muted-foreground">…</span>
+                    <span className="text-muted-foreground">â€¦</span>
                   ) : initiatedPlanDebts ? (
                     <>
                       {formatCurrencyAmount(totalRemaining, initiatedPlanDebts.currency)}{" "}
                       total
                     </>
                   ) : (
-                    <span className="text-muted-foreground">…</span>
+                    <span className="text-muted-foreground">â€¦</span>
                   )}
                 </p>
 
@@ -3289,7 +2615,7 @@ const PaymentPlanDetail = () => {
                           <p className="font-medium text-foreground">
                             Minimum required:{" "}
                             {loadingInitiatedPlanDebts || !initiatedPlanDebts ? (
-                              <span className="text-muted-foreground">…</span>
+                              <span className="text-muted-foreground">â€¦</span>
                             ) : (
                               <>{formatCurrencyAmount(minimumBudget, initiatedPlanDebts.currency)}/month</>
                             )}
@@ -3335,7 +2661,7 @@ const PaymentPlanDetail = () => {
                               type="text"
                               placeholder={
                                 loadingInitiatedPlanDebts || !initiatedPlanDebts
-                                  ? "…"
+                                  ? "â€¦"
                                   : minimumBudget > 0
                                     ? minimumBudget.toLocaleString()
                                     : "0"
@@ -3538,7 +2864,7 @@ const PaymentPlanDetail = () => {
                                 type="text"
                                 placeholder={
                                   loadingInitiatedPlanDebts || !initiatedPlanDebts
-                                    ? "…"
+                                    ? "â€¦"
                                     : minimumBudget > 0
                                       ? minimumBudget.toLocaleString()
                                       : "0"
@@ -3668,7 +2994,7 @@ const PaymentPlanDetail = () => {
                       <div className="text-2xl font-bold text-foreground">
                         {planDetailSummary
                           ? formatCurrencyAmount(planDetailSummary.totalRemaining, planDetailSummary.currency)
-                          : "—"}
+                          : "â€”"}
                       </div>
                       <div className="text-sm text-muted-foreground">Total Remaining</div>
                     </div>
@@ -3682,7 +3008,7 @@ const PaymentPlanDetail = () => {
                               planDetailSummary.totalRemainingPrincipal,
                               planDetailSummary.currency,
                             )
-                          : "—"}
+                          : "â€”"}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
@@ -3693,7 +3019,7 @@ const PaymentPlanDetail = () => {
                               planDetailSummary.totalRemainingInterest,
                               planDetailSummary.currency,
                             )
-                          : "—"}
+                          : "â€”"}
                       </span>
                     </div>
                   </div>
@@ -3710,7 +3036,7 @@ const PaymentPlanDetail = () => {
                       <div className="text-2xl font-bold text-foreground">
                         {planDetailSummary
                           ? formatCurrencyAmount(planDetailSummary.totalPaid, planDetailSummary.currency)
-                          : "—"}
+                          : "â€”"}
                       </div>
                       <div className="text-sm text-muted-foreground">Total Paid</div>
                     </div>
@@ -3721,7 +3047,7 @@ const PaymentPlanDetail = () => {
                       <span className="font-medium">
                         {planDetailSummary
                           ? formatCurrencyAmount(planDetailSummary.totalPaidPrincipal, planDetailSummary.currency)
-                          : "—"}
+                          : "â€”"}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
@@ -3729,7 +3055,7 @@ const PaymentPlanDetail = () => {
                       <span className="font-medium">
                         {planDetailSummary
                           ? formatCurrencyAmount(planDetailSummary.totalPaidInterest, planDetailSummary.currency)
-                          : "—"}
+                          : "â€”"}
                       </span>
                     </div>
                   </div>
@@ -3794,7 +3120,7 @@ const PaymentPlanDetail = () => {
                                   planDetailSummary.currentStrategyContribution,
                                   planDetailSummary.currency,
                                 )
-                              : "—"}
+                              : "â€”"}
                           </span>
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -3811,7 +3137,7 @@ const PaymentPlanDetail = () => {
                               <p className="text-xs leading-relaxed text-left">
                                 {planDetailSummary ? (
                                   <>
-                                    Keep paying off debts with Owino — at the end, your strategy effect can reach{" "}
+                                    Keep paying off debts with Owino â€” at the end, your strategy effect can reach{" "}
                                     <span className="font-semibold">
                                       {formatCurrencyAmount(
                                         planDetailSummary.maximalStrategyContribution,
@@ -3838,7 +3164,7 @@ const PaymentPlanDetail = () => {
                                   planDetailSummary.totalInterestAlreadySaved,
                                   planDetailSummary.currency,
                                 )
-                              : "—"}
+                              : "â€”"}
                           </span>
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -3855,7 +3181,7 @@ const PaymentPlanDetail = () => {
                               <p className="text-xs leading-relaxed text-left">
                                 {planDetailSummary ? (
                                   <>
-                                    Keep paying off debts with Owino — in total, you could save{" "}
+                                    Keep paying off debts with Owino â€” in total, you could save{" "}
                                     <span className="font-semibold">
                                       {formatCurrencyAmount(
                                         totalInterestSavingPotential,
@@ -3959,9 +3285,24 @@ const PaymentPlanDetail = () => {
                 </div>
 
                 <div className="grid gap-6">
-                  {paymentPlan.debts.map((debt) => (
-                    <DebtTile key={debt.id} debt={debt} onShowMergedPlan={handleOpenMergedPlanSheet} />
-                  ))}
+                  {loadingDisplayedPlanDebts ? (
+                    <div className="flex justify-center py-12">
+                      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : !tileCurrency ? null : displayedDebtTiles.length === 0 ? (
+                    <p className="text-muted-foreground text-center py-8">No debts to display.</p>
+                  ) : (
+                    displayedDebtTiles.map((debt) => (
+                      <DebtTile
+                        key={debt.id}
+                        planId={Number(id)}
+                        debt={debt}
+                        currency={tileCurrency}
+                        onShowMergedPlan={handleOpenMergedPlanSheet}
+                        onPaymentCreated={() => setPlanDetailRefreshKey((k) => k + 1)}
+                      />
+                    ))
+                  )}
                 </div>
               </TabsContent>
 
@@ -4065,7 +3406,7 @@ const PaymentPlanDetail = () => {
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                  {paymentPlan.debts
+                                  {displayedDebtTiles
                                     .filter((debt) => debt.balance > 0)
                                     .map((debt) => (
                                       <TableRow key={debt.id}>
@@ -4196,7 +3537,7 @@ const PaymentPlanDetail = () => {
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                  {paymentPlan.debts
+                                  {displayedDebtTiles
                                     .filter((debt) => debt.balance > 0)
                                     .map((debt) => (
                                       <TableRow key={debt.id}>
@@ -4312,7 +3653,7 @@ const PaymentPlanDetail = () => {
                   Minimum required:{" "}
                   {planDetailSummary
                     ? `${formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency)}/month`
-                    : "—"}
+                    : "â€”"}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   This covers all your minimum payments. Every dollar above minimum activates your payoff strategy.
@@ -4628,172 +3969,26 @@ const PaymentPlanDetail = () => {
                 </div>
               </div>
 
-              {/* Content */}
-              <div className="flex-1 overflow-auto p-6 animate-slide-down space-y-6">
-                <div className="mb-6">
-                  <p className="text-muted-foreground">
-                    {planMethod
-                      ? `Combined payment schedule for all debts in your ${planMethodDisplayName(planMethod, "short")} plan`
-                      : "Combined payment schedule for all debts in your plan"}
-                  </p>
-                </div>
+              {/* Controls stay fixed; only the table area scrolls (vertical + horizontal) */}
+              <div className="flex flex-1 min-h-0 w-full min-w-0 flex-col overflow-hidden px-6 pb-6 pt-4">
+                <p className="shrink-0 text-muted-foreground mb-4">
+                  {planMethod
+                    ? `Combined payment schedule for all debts in your ${planMethodDisplayName(planMethod, "short")} plan`
+                    : "Combined payment schedule for all debts in your plan"}
+                </p>
 
-                {/* Merged Plan Tracking Table */}
-                <MergedPlanTrackingTable debts={paymentPlan.debts.filter(d => d.balance > 0)} timeFilter={mergedPlanTimeFilter} />
-
-                {/* Comparison Results - Modernized */}
-                <div className="grid md:grid-cols-2 gap-8">
-                  {/* Minimum Payment Approach */}
-                  <div className="relative group">
-                    <div className="absolute inset-0 bg-gradient-to-br from-destructive/20 to-destructive/5 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity" />
-                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-destructive/5 overflow-hidden">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-destructive/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                      <CardHeader className="pb-4 pt-6">
-                        <div className="flex items-center gap-4">
-                          <div className="p-3 rounded-xl bg-destructive/10 ring-1 ring-destructive/20">
-                            <AlertTriangle className="h-6 w-6 text-destructive" />
-                          </div>
-                          <div>
-                            <p className="text-xs uppercase tracking-wider text-destructive/70 font-semibold mb-1">Without Strategy</p>
-                            <CardTitle className="text-xl text-foreground">Minimum Payments Only</CardTitle>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-5 pb-6">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
-                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
-                            <p className="text-2xl font-bold text-destructive">$34,250</p>
-                          </div>
-                          <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10">
-                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
-                            <p className="text-2xl font-bold text-destructive">$3,250</p>
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center py-2 border-b border-border/50">
-                            <span className="text-sm text-muted-foreground">Interest Rate</span>
-                            <span className="font-semibold text-destructive">9.48%</span>
-                          </div>
-                          <div className="flex justify-between items-center py-2 border-b border-border/50">
-                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
-                            <span className="font-semibold text-destructive">4.2 years <span className="text-xs text-muted-foreground">(50 mo)</span></span>
-                          </div>
-                        </div>
-
-                        <div className="pt-2">
-                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
-                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 border border-destructive/20">
-                            <Calendar className="h-4 w-4 text-destructive" />
-                            <span className="font-bold text-destructive">February 2029</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                {tileCurrency != null && Number.isFinite(Number(id)) ? (
+                  <MergedPlanTrackingTable
+                    planId={Number(id)}
+                    currency={tileCurrency}
+                    isOpen={mergedPlanSheetOpen}
+                    horizon={mergedPlanTimeFilter}
+                  />
+                ) : (
+                  <div className="flex justify-center py-16">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                   </div>
-
-                  {/* Strategic Approach */}
-                  <div className="relative group">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-primary/5 rounded-2xl blur-xl opacity-60 group-hover:opacity-80 transition-opacity" />
-                    <Card className="relative border-0 shadow-xl bg-gradient-to-br from-background via-background to-primary/5 overflow-hidden ring-2 ring-primary/20">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                      <div className="absolute top-4 right-4">
-                        <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-primary text-primary-foreground rounded-full shadow-lg">
-                          Recommended
-                        </span>
-                      </div>
-                      <CardHeader className="pb-4 pt-6">
-                        <div className="flex items-center gap-4">
-                          <div className="p-3 rounded-xl bg-primary/10 ring-1 ring-primary/30">
-                            <CheckCircle className="h-6 w-6 text-primary" />
-                          </div>
-                          <div>
-                            <p className="text-xs uppercase tracking-wider text-primary/70 font-semibold mb-1">Your Strategy</p>
-                            <CardTitle className="text-xl text-foreground">
-                              {planMethod ? `${planMethodDisplayName(planMethod, "short")} Method` : "Your Method"}
-                            </CardTitle>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-5 pb-6">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
-                            <p className="text-xs text-muted-foreground mb-1">Total Cost</p>
-                            <p className="text-2xl font-bold text-primary">$32,890</p>
-                          </div>
-                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
-                            <p className="text-xs text-muted-foreground mb-1">Interest Paid</p>
-                            <p className="text-2xl font-bold text-primary">$1,890</p>
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center py-2 border-b border-border/50">
-                            <span className="text-sm text-muted-foreground">Interest Rate</span>
-                            <span className="font-semibold text-primary">5.75%</span>
-                          </div>
-                          <div className="flex justify-between items-center py-2 border-b border-border/50">
-                            <span className="text-sm text-muted-foreground">Time to Freedom</span>
-                            <span className="font-semibold text-primary">2.3 years <span className="text-xs text-muted-foreground">(28 mo)</span></span>
-                          </div>
-                        </div>
-
-                        <div className="pt-2">
-                          <p className="text-xs text-muted-foreground mb-2">Debt-free by</p>
-                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
-                            <Calendar className="h-4 w-4 text-primary" />
-                            <span className="font-bold text-primary">June 2027</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </div>
-
-                {/* Savings Summary - Modernized */}
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-primary/30 to-primary/20 rounded-3xl blur-2xl opacity-40" />
-                  <Card className="relative border-0 shadow-2xl overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/80">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15)_0%,transparent_50%)]" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.1)_0%,transparent_40%)]" />
-                    <CardContent className="relative p-8 md:p-10">
-                      <div className="text-center mb-8">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white/90 text-sm font-medium mb-4">
-                          <Zap className="h-4 w-4" />
-                          Strategy Impact
-                        </div>
-                        <h3 className="text-2xl md:text-3xl font-bold text-white">Your Potential Savings</h3>
-                      </div>
-                      
-                      <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
-                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
-                            <DollarSign className="h-7 w-7 text-white" />
-                          </div>
-                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">$1,360</div>
-                          <div className="text-white/70 font-medium">Interest Saved</div>
-                        </div>
-                        
-                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
-                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
-                            <Clock className="h-7 w-7 text-white" />
-                          </div>
-                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">22</div>
-                          <div className="text-white/70 font-medium">Months Earlier</div>
-                        </div>
-                        
-                        <div className="text-center p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/15 transition-colors">
-                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 mb-4">
-                            <TrendingDown className="h-7 w-7 text-white" />
-                          </div>
-                          <div className="text-4xl md:text-5xl font-bold text-white mb-2">3.73%</div>
-                          <div className="text-white/70 font-medium">Less Interest</div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
+                )}
               </div>
             </div>
           </SheetContent>

@@ -145,6 +145,159 @@ export interface DebtListInitiatedPlanOut {
   initiatedDebtsMinPaymentsSum: number;
 }
 
+export enum EDebtStatus {
+  ACTIVE = 'ACTIVE',
+  PAID_OFF = 'PAID_OFF',
+  CLOSED = 'CLOSED',
+}
+
+export enum EMonthlyPaymentStatus {
+  AWAITING_DUE_DATE = 'AWAITING_DUE_DATE',
+  DUE_DATE = 'DUE_DATE',
+  BEHIND_DUE_DATE = 'BEHIND_DUE_DATE',
+  PAID = 'PAID',
+}
+
+export interface DebtOut {
+  debtId: number;
+  planId: number;
+  userId: number;
+  name: string;
+  originalBalance: number;
+  currentBalance: number;
+  projectedInterestFromCurrentBalanceStrategy: number;
+  currentInterest: number;
+  debtType: EDebtType;
+  interestRate: number;
+  minimumPayment: number;
+  monthlyPayment: number;
+  nextMonthMonthlyPayment: number;
+  autoPayoff: boolean;
+  monthlyDueDate: number;
+  monthlyPaymentStatus: EMonthlyPaymentStatus;
+  status: EDebtStatus;
+  progress: number;
+  principalPaid: number;
+  debtFreeDate: string | null;
+  lastPaidDate: string | null;
+}
+
+export interface DebtListDisplayedPlanOut {
+  planId: number;
+  currency: CurrencyOut;
+  displayedDebts: DebtOut[];
+}
+
+export enum EDebtPlanHorizon {
+  ONE_YEAR = 'ONE_YEAR',
+  THREE_YEAR = 'THREE_YEAR',
+  FIVE_YEAR = 'FIVE_YEAR',
+  ALL = 'ALL',
+}
+
+export enum EPaymentType {
+  DEBT_CREDIT = 'DEBT_CREDIT',
+  DEBT_DEBIT = 'DEBT_DEBIT',
+}
+
+export enum EPaymentStatus {
+  PAID_PLANNED = 'PAID_PLANNED',
+  PAID_PLANNED_AUTO = 'PAID_PLANNED_AUTO',
+  PAID_MINIMAL = 'PAID_MINIMAL',
+  PAID_EXTRA = 'PAID_EXTRA',
+  MISSED = 'MISSED',
+  DEPOSIT = 'DEPOSIT',
+  WITHDRAWAL = 'WITHDRAWAL',
+  CLOSING = 'CLOSING',
+  UNPAID = 'UNPAID',
+}
+
+export interface PaymentIn {
+  amount: number;
+  status: EPaymentStatus;
+  type: EPaymentType;
+}
+
+export interface ExtraPaymentIn {
+  amount: number;
+}
+
+export interface DebtPaymentRowOut {
+  actionAt: string;
+  amount: number;
+  paymentStatus: EPaymentStatus;
+}
+
+export interface DebtPaymentListOut {
+  payments: DebtPaymentRowOut[];
+}
+
+export enum EDebtRecalculationCause {
+  PAYMENT_MINIMAL = 'PAYMENT_MINIMAL',
+  PAYMENT_LESSER = 'PAYMENT_LESSER',
+  PAYMENT_EXTRA = 'PAYMENT_EXTRA',
+  PAYMENT_MISSED = 'PAYMENT_MISSED',
+  WITHDRAWAL = 'WITHDRAWAL',
+  DEBT_UPDATE = 'DEBT_UPDATE',
+  PLAN_UPDATE = 'PLAN_UPDATE',
+}
+
+export interface DebtPlanLineOut {
+  originalBalance: number;
+  payment: number;
+  principal: number;
+  interest: number;
+  balance: number;
+  strategyContribution: number;
+  totalPaidSoFar: number;
+  totalInterestPaidSoFar: number;
+  paymentStatus: EPaymentStatus;
+  paymentId: number | null;
+  recalculationCause: EDebtRecalculationCause | null;
+}
+
+export interface DebtPlanRowOut extends DebtPlanLineOut {
+  yearMonth: string;
+}
+
+export interface DebtPlanOut {
+  planId: number;
+  debtId: number;
+  debtName: string;
+  debtType: EDebtType;
+  currency: CurrencyOut;
+  horizon: EDebtPlanHorizon;
+  cutoffAppliedPaymentId: number | null;
+  rows: DebtPlanRowOut[];
+}
+
+/** Per-debt line in a merged plan month (DebtPlanLineOut + debtId). */
+export interface MergedPlanDebtCellOut extends DebtPlanLineOut {
+  debtId: number;
+}
+
+export interface MergedPlanDebtColumnOut {
+  debtId: number;
+  debtName: string;
+  debtType: EDebtType;
+}
+
+export interface MergedPlanRowOut {
+  yearMonth: string;
+  budgetUsed: number;
+  strategyAvailablePool: number;
+  debts: MergedPlanDebtCellOut[];
+}
+
+export interface MergedPlanOut {
+  planId: number;
+  currency: CurrencyOut;
+  horizon: EDebtPlanHorizon;
+  cutoffAppliedPaymentId: number | null;
+  debts: MergedPlanDebtColumnOut[];
+  rows: MergedPlanRowOut[];
+}
+
 export interface PlanOut {
   planId: number;
   userId: number;
@@ -222,6 +375,7 @@ export interface PlansOverviewSummaryOut {
 }
 
 export interface PlanDetailSummaryOut {
+  planName: string;
   totalRemaining: number;
   totalRemainingInterest: number;
   totalRemainingPrincipal: number;
@@ -595,6 +749,118 @@ class ApiService {
     return response.json();
   }
 
+  async getDisplayedPlanDebts(planId: number): Promise<DebtListDisplayedPlanOut> {
+    const response = await this.authorizedGet(`/api/v1/plan/${planId}/displayed-debts`);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to load displayed plan debts (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async getDebtPlan(
+    planId: number,
+    debtId: number,
+    params: { horizon?: EDebtPlanHorizon; cutoffAppliedPaymentId?: number; unpaidOnly?: boolean } = {},
+  ): Promise<DebtPlanOut> {
+    const query = new URLSearchParams();
+    if (params.horizon != null) {
+      query.set('horizon', params.horizon);
+    }
+    if (params.cutoffAppliedPaymentId != null) {
+      query.set('cutoffAppliedPaymentId', String(params.cutoffAppliedPaymentId));
+    }
+    if (params.unpaidOnly) {
+      query.set('unpaidOnly', 'true');
+    }
+    const qs = query.toString();
+    const path = `/api/v1/plan/${planId}/debt/${debtId}/debt-plan${qs ? `?${qs}` : ''}`;
+    const response = await this.authorizedGet(path);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to load debt plan (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async getMergedPlan(
+    planId: number,
+    params: { horizon?: EDebtPlanHorizon; cutoffAppliedPaymentId?: number; unpaidOnly?: boolean } = {},
+  ): Promise<MergedPlanOut> {
+    const query = new URLSearchParams();
+    if (params.horizon != null) {
+      query.set('horizon', params.horizon);
+    }
+    if (params.cutoffAppliedPaymentId != null) {
+      query.set('cutoffAppliedPaymentId', String(params.cutoffAppliedPaymentId));
+    }
+    if (params.unpaidOnly) {
+      query.set('unpaidOnly', 'true');
+    }
+    const qs = query.toString();
+    const path = `/api/v1/plan/${planId}/merged-plan${qs ? `?${qs}` : ''}`;
+    const response = await this.authorizedGet(path);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to load merged plan (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async getDebtPayments(
+    planId: number,
+    debtId: number,
+    params: { fromDate?: string; toDate?: string } = {},
+  ): Promise<DebtPaymentListOut> {
+    const query = new URLSearchParams();
+    if (params.fromDate != null) {
+      query.set('fromDate', params.fromDate);
+    }
+    if (params.toDate != null) {
+      query.set('toDate', params.toDate);
+    }
+    const qs = query.toString();
+    const path = `/api/v1/plan/${planId}/debt/${debtId}/payments${qs ? `?${qs}` : ''}`;
+    const response = await this.authorizedGet(path);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to load debt payments (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
   async createPlan(payload: CreatePlanIn): Promise<CreatePlanOut> {
     const response = await this.authorizedPost('/api/v1/plan', payload as unknown as Record<string, unknown>);
     if (!response.ok) {
@@ -628,6 +894,40 @@ class ApiService {
       throw new ApiHttpError(`Failed to activate plan (${response.status})`, response.status, errorCode);
     }
     return response.json();
+  }
+
+  async createPayment(planId: number, debtId: number, payload: PaymentIn): Promise<void> {
+    const path = `/api/v1/plan/${planId}/debt/${debtId}/payment`;
+    const response = await this.authorizedPost(path, payload as unknown as Record<string, unknown>);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to create payment (${response.status})`, response.status, errorCode);
+    }
+  }
+
+  async createExtraPayment(planId: number, debtId: number, payload: ExtraPaymentIn): Promise<void> {
+    const path = `/api/v1/plan/${planId}/debt/${debtId}/extra-payment`;
+    const response = await this.authorizedPost(path, payload as unknown as Record<string, unknown>);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to create extra payment (${response.status})`, response.status, errorCode);
+    }
   }
 
   async createDebt(planId: number, payload: CreateDebtIn): Promise<CreateDebtOut> {
