@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,6 +9,8 @@ import {
   Clock,
   Calendar as CalendarIcon,
   ExternalLink,
+  Loader2,
+  Unlink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,29 +28,36 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import {
+  apiService,
+  ECalendarSyncStatus,
+  EDebtPlanHorizon,
+  type CurrencyOut,
+  type DebtOut,
+  type GoogleCalendarStatusOut,
+} from "@/lib/api";
+import { formatCurrencyAmount } from "@/lib/formatCurrency";
+import {
+  mergedPlanToCalendarEvents,
+  type CalendarPaymentEvent,
+  type CalendarPaymentEventType,
+} from "@/lib/calendarEvents";
 
 // Payment event types matching button types in debt tiles
-type PaymentEventType =
-  | "payment"           // Upcoming payment
-  | "auto-payment"      // Upcoming auto-payment
-  | "paid"              // Already paid
-  | "auto-paid"         // Already auto-paid
-  | "payment-overdue"   // Payment that has passed (warning)
-  | "extra-payment";    // Extra payment made
+type PaymentEventType = CalendarPaymentEventType;
 
-interface PaymentEvent {
-  id: string;
-  debtName: string;
-  amount: number;
-  type: PaymentEventType;
-  date: Date;
-}
+type PaymentEvent = CalendarPaymentEvent;
 
 // Display mode for calendar events - can be configured in settings
 type CalendarDisplayMode = "chips" | "mini-cards";
 
 interface PaymentCalendarProps {
   displayMode?: CalendarDisplayMode;
+  /** When provided, loads real schedule data instead of sample events. */
+  planId?: number;
+  currency?: CurrencyOut;
+  debts?: DebtOut[];
+  refreshKey?: number;
 }
 
 const MONTHS = [
@@ -201,7 +210,10 @@ const getEventConfig = (type: PaymentEventType) => {
   }
 };
 
-const formatCurrency = (amount: number) => {
+const formatCurrency = (amount: number, currency?: CurrencyOut) => {
+  if (currency) {
+    return formatCurrencyAmount(amount, currency);
+  }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -216,7 +228,7 @@ const truncateName = (name: string, maxLength: number = 12) => {
 };
 
 // Event Chip Component
-const EventChip: React.FC<{ event: PaymentEvent }> = ({ event }) => {
+const EventChip: React.FC<{ event: PaymentEvent; currency?: CurrencyOut }> = ({ event, currency }) => {
   const config = getEventConfig(event.type);
   const Icon = config.icon;
   
@@ -236,7 +248,7 @@ const EventChip: React.FC<{ event: PaymentEvent }> = ({ event }) => {
           >
             <Icon className="h-2.5 w-2.5 flex-shrink-0" />
             <span className="truncate max-w-[60px]">{truncateName(event.debtName, 8)}</span>
-            <span className="font-semibold">{formatCurrency(event.amount)}</span>
+            <span className="font-semibold">{formatCurrency(event.amount, currency)}</span>
           </div>
         </TooltipTrigger>
         <TooltipContent
@@ -251,7 +263,7 @@ const EventChip: React.FC<{ event: PaymentEvent }> = ({ event }) => {
               </span>
             </div>
             <p className="font-medium text-foreground">{event.debtName}</p>
-            <p className="text-lg font-bold text-foreground">{formatCurrency(event.amount)}</p>
+            <p className="text-lg font-bold text-foreground">{formatCurrency(event.amount, currency)}</p>
           </div>
         </TooltipContent>
       </Tooltip>
@@ -260,7 +272,11 @@ const EventChip: React.FC<{ event: PaymentEvent }> = ({ event }) => {
 };
 
 // Mini Card Component (alternative display)
-const EventMiniCard: React.FC<{ event: PaymentEvent; isHovered: boolean }> = ({ event, isHovered }) => {
+const EventMiniCard: React.FC<{ event: PaymentEvent; isHovered: boolean; currency?: CurrencyOut }> = ({
+  event,
+  isHovered,
+  currency,
+}) => {
   const config = getEventConfig(event.type);
   const Icon = config.icon;
   
@@ -282,7 +298,7 @@ const EventMiniCard: React.FC<{ event: PaymentEvent; isHovered: boolean }> = ({ 
             <Icon className="h-3 w-3 flex-shrink-0" />
             <div className="flex flex-col leading-tight">
               <span className="font-medium truncate max-w-[70px]">{truncateName(event.debtName)}</span>
-              <span className="font-bold">{formatCurrency(event.amount)}</span>
+              <span className="font-bold">{formatCurrency(event.amount, currency)}</span>
             </div>
           </div>
         </TooltipTrigger>
@@ -298,7 +314,7 @@ const EventMiniCard: React.FC<{ event: PaymentEvent; isHovered: boolean }> = ({ 
               </span>
             </div>
             <p className="font-medium text-foreground">{event.debtName}</p>
-            <p className="text-lg font-bold text-foreground">{formatCurrency(event.amount)}</p>
+            <p className="text-lg font-bold text-foreground">{formatCurrency(event.amount, currency)}</p>
           </div>
         </TooltipContent>
       </Tooltip>
@@ -312,7 +328,8 @@ const CalendarDay: React.FC<{
   events: PaymentEvent[];
   isToday: boolean;
   displayMode: CalendarDisplayMode;
-}> = ({ day, events, isToday, displayMode }) => {
+  currency?: CurrencyOut;
+}> = ({ day, events, isToday, displayMode, currency }) => {
   const [isHovered, setIsHovered] = useState(false);
   
   if (day === null) {
@@ -326,17 +343,17 @@ const CalendarDay: React.FC<{
   return (
     <div
       className={cn(
-        "h-24 md:h-28 lg:h-32 p-1.5 border border-border/50 rounded-lg transition-all",
+        "relative h-24 md:h-28 lg:h-32 p-1.5 border border-border/50 rounded-lg transition-all",
         "bg-card/50 backdrop-blur-sm",
         isToday && "ring-2 ring-primary/50 bg-primary/5",
         events.length > 0 && "hover:bg-muted/50 hover:border-border",
-        isHovered && events.length > maxVisibleEvents && "overflow-visible"
+        isHovered && events.length > maxVisibleEvents && "z-50 overflow-visible",
       )}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className={cn(
-        "text-xs font-medium mb-1",
+        "text-xs font-medium mb-1 relative z-[1]",
         isToday ? "text-primary font-bold" : "text-muted-foreground"
       )}>
         {day}
@@ -344,13 +361,17 @@ const CalendarDay: React.FC<{
       
       <div className={cn(
         "space-y-0.5 overflow-hidden",
-        isHovered && events.length > maxVisibleEvents && "overflow-visible absolute z-20 bg-card/95 backdrop-blur-md p-2 rounded-lg shadow-xl border border-border -ml-1 -mt-1"
+        isHovered && events.length > maxVisibleEvents && [
+          "absolute left-0 right-0 top-5 z-[2]",
+          "overflow-visible",
+          "bg-card/95 backdrop-blur-md p-2 rounded-lg shadow-xl border border-border",
+        ],
       )}>
         {(isHovered ? events : visibleEvents).map((event) => (
           displayMode === "chips" ? (
-            <EventChip key={event.id} event={event} />
+            <EventChip key={event.id} event={event} currency={currency} />
           ) : (
-            <EventMiniCard key={event.id} event={event} isHovered={isHovered} />
+            <EventMiniCard key={event.id} event={event} isHovered={isHovered} currency={currency} />
           )
         ))}
         {!isHovered && hiddenCount > 0 && (
@@ -365,22 +386,90 @@ const CalendarDay: React.FC<{
 
 // Main Calendar Component
 const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
-  displayMode = "mini-cards"
+  displayMode = "mini-cards",
+  planId,
+  currency,
+  debts = [],
+  refreshKey = 0,
 }) => {
   const today = new Date();
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
-  
+  const [apiEvents, setApiEvents] = useState<PaymentEvent[]>([]);
+  const [loadingSchedule, setLoadingSchedule] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [calendarStatus, setCalendarStatus] = useState<GoogleCalendarStatusOut | null>(null);
+  const [googleConnecting, setGoogleConnecting] = useState(false);
+  const [googleDisconnecting, setGoogleDisconnecting] = useState(false);
+
+  const useLiveData = planId != null && Number.isFinite(planId);
+
+  useEffect(() => {
+    if (!useLiveData) {
+      setApiEvents([]);
+      setScheduleError(null);
+      return;
+    }
+    let cancelled = false;
+    setLoadingSchedule(true);
+    setScheduleError(null);
+    apiService
+      .getMergedPlan(planId, { horizon: EDebtPlanHorizon.ALL })
+      .then((mergedPlan) => {
+        if (!cancelled) {
+          setApiEvents(mergedPlanToCalendarEvents(mergedPlan, debts, planId));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setScheduleError("Could not load payment schedule.");
+          setApiEvents([]);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingSchedule(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [useLiveData, planId, debts, refreshKey]);
+
+  useEffect(() => {
+    if (!useLiveData) {
+      return;
+    }
+    let cancelled = false;
+    apiService
+      .getGoogleCalendarStatus()
+      .then((status) => {
+        if (!cancelled) {
+          setCalendarStatus(status);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCalendarStatus({ connected: false, lastSyncAt: null, lastSyncStatus: null, lastSyncError: null });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [useLiveData, refreshKey]);
+
+  const events = useMemo(() => {
+    if (useLiveData) {
+      return apiEvents;
+    }
+    return generateSampleEvents(currentYear, currentMonth);
+  }, [useLiveData, apiEvents, currentYear, currentMonth]);
+
   // Generate calendar days
   const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
   const lastDayOfMonth = new Date(currentYear, currentMonth + 1, 0);
   const startingDayOfWeek = firstDayOfMonth.getDay();
   const daysInMonth = lastDayOfMonth.getDate();
-  
-  // Get events for current month
-  const events = generateSampleEvents(currentYear, currentMonth);
-  
-  // Build calendar grid
   const calendarDays: (number | null)[] = [];
   for (let i = 0; i < startingDayOfWeek; i++) {
     calendarDays.push(null);
@@ -415,7 +504,12 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
   
   // Get events for a specific day
   const getEventsForDay = (day: number) => {
-    return events.filter(event => event.date.getDate() === day);
+    return events.filter(
+      (event) =>
+        event.date.getDate() === day &&
+        event.date.getMonth() === currentMonth &&
+        event.date.getFullYear() === currentYear,
+    );
   };
   
   // Check if a day is today
@@ -427,8 +521,64 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
     );
   };
   
-  // Generate year options (5 years before and after current)
-  const yearOptions = Array.from({ length: 11 }, (_, i) => today.getFullYear() - 5 + i);
+  // Generate year options (5 years before and after current, extended by event range)
+  const yearOptions = useMemo(() => {
+    const baseStart = today.getFullYear() - 5;
+    const baseEnd = today.getFullYear() + 5;
+    let minYear = baseStart;
+    let maxYear = baseEnd;
+    for (const event of events) {
+      const y = event.date.getFullYear();
+      minYear = Math.min(minYear, y);
+      maxYear = Math.max(maxYear, y);
+    }
+    const length = maxYear - minYear + 1;
+    return Array.from({ length }, (_, i) => minYear + i);
+  }, [events, today]);
+
+  const handleGoogleCalendarClick = async () => {
+    if (!useLiveData || planId == null) {
+      return;
+    }
+    if (calendarStatus?.connected) {
+      setGoogleDisconnecting(true);
+      try {
+        await apiService.disconnectGoogleCalendar();
+        setCalendarStatus({
+          connected: false,
+          lastSyncAt: null,
+          lastSyncStatus: null,
+          lastSyncError: null,
+        });
+      } finally {
+        setGoogleDisconnecting(false);
+      }
+      return;
+    }
+    setGoogleConnecting(true);
+    try {
+      const { authorizationUrl } = await apiService.getGoogleCalendarConnectUrl(planId);
+      window.location.href = authorizationUrl;
+    } finally {
+      setGoogleConnecting(false);
+    }
+  };
+
+  const googleSyncStatusLabel = (() => {
+    if (!calendarStatus?.connected) {
+      return null;
+    }
+    if (calendarStatus.lastSyncStatus === ECalendarSyncStatus.IN_PROGRESS) {
+      return "Syncing…";
+    }
+    if (calendarStatus.lastSyncStatus === ECalendarSyncStatus.FAILED) {
+      return "Sync failed";
+    }
+    if (calendarStatus.lastSyncStatus === ECalendarSyncStatus.SUCCESS && calendarStatus.lastSyncAt) {
+      return `Last synced ${new Date(calendarStatus.lastSyncAt).toLocaleString()}`;
+    }
+    return "Connected";
+  })();
   
   return (
     <div className="space-y-6">
@@ -533,7 +683,15 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
       </div>
       
       {/* Calendar Grid */}
-      <div className="rounded-xl border border-border/50 bg-card/30 backdrop-blur-sm p-3 shadow-sm">
+      <div className="rounded-xl border border-border/50 bg-card/30 backdrop-blur-sm p-3 shadow-sm relative overflow-visible">
+        {loadingSchedule && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-background/60 backdrop-blur-[1px]">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        )}
+        {scheduleError && (
+          <p className="mb-2 text-center text-sm text-destructive">{scheduleError}</p>
+        )}
         {/* Days of Week Header */}
         <div className="grid grid-cols-7 gap-1 mb-2">
           {DAYS_OF_WEEK.map((day) => (
@@ -547,7 +705,7 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
         </div>
         
         {/* Calendar Days */}
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1 overflow-visible">
           {calendarDays.map((day, index) => (
             <CalendarDay
               key={index}
@@ -555,6 +713,7 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
               events={day ? getEventsForDay(day) : []}
               isToday={day ? isToday(day) : false}
               displayMode={displayMode}
+              currency={currency}
             />
           ))}
         </div>
@@ -594,15 +753,26 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
             </div>
             
             <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+              {googleSyncStatusLabel && (
+                <p className="text-xs text-muted-foreground self-center lg:mr-1">{googleSyncStatusLabel}</p>
+              )}
               <Button
                 variant="outline"
                 className="flex-1 lg:flex-none gap-2 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-all"
+                disabled={!useLiveData || googleConnecting || googleDisconnecting}
+                onClick={() => void handleGoogleCalendarClick()}
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/>
-                </svg>
-                Google Calendar
-                <ExternalLink className="h-3 w-3 ml-1 opacity-50" />
+                {googleConnecting || googleDisconnecting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : calendarStatus?.connected ? (
+                  <Unlink className="h-4 w-4" />
+                ) : (
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/>
+                  </svg>
+                )}
+                {calendarStatus?.connected ? "Disconnect Google Calendar" : "Google Calendar"}
+                {!calendarStatus?.connected && <ExternalLink className="h-3 w-3 ml-1 opacity-50" />}
               </Button>
               
               <Button

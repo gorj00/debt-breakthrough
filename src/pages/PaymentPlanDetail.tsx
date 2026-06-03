@@ -1881,6 +1881,7 @@ const PaymentPlanDetail = () => {
 
   /** Seed activate-plan budget field from GET initiated-debts `initiatedDebtsMinPaymentsSum`. */
   const hasSeededBudgetFromBackend = useRef(false);
+  const skipNextUrlTabInitRef = useRef(false);
 
   useEffect(() => {
     hasSeededBudgetFromBackend.current = false;
@@ -1888,18 +1889,40 @@ const PaymentPlanDetail = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const tabParam = params.get("tab");
-    if (tabParam === "debts" || tabParam === "calendar" || tabParam === "notifications") {
-      setActiveTab(tabParam);
-    } else if (tabParam === "calculate") {
-      // If URL has "calculate" tab, open the merged plan sheet and default to "debts" tab
-      setPreviousActiveTab("debts");
-      setActiveTab("debts");
-      setMergedPlanSheetOpen(true);
+    const calendarConnected = params.get("calendarConnected") === "1";
+
+    if (calendarConnected) {
+      setActiveTab("calendar");
+    } else if (skipNextUrlTabInitRef.current) {
+      skipNextUrlTabInitRef.current = false;
     } else {
-      setActiveTab("debts");
+      const tabParam = params.get("tab");
+      if (tabParam === "debts" || tabParam === "calendar" || tabParam === "notifications") {
+        setActiveTab(tabParam);
+      } else if (tabParam === "calculate") {
+        // If URL has "calculate" tab, open the merged plan sheet and default to "debts" tab
+        setPreviousActiveTab("debts");
+        setActiveTab("debts");
+        setMergedPlanSheetOpen(true);
+      } else {
+        setActiveTab("debts");
+      }
     }
-  }, [location.search]);
+
+    if (calendarConnected) {
+      toast({
+        title: "Google Calendar connected",
+        description: "Your payment schedule will sync to Google Calendar.",
+      });
+      params.delete("calendarConnected");
+      skipNextUrlTabInitRef.current = true;
+      const nextSearch = params.toString();
+      navigate(
+        { pathname: location.pathname, search: nextSearch ? `?${nextSearch}` : "" },
+        { replace: true },
+      );
+    }
+  }, [location.search, location.pathname, navigate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -3576,7 +3599,19 @@ const PaymentPlanDetail = () => {
                   <div className="flex items-center justify-between">
                     <h2 className="text-2xl font-bold text-foreground">Payment Calendar</h2>
                   </div>
-                  <PaymentCalendar displayMode="mini-cards" />
+                  {tileCurrency != null && Number.isFinite(Number(id)) && displayedPlanDebts ? (
+                    <PaymentCalendar
+                      planId={Number(id)}
+                      currency={tileCurrency}
+                      debts={displayedPlanDebts.displayedDebts}
+                      refreshKey={planDetailRefreshKey}
+                      displayMode="mini-cards"
+                    />
+                  ) : (
+                    <div className="flex justify-center py-16">
+                      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    </div>
+                  )}
                 </div>
               </TabsContent>
 

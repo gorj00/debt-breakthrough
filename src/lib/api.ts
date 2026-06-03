@@ -323,6 +323,23 @@ export interface MergedPlanOut {
   rows: MergedPlanRowOut[];
 }
 
+export enum ECalendarSyncStatus {
+  IN_PROGRESS = 'IN_PROGRESS',
+  SUCCESS = 'SUCCESS',
+  FAILED = 'FAILED',
+}
+
+export interface GoogleCalendarStatusOut {
+  connected: boolean;
+  lastSyncAt: string | null;
+  lastSyncStatus: ECalendarSyncStatus | null;
+  lastSyncError: string | null;
+}
+
+export interface GoogleCalendarConnectUrlOut {
+  authorizationUrl: string;
+}
+
 export interface PlanOut {
   planId: number;
   userId: number;
@@ -1054,6 +1071,38 @@ class ApiService {
       throw new ApiHttpError(`Failed to create debt (${response.status})`, response.status, errorCode);
     }
     return response.json();
+  }
+
+  async getGoogleCalendarStatus(): Promise<GoogleCalendarStatusOut> {
+    const response = await this.authorizedGet('/api/v1/calendar/google/status');
+    if (!response.ok) {
+      throw new ApiHttpError(`Failed to load Google Calendar status (${response.status})`, response.status);
+    }
+    return response.json();
+  }
+
+  async getGoogleCalendarConnectUrl(planId: number): Promise<GoogleCalendarConnectUrlOut> {
+    const response = await this.authorizedGet(
+      `/api/v1/calendar/google/connect-url?planId=${encodeURIComponent(String(planId))}`,
+    );
+    if (!response.ok) {
+      throw new ApiHttpError(`Failed to get Google Calendar connect URL (${response.status})`, response.status);
+    }
+    return response.json();
+  }
+
+  async disconnectGoogleCalendar(): Promise<void> {
+    const response = await this.authorizedDelete('/api/v1/calendar/google/disconnect');
+    if (!response.ok) {
+      throw new ApiHttpError(`Failed to disconnect Google Calendar (${response.status})`, response.status);
+    }
+  }
+
+  async requestPlanCalendarSync(planId: number): Promise<void> {
+    const response = await this.authorizedPost(`/api/v1/plan/${planId}/calendar/sync`, {});
+    if (!response.ok) {
+      throw new ApiHttpError(`Failed to request calendar sync (${response.status})`, response.status);
+    }
   }
 }
 
