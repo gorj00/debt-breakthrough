@@ -17,6 +17,8 @@ import AuthCallback from "./pages/AuthCallback";
 import AuthError from "./pages/AuthError";
 import EmailPreview from "./email-templates/EmailPreview";
 import Billing from "./pages/settings/Billing";
+import Profile from "./pages/settings/Profile";
+import Security from "./pages/settings/Security";
 import TermsOfService from "./pages/TermsOfService";
 import Wiki from "./pages/Wiki";
 import Marketing from "./pages/Marketing";
@@ -48,6 +50,8 @@ const App = () => (
               <Route path="/email-preview" element={<EmailPreview />} />
               <Route path="/payment-plan/:id" element={<PaymentPlanDetail />} />
               <Route path="/settings/billing" element={<Billing />} />
+              <Route path="/settings/profile" element={<Profile />} />
+              <Route path="/settings/security" element={<Security />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

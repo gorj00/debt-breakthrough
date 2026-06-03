@@ -11,35 +11,40 @@ import { cn } from "@/lib/utils";
 
 const settingsNavItems = [
   {
-    title: "Billing & Subscription",
-    href: "/settings/billing",
-    icon: CreditCard,
-    description: "Manage your plan and payments"
-  },
-  {
     title: "Profile",
     href: "/settings/profile",
     icon: User,
-    description: "Your personal information"
+    description: "Your personal information",
+    menuVisible: true,
+  },
+  {
+    title: "Billing & Subscription",
+    href: "/settings/billing",
+    icon: CreditCard,
+    description: "Manage your plan and payments",
+    menuVisible: true,
   },
   {
     title: "Notifications",
     href: "/settings/notifications",
     icon: Bell,
-    description: "Email and push preferences"
+    description: "Email and push preferences",
+    menuVisible: false,
   },
   {
     title: "Security",
     href: "/settings/security",
     icon: Shield,
-    description: "Password and authentication"
+    description: "Sign-in and account access",
+    menuVisible: true,
   },
   {
     title: "Appearance",
     href: "/settings/appearance",
     icon: Palette,
-    description: "Theme and display options"
-  }
+    description: "Theme and display options",
+    menuVisible: false,
+  },
 ];
 
 const SettingsSidebar = () => {
@@ -56,7 +61,7 @@ const SettingsSidebar = () => {
           
           <nav className="p-3">
             <ul className="space-y-1">
-              {settingsNavItems.map((item) => {
+              {settingsNavItems.filter((item) => item.menuVisible).map((item) => {
                 const isActive = location.pathname === item.href;
                 const Icon = item.icon;
                 

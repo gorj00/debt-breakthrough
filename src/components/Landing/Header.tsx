@@ -14,6 +14,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import owinoLogo from "@/assets/owino-logo.png";
 
+const headerNavVisible = {
+  wiki: false,
+  contact: false,
+};
+
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -96,12 +101,16 @@ const Header = () => {
             <Link to="/pricing" className="text-muted-foreground hover:text-primary transition-colors">
               Pricing
             </Link>
-            <Link to="/wiki" className="text-muted-foreground hover:text-primary transition-colors">
-              Wiki
-            </Link>
-            <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
-              Contact
-            </a>
+            {headerNavVisible.wiki && (
+              <Link to="/wiki" className="text-muted-foreground hover:text-primary transition-colors">
+                Wiki
+              </Link>
+            )}
+            {headerNavVisible.contact && (
+              <a href="#contact" className="text-muted-foreground hover:text-primary transition-colors">
+                Contact
+              </a>
+            )}
           </nav>
 
           {/* CTA Buttons or User Menu */}
@@ -158,7 +167,7 @@ const Header = () => {
                   <DropdownMenuSeparator className="bg-border" />
                   <DropdownMenuItem 
                     className="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer focus:bg-muted transition-colors"
-                    onClick={() => navigate("/profile")}
+                    onClick={() => navigate("/settings/profile")}
                   >
                     <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
                       <User className="h-4 w-4 text-muted-foreground" />

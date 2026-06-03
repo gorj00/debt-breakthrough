@@ -56,6 +56,36 @@ export interface CompleteOnboardingOut {
   requiresEuDataConsent: boolean;
 }
 
+export interface UserProfileOut {
+  country: CountryOut | null;
+  currency: CurrencyOut | null;
+  requiresEuDataConsent: boolean;
+  euDataConsent: boolean | null;
+  termsAcceptedAt: string | null;
+  gender?: string | null;
+  ageRange?: string | null;
+  maritalStatus?: string | null;
+  incomeRange?: string | null;
+  employmentStatus?: string | null;
+  dependents?: string | null;
+  educationLevel?: string | null;
+  homeOwnership?: string | null;
+  primaryDebtType?: string | null;
+}
+
+export interface UpdateUserProfileIn {
+  gender?: string;
+  ageRange?: string;
+  maritalStatus?: string;
+  incomeRange?: string;
+  employmentStatus?: string;
+  dependents?: string;
+  educationLevel?: string;
+  homeOwnership?: string;
+  primaryDebtType?: string;
+  euDataConsent?: boolean;
+}
+
 export interface PageResponse<T> {
   page: number;
   totalCount: number;
@@ -756,6 +786,40 @@ class ApiService {
         errorCode = undefined;
       }
       throw new ApiHttpError(message, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async getUserProfile(): Promise<UserProfileOut> {
+    const response = await this.authorizedGet('/api/v1/user/profile');
+    if (!response.ok) {
+      let message = `Failed to load profile (${response.status})`;
+      try {
+        const payload = (await response.json()) as { message?: unknown };
+        if (typeof payload.message === 'string') {
+          message = payload.message;
+        }
+      } catch {
+        // ignore
+      }
+      throw new ApiHttpError(message, response.status);
+    }
+    return response.json();
+  }
+
+  async updateUserProfile(body: UpdateUserProfileIn): Promise<UserProfileOut> {
+    const response = await this.authorizedPut('/api/v1/user/profile', body as unknown as Record<string, unknown>);
+    if (!response.ok) {
+      let message = `Failed to update profile (${response.status})`;
+      try {
+        const payload = (await response.json()) as { message?: unknown };
+        if (typeof payload.message === 'string') {
+          message = payload.message;
+        }
+      } catch {
+        // ignore
+      }
+      throw new ApiHttpError(message, response.status);
     }
     return response.json();
   }
