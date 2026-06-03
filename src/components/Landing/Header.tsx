@@ -12,7 +12,6 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import { apiService } from "@/lib/api";
 import owinoLogo from "@/assets/owino-logo.png";
 
 const Header = () => {
@@ -80,9 +79,11 @@ const Header = () => {
 
           {/* Navigation */}
           <nav className="hidden md:flex items-center gap-8">
-            <Link to="/plans" className="text-muted-foreground hover:text-primary transition-colors">
-              Plans
-            </Link>
+            {isAuthenticated && (
+              <Link to="/plans" className="text-muted-foreground hover:text-primary transition-colors">
+                Plans
+              </Link>
+            )}
             <Link to="/features" className="text-muted-foreground hover:text-primary transition-colors">
               Features
             </Link>

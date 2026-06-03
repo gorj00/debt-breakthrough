@@ -135,6 +135,118 @@ function formatInitiatedDebtAprPercent(backendRate: number): string {
   });
 }
 
+function monthYearToTargetYearMonth(monthName: string, year: string, monthNames: readonly string[]): string | null {
+  const monthIndex = monthNames.indexOf(monthName);
+  if (monthIndex < 0 || !year) {
+    return null;
+  }
+  return `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
+}
+
+type BudgetForTargetFeedbackProps = {
+  variant: "amber" | "primary";
+  loading: boolean;
+  notFeasible: boolean;
+  calculatedBudget: number | null;
+  projectedDebtFreeYearMonth: string | null;
+  currency: CurrencyOut | undefined;
+  applyAction?: {
+    label: string;
+    loading: boolean;
+    disabled?: boolean;
+    onClick: () => void;
+  };
+};
+
+function BudgetForTargetFeedback({
+  variant,
+  loading,
+  notFeasible,
+  calculatedBudget,
+  projectedDebtFreeYearMonth,
+  currency,
+  applyAction,
+}: BudgetForTargetFeedbackProps) {
+  const accentText = variant === "amber" ? "text-amber-700" : "text-primary";
+  const successBg =
+    variant === "amber"
+      ? "bg-amber-500/20 border-amber-500/30"
+      : "bg-primary/20 border-primary/30";
+  const projected = projectedDebtFreeYearMonth
+    ? formatPayoffFromYearMonth(projectedDebtFreeYearMonth)
+    : null;
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 p-3 rounded-lg bg-muted/50 border border-border text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+        Calculating budget for your target date…
+      </div>
+    );
+  }
+
+  if (notFeasible) {
+    return (
+      <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 space-y-2">
+        <p className="text-sm font-medium text-red-800 dark:text-red-200">
+          This target date isn&apos;t achievable with your current debts.
+        </p>
+        <p className="text-xs text-red-700 dark:text-red-300">
+          Try a later date, or{" "}
+          <a href="/#contact" className="font-medium underline underline-offset-2 hover:text-red-900 dark:hover:text-red-100">
+            contact us
+          </a>{" "}
+          and we&apos;ll help you find a realistic path forward.
+        </p>
+      </div>
+    );
+  }
+
+  if (calculatedBudget === null) {
+    return null;
+  }
+
+  return (
+    <div className={`p-3 rounded-lg border space-y-2 ${successBg}`}>
+      <p className="text-sm font-medium text-foreground">
+        Required monthly budget:{" "}
+        <span className={`font-bold ${accentText}`}>
+          {currency
+            ? formatCurrencyAmount(calculatedBudget, currency)
+            : `$${calculatedBudget.toLocaleString()}`}
+          /month
+        </span>
+      </p>
+      {projected && (
+        <p className="text-xs text-muted-foreground">
+          Projected debt-free: <span className="font-medium text-foreground">{projected.formatted}</span>
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        This estimate has some tolerance — we get you as close as possible to your target date, and we keep improving
+        our calculation engine.
+      </p>
+      {applyAction && (
+        <Button
+          type="button"
+          variant="hero"
+          size="sm"
+          className="gap-2"
+          disabled={applyAction.loading || applyAction.disabled}
+          onClick={applyAction.onClick}
+        >
+          {applyAction.loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Zap className="h-4 w-4" />
+          )}
+          {applyAction.loading ? "Saving..." : applyAction.label}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 type PlanUiMethod = "snowball" | "avalanche" | "ai-dynamic";
 
 function planTypeToUiMethod(type: EPlanType): PlanUiMethod {
@@ -1739,9 +1851,7 @@ const PaymentPlanDetail = () => {
   const [loadingInitiatedPlanDebts, setLoadingInitiatedPlanDebts] = useState(false);
   const [displayedPlanDebts, setDisplayedPlanDebts] = useState<DebtListDisplayedPlanOut | null>(null);
   const [loadingDisplayedPlanDebts, setLoadingDisplayedPlanDebts] = useState(false);
-  const [isEditingBudget, setIsEditingBudget] = useState(false);
   const [monthlyBudget, setMonthlyBudget] = useState("");
-  const [tempBudget, setTempBudget] = useState(monthlyBudget);
   const [budgetEditModalOpen, setBudgetEditModalOpen] = useState(false);
   const [modalBudget, setModalBudget] = useState(monthlyBudget);
   const [modalSelectedMonth, setModalSelectedMonth] = useState<string>("");
@@ -1752,6 +1862,15 @@ const PaymentPlanDetail = () => {
   const [selectedMonth, setSelectedMonth] = useState<string>("");
   const [selectedYear, setSelectedYear] = useState<string>("");
   const [calculatedBudget, setCalculatedBudget] = useState<number | null>(null);
+  const [calculatingBudgetForTarget, setCalculatingBudgetForTarget] = useState(false);
+  const [budgetForTargetNotFeasible, setBudgetForTargetNotFeasible] = useState(false);
+  const [budgetForTargetProjectedDate, setBudgetForTargetProjectedDate] = useState<string | null>(null);
+  const [modalCalculatingBudgetForTarget, setModalCalculatingBudgetForTarget] = useState(false);
+  const [modalBudgetForTargetNotFeasible, setModalBudgetForTargetNotFeasible] = useState(false);
+  const [modalBudgetForTargetProjectedDate, setModalBudgetForTargetProjectedDate] = useState<string | null>(null);
+  const [budgetForTargetMonthsUntil, setBudgetForTargetMonthsUntil] = useState<number | null>(null);
+  const [modalBudgetForTargetMonthsUntil, setModalBudgetForTargetMonthsUntil] = useState<number | null>(null);
+  const [isModalBudgetSaving, setIsModalBudgetSaving] = useState(false);
   const [isStrategyVisualizationOpen, setIsStrategyVisualizationOpen] = useState(false);
   const [changeStrategyModalOpen, setChangeStrategyModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("debts");
@@ -2070,34 +2189,31 @@ const PaymentPlanDetail = () => {
   // Check if selected date is valid (not in the past)
   const isDateValid = targetDate ? targetDate >= new Date(new Date().getFullYear(), new Date().getMonth(), 1) : true;
 
-  // Calculate date when month/year is selected
-  React.useEffect(() => {
-    if (selectedMonth && selectedYear && isDateValid) {
-      // TODO: Calculate budget based on target date
-      setCalculatedBudget(null);
-    } else {
-      setCalculatedBudget(null);
-    }
-  }, [selectedMonth, selectedYear, isDateValid]);
+  const modalTargetDate =
+    modalSelectedMonth && modalSelectedYear
+      ? new Date(parseInt(modalSelectedYear), months.indexOf(modalSelectedMonth), 1)
+      : undefined;
+  const isModalDateValid = modalTargetDate
+    ? modalTargetDate >= new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+    : true;
 
-  // Modal date calculation
-  React.useEffect(() => {
-    if (modalSelectedMonth && modalSelectedYear) {
-      const monthIndex = months.indexOf(modalSelectedMonth);
-      if (monthIndex !== -1) {
-        const date = new Date(parseInt(modalSelectedYear), monthIndex, 1);
-        const today = new Date();
-        const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const displayMonthsUntilTarget = budgetForTargetMonthsUntil ?? monthsUntilTarget;
+  const displayModalMonthsUntilTarget = modalBudgetForTargetMonthsUntil;
 
-        if (date >= firstOfCurrentMonth) {
-          // TODO: Calculate budget based on target date
-          setModalCalculatedBudget(null);
-        }
-      }
-    } else {
-      setModalCalculatedBudget(null);
-    }
-  }, [modalSelectedMonth, modalSelectedYear, months]);
+  // Reset target-budget results when the selected date changes
+  useEffect(() => {
+    setCalculatedBudget(null);
+    setBudgetForTargetNotFeasible(false);
+    setBudgetForTargetProjectedDate(null);
+    setBudgetForTargetMonthsUntil(null);
+  }, [selectedMonth, selectedYear]);
+
+  useEffect(() => {
+    setModalCalculatedBudget(null);
+    setModalBudgetForTargetNotFeasible(false);
+    setModalBudgetForTargetProjectedDate(null);
+    setModalBudgetForTargetMonthsUntil(null);
+  }, [modalSelectedMonth, modalSelectedYear]);
 
   // Determine plan state
   const isInitiated = planDetailSummary?.status === EPlanStatus.INITIATED;
@@ -2131,7 +2247,6 @@ const PaymentPlanDetail = () => {
     }
     const formatted = Math.round(sum).toLocaleString();
     setMonthlyBudget(formatted);
-    setTempBudget(formatted);
     setModalBudget(formatted);
     hasSeededBudgetFromBackend.current = true;
   }, [needsBudget, loadingInitiatedPlanDebts, initiatedPlanDebts]);
@@ -2159,7 +2274,82 @@ const PaymentPlanDetail = () => {
     setModalSelectedMonth("");
     setModalSelectedYear("");
     setModalCalculatedBudget(null);
+    setModalCalculatingBudgetForTarget(false);
+    setModalBudgetForTargetNotFeasible(false);
+    setModalBudgetForTargetProjectedDate(null);
+    setModalBudgetForTargetMonthsUntil(null);
     setSelectedModalBudgetOption(null);
+  };
+
+  const handleCalculateBudgetForTarget = async (
+    monthName: string,
+    year: string,
+    context: "activation" | "modal",
+  ) => {
+    const planId = Number(id);
+    const targetYearMonth = monthYearToTargetYearMonth(monthName, year, months);
+
+    if (!targetYearMonth) {
+      toast({
+        title: "Select date",
+        description: "Please select both month and year to calculate budget.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!Number.isFinite(planId)) {
+      return;
+    }
+
+    const setLoading = context === "activation" ? setCalculatingBudgetForTarget : setModalCalculatingBudgetForTarget;
+    const setNotFeasible =
+      context === "activation" ? setBudgetForTargetNotFeasible : setModalBudgetForTargetNotFeasible;
+    const setBudget = context === "activation" ? setCalculatedBudget : setModalCalculatedBudget;
+    const setBudgetInput = context === "activation" ? setMonthlyBudget : setModalBudget;
+    const setProjected =
+      context === "activation" ? setBudgetForTargetProjectedDate : setModalBudgetForTargetProjectedDate;
+    const setMonthsUntil =
+      context === "activation" ? setBudgetForTargetMonthsUntil : setModalBudgetForTargetMonthsUntil;
+
+    setLoading(true);
+    setNotFeasible(false);
+    setBudget(null);
+    setProjected(null);
+    setMonthsUntil(null);
+
+    try {
+      const result = await apiService.calculateBudgetForTarget(planId, { targetYearMonth });
+      const budgetValue = Math.round(result.requiredMonthlyBudget);
+      setBudget(budgetValue);
+      setBudgetInput(budgetValue.toLocaleString());
+      setProjected(result.projectedDebtFreeYearMonth);
+      setMonthsUntil(result.monthsUntilTarget);
+      toast({
+        title: "Budget calculated",
+        description: "We estimated the monthly budget for your target date.",
+      });
+    } catch (error) {
+      if (error instanceof ApiHttpError && error.errorCode === "E030") {
+        setNotFeasible(true);
+        return;
+      }
+      if (error instanceof ApiHttpError && error.errorCode === "E029") {
+        toast({
+          title: "Invalid target date",
+          description: "Please choose a month in the future.",
+          variant: "destructive",
+        });
+        return;
+      }
+      toast({
+        title: "Could not calculate budget",
+        description: "Request was not successful. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const overallProgress = planDetailSummary
@@ -2213,28 +2403,6 @@ const PaymentPlanDetail = () => {
 
   const timeUntilDebtFree = getTimeUntilDebtFree();
 
-  const handleBudgetSave = () => {
-    const budgetValue = parseInt(tempBudget.replace(/,/g, "")) || 0;
-    if (budgetValue < activeDebtsMinPaymentsSum) {
-      toast({
-        title: "Budget Too Low",
-        description: planDetailSummary
-          ? `Your budget must be at least ${formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency)} to cover minimum payments.`
-          : "Your budget must be at least the sum of minimum payments.",
-        variant: "destructive",
-      });
-      return;
-    }
-    setMonthlyBudget(tempBudget);
-    setIsEditingBudget(false);
-    toast({
-      title: "Budget Updated",
-      description: planDetailSummary
-        ? `Monthly budget set to ${formatCurrencyAmount(budgetValue, planDetailSummary.currency)}`
-        : `Monthly budget set to $${tempBudget}`,
-    });
-  };
-
   const handleActivatePlan = () => {
     const budgetValue = parseInt(monthlyBudget.replace(/,/g, "")) || 0;
     if (budgetValue < minimumBudget) {
@@ -2285,8 +2453,55 @@ const PaymentPlanDetail = () => {
       });
   };
 
-  const handleModalBudgetSave = () => {
-    const budgetValue = parseInt(modalBudget.replace(/,/g, "")) || 0;
+  const handleUpdatePlanBudgetError = (error: unknown) => {
+    if (error instanceof ApiHttpError && error.errorCode === "E003") {
+      toast({
+        title: "Budget too low",
+        description: "Budget must be at least the sum of minimum payments.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (error instanceof ApiHttpError && error.errorCode === "E018") {
+      toast({
+        title: "Plan not active",
+        description: "Only active plans can update the monthly budget.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (error instanceof ApiHttpError && error.errorCode === "E031") {
+      toast({
+        title: "No active debts",
+        description: "This plan has no active debts to recalculate.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (error instanceof ApiHttpError && error.errorCode === "E009") {
+      toast({
+        title: "Access denied",
+        description: "This plan does not belong to you.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (error instanceof ApiHttpError && error.errorCode === "E010") {
+      toast({
+        title: "Plan not found",
+        description: "The plan could not be found.",
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({
+      title: "Could not update budget",
+      description: "Request was not successful.",
+      variant: "destructive",
+    });
+  };
+
+  const persistModalPlanBudget = async (budgetValue: number, budgetDisplay: string) => {
     if (budgetValue < activeDebtsMinPaymentsSum) {
       toast({
         title: "Budget Too Low",
@@ -2297,14 +2512,65 @@ const PaymentPlanDetail = () => {
       });
       return;
     }
-    setMonthlyBudget(modalBudget);
-    setBudgetEditModalOpen(false);
-    toast({
-      title: "Budget Updated",
-      description: planDetailSummary
-        ? `Monthly budget updated to ${formatCurrencyAmount(budgetValue, planDetailSummary.currency)}`
-        : `Monthly budget updated to $${modalBudget}`,
-    });
+
+    const planId = Number(id);
+    if (!Number.isFinite(planId)) {
+      return;
+    }
+
+    const currentBudget = planDetailSummary ? Math.round(Number(planDetailSummary.budget)) : null;
+    if (currentBudget !== null && budgetValue === currentBudget) {
+      toast({
+        title: "Budget unchanged",
+        description: planDetailSummary
+          ? `Your plan is already set to ${formatCurrencyAmount(budgetValue, planDetailSummary.currency)} per month.`
+          : "This is already your current monthly budget.",
+      });
+      return;
+    }
+
+    setIsModalBudgetSaving(true);
+    try {
+      const result = await apiService.updatePlanBudget(planId, { monthlyBudget: budgetValue });
+      setMonthlyBudget(budgetDisplay);
+      setBudgetEditModalOpen(false);
+      resetBudgetEditModal();
+      setPlanDetailRefreshKey((k) => k + 1);
+
+      const projected = formatPayoffFromYearMonth(result.projectedDebtFreeYearMonth);
+      toast({
+        title: "Budget Updated",
+        description: planDetailSummary
+          ? `Monthly budget updated to ${formatCurrencyAmount(budgetValue, planDetailSummary.currency)}${
+              projected ? ` — debt-free by ${projected.formatted}` : ""
+            }`
+          : `Monthly budget updated to $${budgetDisplay}`,
+      });
+    } catch (error) {
+      handleUpdatePlanBudgetError(error);
+    } finally {
+      setIsModalBudgetSaving(false);
+    }
+  };
+
+  const handleModalBudgetSave = () => {
+    const budgetValue = parseInt(modalBudget.replace(/,/g, ""), 10) || 0;
+    void persistModalPlanBudget(budgetValue, modalBudget);
+  };
+
+  const handleApplyModalCalculatedBudget = () => {
+    if (modalCalculatedBudget === null) {
+      return;
+    }
+    const budgetDisplay = modalCalculatedBudget.toLocaleString();
+    void persistModalPlanBudget(modalCalculatedBudget, budgetDisplay);
+  };
+
+  const handleModalBudgetInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleModalBudgetSave();
+    }
   };
 
   return (
@@ -2794,25 +3060,24 @@ const PaymentPlanDetail = () => {
                               type="button"
                               variant="outline"
                               className="h-9 gap-2"
+                              disabled={calculatingBudgetForTarget || !selectedMonth || !selectedYear || !isDateValid}
                               onClick={() => {
-                                if (selectedMonth && selectedYear) {
-                                  const simulatedBudget = 425;
-                                  setCalculatedBudget(simulatedBudget);
-                                  setMonthlyBudget(simulatedBudget.toLocaleString());
-                                  toast({
-                                    title: "Budget Calculated",
-                                    description: `Based on your debts and target date, we recommend $${simulatedBudget}/month.`,
-                                  });
+                                if (selectedMonth && selectedYear && isDateValid) {
+                                  void handleCalculateBudgetForTarget(selectedMonth, selectedYear, "activation");
                                 } else {
                                   toast({
                                     title: "Select Date",
-                                    description: "Please select both month and year to calculate budget.",
+                                    description: "Please select a future month and year to calculate budget.",
                                     variant: "destructive",
                                   });
                                 }
                               }}
                             >
-                              <Calculator className="h-4 w-4" />
+                              {calculatingBudgetForTarget ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Calculator className="h-4 w-4" />
+                              )}
                               Calculate Budget
                             </Button>
                           </div>
@@ -2826,11 +3091,13 @@ const PaymentPlanDetail = () => {
                                     {selectedMonth} {selectedYear}
                                   </p>
                                 </div>
-                                {monthsUntilTarget !== null && monthsUntilTarget > 0 && (
+                                {displayMonthsUntilTarget !== null && displayMonthsUntilTarget > 0 && (
                                   <div className="text-right">
                                     <p className="text-xs text-muted-foreground mb-0.5">Timeframe</p>
                                     <p className="text-sm font-semibold text-amber-700">
-                                      {monthsUntilTarget === 1 ? "1 month" : `${monthsUntilTarget} months`}
+                                      {displayMonthsUntilTarget === 1
+                                        ? "1 month"
+                                        : `${displayMonthsUntilTarget} months`}
                                     </p>
                                   </div>
                                 )}
@@ -2846,16 +3113,14 @@ const PaymentPlanDetail = () => {
                             </div>
                           )}
 
-                          {calculatedBudget !== null && (
-                            <div className="p-3 rounded-lg bg-amber-500/20 border border-amber-500/30">
-                              <p className="text-sm font-medium text-foreground">
-                                Required monthly budget:{" "}
-                                <span className="text-amber-700 font-bold">
-                                  ${calculatedBudget.toLocaleString()}/month
-                                </span>
-                              </p>
-                            </div>
-                          )}
+                          <BudgetForTargetFeedback
+                            variant="amber"
+                            loading={calculatingBudgetForTarget}
+                            notFeasible={budgetForTargetNotFeasible}
+                            calculatedBudget={calculatedBudget}
+                            projectedDebtFreeYearMonth={budgetForTargetProjectedDate}
+                            currency={initiatedPlanDebts?.currency}
+                          />
 
                           <div className="flex items-center gap-4 pt-1">
                             <div className="relative flex-1 max-w-xs">
@@ -3634,6 +3899,9 @@ const PaymentPlanDetail = () => {
         <Dialog
           open={budgetEditModalOpen}
           onOpenChange={(open) => {
+            if (!open && isModalBudgetSaving) {
+              return;
+            }
             setBudgetEditModalOpen(open);
             if (!open) {
               resetBudgetEditModal();
@@ -3691,17 +3959,24 @@ const PaymentPlanDetail = () => {
                   <div className="relative flex-1 max-w-xs">
                     <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input
-                      id="modal-budget-input"
+                      id="modal-budget-input-option1"
                       type="text"
                       placeholder={formatBudgetInputAmount(activeDebtsMinPaymentsSum)}
                       value={modalBudget}
                       onChange={(e) => setModalBudget(e.target.value)}
+                      onKeyDown={handleModalBudgetInputKeyDown}
+                      disabled={isModalBudgetSaving}
                       className="pl-10 h-12 text-lg font-semibold"
                     />
                   </div>
-                  <Button variant="hero" onClick={handleModalBudgetSave} className="gap-2 h-12">
+                  <Button
+                    variant="hero"
+                    onClick={handleModalBudgetSave}
+                    disabled={isModalBudgetSaving}
+                    className="gap-2 h-12"
+                  >
                     <Zap className="h-4 w-4" />
-                    Set New Budget
+                    {isModalBudgetSaving ? "Saving..." : "Set New Budget"}
                   </Button>
                 </div>
               )}
@@ -3814,53 +4089,105 @@ const PaymentPlanDetail = () => {
                       type="button"
                       variant="outline"
                       className="h-9 gap-2"
+                      disabled={
+                        modalCalculatingBudgetForTarget ||
+                        !modalSelectedMonth ||
+                        !modalSelectedYear ||
+                        !isModalDateValid
+                      }
                       onClick={() => {
-                        if (modalSelectedMonth && modalSelectedYear) {
-                          toast({
-                            title: "Not available",
-                            description: "Budget calculation from a target date is not available yet.",
-                            variant: "destructive",
-                          });
+                        if (modalSelectedMonth && modalSelectedYear && isModalDateValid) {
+                          void handleCalculateBudgetForTarget(modalSelectedMonth, modalSelectedYear, "modal");
                         } else {
                           toast({
                             title: "Select Date",
-                            description: "Please select both month and year to calculate budget.",
+                            description: "Please select a future month and year to calculate budget.",
                             variant: "destructive",
                           });
                         }
                       }}
                     >
-                      <Calculator className="h-4 w-4" />
+                      {modalCalculatingBudgetForTarget ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Calculator className="h-4 w-4" />
+                      )}
                       Calculate Budget
                     </Button>
                   </div>
 
-                  {modalSelectedMonth && modalSelectedYear && modalCalculatedBudget !== null && (
-                    <div className="p-3 rounded-lg bg-primary/20 border border-primary/30">
-                      <p className="text-sm font-medium text-foreground">
-                        Required monthly budget:{" "}
-                        <span className="text-primary font-bold">
-                          ${modalCalculatedBudget.toLocaleString()}/month
-                        </span>
+                  {modalSelectedMonth && modalSelectedYear && isModalDateValid && displayModalMonthsUntilTarget !== null && (
+                    <div className="p-3 rounded-lg bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-0.5">Target date</p>
+                          <p className="text-sm font-semibold text-foreground">
+                            {modalSelectedMonth} {modalSelectedYear}
+                          </p>
+                        </div>
+                        {displayModalMonthsUntilTarget > 0 && (
+                          <div className="text-right">
+                            <p className="text-xs text-muted-foreground mb-0.5">Timeframe</p>
+                            <p className="text-sm font-semibold text-primary">
+                              {displayModalMonthsUntilTarget === 1
+                                ? "1 month"
+                                : `${displayModalMonthsUntilTarget} months`}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {modalSelectedMonth && modalSelectedYear && !isModalDateValid && (
+                    <div className="p-2.5 rounded-lg bg-red-50 border border-red-200">
+                      <p className="text-xs text-red-700">
+                        Please select a date in the future. The selected date has already passed.
                       </p>
                     </div>
                   )}
+
+                  <BudgetForTargetFeedback
+                    variant="primary"
+                    loading={modalCalculatingBudgetForTarget}
+                    notFeasible={modalBudgetForTargetNotFeasible}
+                    calculatedBudget={modalCalculatedBudget}
+                    projectedDebtFreeYearMonth={modalBudgetForTargetProjectedDate}
+                    currency={planDetailSummary?.currency}
+                    applyAction={
+                      modalCalculatedBudget !== null && !modalBudgetForTargetNotFeasible
+                        ? {
+                            label: "Apply calculated budget",
+                            loading: isModalBudgetSaving,
+                            disabled: modalCalculatingBudgetForTarget,
+                            onClick: handleApplyModalCalculatedBudget,
+                          }
+                        : undefined
+                    }
+                  />
 
                   <div className="flex items-center gap-4 pt-1">
                     <div className="relative flex-1 max-w-xs">
                       <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <Input
-                        id="modal-budget-input"
+                        id="modal-budget-input-option2"
                         type="text"
                         placeholder={formatBudgetInputAmount(activeDebtsMinPaymentsSum)}
                         value={modalBudget}
                         onChange={(e) => setModalBudget(e.target.value)}
+                        onKeyDown={handleModalBudgetInputKeyDown}
+                        disabled={isModalBudgetSaving}
                         className="pl-10 h-12 text-lg font-semibold"
                       />
                     </div>
-                    <Button variant="hero" onClick={handleModalBudgetSave} className="gap-2 h-12">
+                    <Button
+                      variant="hero"
+                      onClick={handleModalBudgetSave}
+                      disabled={isModalBudgetSaving}
+                      className="gap-2 h-12"
+                    >
                       <Zap className="h-4 w-4" />
-                      Set New Budget
+                      {isModalBudgetSaving ? "Saving..." : "Set New Budget"}
                     </Button>
                   </div>
                 </div>
@@ -3870,6 +4197,7 @@ const PaymentPlanDetail = () => {
             <DialogFooter>
               <Button
                 variant="outline"
+                disabled={isModalBudgetSaving}
                 onClick={() => {
                   setBudgetEditModalOpen(false);
                   resetBudgetEditModal();

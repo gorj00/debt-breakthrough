@@ -130,6 +130,7 @@ interface FirstSignInModalProps {
   onComplete: (data: {
     countryId: number;
     currencyId: number;
+    termsAccepted: boolean;
     gender?: string;
     ageRange?: string;
     maritalStatus?: string;
@@ -139,8 +140,8 @@ interface FirstSignInModalProps {
     educationLevel?: string;
     homeOwnership?: string;
     primaryDebtType?: string;
-    dataConsent?: boolean;
-  }) => void;
+    euDataConsent?: boolean;
+  }) => void | Promise<void>;
 }
 
 export function FirstSignInModal({
@@ -159,7 +160,7 @@ export function FirstSignInModal({
   const [educationLevel, setEducationLevel] = useState<string>("");
   const [homeOwnership, setHomeOwnership] = useState<string>("");
   const [primaryDebtType, setPrimaryDebtType] = useState<string>("");
-  const [dataConsent, setDataConsent] = useState(false);
+  const [euDataConsent, setEuDataConsent] = useState(false);
   const [termsAgreed, setTermsAgreed] = useState(false);
   const [termsError, setTermsError] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -167,6 +168,7 @@ export function FirstSignInModal({
   const [countries, setCountries] = useState<CountryOut[]>([]);
   const [currenciesLoading, setCurrenciesLoading] = useState(false);
   const [countriesLoading, setCountriesLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const selectedCountry = countries.find((c) => String(c.id) === countryId);
   const isEuCountry = selectedCountry?.euMember ?? false;
@@ -186,7 +188,7 @@ export function FirstSignInModal({
       setEducationLevel("");
       setHomeOwnership("");
       setPrimaryDebtType("");
-      setDataConsent(false);
+      setEuDataConsent(false);
       setTermsAgreed(false);
       setTermsError(false);
       setShowSuccess(false);
@@ -223,7 +225,10 @@ export function FirstSignInModal({
     }
   }, [countryId, currencies, countries]);
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
+    if (submitting) {
+      return;
+    }
     if (!termsAgreed) {
       setTermsError(true);
       return;
@@ -233,21 +238,27 @@ export function FirstSignInModal({
     if (!Number.isFinite(parsedCurrencyId) || !Number.isFinite(parsedCountryId)) {
       return;
     }
-    setShowSuccess(true);
-    onComplete({
-      countryId: parsedCountryId,
-      currencyId: parsedCurrencyId,
-      gender: gender || undefined,
-      ageRange: ageRange || undefined,
-      maritalStatus: maritalStatus || undefined,
-      incomeRange: incomeRange || undefined,
-      employmentStatus: employmentStatus || undefined,
-      dependents: dependents || undefined,
-      educationLevel: educationLevel || undefined,
-      homeOwnership: homeOwnership || undefined,
-      primaryDebtType: primaryDebtType || undefined,
-      dataConsent: isEuCountry ? dataConsent : undefined,
-    });
+    setSubmitting(true);
+    try {
+      await onComplete({
+        countryId: parsedCountryId,
+        currencyId: parsedCurrencyId,
+        termsAccepted: termsAgreed,
+        gender: gender || undefined,
+        ageRange: ageRange || undefined,
+        maritalStatus: maritalStatus || undefined,
+        incomeRange: incomeRange || undefined,
+        employmentStatus: employmentStatus || undefined,
+        dependents: dependents || undefined,
+        educationLevel: educationLevel || undefined,
+        homeOwnership: homeOwnership || undefined,
+        primaryDebtType: primaryDebtType || undefined,
+        euDataConsent: isEuCountry ? euDataConsent : undefined,
+      });
+      setShowSuccess(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Success State View
@@ -654,32 +665,32 @@ export function FirstSignInModal({
               <div 
                 className={cn(
                   "flex items-start gap-3 p-3 rounded-lg border-2 transition-all duration-200 cursor-pointer",
-                  dataConsent 
-                    ? "border-primary bg-primary/10 shadow-md" 
+                  euDataConsent
+                    ? "border-primary bg-primary/10 shadow-md"
                     : "border-border hover:border-primary/40 hover:bg-primary/5"
                 )}
-                onClick={() => setDataConsent(!dataConsent)}
+                onClick={() => setEuDataConsent(!euDataConsent)}
               >
                 <Checkbox
-                  id="data-consent"
-                  checked={dataConsent}
-                  onCheckedChange={(checked) => setDataConsent(checked as boolean)}
+                  id="eu-data-consent"
+                  checked={euDataConsent}
+                  onCheckedChange={(checked) => setEuDataConsent(checked as boolean)}
                   className="mt-0.5"
                 />
                 <div className="flex-1">
                   <Label 
-                    htmlFor="data-consent" 
+                    htmlFor="eu-data-consent"
                     className="text-sm font-medium cursor-pointer flex items-center gap-2"
                   >
                     Contribute to Better Financial Tools
-                    {dataConsent && <CheckCircle2 className="h-4 w-4 text-primary" />}
+                    {euDataConsent && <CheckCircle2 className="h-4 w-4 text-primary" />}
                   </Label>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                     Share anonymized insights to help us build smarter features. Your personal data stays private—always.
                   </p>
                   
                   {/* Benefits when enabled */}
-                  {dataConsent && (
+                  {euDataConsent && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       <span className="inline-flex items-center gap-1 text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-full">
                         <TrendingUp className="h-3 w-3" />
@@ -771,8 +782,9 @@ export function FirstSignInModal({
             size="lg"
             className="w-full gap-2"
             onClick={handleConfirm}
+            disabled={!isFormValid || submitting}
           >
-            Continue to Dashboard
+            {submitting ? "Saving..." : "Continue to Dashboard"}
             <ArrowRight className="h-4 w-4" />
           </Button>
 

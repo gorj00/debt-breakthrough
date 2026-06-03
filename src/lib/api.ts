@@ -29,6 +29,31 @@ export interface User {
   lastName: string;
   subscriptionType: 'FREE' | 'PLUS' | 'PRO';
   ssoType?: 'GOOGLE' | 'FACEBOOK' | 'X_TWITTER';
+  onboardingRequired?: boolean;
+  requiresEuDataConsent?: boolean;
+  countryId?: number | null;
+  currencyId?: number | null;
+}
+
+export interface CompleteOnboardingIn {
+  countryId: number;
+  currencyId: number;
+  termsAccepted: boolean;
+  gender?: string;
+  ageRange?: string;
+  maritalStatus?: string;
+  incomeRange?: string;
+  employmentStatus?: string;
+  dependents?: string;
+  educationLevel?: string;
+  homeOwnership?: string;
+  primaryDebtType?: string;
+  euDataConsent?: boolean;
+}
+
+export interface CompleteOnboardingOut {
+  onboardingCompletedAt: string;
+  requiresEuDataConsent: boolean;
 }
 
 export interface PageResponse<T> {
@@ -329,6 +354,30 @@ export interface ActivatePlanIn {
 
 export interface ActivatePlanOut {
   planId: number;
+}
+
+export interface UpdatePlanBudgetIn {
+  monthlyBudget: number;
+}
+
+export interface UpdatePlanBudgetOut {
+  planId: number;
+  planSettingId: number;
+  monthlyBudget: number;
+  projectedDebtFreeYearMonth: string;
+}
+
+export interface BudgetForTargetIn {
+  targetYearMonth: string;
+}
+
+export interface BudgetForTargetOut {
+  requiredMonthlyBudget: number;
+  minMonthlyBudget: number;
+  targetYearMonth: string;
+  projectedDebtFreeYearMonth: string;
+  monthsUntilTarget: number;
+  feasible: boolean;
 }
 
 export class ApiHttpError extends Error {
@@ -673,6 +722,27 @@ class ApiService {
     return response.json();
   }
 
+  async completeOnboarding(body: CompleteOnboardingIn): Promise<CompleteOnboardingOut> {
+    const response = await this.authorizedPost('/api/v1/user/onboarding', body);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      let message = `Failed to complete onboarding (${response.status})`;
+      try {
+        const payload = (await response.json()) as { errorCode?: unknown; message?: unknown };
+        if (typeof payload.errorCode === 'string') {
+          errorCode = payload.errorCode;
+        }
+        if (typeof payload.message === 'string') {
+          message = payload.message;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(message, response.status, errorCode);
+    }
+    return response.json();
+  }
+
   async getPlansPage(params: FindPlansPageParams = {}): Promise<PageResponse<PlanOut>> {
     const {
       page = 0,
@@ -892,6 +962,42 @@ class ApiService {
         errorCode = undefined;
       }
       throw new ApiHttpError(`Failed to activate plan (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async updatePlanBudget(planId: number, payload: UpdatePlanBudgetIn): Promise<UpdatePlanBudgetOut> {
+    const path = `/api/v1/plan/${planId}/budget`;
+    const response = await this.authorizedPut(path, payload as unknown as Record<string, unknown>);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to update plan budget (${response.status})`, response.status, errorCode);
+    }
+    return response.json();
+  }
+
+  async calculateBudgetForTarget(planId: number, payload: BudgetForTargetIn): Promise<BudgetForTargetOut> {
+    const path = `/api/v1/plan/${planId}/budget-for-target`;
+    const response = await this.authorizedPost(path, payload as unknown as Record<string, unknown>);
+    if (!response.ok) {
+      let errorCode: string | undefined;
+      try {
+        const body = (await response.json()) as { errorCode?: unknown };
+        if (typeof body.errorCode === 'string') {
+          errorCode = body.errorCode;
+        }
+      } catch {
+        errorCode = undefined;
+      }
+      throw new ApiHttpError(`Failed to calculate budget for target (${response.status})`, response.status, errorCode);
     }
     return response.json();
   }

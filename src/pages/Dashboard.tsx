@@ -25,17 +25,17 @@ import { useNavigate } from "react-router-dom";
 import Header from "@/components/Landing/Header";
 import {
   apiService,
+  ApiHttpError,
   EPlanStatus,
   EPlanType,
   PLAN_LIST_SORT_BY_UI_KEY,
+  type CompleteOnboardingIn,
   type PlanListSortUiKey,
   type PlanOut,
   type PlansOverviewSummaryOut,
 } from "@/lib/api";
 import { formatCurrencyAmount } from "@/lib/formatCurrency";
-
-// Toggle this to show/hide the first sign-in modal for testingy
-const SHOW_FIRST_SIGNIN_MODAL = false;
+import { toast } from "sonner";
 
 const PLANS_PAGE_SIZE = 10;
 
@@ -71,11 +71,30 @@ const Dashboard = () => {
   const [plansError, setPlansError] = useState<string | null>(null);
   const [overview, setOverview] = useState<PlansOverviewSummaryOut | null>(null);
 
-  // Show first sign-in modal on mount if enabled
+  // Show first sign-in modal when backend reports onboarding is required
   useEffect(() => {
-    if (SHOW_FIRST_SIGNIN_MODAL) {
-      setShowFirstSignInModal(true);
+    if (!apiService.isAuthenticated()) {
+      setShowFirstSignInModal(false);
+      return;
     }
+
+    let cancelled = false;
+    apiService
+      .getCurrentUser()
+      .then((user) => {
+        if (!cancelled && user?.onboardingRequired) {
+          setShowFirstSignInModal(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setShowFirstSignInModal(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -191,13 +210,8 @@ const Dashboard = () => {
     );
   };
 
-  const handleFirstSignInComplete = (data: {
-    countryId: number;
-    currencyId: number;
-    dataConsent?: boolean;
-  }) => {
-    console.log("First sign-in completed:", data);
-    // In the future, this data would be saved to the user profile
+  const handleFirstSignInComplete = async (data: CompleteOnboardingIn) => {
+    await apiService.completeOnboarding(data);
   };
 
   const handlePlanCreated = () => {
@@ -213,7 +227,18 @@ const Dashboard = () => {
       <FirstSignInModal
         open={showFirstSignInModal}
         onOpenChange={setShowFirstSignInModal}
-        onComplete={handleFirstSignInComplete}
+        onComplete={async (data) => {
+          try {
+            await handleFirstSignInComplete(data);
+          } catch (error) {
+            const message =
+              error instanceof ApiHttpError
+                ? error.message
+                : "Failed to save onboarding preferences";
+            toast.error(message);
+            throw error;
+          }
+        }}
       />
 
       <main className="pt-24 pb-12 px-4">
