@@ -6,6 +6,7 @@ import {
   Zap,
   CheckCircle2,
 } from "lucide-react";
+import i18n from "@/i18n";
 import type { DebtPlanRowType, DebtPlanTrackingStatus } from "@/lib/debtPlan";
 
 export function getDebtPlanStatusIcon(status: DebtPlanTrackingStatus) {
@@ -45,17 +46,17 @@ export function getDebtPlanStatusStyles(status: DebtPlanTrackingStatus): string 
 export function getDebtPlanStatusLabel(status: DebtPlanTrackingStatus): string {
   switch (status) {
     case "paid-auto":
-      return "Paid auto";
+      return i18n.t("common:paymentStatus.paidAuto");
     case "paid":
-      return "Paid";
+      return i18n.t("common:paymentStatus.paid");
     case "extra":
-      return "Extra";
+      return i18n.t("common:paymentStatus.extra");
     case "missed":
-      return "Missed";
+      return i18n.t("common:paymentStatus.missed");
     case "unpaid":
-      return "Unpaid";
+      return i18n.t("common:paymentStatus.unpaid");
     case "completed":
-      return "Paid off";
+      return i18n.t("common:paymentStatus.paidOff");
   }
 }
 

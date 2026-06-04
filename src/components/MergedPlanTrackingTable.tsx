@@ -14,6 +14,7 @@ import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { ApiHttpError, apiService, type CurrencyOut } from "@/lib/api";
 import { horizonUiToApi, type DebtPlanHorizonUi, type DebtPlanRowType } from "@/lib/debtPlan";
 import {
+  getPlanRecalculationMessage,
   mergedPlanApiToTableRows,
   mergedPlanRowHasUnpaid,
   type MergedPlanCellDisplay,
@@ -28,6 +29,7 @@ import {
   getDebtPlanStatusStyles,
 } from "@/lib/debtPlanStatusUi";
 import { formatCurrencyAmount } from "@/lib/formatCurrency";
+import { useTranslation } from "react-i18next";
 
 interface MergedPlanTrackingTableProps {
   planId: number;
@@ -146,6 +148,7 @@ export function MergedPlanTrackingTable({
   isOpen,
   horizon,
 }: MergedPlanTrackingTableProps) {
+  const { t } = useTranslation(["paymentPlan", "common"]);
   const [visibleRows, setVisibleRows] = useState(10);
   const [loadMoreLoading, setLoadMoreLoading] = useState(false);
   const [fetchLoading, setFetchLoading] = useState(false);
@@ -182,7 +185,7 @@ export function MergedPlanTrackingTable({
         const message =
           err instanceof ApiHttpError
             ? `${err.message}${err.errorCode ? ` (${err.errorCode})` : ""}`
-            : "Failed to load merged plan";
+            : t("common:errors.failedToLoadMergedPlan");
         setFetchError(message);
         setColumns([]);
         setAllRows([]);
@@ -220,7 +223,11 @@ export function MergedPlanTrackingTable({
           <div className={`flex items-center justify-center gap-4 text-sm ${textClass}`}>
             <div className="flex items-center gap-2">
               <RotateCcw className="h-4 w-4" />
-              <span className="font-medium">{row.fillerMessage}</span>
+              <span className="font-medium">
+                {row.recalculationCause != null
+                  ? getPlanRecalculationMessage(row.recalculationCause)
+                  : row.fillerMessage}
+              </span>
             </div>
             {row.snapshotPaymentId != null && cutoffAppliedPaymentId !== row.snapshotPaymentId ? (
               <button
@@ -229,7 +236,7 @@ export function MergedPlanTrackingTable({
                 className={`inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity bg-transparent border-0 p-0 cursor-pointer ${textClass}`}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+                <span className="underline underline-offset-2 hover:no-underline">{t("common:actions.viewSnapshot")}</span>
               </button>
             ) : null}
           </div>
@@ -251,11 +258,10 @@ export function MergedPlanTrackingTable({
             </div>
             <div className="min-w-0 space-y-0.5">
               <p className="text-sm font-semibold uppercase tracking-wide text-amber-950 dark:text-amber-50">
-                Snapshot mode
+                {t("paymentPlan:mergedPlan.snapshotMode")}
               </p>
               <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
-                Viewing merged plan as of payment{" "}
-                <span className="font-mono font-bold">#{cutoffAppliedPaymentId}</span>
+                {t("paymentPlan:mergedPlan.viewingAsOf", { id: cutoffAppliedPaymentId })}
               </p>
             </div>
           </div>
@@ -266,7 +272,7 @@ export function MergedPlanTrackingTable({
             onClick={() => setCutoffAppliedPaymentId(null)}
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to current plan
+            {t("paymentPlan:mergedPlan.backToCurrent")}
           </Button>
         </div>
       )}
@@ -279,7 +285,7 @@ export function MergedPlanTrackingTable({
             onCheckedChange={setShowDebtDetails}
           />
           <Label htmlFor="show-debt-details" className="cursor-pointer">
-            Show debt principle and interest
+            {t("paymentPlan:mergedPlan.showDebtDetails")}
           </Label>
         </div>
       </div>
@@ -291,7 +297,7 @@ export function MergedPlanTrackingTable({
       ) : fetchError ? (
         <p className="text-center text-destructive py-8 text-sm">{fetchError}</p>
       ) : allRows.length === 0 ? (
-        <p className="text-center text-muted-foreground py-8 text-sm">No schedule rows for this horizon.</p>
+        <p className="text-center text-muted-foreground py-8 text-sm">{t("paymentPlan:mergedPlan.noScheduleRows")}</p>
       ) : (
         /* w-0 min-w-full: flex child must not expand to table width — enables horizontal overflow */
         <div className="flex-1 min-h-0 w-0 min-w-full overflow-x-auto overflow-y-auto">
@@ -299,7 +305,7 @@ export function MergedPlanTrackingTable({
             <MergedPlanTableColGroup columns={columns} showDebtDetails={showDebtDetails} />
               <thead>
                 <tr className="hover:bg-transparent">
-                  <th className={`${mergedPlanHeaderCellClass} text-left`}>Month</th>
+                  <th className={`${mergedPlanHeaderCellClass} text-left`}>{t("common:table.month")}</th>
                   {columns.map((col) => (
                     <React.Fragment key={col.debtId}>
                       <th className={`${mergedPlanHeaderCellClass} text-right border-l-2 border-border`}>
@@ -307,19 +313,19 @@ export function MergedPlanTrackingTable({
                       </th>
                       {showDebtDetails && (
                         <>
-                          <th className={`${mergedPlanHeaderCellClass} text-right`}>Principal</th>
-                          <th className={`${mergedPlanHeaderCellClass} text-right`}>Interest</th>
+                          <th className={`${mergedPlanHeaderCellClass} text-right`}>{t("common:table.principal")}</th>
+                          <th className={`${mergedPlanHeaderCellClass} text-right`}>{t("common:table.interest")}</th>
                         </>
                       )}
                     </React.Fragment>
                   ))}
                   <th className={`${mergedPlanHeaderCellClass} text-right border-l-4 border-border`}>
-                    Strategy Effect
+                    {t("common:table.strategyEffect")}
                   </th>
-                  <th className={`${mergedPlanHeaderCellClass} text-right`}>Total Payment</th>
-                  <th className={`${mergedPlanHeaderCellClass} text-right`}>Total Principal</th>
-                  <th className={`${mergedPlanHeaderCellClass} text-right`}>Total Interest</th>
-                  <th className={`${mergedPlanHeaderCellClass} text-right`}>Total Remaining Balance</th>
+                  <th className={`${mergedPlanHeaderCellClass} text-right`}>{t("common:table.totalPayment")}</th>
+                  <th className={`${mergedPlanHeaderCellClass} text-right`}>{t("common:table.totalPrincipal")}</th>
+                  <th className={`${mergedPlanHeaderCellClass} text-right`}>{t("common:table.totalInterest")}</th>
+                  <th className={`${mergedPlanHeaderCellClass} text-right`}>{t("common:table.totalRemainingBalance")}</th>
                 </tr>
               </thead>
               <TableBody>
@@ -386,12 +392,12 @@ export function MergedPlanTrackingTable({
                         {loadMoreLoading ? (
                           <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            Loading...
+                            {t("common:actions.loading")}
                           </>
                         ) : (
                           <>
                             <Plus className="h-4 w-4 mr-2" />
-                            Load More
+                            {t("common:actions.loadMore")}
                           </>
                           )}
                       </Button>

@@ -1,0 +1,86 @@
+{
+  "badge": "Simple, Transparent Pricing",
+  "title": "Choose Your Path to",
+  "titleHighlight": "Financial Freedom",
+  "subtitle": "We'll tell you exactly what to pay, when, how much, and even execute the plan automatically — saving you thousands!",
+  "concernTrigger": "Why pay for a debt-tracking service? I'm already in debt!",
+  "mostPopular": "Most Popular",
+  "twentyPercentOff": "20% off",
+  "perYear": "/year",
+  "perMonth": "/month",
+  "getStartedFree": "Get Started Free",
+  "subscribeNow": "Subscribe Now",
+  "plans": {
+    "free": {
+      "name": "Free",
+      "description": "Get started with basic debt tracking",
+      "cardDescription": "Perfect for getting started with debt management"
+    },
+    "plus": {
+      "name": "Plus",
+      "description": "Perfect for managing multiple debts",
+      "cardDescription": "For those serious about paying off larger debt faster"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "Advanced features for serious debt elimination",
+      "cardDescription": "Complex financial situations or for financial advisors creating many plans for others"
+    }
+  },
+  "features": {
+    "snowballAvalanche": "Snowball and Avalanche Strategy",
+    "lifetimePlans": "Lifetime Plans",
+    "debtsPerPlan": "Debts per Plan",
+    "maxPlanSize": "Max Plan Size",
+    "export": "Export",
+    "autoPayment": "Auto-payment",
+    "changingStrategy": "Changing Plan Strategy",
+    "customPayments": "Custom Payments",
+    "planSnapshots": "Plan Snapshots",
+    "calendarSync": "Calendar Sync",
+    "amortization": "Individual Debt Amortization",
+    "deadlineCalculator": "Payoff Deadline Budget Calculator",
+    "emailNotifications": "Email notifications",
+    "smsNotifications": "SMS notifications",
+    "multiCurrency": "Multi-currency plan",
+    "milestoneRewards": "Milestone Rewards",
+    "sharePlan": "Share plan via password",
+    "expertConsultation": "Monthly expert consultation",
+    "aiDynamic": "AI Dynamic Strategy"
+  },
+  "concern": {
+    "banksTitle": "Banks Want You to Pay Interest as Long as Possible",
+    "banksParagraph1": "Banks keep minimum payments low for a reason: they want you stuck. You pay every month, but your debt barely shrinks while they collect interest over and over.",
+    "banksParagraph2": "You can be trapped in this cycle for years, even decades — massively overpaying for an expensive debt when there are strategies to get rid of it faster and make its overall price fairer to you!",
+    "paysForItselfTitle": "How Owino Pays for Itself",
+    "paysForItselfParagraph": "Our optimized strategies help you pay off debt faster, saving thousands in interest. The money you save typically far exceeds your subscription cost—often by 10x or more.",
+    "guaranteeTitle": "Our Money-Back Guarantee",
+    "guaranteeParagraph": "If you use Owino consistently to track and pay off your debts, and you can prove your interest savings were less than your subscription cost, we'll reimburse you the full cost of your plan!"
+  },
+  "highlights": {
+    "aiTitle": "AI-Powered Dynamic Strategy",
+    "aiDescription": "Pro subscribers get access to our advanced AI that creates personalized debt payoff strategies that surpass traditional snowball and avalanche methods. Our algorithm analyzes your unique financial situation to optimize your payoff timeline and save you more money.",
+    "milestoneTitle": "Milestone Rewards",
+    "milestoneDescription": "Pro subscribers are eligible for cash rewards as they hit key milestones on their debt-free journey. Simply prove you're following your plan by submitting payment confirmations to claim your rewards.",
+    "milestone6mo": "6 months",
+    "milestone9mo": "9 months",
+    "milestone12mo": "12 months",
+    "milestone50": "$50 USD",
+    "milestone100": "$100 USD",
+    "milestone150": "$150 USD",
+    "requirements": "Requirements",
+    "requirementPro12mo": "Active Pro subscription for at least 12 months",
+    "requirementYearly": "Applicable each year",
+    "requirementMinDebts": "Minimum of 2 debts in your payoff plan",
+    "requirementMinPlanSize": "Original plan size of at least $50,000",
+    "advisorNote": "In case of financial advisors, milestone rewards are applied in a form of Owino subscription discount.",
+    "customSolutionTitle": "Need a Custom Solution?",
+    "customSolutionDescription": "For financial advisors needing more than 20 new plans monthly, enterprises, or unique requirements (auto-sync with banks, enrolling employees, handling the actual monetary transactions, etc.), we offer tailored plans with custom limits, dedicated support, and advanced integrations.",
+    "contactUs": "Contact Us"
+  },
+  "billingPeriod": {
+    "yearly": "Yearly",
+    "monthly": "Monthly"
+  },
+  "priceFree": "Free"
+}

@@ -5,6 +5,7 @@ import {
   EPaymentStatus,
   type DebtPlanRowOut,
 } from '@/lib/api';
+import i18n from '@/i18n';
 
 export type DebtPlanHorizonUi = '1 year' | '3 years' | '5 years' | 'All';
 
@@ -37,6 +38,8 @@ export interface DebtPlanTableRow {
   status: DebtPlanTrackingStatus;
   rowType: DebtPlanRowType;
   fillerMessage?: string;
+  /** When set, UI should resolve message via {@link getDebtRecalculationMessage} for live i18n. */
+  recalculationCause?: EDebtRecalculationCause;
   /** Cutoff payment id for “View snapshot” (also stored on filler rows for chaining). */
   snapshotPaymentId?: number | null;
   /** Applied payment id on data rows; on filler rows, same as snapshotPaymentId for walk-back. */
@@ -78,51 +81,50 @@ export function debtPlanRowToTrackingStatus(paymentStatus: EPaymentStatus): Debt
   }
 }
 
+export function getDebtRecalculationMessage(cause: EDebtRecalculationCause): string {
+  const t = (key: string) => i18n.t(`common:debtRecalculation.${key}`);
+
+  switch (cause) {
+    case EDebtRecalculationCause.PAYMENT_EXTRA:
+      return t('extraPayment');
+    case EDebtRecalculationCause.PAYMENT_MISSED:
+      return t('missedPayment');
+    case EDebtRecalculationCause.PAYMENT_MINIMAL:
+      return t('minimalPayment');
+    case EDebtRecalculationCause.PAYMENT_LESSER:
+      return t('lesserPayment');
+    case EDebtRecalculationCause.WITHDRAWAL:
+      return t('withdrawal');
+    case EDebtRecalculationCause.DEBT_UPDATE:
+      return t('debtChange');
+    case EDebtRecalculationCause.PLAN_UPDATE:
+      return t('planChange');
+    default:
+      return t('default');
+  }
+}
+
 function recalculationCauseToFiller(cause: EDebtRecalculationCause): {
   rowType: DebtPlanRowType;
   message: string;
 } {
+  return {
+    rowType: recalculationRowType(cause),
+    message: getDebtRecalculationMessage(cause),
+  };
+}
+
+function recalculationRowType(cause: EDebtRecalculationCause): DebtPlanRowType {
   switch (cause) {
     case EDebtRecalculationCause.PAYMENT_EXTRA:
-      return {
-        rowType: 'filler-extra',
-        message: 'Debt recalculated due to an extra payment',
-      };
+      return 'filler-extra';
     case EDebtRecalculationCause.PAYMENT_MISSED:
-      return {
-        rowType: 'filler-missed',
-        message: 'Debt recalculated due to a missed payment',
-      };
-    case EDebtRecalculationCause.PAYMENT_MINIMAL:
-      return {
-        rowType: 'filler-default',
-        message: 'Debt recalculated due to a minimal payment',
-      };
-    case EDebtRecalculationCause.PAYMENT_LESSER:
-      return {
-        rowType: 'filler-default',
-        message: 'Debt recalculated due to a lesser payment',
-      };
-    case EDebtRecalculationCause.WITHDRAWAL:
-      return {
-        rowType: 'filler-default',
-        message: 'Debt recalculated due to a withdrawal',
-      };
+      return 'filler-missed';
     case EDebtRecalculationCause.DEBT_UPDATE:
-      return {
-        rowType: 'filler-plan-change',
-        message: 'Debt recalculated due to a debt change',
-      };
     case EDebtRecalculationCause.PLAN_UPDATE:
-      return {
-        rowType: 'filler-plan-change',
-        message: 'Debt recalculated due to a plan change',
-      };
+      return 'filler-plan-change';
     default:
-      return {
-        rowType: 'filler-default',
-        message: 'Debt recalculated',
-      };
+      return 'filler-default';
   }
 }
 
@@ -207,6 +209,7 @@ export function debtPlanApiRowsToTableRows(apiRows: DebtPlanRowOut[]): DebtPlanT
         status: debtPlanRowToTrackingStatus(row.paymentStatus),
         rowType: filler.rowType,
         fillerMessage: filler.message,
+        recalculationCause: row.recalculationCause,
         snapshotPaymentId,
         paymentId: snapshotPaymentId,
       });

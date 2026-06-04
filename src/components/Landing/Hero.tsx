@@ -1,83 +1,77 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CreditCard, TrendingDown, Target } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 const heroImage = "/lovable-uploads/41de47ed-b46e-4405-af99-a79202a87dde.png";
 
 const Hero = () => {
+  const { t } = useTranslation("landing");
   const navigate = useNavigate();
+
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-gradient-subtle overflow-hidden">
       <div className="container mx-auto px-4 py-20">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
           <div className="space-y-8">
             <div className="space-y-4">
               <h1 className="text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-                Take Control of Your
-                <span className="text-primary block">Debt Journey</span>
+                {t("hero.titleLine1")}
+                <span className="text-primary block">{t("hero.titleLine2")}</span>
               </h1>
-              <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
-                End the stress of overwhelming bills with proven debt management strategies. Track your progress,
-                optimize payments, and build lasting financial confidence.
-              </p>
+              <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">{t("hero.subtitle")}</p>
             </div>
 
-            {/* Feature Pills */}
             <div className="flex flex-wrap gap-3">
               <div className="flex items-center gap-2 bg-accent px-4 py-2 rounded-full">
                 <Target className="h-4 w-4 text-accent-foreground" />
-                <span className="text-sm font-medium text-accent-foreground">Snowball Method</span>
+                <span className="text-sm font-medium text-accent-foreground">{t("hero.pillSnowball")}</span>
               </div>
               <div className="flex items-center gap-2 bg-accent px-4 py-2 rounded-full">
                 <TrendingDown className="h-4 w-4 text-accent-foreground" />
-                <span className="text-sm font-medium text-accent-foreground">Avalanche Strategy</span>
+                <span className="text-sm font-medium text-accent-foreground">{t("hero.pillAvalanche")}</span>
               </div>
               <div className="flex items-center gap-2 bg-accent px-4 py-2 rounded-full">
                 <CreditCard className="h-4 w-4 text-accent-foreground" />
-                <span className="text-sm font-medium text-accent-foreground">Smart Tracking</span>
+                <span className="text-sm font-medium text-accent-foreground">{t("hero.pillTracking")}</span>
               </div>
             </div>
 
-            {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
               <Button variant="hero" size="lg" className="group" onClick={() => navigate("/payment-plan/1")}>
-                Start Your Journey
+                {t("hero.ctaStart")}
                 <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Button>
               <Button variant="outline" size="lg">
-                Learn More
+                {t("hero.ctaLearnMore")}
               </Button>
             </div>
 
-            {/* Stats */}
             <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border">
               <div className="text-center">
-                <div className="text-2xl font-bold text-primary">$500K+</div>
-                <div className="text-sm text-muted-foreground">Debt Eliminated</div>
+                <div className="text-2xl font-bold text-primary">{t("hero.statDebtEliminatedValue")}</div>
+                <div className="text-sm text-muted-foreground">{t("hero.statDebtEliminated")}</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-primary">1,000+</div>
-                <div className="text-sm text-muted-foreground">Success Stories</div>
+                <div className="text-2xl font-bold text-primary">{t("hero.statSuccessStoriesValue")}</div>
+                <div className="text-sm text-muted-foreground">{t("hero.statSuccessStories")}</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-primary">85%</div>
-                <div className="text-sm text-muted-foreground">Faster Payoff</div>
+                <div className="text-2xl font-bold text-primary">{t("hero.statFasterPayoffValue")}</div>
+                <div className="text-sm text-muted-foreground">{t("hero.statFasterPayoff")}</div>
               </div>
             </div>
           </div>
 
-          {/* Right Content - Hero Image */}
           <div className="relative">
             <div className="relative animate-float">
               <img
                 src={heroImage}
-                alt="Woman stressed about debt and bills"
+                alt={t("hero.heroImageAlt")}
                 className="w-full h-auto rounded-2xl shadow-elegant"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent rounded-2xl"></div>
             </div>
 
-            {/* Floating Elements */}
             <div
               className="absolute -top-6 -right-6 bg-card p-4 rounded-xl shadow-elegant animate-float"
               style={{ animationDelay: "1s" }}
@@ -87,8 +81,8 @@ const Hero = () => {
                   <TrendingDown className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold">Save on interest</div>
-                  <div className="text-lg font-bold text-primary">+$2,340</div>
+                  <div className="text-sm font-semibold">{t("hero.saveOnInterest")}</div>
+                  <div className="text-lg font-bold text-primary">{t("hero.saveOnInterestValue")}</div>
                 </div>
               </div>
             </div>
@@ -102,8 +96,8 @@ const Hero = () => {
                   <Target className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold">Track progress</div>
-                  <div className="text-lg font-bold text-primary">67%</div>
+                  <div className="text-sm font-semibold">{t("hero.trackProgress")}</div>
+                  <div className="text-lg font-bold text-primary">{t("hero.trackProgressValue")}</div>
                 </div>
               </div>
             </div>

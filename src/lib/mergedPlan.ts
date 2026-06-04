@@ -3,6 +3,7 @@ import {
   type MergedPlanDebtCellOut,
   type MergedPlanOut,
 } from '@/lib/api';
+import i18n from '@/i18n';
 import {
   debtPlanRowToTrackingStatus,
   formatDebtPlanYearMonth,
@@ -45,6 +46,7 @@ export interface MergedPlanTableRow {
   totalRemainingBalance: number;
   rowType: MergedPlanRowType;
   fillerMessage?: string;
+  recalculationCause?: EDebtRecalculationCause;
   snapshotPaymentId?: number | null;
   paymentId?: number | null;
 }
@@ -54,51 +56,40 @@ export interface MergedPlanTableData {
   rows: MergedPlanTableRow[];
 }
 
-function planRecalculationCauseToFiller(cause: EDebtRecalculationCause): {
-  rowType: MergedPlanRowType;
-  message: string;
-} {
+export function getPlanRecalculationMessage(cause: EDebtRecalculationCause): string {
+  const t = (key: string) => i18n.t(`common:planRecalculation.${key}`);
+
   switch (cause) {
     case EDebtRecalculationCause.PAYMENT_EXTRA:
-      return {
-        rowType: 'filler-extra',
-        message: 'Plan recalculated due to an extra payment',
-      };
+      return t('extraPayment');
     case EDebtRecalculationCause.PAYMENT_MISSED:
-      return {
-        rowType: 'filler-missed',
-        message: 'Plan recalculated due to a missed payment',
-      };
+      return t('missedPayment');
     case EDebtRecalculationCause.PAYMENT_MINIMAL:
-      return {
-        rowType: 'filler-default',
-        message: 'Plan recalculated due to a minimal payment',
-      };
+      return t('minimalPayment');
     case EDebtRecalculationCause.PAYMENT_LESSER:
-      return {
-        rowType: 'filler-default',
-        message: 'Plan recalculated due to a lesser payment',
-      };
+      return t('lesserPayment');
     case EDebtRecalculationCause.WITHDRAWAL:
-      return {
-        rowType: 'filler-default',
-        message: 'Plan recalculated due to a withdrawal',
-      };
+      return t('withdrawal');
     case EDebtRecalculationCause.DEBT_UPDATE:
-      return {
-        rowType: 'filler-plan-change',
-        message: 'Plan recalculated due to a debt change',
-      };
+      return t('debtChange');
     case EDebtRecalculationCause.PLAN_UPDATE:
-      return {
-        rowType: 'filler-plan-change',
-        message: 'Plan recalculated due to a plan change',
-      };
+      return t('planChange');
     default:
-      return {
-        rowType: 'filler-default',
-        message: 'Plan recalculated',
-      };
+      return t('default');
+  }
+}
+
+function planRecalculationRowType(cause: EDebtRecalculationCause): MergedPlanRowType {
+  switch (cause) {
+    case EDebtRecalculationCause.PAYMENT_EXTRA:
+      return 'filler-extra';
+    case EDebtRecalculationCause.PAYMENT_MISSED:
+      return 'filler-missed';
+    case EDebtRecalculationCause.DEBT_UPDATE:
+    case EDebtRecalculationCause.PLAN_UPDATE:
+      return 'filler-plan-change';
+    default:
+      return 'filler-default';
   }
 }
 
@@ -196,14 +187,15 @@ export function mergedPlanApiToTableRows(out: MergedPlanOut): MergedPlanTableDat
       if (cell.recalculationCause == null) {
         continue;
       }
-      const filler = planRecalculationCauseToFiller(cell.recalculationCause);
+      const cause = cell.recalculationCause;
       const snapshotPaymentId =
         priorPaymentIdForSnapshot(rows, rows.length - 1) ?? cell.paymentId;
       rows.push(
         emptyFillerRow({
           id: `merged-filler-${idx++}`,
-          rowType: filler.rowType,
-          fillerMessage: filler.message,
+          rowType: planRecalculationRowType(cause),
+          fillerMessage: getPlanRecalculationMessage(cause),
+          recalculationCause: cause,
           snapshotPaymentId,
           paymentId: snapshotPaymentId,
         }),

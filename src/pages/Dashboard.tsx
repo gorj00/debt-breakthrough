@@ -36,6 +36,7 @@ import {
 } from "@/lib/api";
 import { formatCurrencyAmount } from "@/lib/formatCurrency";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const PLANS_PAGE_SIZE = 10;
 
@@ -50,12 +51,13 @@ function formatDebtFreeDate(iso: string | null): string {
   return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 }
 
-function estimatePayoffLabel(plan: PlanOut): string {
-  if (plan.status === EPlanStatus.PAID_OFF) return "Completed";
+function estimatePayoffLabel(plan: PlanOut, completedLabel: string): string {
+  if (plan.status === EPlanStatus.PAID_OFF) return completedLabel;
   return formatDebtFreeDate(plan.debtFreeDate);
 }
 
 const Dashboard = () => {
+  const { t } = useTranslation(["dashboard", "common"]);
   const navigate = useNavigate();
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -142,7 +144,7 @@ const Dashboard = () => {
       .catch((e) => {
         if (!cancelled) {
           setPlansLoadState("error");
-          setPlansError(e instanceof Error ? e.message : "Failed to load plans");
+          setPlansError(e instanceof Error ? e.message : t("common:errors.failedToLoadPlans"));
         }
       });
 
@@ -181,27 +183,27 @@ const Dashboard = () => {
   const getStatusBadge = (status: EPlanStatus) => {
     switch (status) {
       case EPlanStatus.INITIATED:
-        return <Badge className="bg-violet-500/10 text-violet-600 border-violet-500/20">Initiated</Badge>;
+        return <Badge className="bg-violet-500/10 text-violet-600 border-violet-500/20">{t("common:planStatus.initiated")}</Badge>;
       case EPlanStatus.ACTIVE:
-        return <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">Active</Badge>;
+        return <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">{t("common:planStatus.active")}</Badge>;
       case EPlanStatus.CLOSED:
-        return <Badge className="bg-slate-500/10 text-slate-600 border-slate-500/20">Closed</Badge>;
+        return <Badge className="bg-slate-500/10 text-slate-600 border-slate-500/20">{t("common:planStatus.closed")}</Badge>;
       case EPlanStatus.PAID_OFF:
-        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Paid off</Badge>;
+        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">{t("common:planStatus.paidOff")}</Badge>;
       case EPlanStatus.BLOCKED:
-        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20">Blocked</Badge>;
+        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20">{t("common:planStatus.blocked")}</Badge>;
       case EPlanStatus.PAUSED:
-        return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Paused</Badge>;
+        return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">{t("common:planStatus.paused")}</Badge>;
     }
   };
 
   const getMethodBadge = (plan: PlanOut) => {
     const label =
       plan.type === EPlanType.SNOWBALL
-        ? "Snowball"
+        ? t("common:strategy.snowball")
         : plan.type === EPlanType.AVALANCHE
-          ? "Avalanche"
-          : "AI Dynamic";
+          ? t("common:strategy.avalanche")
+          : t("common:strategy.aiDynamic");
     return (
       <Badge variant="outline" className="text-xs">
         <Zap className="h-3 w-3 mr-1" />
@@ -234,7 +236,7 @@ const Dashboard = () => {
             const message =
               error instanceof ApiHttpError
                 ? error.message
-                : "Failed to save onboarding preferences";
+                : t("common:errors.failedToSaveOnboarding");
             toast.error(message);
             throw error;
           }
@@ -246,13 +248,13 @@ const Dashboard = () => {
           {/* Page Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">My Plans</h1>
-              <p className="text-muted-foreground mt-1">Manage and track all your debt payoff plans</p>
+              <h1 className="text-3xl font-bold text-foreground">{t("dashboard:title")}</h1>
+              <p className="text-muted-foreground mt-1">{t("dashboard:subtitle")}</p>
             </div>
             <CreatePlanModal onPlanCreated={handlePlanCreated}>
               <Button variant="hero" className="gap-2">
                 <Plus className="h-4 w-4" />
-                Create New Plan
+                {t("dashboard:createNewPlan")}
               </Button>
             </CreatePlanModal>
           </div>
@@ -263,7 +265,7 @@ const Dashboard = () => {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-muted-foreground">Total Remaining</p>
+                    <p className="text-sm text-muted-foreground">{t("dashboard:stats.totalRemaining")}</p>
                     <p className="text-2xl font-bold text-foreground mt-1">
                       {formatOverviewMoney(overview?.totalRemaining ?? 0)}
                     </p>
@@ -279,7 +281,7 @@ const Dashboard = () => {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-muted-foreground">Total Paid</p>
+                    <p className="text-sm text-muted-foreground">{t("dashboard:stats.totalPaid")}</p>
                     <p className="text-2xl font-bold text-foreground mt-1">
                       {formatOverviewMoney(overview?.totalPaid ?? 0)}
                     </p>
@@ -295,7 +297,7 @@ const Dashboard = () => {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-muted-foreground">Active Plans</p>
+                    <p className="text-sm text-muted-foreground">{t("dashboard:stats.activePlans")}</p>
                     <p className="text-2xl font-bold text-foreground mt-1">{overview?.activePlansCount ?? 0}</p>
                   </div>
                   <div className="p-3 rounded-full bg-blue-500/10">
@@ -309,7 +311,7 @@ const Dashboard = () => {
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-muted-foreground">Monthly Budget</p>
+                    <p className="text-sm text-muted-foreground">{t("dashboard:stats.monthlyBudget")}</p>
                     <p className="text-2xl font-bold text-foreground mt-1">
                       {formatOverviewMoney(overview?.totalMonthlyBudget ?? 0)}
                     </p>
@@ -327,7 +329,7 @@ const Dashboard = () => {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search plans..."
+                placeholder={t("dashboard:searchPlaceholder")}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="pl-10"
@@ -345,22 +347,22 @@ const Dashboard = () => {
               <Select value={sortBy} onValueChange={(v) => setSortBy(v as PlanListSortUiKey)}>
                 <SelectTrigger className="w-[180px]">
                   <ArrowUpDown className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Sort by" />
+                  <SelectValue placeholder={t("dashboard:sortBy")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="created-desc">Newest First</SelectItem>
-                  <SelectItem value="created-asc">Oldest First</SelectItem>
-                  <SelectItem value="balance-desc">Highest Balance</SelectItem>
-                  <SelectItem value="balance-asc">Lowest Balance</SelectItem>
-                  <SelectItem value="progress-desc">Most Progress</SelectItem>
-                  <SelectItem value="progress-asc">Least Progress</SelectItem>
+                  <SelectItem value="created-desc">{t("dashboard:sort.newestFirst")}</SelectItem>
+                  <SelectItem value="created-asc">{t("dashboard:sort.oldestFirst")}</SelectItem>
+                  <SelectItem value="balance-desc">{t("dashboard:sort.highestBalance")}</SelectItem>
+                  <SelectItem value="balance-asc">{t("dashboard:sort.lowestBalance")}</SelectItem>
+                  <SelectItem value="progress-desc">{t("dashboard:sort.mostProgress")}</SelectItem>
+                  <SelectItem value="progress-asc">{t("dashboard:sort.leastProgress")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           {plansLoadState === "loading" && (
-            <p className="text-sm text-muted-foreground mb-6">Loading plans…</p>
+            <p className="text-sm text-muted-foreground mb-6">{t("dashboard:loadingPlans")}</p>
           )}
           {plansLoadState === "error" && plansError && (
             <p className="text-sm text-destructive mb-6" role="alert">
@@ -409,7 +411,7 @@ const Dashboard = () => {
                             <Plus className="h-6 w-6 text-violet-500" />
                           </div>
                           <p className="text-sm text-muted-foreground mb-4">
-                            Start by adding at least 2 debts to begin tracking your payoff journey.
+                            {t("dashboard:card.noDebtsPrompt")}
                           </p>
                           <Button
                             variant="outline"
@@ -420,7 +422,7 @@ const Dashboard = () => {
                               navigate(`/payment-plan/${planIdStr}`);
                             }}
                           >
-                            Add Debts
+                            {t("dashboard:card.addDebts")}
                             <ArrowRight className="h-4 w-4" />
                           </Button>
                         </div>
@@ -433,11 +435,12 @@ const Dashboard = () => {
                             <Plus className="h-6 w-6 text-violet-500" />
                           </div>
                           <p className="text-sm text-muted-foreground mb-2">
-                            <span className="font-medium text-foreground">1 debt</span> added •{" "}
-                            {formatCurrencyAmount(plan.debtsCurrentTotal, plan.currency)} total
+                            {t("dashboard:card.oneDebtAdded", {
+                              amount: formatCurrencyAmount(plan.debtsCurrentTotal, plan.currency),
+                            })}
                           </p>
                           <p className="text-sm text-muted-foreground mb-4">
-                            Add at least one more debt to start your payoff strategy.
+                            {t("dashboard:card.addAnotherPrompt")}
                           </p>
                           <Button
                             variant="outline"
@@ -448,7 +451,7 @@ const Dashboard = () => {
                               navigate(`/payment-plan/${planIdStr}`);
                             }}
                           >
-                            Add Another Debt
+                            {t("dashboard:card.addAnotherDebt")}
                             <ArrowRight className="h-4 w-4" />
                           </Button>
                         </div>
@@ -461,11 +464,13 @@ const Dashboard = () => {
                             <DollarSign className="h-6 w-6 text-amber-500" />
                           </div>
                           <p className="text-sm text-muted-foreground mb-2">
-                            <span className="font-medium text-foreground">{plan.debtsCount} debts</span> added •{" "}
-                            {formatCurrencyAmount(plan.debtsCurrentTotal, plan.currency)} total
+                            {t("dashboard:card.debtsAdded", {
+                              count: plan.debtsCount,
+                              amount: formatCurrencyAmount(plan.debtsCurrentTotal, plan.currency),
+                            })}
                           </p>
                           <p className="text-sm text-muted-foreground mb-4">
-                            Set your monthly budget to activate the plan.
+                            {t("dashboard:card.setBudgetPrompt")}
                           </p>
                           <Button
                             variant="hero"
@@ -476,7 +481,7 @@ const Dashboard = () => {
                               navigate(`/payment-plan/${planIdStr}`);
                             }}
                           >
-                            Set Budget & Activate
+                            {t("dashboard:card.setBudgetActivate")}
                             <ArrowRight className="h-4 w-4" />
                           </Button>
                         </div>
@@ -486,7 +491,7 @@ const Dashboard = () => {
                         {/* Active/Completed/Paused Plan */}
                         <div className="mb-4">
                           <div className="flex items-center justify-between text-sm mb-2">
-                            <span className="text-muted-foreground">Progress</span>
+                            <span className="text-muted-foreground">{t("dashboard:card.progress")}</span>
                             <span className="font-medium text-foreground">{progress.toFixed(1)}%</span>
                           </div>
                           <Progress value={progress} className="h-2" />
@@ -494,11 +499,11 @@ const Dashboard = () => {
 
                         <div className="grid grid-cols-2 gap-4 mb-4">
                           <div className="bg-muted/50 rounded-lg p-3">
-                            <p className="text-xs text-muted-foreground mb-1">Remaining</p>
+                            <p className="text-xs text-muted-foreground mb-1">{t("dashboard:card.remaining")}</p>
                             <p className="font-semibold text-foreground">{formatCurrencyAmount(remaining, plan.currency)}</p>
                           </div>
                           <div className="bg-muted/50 rounded-lg p-3">
-                            <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
+                            <p className="text-xs text-muted-foreground mb-1">{t("dashboard:card.monthlyBudget")}</p>
                             <p className="font-semibold text-foreground">{formatCurrencyAmount(budget, plan.currency)}</p>
                           </div>
                         </div>
@@ -506,11 +511,13 @@ const Dashboard = () => {
                         <div className="flex items-center justify-between pt-4 border-t border-border">
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
                             <CreditCard className="h-4 w-4" />
-                            <span>{plan.debtsCount} debts</span>
+                            <span>
+                              {plan.debtsCount} {t("common:labels.debts")}
+                            </span>
                           </div>
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
                             <Clock className="h-4 w-4" />
-                            <span>{estimatePayoffLabel(plan)}</span>
+                            <span>{estimatePayoffLabel(plan, t("common:planStatus.completed"))}</span>
                           </div>
                         </div>
                       </>
@@ -527,8 +534,8 @@ const Dashboard = () => {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
                 <Search className="h-8 w-8 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">No plans found</h3>
-              <p className="text-muted-foreground mb-6">Try adjusting your search or filter criteria</p>
+              <h3 className="text-lg font-semibold text-foreground mb-2">{t("dashboard:empty.title")}</h3>
+              <p className="text-muted-foreground mb-6">{t("dashboard:empty.description")}</p>
               <Button
                 variant="outline"
                 onClick={() => {
@@ -539,7 +546,7 @@ const Dashboard = () => {
                   setPage(0);
                 }}
               >
-                Clear filters
+                {t("common:actions.clearFilters")}
               </Button>
             </div>
           )}
@@ -547,12 +554,13 @@ const Dashboard = () => {
           {totalCount > 0 && (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-6 border-t border-border">
               <p className="text-sm text-muted-foreground">
-                Showing{" "}
+                {t("dashboard:pagination.showing")}{" "}
                 <span className="font-medium text-foreground">
                   {plans.length === 0 ? 0 : page * PLANS_PAGE_SIZE + 1}–
                   {page * PLANS_PAGE_SIZE + plans.length}
                 </span>{" "}
-                of <span className="font-medium text-foreground">{totalCount}</span>
+                {t("dashboard:pagination.of")}{" "}
+                <span className="font-medium text-foreground">{totalCount}</span>
               </p>
               <div className="flex items-center gap-2">
                 <Button
@@ -561,10 +569,13 @@ const Dashboard = () => {
                   disabled={page <= 0 || plansLoadState === "loading"}
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                 >
-                  Previous
+                  {t("common:actions.previous")}
                 </Button>
                 <span className="text-sm text-muted-foreground tabular-nums px-2">
-                  Page {page + 1} of {Math.max(1, Math.ceil(totalCount / PLANS_PAGE_SIZE))}
+                  {t("dashboard:pagination.page", {
+                    current: page + 1,
+                    total: Math.max(1, Math.ceil(totalCount / PLANS_PAGE_SIZE)),
+                  })}
                 </span>
                 <Button
                   variant="outline"
@@ -574,7 +585,7 @@ const Dashboard = () => {
                   }
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t("common:actions.next")}
                 </Button>
               </div>
             </div>

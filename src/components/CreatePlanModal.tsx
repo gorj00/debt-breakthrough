@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -15,12 +16,10 @@ import { StrategyQuiz } from "@/components/StrategyQuiz";
 import { StrategyConfirmation } from "@/components/StrategyConfirmation";
 import { ApiHttpError, apiService, EPlanType } from "@/lib/api";
 
-const createPlanSchema = z.object({
-  name: z.string().min(1, "Plan name is required").max(50, "Plan name must be less than 50 characters"),
-  method: z.enum(["snowball", "avalanche"]),
-});
-
-type CreatePlanFormData = z.infer<typeof createPlanSchema>;
+type CreatePlanFormData = {
+  name: string;
+  method: "snowball" | "avalanche";
+};
 
 interface CreatePlanModalProps {
   children: React.ReactNode;
@@ -30,12 +29,25 @@ interface CreatePlanModalProps {
 type ModalPhase = "form" | "quiz" | "confirmation";
 
 export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPlanCreated }) => {
+  const { t } = useTranslation(["modals", "common"]);
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<ModalPhase>("form");
   const [quizResult, setQuizResult] = useState<{ strategy: "snowball" | "avalanche"; reason: string } | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
   const [createdPlanName, setCreatedPlanName] = useState("");
   const closeTimerRef = useRef<number | null>(null);
+
+  const createPlanSchema = useMemo(
+    () =>
+      z.object({
+        name: z
+          .string()
+          .min(1, t("modals:createPlan.validation.nameRequired"))
+          .max(50, t("modals:createPlan.validation.nameMax")),
+        method: z.enum(["snowball", "avalanche"]),
+      }),
+    [t],
+  );
 
   useEffect(() => {
     return () => {
@@ -89,32 +101,32 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
       if (error instanceof ApiHttpError) {
         if (error.errorCode === "E014") {
           toast({
-            title: "Could not create plan",
-            description: "This user already has a plan of this name.",
+            title: t("modals:createPlan.toast.title"),
+            description: t("modals:createPlan.toast.duplicateName"),
             variant: "destructive",
           });
           return;
         }
         if (error.errorCode === "E001") {
           toast({
-            title: "Could not create plan",
-            description: "User exceeded lifetime plans count.",
+            title: t("modals:createPlan.toast.title"),
+            description: t("modals:createPlan.toast.lifetimeLimit"),
             variant: "destructive",
           });
           return;
         }
         if (error.errorCode === "E002") {
           toast({
-            title: "Could not create plan",
-            description: "User exceeded monthly plans count.",
+            title: t("modals:createPlan.toast.title"),
+            description: t("modals:createPlan.toast.monthlyLimit"),
             variant: "destructive",
           });
           return;
         }
       }
       toast({
-        title: "Could not create plan",
-        description: "Request was not successful.",
+        title: t("modals:createPlan.toast.title"),
+        description: t("common:errors.requestNotSuccessful"),
         variant: "destructive",
       });
     }
@@ -132,51 +144,62 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
     setPhase("form");
   };
 
-  const methods = [
-    {
-      value: "snowball" as const,
-      label: "Snowball",
-      icon: Snowflake,
-      description: "Pay off smallest debts first for quick wins and motivation.",
-      gradient: "from-blue-500/10 to-cyan-500/10",
-      borderActive: "border-blue-500",
-      iconColor: "text-blue-500",
-      pros: ["Quick wins boost motivation", "Simple to follow"],
-      cons: ["May pay more interest than Avalanche"],
-      disabled: false,
-    },
-    {
-      value: "avalanche" as const,
-      label: "Avalanche",
-      icon: TrendingDown,
-      description: "Pay off highest interest debts first to save the most money.",
-      gradient: "from-emerald-500/10 to-teal-500/10",
-      borderActive: "border-emerald-500",
-      iconColor: "text-emerald-500",
-      pros: ["Saves more in interest", "Mathematically optimal"],
-      cons: ["Results take longer to see than Snowball"],
-      disabled: false,
-    },
-    {
-      value: "ai-dynamic" as const,
-      label: "AI Dynamic",
-      icon: Sparkles,
-      description: "AI analyzes your situation and dynamically adjusts strategy.",
-      gradient: "",
-      borderActive: "border-muted-foreground/50",
-      iconColor: "text-muted-foreground",
-      pros: ["Outperforms Snowball & Avalanche", "Maximizes overall savings", "Adjusts monthly for best results"],
-      cons: [],
-      disabled: true,
-    },
-  ];
+  const methods = useMemo(
+    () => [
+      {
+        value: "snowball" as const,
+        labelKey: "common:strategy.snowball",
+        icon: Snowflake,
+        descriptionKey: "modals:changeStrategy.snowballDescription",
+        gradient: "from-blue-500/10 to-cyan-500/10",
+        borderActive: "border-blue-500",
+        iconColor: "text-blue-500",
+        pros: [
+          t("modals:changeStrategy.pros.quickWins"),
+          t("modals:changeStrategy.pros.simple"),
+        ],
+        cons: [t("modals:createPlan.strategyPros.snowballMoreInterest")],
+        disabled: false,
+      },
+      {
+        value: "avalanche" as const,
+        labelKey: "common:strategy.avalanche",
+        icon: TrendingDown,
+        descriptionKey: "modals:changeStrategy.avalancheDescription",
+        gradient: "from-emerald-500/10 to-teal-500/10",
+        borderActive: "border-emerald-500",
+        iconColor: "text-emerald-500",
+        pros: [
+          t("modals:changeStrategy.pros.savesInterest"),
+          t("modals:changeStrategy.pros.mathematicallyOptimal"),
+        ],
+        cons: [t("modals:createPlan.strategyPros.avalancheSlower")],
+        disabled: false,
+      },
+      {
+        value: "ai-dynamic" as const,
+        labelKey: "common:strategy.aiDynamic",
+        icon: Sparkles,
+        descriptionKey: "modals:changeStrategy.aiDynamicDescription",
+        gradient: "",
+        borderActive: "border-muted-foreground/50",
+        iconColor: "text-muted-foreground",
+        pros: [
+          t("modals:createPlan.strategyPros.aiOutperforms"),
+          t("modals:createPlan.strategyPros.aiMaxSavings"),
+          t("modals:createPlan.strategyPros.aiAdjusts"),
+        ],
+        cons: [] as string[],
+        disabled: true,
+      },
+    ],
+    [t],
+  );
 
   if (showSuccess) {
     return (
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogTrigger asChild>
-          {children}
-        </DialogTrigger>
+        <DialogTrigger asChild>{children}</DialogTrigger>
         <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden bg-background border-border">
           <div className="relative py-12 px-6">
             <div className="absolute inset-0 overflow-hidden">
@@ -196,8 +219,8 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
               </div>
 
               <div className="animate-fade-in space-y-2" style={{ animationDelay: "0.3s" }}>
-                <h3 className="text-xl font-bold text-foreground">Plan Created Successfully</h3>
-                <p className="text-muted-foreground max-w-xs">Your new plan is ready to use.</p>
+                <h3 className="text-xl font-bold text-foreground">{t("modals:createPlan.successTitle")}</h3>
+                <p className="text-muted-foreground max-w-xs">{t("modals:createPlan.successDescription")}</p>
               </div>
 
               <div className="animate-fade-in px-4 py-2 rounded-full bg-muted/50 border border-border" style={{ animationDelay: "0.5s" }}>
@@ -212,11 +235,11 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                     className="h-full bg-gradient-to-r from-primary to-emerald-500 rounded-full transition-all duration-1000 ease-out"
                     style={{
                       width: "100%",
-                      animation: "slideIn 1.3s ease-out forwards"
+                      animation: "slideIn 1.3s ease-out forwards",
                     }}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">Closing automatically...</p>
+                <p className="text-xs text-muted-foreground mt-2">{t("common:closingAutomatically")}</p>
               </div>
             </div>
           </div>
@@ -234,16 +257,9 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        {children}
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[580px]">
-        {phase === "quiz" && (
-          <StrategyQuiz
-            onResult={handleQuizResult}
-            onBack={() => setPhase("form")}
-          />
-        )}
+        {phase === "quiz" && <StrategyQuiz onResult={handleQuizResult} onBack={() => setPhase("form")} />}
 
         {phase === "confirmation" && quizResult && (
           <StrategyConfirmation
@@ -256,10 +272,8 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
         {phase === "form" && (
           <>
             <DialogHeader>
-              <DialogTitle className="text-2xl">Create New Plan</DialogTitle>
-              <DialogDescription>
-                Name your plan and choose a payoff strategy to get started.
-              </DialogDescription>
+              <DialogTitle className="text-2xl">{t("modals:createPlan.title")}</DialogTitle>
+              <DialogDescription>{t("modals:createPlan.description")}</DialogDescription>
             </DialogHeader>
 
             <Form {...form}>
@@ -269,13 +283,9 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-base">Plan Name</FormLabel>
+                      <FormLabel className="text-base">{t("modals:createPlan.planName")}</FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="e.g., Debt Freedom Journey"
-                          className="h-12 text-base"
-                          {...field}
-                        />
+                        <Input placeholder={t("modals:createPlan.planNamePlaceholder")} className="h-12 text-base" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -287,10 +297,9 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                   name="method"
                   render={({ field }) => (
                     <FormItem className="space-y-4">
-                      <FormLabel className="text-base">Payoff Method</FormLabel>
+                      <FormLabel className="text-base">{t("modals:createPlan.payoffMethod")}</FormLabel>
                       <FormControl>
                         <div className="grid grid-cols-1 gap-3">
-                          {/* Help me choose box */}
                           <button
                             type="button"
                             onClick={() => setPhase("quiz")}
@@ -298,7 +307,7 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                               "group flex items-center gap-3 p-4 rounded-xl border-2 border-dashed border-primary/30",
                               "bg-gradient-to-r from-primary/5 via-transparent to-primary/5",
                               "hover:border-primary/60 hover:shadow-md hover:shadow-primary/5",
-                              "transition-all duration-300 text-left"
+                              "transition-all duration-300 text-left",
                             )}
                           >
                             <div className="flex-shrink-0 p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
@@ -306,11 +315,9 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                             </div>
                             <div className="flex-1">
                               <span className="font-semibold text-foreground text-sm">
-                                Not sure which to pick?
+                                {t("modals:createPlan.helpChooseTitle")}
                               </span>
-                              <p className="text-xs text-muted-foreground">
-                                Answer a few quick questions and we'll find your best fit
-                              </p>
+                              <p className="text-xs text-muted-foreground">{t("modals:createPlan.helpChooseDescription")}</p>
                             </div>
                             <ArrowRight className="h-4 w-4 text-primary/50 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                           </button>
@@ -330,51 +337,55 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                                     !method.disabled && `bg-gradient-to-br ${method.gradient}`,
                                     !method.disabled && isSelected
                                       ? `${method.borderActive} shadow-md`
-                                      : !method.disabled && "border-border/50 hover:border-border"
+                                      : !method.disabled && "border-border/50 hover:border-border",
                                   )}
                                 >
                                   {method.disabled && (
                                     <Badge className="absolute top-3 right-3 bg-muted-foreground/80 text-background border-0 gap-1">
                                       <Lock className="h-3 w-3" />
-                                      PRO
+                                      {t("common:actions.pro")}
                                     </Badge>
                                   )}
 
                                   {!method.disabled && (
-                                    <div className={cn(
-                                      "absolute top-3 right-3 h-5 w-5 rounded-full border-2 flex items-center justify-center transition-all",
-                                      isSelected
-                                        ? `${method.borderActive} bg-background`
-                                        : "border-muted-foreground/30"
-                                    )}>
-                                      {isSelected && (
-                                        <Check className={cn("h-3 w-3", method.iconColor)} />
+                                    <div
+                                      className={cn(
+                                        "absolute top-3 right-3 h-5 w-5 rounded-full border-2 flex items-center justify-center transition-all",
+                                        isSelected ? `${method.borderActive} bg-background` : "border-muted-foreground/30",
                                       )}
+                                    >
+                                      {isSelected && <Check className={cn("h-3 w-3", method.iconColor)} />}
                                     </div>
                                   )}
 
-                                  <div className={cn(
-                                    "flex-shrink-0 p-2.5 rounded-lg bg-background/80 backdrop-blur-sm",
-                                    !method.disabled && isSelected && "ring-2 ring-offset-2 ring-offset-transparent",
-                                    !method.disabled && isSelected && method.borderActive.replace("border-", "ring-")
-                                  )}>
+                                  <div
+                                    className={cn(
+                                      "flex-shrink-0 p-2.5 rounded-lg bg-background/80 backdrop-blur-sm",
+                                      !method.disabled && isSelected && "ring-2 ring-offset-2 ring-offset-transparent",
+                                      !method.disabled && isSelected && method.borderActive.replace("border-", "ring-"),
+                                    )}
+                                  >
                                     <Icon className={cn("h-5 w-5", method.iconColor)} />
                                   </div>
 
                                   <div className="flex-1 pr-8">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <span className="font-semibold text-foreground">{method.label}</span>
+                                      <span className="font-semibold text-foreground">{t(method.labelKey)}</span>
                                     </div>
                                     <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                                      {method.description}
+                                      {t(method.descriptionKey)}
                                     </p>
 
                                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
                                       {method.pros.map((pro, i) => (
-                                        <span key={i} className={method.disabled ? "text-muted-foreground" : "text-emerald-600"}>+ {pro}</span>
+                                        <span key={i} className={method.disabled ? "text-muted-foreground" : "text-emerald-600"}>
+                                          + {pro}
+                                        </span>
                                       ))}
                                       {method.cons.map((con, i) => (
-                                        <span key={i} className="text-amber-600">− {con}</span>
+                                        <span key={i} className="text-amber-600">
+                                          − {con}
+                                        </span>
                                       ))}
                                     </div>
                                   </div>
@@ -388,18 +399,14 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
                                       <div>{cardContent}</div>
                                     </TooltipTrigger>
                                     <TooltipContent side="top" className="max-w-[200px]">
-                                      <p>Upgrade to Pro to unlock AI-powered dynamic debt optimization</p>
+                                      <p>{t("modals:changeStrategy.proTooltip")}</p>
                                     </TooltipContent>
                                   </Tooltip>
                                 );
                               }
 
                               return (
-                                <button
-                                  key={method.value}
-                                  type="button"
-                                  onClick={() => field.onChange(method.value)}
-                                >
+                                <button key={method.value} type="button" onClick={() => field.onChange(method.value)}>
                                   {cardContent}
                                 </button>
                               );
@@ -414,10 +421,10 @@ export const CreatePlanModal: React.FC<CreatePlanModalProps> = ({ children, onPl
 
                 <DialogFooter className="gap-2 sm:gap-0">
                   <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-                    Cancel
+                    {t("common:actions.cancel")}
                   </Button>
                   <Button type="submit" variant="hero" disabled={!selectedMethod}>
-                    Create Plan
+                    {t("modals:createPlan.submit")}
                   </Button>
                 </DialogFooter>
               </form>

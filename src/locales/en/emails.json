@@ -1,0 +1,37 @@
+{
+  "welcome": {
+    "subject": "Welcome to Owino",
+    "preview": "Start your debt-free journey today",
+    "greeting": "Hi {{name}},",
+    "body": "Welcome to Owino! We're excited to help you take control of your debt payoff journey.",
+    "cta": "Go to Dashboard"
+  },
+  "paymentReminder": {
+    "subject": "Payment reminder: {{debtName}}",
+    "preview": "Your payment is due soon",
+    "greeting": "Hi {{name}},",
+    "body": "This is a friendly reminder that your payment for {{debtName}} is due on {{dueDate}}.",
+    "amount": "Amount due: {{amount}}",
+    "cta": "View Payment Plan"
+  },
+  "monthlySummary": {
+    "subject": "Your monthly debt payoff summary",
+    "preview": "See your progress this month",
+    "greeting": "Hi {{name}},",
+    "body": "Here's your monthly summary for {{month}}.",
+    "interestSaved": "Interest saved this month: {{amount}}",
+    "cta": "View Full Report"
+  },
+  "autoPayment": {
+    "subject": "Auto-payment processed: {{debtName}}",
+    "preview": "Your automatic payment was successful",
+    "greeting": "Hi {{name}},",
+    "body": "We've processed your automatic payment for {{debtName}}.",
+    "amount": "Amount paid: {{amount}}",
+    "cta": "View Payment History"
+  },
+  "preview": {
+    "title": "Email Preview",
+    "selectTemplate": "Select template"
+  }
+}

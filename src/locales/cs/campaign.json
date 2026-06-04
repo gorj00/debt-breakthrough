@@ -1,0 +1,482 @@
+{
+  "hero": {
+    "eyebrow": "Svoboda od dluhů • Indiegogo",
+    "titleLine1": "Převezměte kontrolu nad",
+    "titleLine2": "svými dluhy.",
+    "titleHighlight": "Opravdu.",
+    "paragraphs": [
+      "Dluh není jen číslo na obrazovce.",
+      "Je to stres na pozadí vašeho života.",
+      "Každý měsíc platíte.",
+      "Jste zodpovědní.",
+      "Snažíte se.",
+      "Ale zůstatek se téměř nehýbe."
+    ],
+    "balanceBarelyMovesEmphasis": "Ale zůstatek se téměř nehýbe.",
+    "questionsTitle": "Otázky, které vás drží vzhůru",
+    "questions": [
+      "Splácím správný dluh jako první?",
+      "Plýtvám penězi na úrocích?",
+      "Jak dlouho to skutečně potrvá?"
+    ],
+    "uncertainty": "Probouzíte se v noci a přemýšlíte, jak přežijete další měsíc. Ta nejistota je vyčerpávající.",
+    "imageAlt": "Člověk přetížený dluhy a účty"
+  },
+  "itTellsYou": {
+    "eyebrow": "Adaptivní provedení",
+    "title": "Řekne vám přesně, co dělat.",
+    "titleColon": "Řekne vám:",
+    "items": [
+      "Přesně co zaplatit",
+      "Přesně kdy",
+      "Přesně kolik"
+    ],
+    "adaptsTitle": "Život se mění — a Owino se okamžitě přizpůsobí.",
+    "adaptItems": [
+      "Zmeškali jste splátku? Plán se přepočítá.",
+      "Máte navíc peníze? Časová osa se zkrátí.",
+      "Změnil se rozpočet? Vše se upraví automaticky."
+    ],
+    "imageAlt": "Pár společně plánuje rozpočet"
+  },
+  "debtTrap": {
+    "eyebrow": "Když se dluh stane pastí",
+    "millionsTrapped": "Miliony lidí se cítí v pasti",
+    "trapBody": " — ne proto, že by byli nezodpovědní, ale protože systém je navržen tak, aby platili úroky donekonečna. Minimální splátky sotva snižují jistinu. Zůstatky klesají bolestivě pomalu. Motivace padá.",
+    "imageAlt": "Člověk sedí u účtů, cítí tíhu dluhů",
+    "owinoExists": "Owino existuje proto, aby to změnilo."
+  },
+  "whyOwino": {
+    "eyebrow": "Problém není v úsilí. Je ve strategii.",
+    "purpose": "Owino je postaveno pro jediný účel: pomoci lidem řešit dluhy s jasností, jistotou a důstojností.",
+    "notList": [
+      "Ne přednáškami.",
+      "Ne zahanbováním.",
+      "Ne radou „prostě lépe rozpočtujte“."
+    ],
+    "neverHad": "Ale tím, že vám dá něco, co jste nikdy neměli:",
+    "path": "Jasnou, automatizovanou, krok za krokem cestu z dluhů — která se přizpůsobí vašemu životu, ne naopak.",
+    "lackList": [
+      "Většině lidí nechybí disciplína.",
+      "Chybí jim jasný, adaptivní systém."
+    ]
+  },
+  "whatMakesDifferent": {
+    "eyebrow": "Čím je Owino jiné",
+    "notList": [
+      "Owino není aplikace na rozpočet.",
+      "Není to kalkulačka.",
+      "Není to tabulka.",
+      "Není to generátor motivačních citátů."
+    ],
+    "engineBadge": "Precizní engine pro eliminaci dluhů",
+    "features": [
+      "Vypočítá optimální splátku pro každý dluh",
+      "Okamžitě se přizpůsobí změnám života nebo rozpočtu",
+      "Ukáže přesné datum oddlužení",
+      "Sleduje každý ušetřený dolar na úrocích",
+      "Dá vám momentum díky reálnému, viditelnému pokroku"
+    ],
+    "sidebarList": [
+      "Váš plán se vyvíjí s vámi, ne proti vám.",
+      "Žádné tabulky.",
+      "Žádné hádání.",
+      "Žádné pochybnosti."
+    ],
+    "hope": "A hlavně: dá vám naději."
+  },
+  "mockups": {
+    "planOverview": {
+      "alt": "Přehled plánu",
+      "caption": "Přehled plánu",
+      "label": "Nahlédnutí do Owino",
+      "v1Eyebrow": "Nahlédnutí do Owino",
+      "v1Tagline": "Vizuální prototypy na owino.app"
+    },
+    "progressSavings": {
+      "alt": "Pohled na pokrok a úspory",
+      "caption": "Pokrok a úspory"
+    },
+    "strategyHelper": {
+      "alt": "Asistent výběru strategie",
+      "caption": "Asistent výběru strategie"
+    },
+    "mergedTimeline": {
+      "alt": "Všechny dluhy ve sloučené časové ose",
+      "caption": "Všechny dluhy ve sloučené časové ose"
+    },
+    "debtTimeline": {
+      "alt": "Časová osa jednotlivého dluhu",
+      "caption": "Časová osa jednotlivého dluhu"
+    },
+    "calendarPayments": {
+      "alt": "Splátky v kalendáři",
+      "caption": "Splátky v kalendáři"
+    }
+  },
+  "smartExecution": {
+    "eyebrow": "Klíčová funkce",
+    "title": "Chytré provedení",
+    "subtitle": "Owino vám řekne přesně, co, kdy a kolik zaplatit — bez hádání, stresu a zmatku.",
+    "items": [
+      "Automatický výpočet splátek",
+      "Přesné měsíční instrukce",
+      "Jasná časová osa splacení",
+      "Konec přepínání mezi portály a termíny",
+      "Konečně víte přesně, co dělat."
+    ]
+  },
+  "strategiesOverview": {
+    "title": "Tři strategie, které mění vše",
+    "subtitle": "To je srdce Owino — a důvod, proč lidé konečně uniknou dluhům.",
+    "snowball": {
+      "title": "Strategie Sněhová koule — pro motivaci a momentum",
+      "summary": "Nejdříve splácejte nejmenší dluhy. Výsledky co nejdříve!",
+      "emotionalTitle": "Proč funguje emočně:",
+      "emotional": [
+        "Rychlé úspěchy budují sebedůvěru",
+        "Každý splacený dluh psychicky povzbudí",
+        "Momentum roste přirozeně"
+      ],
+      "mathTitle": "Proč funguje matematicky:",
+      "math": [
+        "Uvolněné splátky přecházejí na další dluh",
+        "Rychlost splácení roste",
+        "Sněhová koule je ideální pro ty, kdo se cítí přetíženi a potřebují brzké vítězství."
+      ]
+    },
+    "avalanche": {
+      "title": "Strategie Lavina — pro maximální úsporu úroků",
+      "summary": "Nejdříve splácejte dluhy s nejvyšším úrokem. Ušetřete co nejvíce!",
+      "emotionalTitle": "Proč funguje emočně:",
+      "emotional": [
+        "Zastavíte nejhorší dluh, který vás vysává",
+        "Máte pod kontrolou „největšího nepřítele“"
+      ],
+      "mathTitle": "Proč funguje matematicky:",
+      "math": [
+        "Minimalizuje celkové úroky",
+        "Zkracuje celkovou časovou osu",
+        "Lavina je ideální pro ty, kdo chtějí nejrychlejší a nejefektivnější cestu."
+      ]
+    },
+    "aiHybrid": {
+      "title": "Hybridní strategie AI — pro dynamické dluhy",
+      "items": [
+        "Sněhová koule a Lavina jsou nejlepší pro statické dluhy, ale selhávají, když se úrok dynamicky mění!",
+        "Tyto dluhy vyžadují více matematiky a strategie! Owino to za vás zvládne a přinese stejné výhody jako Sněhová koule nebo Lavina"
+      ]
+    }
+  },
+  "snowballDetail": {
+    "badge": "Strategie č. 1",
+    "title": "Strategie Sněhová koule",
+    "intro": "Budujte nezastavitelné momentum tím, že nejdříve řešíte nejmenší dluhy. Každé vítězství pohání motivaci, jak splátky přecházejí na větší dluhy.",
+    "benefits": [
+      "Rychlé úspěchy posilují psychologickou motivaci",
+      "Jednoduché pochopení a provedení",
+      "Ideální pro dlouhodobou motivaci",
+      "Rychleji snižuje počet dluhů"
+    ],
+    "howItWorks": "Jak funguje Sněhová koule",
+    "step1": {
+      "title": "Seřadit podle zůstatku (nejmenší první)",
+      "body": "Všechny dluhy se automaticky seřadí od nejmenšího zůstatku k největšímu bez ohledu na úrok. Vznikne pořadí splácení.",
+      "exampleLabel": "Příklad řazení:",
+      "examples": [
+        { "name": "1. Obchodní karta", "amount": "450 Kč"},
+        { "name": "2. Lékařský účet", "amount": "1 200 Kč"},
+        { "name": "3. Kreditní karta", "amount": "3 800 Kč"},
+        { "name": "4. Auto půjčka", "amount": "12 000 Kč"}
+      ]
+    },
+    "step2": {
+      "title": "Mimořádné splátky na dluh č. 1",
+      "body": "U všech dluhů platíte minimum, ale veškeré extra peníze směřujte na nejmenší dluh. Dramaticky urychlíte jeho splacení."
+    },
+    "step3": {
+      "title": "Efekt sněhové koule",
+      "body": "Když je nejmenší dluh splacen, vezměte celou jeho splátku a přidejte k minimu dalšího dluhu. Vaše síla splácení roste jako sněhová koule!",
+      "exampleTitle": "Příklad růstu sněhové koule:",
+      "examples": [
+        "Dluh 1: 150 Kč/měs. → SPLACENO!",
+        "Dluh 2: 75 min + 150 = 225 Kč/měs.",
+        "Dluh 3: 100 min + 225 = 325 Kč/měs.",
+        "Dluh 4: 200 min + 325 = 525 Kč/měs."
+      ]
+    },
+    "step4": {
+      "title": "Co uvidíte v aplikaci",
+      "items": [
+        "Dluhy automaticky seřazené podle zůstatku v harmonogramu",
+        "Měsíční amortizace s přesným rozpisem splátek",
+        "Vizuální ukazatele pokroku při každém splaceném dluhu",
+        "Projekce data splacení aktualizované podle pokroku"
+      ]
+    },
+    "note": "Sněhová koule může stát o něco více úroků než Lavina, ale výzkum ukazuje, že lidé ji lépe dodržují díky psychologickým výhrám z rychlého splácení."
+  },
+  "avalancheDetail": {
+    "badge": "Strategie č. 2",
+    "title": "Strategie Lavina",
+    "intro": "Maximalizujte úspory útokem na dluhy s vysokým úrokem. Matematicky optimální přístup minimalizuje celkové úroky.",
+    "benefits": [
+      "Minimalizuje celkové úroky",
+      "Matematicky optimální přístup",
+      "Nejrychlejší cesta k nulovému dluhu",
+      "Ideální pro analytické mysli"
+    ],
+    "howItWorks": "Jak funguje Lavina",
+    "step1": {
+      "title": "Seřadit podle úroku (nejvyšší první)",
+      "body": "Všechny dluhy se automaticky seřadí od nejvyššího RPSN k nejnižšímu bez ohledu na zůstatek. Nejdříve eliminujete nejdražší dluh.",
+      "exampleLabel": "Příklad řazení:",
+      "examples": [
+        { "name": "1. Obchodní karta (450 Kč)", "apr": "24,99 % RPSN"},
+        { "name": "2. Kreditní karta (3 800 Kč)", "apr": "19,99 % RPSN"},
+        { "name": "3. Osobní půjčka (8 000 Kč)", "apr": "12,5 % RPSN"},
+        { "name": "4. Auto půjčka (12 000 Kč)", "apr": "5,9 % RPSN"}
+      ]
+    },
+    "step2": {
+      "title": "Útok na nejvyšší úrok",
+      "body": "U všech dluhů platíte minimum, ale každý extra dolar směřujte na dluh s nejvyšším úrokem. Zastavíte nejdražší úročení."
+    },
+    "step3": {
+      "title": "Efekt laviny",
+      "body": "Když je dluh s nejvyšším úrokem splacen, jeho splátka „se sune“ na další nejvyšší sazbu. Úspory rostou, jak eliminujete drahé dluhy!",
+      "whyTitle": "Proč to šetří peníze:",
+      "highAprExample": "Dluh 5 000 Kč při 24,99 % RPSN stojí 1 250 Kč/rok na úrocích",
+      "lowAprExample": "Dluh 5 000 Kč při 5,9 % RPSN stojí 295 Kč/rok na úrocích",
+      "conclusion": "Eliminací vysokoúrokových dluhů nejdříve zabráníte nejdražšímu úročení!"
+    },
+    "step4": {
+      "title": "Co uvidíte v aplikaci",
+      "items": [
+        "Dluhy seřazené podle úroku v harmonogramu",
+        "Porovnání celkových ušetřených úroků vs. minimální splátky",
+        "Amortizační tabulky úrok vs. jistina po měsících",
+        "Kalkulačka projekce úspor při mimořádných splátkách"
+      ]
+    },
+    "note": "Lavina matematicky ušetří nejvíce, ale první dluh může trvat déle (při vysokém zůstatku). Vyžaduje trpělivost — zvažte Sněhovou kouli, pokud potřebujete rychlejší motivační výhry."
+  },
+  "calendarAmortizationTracking": {
+    "calendar": {
+      "title": "Synchronizace kalendáře",
+      "subtitle": "Už nikdy nezmeškejte splatnost.",
+      "items": [
+        "Synchronizace s Google Kalendářem",
+        "Synchronizace s Apple Kalendářem",
+        "Synchronizace s Outlookem"
+      ],
+      "closing": "Váš plán splácení se stane součástí každodenního života — bez námahy."
+    },
+    "amortization": {
+      "title": "Amortizační tabulky",
+      "subtitle": "Vidíte přesně, kam jde každý dolar.",
+      "items": [
+        "Rozpis jistiny vs. úrok",
+        "Měsíční projekce",
+        "Transparentní časová osa splacení",
+        "Konec hádání.",
+        "Konec překvapení."
+      ]
+    },
+    "tracking": {
+      "title": "Precizní sledování",
+      "subtitle": "Každá splátka, každá změna, každé zlepšení — sledováno automaticky.",
+      "metrics": [
+        "Celkem zaplaceno",
+        "Celkem zbývá",
+        "Ušetřené úroky",
+        "Efekt strategie",
+        "Procento pokroku"
+      ],
+      "closing": "Vidíte svou cestu jasně na každém kroku."
+    }
+  },
+  "whyNow": {
+    "eyebrow": "Okamžik, ve kterém jsme",
+    "title": "Proč na tom záleží právě teď",
+    "context": [
+      "V USA i EU jsou domácnostní dluhy na historických maximech.",
+      "Úvěrové standardy se zpřísňují.",
+      "Refinancování je obtížnější.",
+      "Úrokové sazby zůstávají vysoké.",
+      "Stará rada „prostě plaťte víc“ nestačí.",
+      "Lidé potřebují precizi."
+    ],
+    "banksTitle": "Banky profitují, když zůstáváte v dluzích",
+    "banksItems": [
+      "Minimální splátky jsou záměrně nízké.",
+      "Úroky tiše narůstají na pozadí."
+    ],
+    "paysForItselfTitle": "Owino se zaplatí samo",
+    "paysForItselfItems": [
+      "Uživatelé ušetří na úrocích 10× více než cena předplatného.",
+      "Neušetří? Dostanou peníze zpět — garantováno. Sledovali jste u nás a neušetřili na úrocích? Dostanete zpět peníze za průběžné sledování plánu!"
+    ]
+  },
+  "pricing": {
+    "title": "Cenová strategie a model příjmů",
+    "subtitle": "Víceúrovňový SaaS model optimalizovaný pro spotřebitele i profesionální využití.",
+    "free": {
+      "name": "Free",
+      "tagline": "Seznamte se s platformou",
+      "price": "0 Kč",
+      "features": [
+        "Max plánů (1)",
+        "Dluhů na plán (3)",
+        "Max. velikost plánu (1 000 000 Kč)",
+        "Základní sledování dluhů",
+        "Prozkoumání platformy",
+        "Ruční aktualizace"
+      ]
+    },
+    "plus": {
+      "name": "Plus",
+      "tagline": "Pro důsledné splácení dluhů",
+      "mostPopular": "Nejoblíbenější",
+      "priceMonthly": "15 Kč",
+      "perMo": "/měs.",
+      "yearly": "nebo 144 Kč/rok (ušetříte 20 %)",
+      "features": [
+        "Max plánů (3)",
+        "Dluhů na plán (7)",
+        "Max. velikost plánu (10 000 000 Kč)",
+        "Lavina a Sněhová koule",
+        "Automatické splátky",
+        "Změna strategie",
+        "Synchronizace kalendáře",
+        "Snapshoty plánu a export",
+        "Kalkulačka rozpočtu k splacení",
+        "E-mailová upozornění"
+      ]
+    },
+    "pro": {
+      "name": "Pro",
+      "tagline": "Poradci a složité případy",
+      "priceMonthly": "100 Kč",
+      "perMo": "/měs.",
+      "yearly": "nebo 960 Kč/rok",
+      "aiBadge": "Strategie AI Dynamic",
+      "features": [
+        "Max plánů (neomezeně – 20/měs.)",
+        "Dluhů na plán (40)",
+        "Max. velikost plánu (neomezeně)",
+        "Měsíční konzultace s expertem",
+        "Plány ve více měnách",
+        "SMS upozornění",
+        "Sdílení plánu (heslo)",
+        "Odměny za milníky"
+      ]
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "tagline": "Velké organizace",
+      "price": "Na míru",
+      "features": [
+        "Řešení na míru",
+        "Hromadné licence",
+        "Pokročilé zabezpečení",
+        "Prioritní podpora"
+      ]
+    }
+  },
+  "indiegogo": {
+    "eyebrow": "Proč Indiegogo",
+    "title": "Proč spouštíme na Indiegogo",
+    "intro": "Jádro Owino je hotové a veřejně prototypované — Indiegogo umožní raným podporovatelům formovat a urychlit další kroky.",
+    "raisingTitle": "Sbírám prostředky na:",
+    "raisingItems": [
+      "Dokončení automatického execution enginu",
+      "Spuštění mobilních aplikací (iOS a Android)",
+      "Bezpečná auto-sync s bankami (není v MVP, dlouhodobý cíl)",
+      "Posílení infrastruktury a zabezpečení",
+      "Škálování na trzích USA a EU"
+    ],
+    "supportersIntro": "Tato kampaň umožní raným podporovatelům:",
+    "supportersBenefits": [
+      "Získat zvýhodněný nebo celoživotní přístup",
+      "Získat raný přístup k produktu"
+    ],
+    "disclaimer": [
+      "Podpora Owino neposkytuje podíl ani vlastnictví.",
+      "Váš příspěvek vám dává:"
+    ],
+    "contributionItems": [
+      "Přístup k softwaru",
+      "Celoživotní plány (omezeně)",
+      "Výhody raného přístupu",
+      "Uznání podporovatele"
+    ],
+    "closing": [
+      "Pomáháte dotáhnout produkt k plnému spuštění — a benefitujete z rané ceny.",
+      "Podpořte fintech zaměřený na skutečnou finanční úlevu."
+    ]
+  },
+  "communityLaunch": {
+    "eyebrow": "Komunitní urychlení spuštění",
+    "title": "Našlápněte na spuštění — a kolo, které následuje.",
+    "unlocksLabel": "Co tato kampaň odemkne",
+    "unlocksAmount": "50 000 Kč na spuštění",
+    "unlocksBody": "Pomůže převést fungující prototyp na vyladěné MVP pro první uživatele a seed investory.",
+    "nextLabel": "Kam směřujeme dál",
+    "nextAmount": "1,5 mil. Kč seed po MVP",
+    "nextBody": "Plánované kolo pro škálování Owino, až bude MVP živé a přináší výsledky.",
+    "backing": "Podpora této kampaně znamená, že pomáháte Owino překročit hranici z prototypu na investovatelnou firmu."
+  },
+  "rewards": {
+    "eyebrow": "Odměny a podpora",
+    "title": "Zvolte odměnu, která skutečně posune váš plán splácení.",
+    "earlyPlus15": {
+      "title": "15 Kč – Raný podporovatel Plus",
+      "description": "Plán PLUS na 3 měsíce za cenu 1 měsíce"
+    },
+    "plusBird100": {
+      "title": "100 Kč – Roční plán Plus (Early Plus Bird)",
+      "description": "PLUS na jeden rok se slevou 55 %"
+    },
+    "lifetimePlus350": {
+      "title": "350 Kč – Celoživotní Plus (omezení č. 1) (100)",
+      "description": "Celoživotní plán PLUS"
+    },
+    "lifetimePlus500": {
+      "title": "500 Kč – Celoživotní Plus (omezení č. 2) (200)",
+      "description": "Celoživotní plán PLUS"
+    },
+    "earlyPro100": {
+      "title": "100 Kč – Raný podporovatel Pro",
+      "description": "Plán PRO na 3 měsíce za cenu 1 měsíce"
+    },
+    "proBird550": {
+      "title": "550 Kč – Roční plán Pro (Early Pro Bird)",
+      "description": "PRO na jeden rok se slevou 45 %"
+    },
+    "smallTeam2500": {
+      "title": "2 500 Kč – Podpora malého týmu",
+      "items": [
+        "3× 5leté celoživotní plány PRO",
+        "Prioritní vstup do funkcí"
+      ]
+    },
+    "largeTeam5000": {
+      "title": "5 000 Kč – Podpora velkého týmu",
+      "items": [
+        "10× 5letých celoživotních plánů PRO",
+        "Prioritní vstup do funkcí"
+      ]
+    },
+    "strategic5500": {
+      "title": "5 500 Kč – Strategický balíček podporovatele",
+      "items": [
+        "Celoživotní PRO",
+        "Prioritní vstup do funkcí",
+        "Pozvánka na soukromé roadmap hovory",
+        "Jméno nebo firma jako „Founding Sponsor“",
+        "Úprava služeb na míru"
+      ]
+    }
+  }
+}

@@ -1,129 +1,122 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, TrendingDown, AlertTriangle, Clock, DollarSign, Check, X } from "lucide-react";
-import financialSuccess from "@/assets/financial-success.jpg";
 
 const PayoffComparison = () => {
+  const { t, i18n } = useTranslation(["landing", "common"]);
   const [activeTab, setActiveTab] = useState("snowball");
+  const numberLocale = i18n.language === "cs" ? "cs-CZ" : "en-US";
+
+  type DemoDebt = { name: string; balance: string; payment: string; months: string };
+  const snowballDemo = t("payoffComparison.snowball", { returnObjects: true }) as {
+    description: string;
+    pros: string[];
+    cons: string[];
+    debts: DemoDebt[];
+  };
+  const avalancheDemo = t("payoffComparison.avalanche", { returnObjects: true }) as {
+    description: string;
+    pros: string[];
+    cons: string[];
+    debts: DemoDebt[];
+  };
+  const minimumDemo = t("payoffComparison.minimum", { returnObjects: true }) as {
+    issues: string[];
+    debts: DemoDebt[];
+  };
 
   const snowballData = {
-    method: "Snowball Method",
+    method: t("payoffComparison.snowballMethod"),
     icon: Target,
     color: "text-blue-600",
     bgColor: "bg-blue-50",
-    description: "Pay minimum on all debts, then attack the smallest balance first. This builds momentum through quick wins.",
+    description: snowballDemo.description,
     totalTime: "24 months",
     totalDebt: "$22,000",
     interestSaved: "$3,450",
-    pros: [
-      "Quick psychological wins",
-      "Builds momentum fast",
-      "Great for motivation",
-      "Reduces number of payments quickly"
-    ],
-    cons: [
-      "May pay more interest overall",
-      "Takes longer than avalanche",
-      "Less mathematically optimal"
-    ],
-    paymentPlan: [
-      { debt: "Credit Card 1", balance: "$2,000", payment: "$300", months: 7 },
-      { debt: "Personal Loan", balance: "$5,000", payment: "$450", months: 12 },
-      { debt: "Car Loan", balance: "$15,000", payment: "$650", months: 24 },
-    ]
+    pros: snowballDemo.pros,
+    cons: snowballDemo.cons,
+    paymentPlan: snowballDemo.debts.map((d) => ({
+      debt: d.name,
+      balance: d.balance,
+      payment: d.payment,
+      months: d.months,
+    })),
   };
 
   const avalancheData = {
-    method: "Avalanche Strategy",
+    method: t("payoffComparison.avalancheStrategy"),
     icon: TrendingDown,
-    color: "text-purple-600", 
+    color: "text-purple-600",
     bgColor: "bg-purple-50",
-    description: "Pay minimum on all debts, then attack the highest interest rate first. This saves the most money mathematically.",
+    description: avalancheDemo.description,
     totalTime: "22 months",
     totalDebt: "$22,000",
     interestSaved: "$4,200",
-    pros: [
-      "Saves the most money",
-      "Mathematically optimal",
-      "Faster debt freedom",
-      "Lower total interest paid"
-    ],
-    cons: [
-      "Less immediate satisfaction",
-      "Requires more discipline",
-      "Slower initial progress feeling"
-    ],
-    paymentPlan: [
-      { debt: "Car Loan (8.5%)", balance: "$15,000", payment: "$700", months: 22 },
-      { debt: "Personal Loan (6.2%)", balance: "$5,000", payment: "$400", months: 13 },
-      { debt: "Credit Card (4.9%)", balance: "$2,000", payment: "$250", months: 8 },
-    ]
+    pros: avalancheDemo.pros,
+    cons: avalancheDemo.cons,
+    paymentPlan: avalancheDemo.debts.map((d) => ({
+      debt: d.name,
+      balance: d.balance,
+      payment: d.payment,
+      months: d.months,
+    })),
   };
 
   const noStrategyData = {
     totalTime: "45+ months",
     totalDebt: "$22,000",
     interestPaid: "$8,650",
-    paymentPlan: [
-      { debt: "Credit Card 1", balance: "$2,000", payment: "$50", months: "45+" },
-      { debt: "Personal Loan", balance: "$5,000", payment: "$125", months: "45+" },
-      { debt: "Car Loan", balance: "$15,000", payment: "$300", months: "45+" },
-    ],
-    issues: [
-      "Paying only minimums extends debt indefinitely",
-      "Interest compounds continuously",
-      "No clear payoff timeline",
-      "Higher total cost over time"
-    ]
+    paymentPlan: minimumDemo.debts.map((d) => ({
+      debt: d.name,
+      balance: d.balance,
+      payment: d.payment,
+      months: d.months,
+    })),
+    issues: minimumDemo.issues,
   };
 
   const currentData = activeTab === "snowball" ? snowballData : avalancheData;
   const CurrentIcon = currentData.icon;
 
-  // Calculate monthly budget totals
   const strategicMonthlyTotal = currentData.paymentPlan.reduce((sum, item) => {
-    return sum + parseInt(item.payment.replace('$', '').replace(',', ''));
+    return sum + parseInt(item.payment.replace("$", "").replace(",", ""));
   }, 0);
 
   const minimumMonthlyTotal = noStrategyData.paymentPlan.reduce((sum, item) => {
-    return sum + parseInt(item.payment.replace('$', '').replace(',', ''));
+    return sum + parseInt(item.payment.replace("$", "").replace(",", ""));
   }, 0);
 
   return (
     <section className="py-20 bg-gradient-subtle">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-foreground mb-4">
-            Strategic vs. Standard Debt Payment
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Compare the power of strategic debt elimination methods against traditional minimum payment approaches.
-          </p>
+          <h2 className="text-4xl font-bold text-foreground mb-4">{t("payoffComparison.title")}</h2>
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{t("payoffComparison.subtitle")}</p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-12 max-w-7xl mx-auto">
-          {/* Strategic Methods Side */}
           <div className="space-y-6">
             <div className="text-center">
-              <h3 className="text-2xl font-bold text-foreground mb-2">Strategic Debt Elimination</h3>
-              <p className="text-muted-foreground">Choose your approach for faster debt freedom</p>
+              <h3 className="text-2xl font-bold text-foreground mb-2">{t("payoffComparison.strategicTitle")}</h3>
+              <p className="text-muted-foreground">{t("payoffComparison.strategicSubtitle")}</p>
             </div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="snowball" className="flex items-center gap-2">
                   <Target className="h-4 w-4" />
-                  Snowball
+                  {t("common:strategy.snowball")}
                 </TabsTrigger>
                 <TabsTrigger value="avalanche" className="flex items-center gap-2">
                   <TrendingDown className="h-4 w-4" />
-                  Avalanche
+                  {t("common:strategy.avalanche")}
                 </TabsTrigger>
               </TabsList>
 
               <TabsContent value={activeTab} className="space-y-6">
-                {/* Method Overview */}
                 <Card className="border-2 border-primary/20">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-3">
@@ -139,36 +132,35 @@ const PayoffComparison = () => {
                       <div className="text-center p-4 bg-primary/5 rounded-lg">
                         <Clock className="h-8 w-8 text-primary mx-auto mb-2" />
                         <div className="font-bold text-xl text-foreground">{currentData.totalTime}</div>
-                        <div className="text-sm text-muted-foreground">to debt freedom</div>
+                        <div className="text-sm text-muted-foreground">{t("payoffComparison.toDebtFreedom")}</div>
                       </div>
                       <div className="text-center p-4 bg-primary/5 rounded-lg">
                         <DollarSign className="h-8 w-8 text-primary mx-auto mb-2" />
                         <div className="font-bold text-xl text-foreground">{currentData.interestSaved}</div>
-                        <div className="text-sm text-muted-foreground">interest saved</div>
+                        <div className="text-sm text-muted-foreground">{t("payoffComparison.interestSaved")}</div>
                       </div>
                       <div className="text-center p-4 bg-primary/5 rounded-lg">
                         <Target className="h-8 w-8 text-primary mx-auto mb-2" />
                         <div className="font-bold text-xl text-foreground">{currentData.totalDebt}</div>
-                        <div className="text-sm text-muted-foreground">total debt</div>
+                        <div className="text-sm text-muted-foreground">{t("payoffComparison.totalDebt")}</div>
                       </div>
                       <div className="text-center p-4 bg-primary/5 rounded-lg">
                         <Check className="h-8 w-8 text-primary mx-auto mb-2" />
                         <div className="font-bold text-xl text-foreground">100%</div>
-                        <div className="text-sm text-muted-foreground">debt eliminated</div>
+                        <div className="text-sm text-muted-foreground">{t("payoffComparison.debtEliminated")}</div>
                       </div>
                     </div>
 
-                    {/* Payment Plan Table */}
                     <div className="mb-6">
-                      <h4 className="font-semibold text-foreground mb-3">Payment Timeline</h4>
+                      <h4 className="font-semibold text-foreground mb-3">{t("payoffComparison.paymentTimeline")}</h4>
                       <div className="overflow-hidden rounded-lg border">
                         <table className="w-full">
                           <thead className="bg-muted">
                             <tr>
-                              <th className="text-left p-3 font-medium">Debt</th>
-                              <th className="text-left p-3 font-medium">Balance</th>
-                              <th className="text-left p-3 font-medium">Payment</th>
-                              <th className="text-left p-3 font-medium">Months</th>
+                              <th className="text-left p-3 font-medium">{t("payoffComparison.tableDebt")}</th>
+                              <th className="text-left p-3 font-medium">{t("payoffComparison.tableBalance")}</th>
+                              <th className="text-left p-3 font-medium">{t("common:table.payment")}</th>
+                              <th className="text-left p-3 font-medium">{t("payoffComparison.tableMonths")}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -181,23 +173,26 @@ const PayoffComparison = () => {
                               </tr>
                             ))}
                           </tbody>
-                           <tfoot className="bg-white border-t">
+                          <tfoot className="bg-white border-t">
                             <tr>
-                              <td className="p-3 font-semibold text-foreground" colSpan={2}>Monthly Budget Total</td>
-                              <td className="p-3 font-bold text-primary text-lg">${strategicMonthlyTotal.toLocaleString()}</td>
-                              <td className="p-3 text-sm text-muted-foreground">per month</td>
+                              <td className="p-3 font-semibold text-foreground" colSpan={2}>
+                                {t("payoffComparison.monthlyBudgetTotal")}
+                              </td>
+                              <td className="p-3 font-bold text-primary text-lg">
+                                ${strategicMonthlyTotal.toLocaleString(numberLocale)}
+                              </td>
+                              <td className="p-3 text-sm text-muted-foreground">{t("payoffComparison.perMonth")}</td>
                             </tr>
                           </tfoot>
                         </table>
                       </div>
                     </div>
 
-                    {/* Pros and Cons */}
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
                         <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                           <Check className="h-4 w-4 text-primary" />
-                          Advantages
+                          {t("payoffComparison.advantages")}
                         </h4>
                         <ul className="space-y-2">
                           {currentData.pros.map((pro, index) => (
@@ -211,7 +206,7 @@ const PayoffComparison = () => {
                       <div>
                         <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                           <X className="h-4 w-4 text-muted-foreground" />
-                          Considerations
+                          {t("payoffComparison.considerations")}
                         </h4>
                         <ul className="space-y-2">
                           {currentData.cons.map((con, index) => (
@@ -229,80 +224,93 @@ const PayoffComparison = () => {
             </Tabs>
           </div>
 
-          {/* No Strategy Side */}
           <div className="space-y-6">
             <div className="text-center">
-              <h3 className="text-2xl font-bold text-foreground mb-2">Minimum Payment Approach</h3>
-              <p className="text-muted-foreground">Traditional debt management without strategy</p>
+              <h3 className="text-2xl font-bold text-foreground mb-2">{t("payoffComparison.minimumApproachTitle")}</h3>
+              <p className="text-muted-foreground">{t("payoffComparison.minimumApproachSubtitle")}</p>
             </div>
 
-            <Card className="border-2" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
+            <Card className="border-2" style={{ borderColor: "hsl(0deg 84.2% 60.2% / 20%)" }}>
               <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-destructive">
-                  <div className="p-2 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
+                  <div className="p-2 rounded-lg" style={{ backgroundColor: "hsl(0deg 84.2% 60.2% / 4%)" }}>
                     <AlertTriangle className="h-6 w-6 text-destructive" />
                   </div>
-                  No Strategic Approach
+                  {t("payoffComparison.noStrategicApproach")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid md:grid-cols-3 gap-4 mb-6">
-                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
+                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: "hsl(0deg 84.2% 60.2% / 4%)" }}>
                     <Clock className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.totalTime}</div>
-                    <div className="text-sm text-muted-foreground">extended timeline</div>
+                    <div className="text-sm text-muted-foreground">{t("payoffComparison.extendedTimeline")}</div>
                   </div>
-                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
+                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: "hsl(0deg 84.2% 60.2% / 4%)" }}>
                     <Target className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.totalDebt}</div>
-                    <div className="text-sm text-muted-foreground">total debt</div>
+                    <div className="text-sm text-muted-foreground">{t("payoffComparison.totalDebt")}</div>
                   </div>
-                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
+                  <div className="text-center p-4 rounded-lg" style={{ backgroundColor: "hsl(0deg 84.2% 60.2% / 4%)" }}>
                     <DollarSign className="h-8 w-8 text-destructive mx-auto mb-2" />
                     <div className="font-bold text-xl text-destructive">{noStrategyData.interestPaid}</div>
-                    <div className="text-sm text-muted-foreground">total interest paid</div>
+                    <div className="text-sm text-muted-foreground">{t("payoffComparison.totalInterestPaid")}</div>
                   </div>
                 </div>
 
-                {/* Minimum Payment Plan Table */}
                 <div className="mb-6">
-                  <h4 className="font-semibold text-foreground mb-3">Minimum Payment Schedule</h4>
-                  <div className="overflow-hidden rounded-lg border" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
+                  <h4 className="font-semibold text-foreground mb-3">{t("payoffComparison.minimumPaymentSchedule")}</h4>
+                  <div
+                    className="overflow-hidden rounded-lg border"
+                    style={{ borderColor: "hsl(0deg 84.2% 60.2% / 20%)" }}
+                  >
                     <table className="w-full">
-                      <thead style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
+                      <thead style={{ backgroundColor: "hsl(0deg 84.2% 60.2% / 4%)" }}>
                         <tr>
-                          <th className="text-left p-3 font-medium text-destructive">Debt</th>
-                          <th className="text-left p-3 font-medium text-destructive">Balance</th>
-                          <th className="text-left p-3 font-medium text-destructive">Min Payment</th>
-                          <th className="text-left p-3 font-medium text-destructive">Timeline</th>
+                          <th className="text-left p-3 font-medium text-destructive">{t("payoffComparison.tableDebt")}</th>
+                          <th className="text-left p-3 font-medium text-destructive">{t("payoffComparison.tableBalance")}</th>
+                          <th className="text-left p-3 font-medium text-destructive">{t("payoffComparison.minPayment")}</th>
+                          <th className="text-left p-3 font-medium text-destructive">{t("payoffComparison.timeline")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {noStrategyData.paymentPlan.map((item, index) => (
-                          <tr key={index} className="border-t" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
+                          <tr
+                            key={index}
+                            className="border-t"
+                            style={{ borderColor: "hsl(0deg 84.2% 60.2% / 20%)" }}
+                          >
                             <td className="p-3 text-foreground">{item.debt}</td>
                             <td className="p-3 text-muted-foreground">{item.balance}</td>
                             <td className="p-3 font-medium text-destructive">{item.payment}</td>
                             <td className="p-3 text-destructive">{item.months}</td>
                           </tr>
                         ))}
-                          </tbody>
-                          <tfoot className="bg-white border-t" style={{ borderColor: 'hsl(0deg 84.2% 60.2% / 20%)' }}>
-                            <tr>
-                              <td className="p-3 font-semibold text-foreground" colSpan={2}>Monthly Budget Total</td>
-                              <td className="p-3 font-bold text-destructive text-lg">${minimumMonthlyTotal.toLocaleString()}</td>
-                              <td className="p-3 text-sm text-muted-foreground">per month</td>
-                            </tr>
-                          </tfoot>
-                        </table>
-                      </div>
-                    </div>
+                      </tbody>
+                      <tfoot className="bg-white border-t" style={{ borderColor: "hsl(0deg 84.2% 60.2% / 20%)" }}>
+                        <tr>
+                          <td className="p-3 font-semibold text-foreground" colSpan={2}>
+                            {t("payoffComparison.monthlyBudgetTotal")}
+                          </td>
+                          <td className="p-3 font-bold text-destructive text-lg">
+                            ${minimumMonthlyTotal.toLocaleString(numberLocale)}
+                          </td>
+                          <td className="p-3 text-sm text-muted-foreground">{t("payoffComparison.perMonth")}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
 
                 <div className="mb-6">
-                  <h4 className="font-semibold text-foreground mb-3">Why Minimum Payments Fall Short</h4>
+                  <h4 className="font-semibold text-foreground mb-3">{t("payoffComparison.whyMinimumsFallShort")}</h4>
                   <div className="space-y-3">
                     {noStrategyData.issues.map((issue, index) => (
-                      <div key={index} className="flex items-start gap-3 p-3 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
+                      <div
+                        key={index}
+                        className="flex items-start gap-3 p-3 rounded-lg"
+                        style={{ backgroundColor: "hsl(0deg 84.2% 60.2% / 4%)" }}
+                      >
                         <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
                         <span className="text-sm text-muted-foreground">{issue}</span>
                       </div>
@@ -310,16 +318,16 @@ const PayoffComparison = () => {
                   </div>
                 </div>
 
-                <div className="p-6 rounded-lg" style={{ backgroundColor: 'hsl(0deg 84.2% 60.2% / 4%)' }}>
-                  <h4 className="font-semibold text-destructive mb-3">The Hidden Costs</h4>
+                <div className="p-6 rounded-lg" style={{ backgroundColor: "hsl(0deg 84.2% 60.2% / 4%)" }}>
+                  <h4 className="font-semibold text-destructive mb-3">{t("payoffComparison.hiddenCosts")}</h4>
                   <div className="grid grid-cols-2 gap-4 text-center">
                     <div>
-                      <div className="text-2xl font-bold text-destructive mb-1">2x longer</div>
-                      <div className="text-xs text-muted-foreground">compared to strategic methods</div>
+                      <div className="text-2xl font-bold text-destructive mb-1">{t("payoffComparison.twoTimesLonger")}</div>
+                      <div className="text-xs text-muted-foreground">{t("payoffComparison.comparedToStrategic")}</div>
                     </div>
                     <div>
                       <div className="text-2xl font-bold text-destructive mb-1">$4,450+</div>
-                      <div className="text-xs text-muted-foreground">extra interest paid</div>
+                      <div className="text-xs text-muted-foreground">{t("payoffComparison.extraInterestPaid")}</div>
                     </div>
                   </div>
                 </div>

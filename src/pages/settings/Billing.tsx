@@ -20,15 +20,18 @@ import {
   Crown
 } from "lucide-react";
 import SettingsLayout from "@/layouts/SettingsLayout";
-import { features, plans, getFeaturesForTier, getPrice } from "@/lib/pricing-data";
-
-// Mock data
-const currentPlan = {
-  name: "Pro",
-  price: plans.find(p => p.key === "pro")?.monthlyPrice || 100,
-  billingCycle: "monthly",
-  nextBillingDate: "Jan 15, 2025",
-};
+import {
+  features,
+  plans,
+  getFeaturesForTier,
+  formatPlanPriceAmount,
+  getPlanPricing,
+  getPrice,
+  formatPricingFeatureValue,
+  translatePricingFeature,
+  translatePlanName,
+} from "@/lib/pricing-data";
+import { useTranslation } from "react-i18next";
 
 const paymentMethod = {
   brand: "Visa",
@@ -36,19 +39,22 @@ const paymentMethod = {
   expiry: "12/26"
 };
 
-const billingHistory = [
-  { id: 1, date: "Dec 15, 2024", amount: plans.find(p => p.key === "pro")?.monthlyPrice || 100, status: "paid", invoice: "#INV-2024-012" },
-  { id: 2, date: "Nov 15, 2024", amount: plans.find(p => p.key === "pro")?.monthlyPrice || 100, status: "paid", invoice: "#INV-2024-011" },
-  { id: 3, date: "Oct 15, 2024", amount: plans.find(p => p.key === "pro")?.monthlyPrice || 100, status: "paid", invoice: "#INV-2024-010" },
-  { id: 4, date: "Sep 15, 2024", amount: plans.find(p => p.key === "pro")?.monthlyPrice || 100, status: "paid", invoice: "#INV-2024-009" },
-];
-
-// Get current plan features from shared data
-const getCurrentPlanFeatures = () => {
-  return getFeaturesForTier("pro").slice(0, 5); // Show first 5 for current plan card
-};
-
 const Billing = () => {
+  const { t } = useTranslation(["settings", "pricing"]);
+  const proMonthlyPrice = getPlanPricing(t, "pro").monthlyPrice;
+  const currentPlan = {
+    name: "Pro",
+    price: proMonthlyPrice,
+    billingCycle: "monthly",
+    nextBillingDate: "Jan 15, 2025",
+  };
+  const billingHistory = [
+    { id: 1, date: "Dec 15, 2024", amount: proMonthlyPrice, status: "paid", invoice: "#INV-2024-012" },
+    { id: 2, date: "Nov 15, 2024", amount: proMonthlyPrice, status: "paid", invoice: "#INV-2024-011" },
+    { id: 3, date: "Oct 15, 2024", amount: proMonthlyPrice, status: "paid", invoice: "#INV-2024-010" },
+    { id: 4, date: "Sep 15, 2024", amount: proMonthlyPrice, status: "paid", invoice: "#INV-2024-009" },
+  ];
+  const currentPlanFeatures = getFeaturesForTier(t, "pro").slice(0, 5);
   const [selectedPlan, setSelectedPlan] = useState<string>("pro");
   const [isYearly, setIsYearly] = useState(false);
 
@@ -56,7 +62,7 @@ const Billing = () => {
   const renderCompactFeatures = (tierKey: "free" | "plus" | "pro") => {
     if (tierKey === "free") {
       // Show all free features
-      const freeFeatures = getFeaturesForTier("free");
+      const freeFeatures = getFeaturesForTier(t, "free");
       return freeFeatures.map((feature) => (
         <li key={feature} className="flex items-center gap-2 text-muted-foreground">
           <CheckCircle2 className="h-4 w-4 text-primary" />
@@ -66,7 +72,7 @@ const Billing = () => {
     }
 
     const previousKey: "free" | "plus" = tierKey === "plus" ? "free" : "plus";
-    const previousLabel = tierKey === "plus" ? "Free" : "Plus";
+    const previousLabel = tierKey === "plus" ? translatePlanName(t, "free") : translatePlanName(t, "plus");
 
     const additions = features
       .filter((f) => {
@@ -91,15 +97,16 @@ const Billing = () => {
       })
       .map((f) => {
         const value = f[tierKey];
-        if (typeof value === "string") return `${f.name} (${value})`;
-        return f.name;
+        if (typeof value === "string")
+          return `${translatePricingFeature(t, f.nameKey)} (${formatPricingFeatureValue(t, value, f.nameKey, tierKey)})`;
+        return translatePricingFeature(t, f.nameKey);
       });
 
     return (
       <>
         <li className="flex items-center gap-2 text-muted-foreground font-medium">
           <CheckCircle2 className="h-4 w-4 text-primary" />
-          Everything in {previousLabel}
+          {t("settings:billing.everythingIn", { tier: previousLabel })}
         </li>
         {additions.map((feature) => (
           <li key={feature} className="flex items-center gap-2 text-muted-foreground">
@@ -116,8 +123,8 @@ const Billing = () => {
       <div className="space-y-8">
         {/* Page Header */}
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Billing & Subscription</h1>
-          <p className="text-muted-foreground mt-1">Manage your subscription plan and payment methods</p>
+          <h1 className="text-2xl font-bold text-foreground">{t("settings:billing.title")}</h1>
+          <p className="text-muted-foreground mt-1">{t("settings:billing.subtitle")}</p>
         </div>
 
         {/* Current Plan Card */}
@@ -133,20 +140,20 @@ const Billing = () => {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <CardTitle className="text-xl">Current Plan</CardTitle>
+                    <CardTitle className="text-xl">{t("settings:billing.currentPlan")}</CardTitle>
                     <Badge className="bg-primary/20 text-primary border-primary/30 font-semibold">
-                      {currentPlan.name}
+                      {translatePlanName(t, "pro")}
                     </Badge>
                   </div>
                   <p className="text-muted-foreground text-sm mt-1">
-                    Billed {currentPlan.billingCycle}
+                    {t("settings:billing.billed", { cycle: t("settings:billing.billingCycleMonthly") })}
                   </p>
                 </div>
               </div>
               <div className="text-right">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-foreground">${currentPlan.price}</span>
-                  <span className="text-muted-foreground">/mo</span>
+                  <span className="text-3xl font-bold text-foreground">{formatPlanPriceAmount(currentPlan.price)}</span>
+                  <span className="text-muted-foreground">{t("settings:billing.perMo")}</span>
                 </div>
               </div>
             </div>
@@ -158,21 +165,24 @@ const Billing = () => {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">Current billing period</span>
+                  <span className="text-muted-foreground">{t("settings:billing.currentBillingPeriod")}</span>
                 </div>
-                <span className="text-sm font-medium text-foreground">15 days left</span>
+                <span className="text-sm font-medium text-foreground">
+                  {t("settings:billing.daysLeft", { count: 15 })}
+                </span>
               </div>
               <Progress value={50} className="h-2" />
               <p className="text-xs text-muted-foreground mt-2">
-                Next billing date: <span className="font-medium text-foreground">{currentPlan.nextBillingDate}</span>
+                {t("settings:billing.nextBillingDate")}{" "}
+                <span className="font-medium text-foreground">{currentPlan.nextBillingDate}</span>
               </p>
             </div>
 
             {/* Features */}
             <div>
-              <p className="text-sm font-medium text-foreground mb-3">Your plan includes:</p>
+              <p className="text-sm font-medium text-foreground mb-3">{t("settings:billing.planIncludes")}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {getCurrentPlanFeatures().map((feature, index) => (
+                {currentPlanFeatures.map((feature, index) => (
                   <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
                     <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
                     <span>{feature}</span>
@@ -184,10 +194,10 @@ const Billing = () => {
             <div className="flex flex-wrap gap-3 pt-2">
               <Button variant="outline" className="gap-2">
                 <Sparkles className="h-4 w-4" />
-                Upgrade Plan
+                {t("settings:billing.upgradePlan")}
               </Button>
               <Button variant="ghost" className="text-muted-foreground">
-                Cancel Subscription
+                {t("settings:billing.cancelSubscription")}
               </Button>
             </div>
           </CardContent>
@@ -196,10 +206,10 @@ const Billing = () => {
         {/* Plan Comparison */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-foreground">Available Plans</h2>
+            <h2 className="text-lg font-semibold text-foreground">{t("settings:billing.availablePlans")}</h2>
             <div className="flex items-center gap-3 bg-muted/50 rounded-full px-4 py-2">
               <Label htmlFor="billing-toggle" className={`text-sm ${!isYearly ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
-                Monthly
+                {t("settings:billing.monthly")}
               </Label>
               <Switch
                 id="billing-toggle"
@@ -207,21 +217,22 @@ const Billing = () => {
                 onCheckedChange={setIsYearly}
               />
               <Label htmlFor="billing-toggle" className={`text-sm ${isYearly ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
-                Yearly
+                {t("settings:billing.yearly")}
               </Label>
               {isYearly && (
                 <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">
-                  Save 20%
+                  {t("settings:billing.save20")}
                 </Badge>
               )}
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {plans.map((plan) => {
-              const priceDisplay = getPrice(plan.key, isYearly);
-              const monthlyEquivalent = isYearly && plan.key !== "free" 
-                ? (plan.yearlyPrice / 12).toFixed(0) 
-                : null;
+              const priceDisplay = getPrice(t, plan.key, isYearly);
+              const monthlyEquivalent =
+                isYearly && plan.key !== "free"
+                  ? Math.round(getPlanPricing(t, plan.key).yearlyPrice / 12)
+                  : null;
               
               return (
                 <Card 
@@ -235,28 +246,30 @@ const Billing = () => {
                 >
                   {plan.key === "pro" && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                      <Badge className="bg-primary text-primary-foreground shadow-lg">Current Plan</Badge>
+                      <Badge className="bg-primary text-primary-foreground shadow-lg">{t("settings:billing.currentPlanBadge")}</Badge>
                     </div>
                   )}
                   {plan.popular && plan.key !== "pro" && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                      <Badge className="bg-amber-500 text-white shadow-lg">Most Popular</Badge>
+                      <Badge className="bg-amber-500 text-white shadow-lg">{t("settings:billing.mostPopular")}</Badge>
                     </div>
                   )}
                   <CardContent className="p-6">
                     <div className="text-center mb-4">
-                      <h3 className="font-semibold text-foreground">{plan.name}</h3>
+                      <h3 className="font-semibold text-foreground">{translatePlanName(t, plan.key)}</h3>
                       <div className="mt-2">
                         <span className="text-3xl font-bold text-foreground">
                           {priceDisplay}
                         </span>
                         {plan.key !== "free" && (
-                          <span className="text-muted-foreground">/{isYearly ? 'year' : 'mo'}</span>
+                          <span className="text-muted-foreground">
+                            {isYearly ? t("settings:billing.perYear") : t("settings:billing.perMo")}
+                          </span>
                         )}
                       </div>
                       {monthlyEquivalent && (
                         <p className="text-xs text-muted-foreground mt-1">
-                          ${monthlyEquivalent}/month
+                          {t("settings:billing.perMonthEquivalent", { amount: monthlyEquivalent })}
                         </p>
                       )}
                     </div>
@@ -278,11 +291,11 @@ const Billing = () => {
                 <div className="p-2.5 rounded-xl bg-muted">
                   <CreditCard className="h-5 w-5 text-foreground" />
                 </div>
-                <CardTitle className="text-lg">Payment Method</CardTitle>
+                <CardTitle className="text-lg">{t("settings:billing.paymentMethod")}</CardTitle>
               </div>
               <Button variant="outline" size="sm" className="gap-2">
                 <Zap className="h-4 w-4" />
-                Update
+                {t("settings:billing.update")}
               </Button>
             </div>
           </CardHeader>
@@ -296,12 +309,12 @@ const Billing = () => {
                   {paymentMethod.brand} •••• {paymentMethod.last4}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Expires {paymentMethod.expiry}
+                  {t("settings:billing.expires", { date: paymentMethod.expiry })}
                 </p>
               </div>
               <Badge variant="outline" className="text-xs">
                 <Shield className="h-3 w-3 mr-1" />
-                Default
+                {t("settings:billing.default")}
               </Badge>
             </div>
           </CardContent>
@@ -315,10 +328,10 @@ const Billing = () => {
                 <div className="p-2.5 rounded-xl bg-muted">
                   <Receipt className="h-5 w-5 text-foreground" />
                 </div>
-                <CardTitle className="text-lg">Billing History</CardTitle>
+                <CardTitle className="text-lg">{t("settings:billing.billingHistory")}</CardTitle>
               </div>
               <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground">
-                View All
+                {t("settings:billing.viewAll")}
                 <ArrowUpRight className="h-4 w-4" />
               </Button>
             </div>
@@ -339,9 +352,9 @@ const Billing = () => {
                     </div>
                     <div className="flex items-center gap-4">
                       <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
-                        {item.status}
+                        {t("settings:billing.paid")}
                       </Badge>
-                      <span className="font-semibold text-foreground">${item.amount}</span>
+                      <span className="font-semibold text-foreground">{formatPlanPriceAmount(item.amount)}</span>
                       <Button variant="ghost" size="icon" className="h-8 w-8">
                         <Download className="h-4 w-4" />
                       </Button>

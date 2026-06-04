@@ -1,20 +1,20 @@
 import { Github, Twitter, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import owinoLogo from "@/assets/owino-logo.png";
 
 const Footer = () => {
+  const { t } = useTranslation("common");
+
   return (
     <footer className="bg-foreground text-background py-16">
       <div className="container mx-auto px-4">
         <div className="grid md:grid-cols-4 gap-8">
-          {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center">
-              <img src={owinoLogo} alt="Owino" className="h-8" />
+              <img src={owinoLogo} alt={t("footer.logoAlt")} className="h-8" />
             </div>
-            <p className="text-background/70 leading-relaxed">
-              Empowering individuals to achieve financial freedom through smart debt management strategies.
-            </p>
+            <p className="text-background/70 leading-relaxed">{t("footer.tagline")}</p>
             <div className="flex gap-4">
               <a href="#" className="text-background/70 hover:text-primary transition-colors">
                 <Twitter className="h-5 w-5" />
@@ -28,42 +28,87 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Product */}
           <div>
-            <h4 className="font-semibold mb-4">Product</h4>
+            <h4 className="font-semibold mb-4">{t("footer.product")}</h4>
             <ul className="space-y-2 text-background/70">
-              <li><a href="#" className="hover:text-primary transition-colors">Features</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Pricing</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Security</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Integrations</a></li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.features")}
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.pricing")}
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.security")}
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.integrations")}
+                </a>
+              </li>
             </ul>
           </div>
 
-          {/* Resources */}
           <div>
-            <h4 className="font-semibold mb-4">Resources</h4>
+            <h4 className="font-semibold mb-4">{t("footer.resources")}</h4>
             <ul className="space-y-2 text-background/70">
-              <li><a href="#" className="hover:text-primary transition-colors">Blog</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Help Center</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Debt Calculator</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Success Stories</a></li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.blog")}
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.helpCenter")}
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.debtCalculator")}
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.successStories")}
+                </a>
+              </li>
             </ul>
           </div>
 
-          {/* Company */}
           <div>
-            <h4 className="font-semibold mb-4">Company</h4>
+            <h4 className="font-semibold mb-4">{t("footer.company")}</h4>
             <ul className="space-y-2 text-background/70">
-              <li><a href="#" className="hover:text-primary transition-colors">About</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Privacy</a></li>
-              <li><Link to="/terms" className="hover:text-primary transition-colors">Terms</Link></li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.about")}
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.contact")}
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-primary transition-colors">
+                  {t("footer.privacy")}
+                </a>
+              </li>
+              <li>
+                <Link to="/terms" className="hover:text-primary transition-colors">
+                  {t("footer.terms")}
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-background/20 mt-12 pt-8 text-center text-background/70">
-          <p>&copy; 2024 Owino. All rights reserved.</p>
+          <p>{t("footer.copyright")}</p>
         </div>
       </div>
     </footer>

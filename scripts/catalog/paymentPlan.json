@@ -1,0 +1,137 @@
+{
+  "tabs": {
+    "debts": "Debts",
+    "calendar": "Calendar",
+    "notificationSettings": "Notification Settings",
+    "mergedPlan": "Merged Plan"
+  },
+  "header": {
+    "monthlyBudget": "Monthly Budget",
+    "debtFreeDate": "Debt-Free Date",
+    "changeStrategy": "Change Strategy"
+  },
+  "emptyStates": {
+    "addFirstDebtTitle": "Add Your First Debt",
+    "addFirstDebtDescription": "Start your debt-free journey by adding the debts you want to pay off. We'll help you create a personalized payoff strategy.",
+    "addFirstDebtCta": "Add Your First Debt",
+    "addAnotherDebtTitle": "Add Another Debt",
+    "addAnotherDebtDescription": "Add at least one more debt to start your payoff strategy. We'll optimize your payments to help you become debt-free faster.",
+    "addAnotherDebtCta": "Add Another Debt"
+  },
+  "budgetSetup": {
+    "title": "Set Your Monthly Budget",
+    "subtitle": "One step away from activating your plan",
+    "minimumRequired": "Minimum required:",
+    "minimumDescription": "This covers all your minimum payments. Every dollar above minimum activates your payoff strategy.",
+    "option1Label": "Option #1",
+    "option1Title": "I know I can afford this certain budget",
+    "option1Description": "Set your budget based on how much extra you know you can provide monthly.",
+    "option2Label": "Option #2",
+    "option2Title": "I know exactly when I want to be debt-free",
+    "option2Description": "Pick a target date and we'll calculate the monthly budget needed.",
+    "activatePlan": "Activate Plan",
+    "pastMonth": "(Past)",
+    "thisYear": "This year"
+  },
+  "debtTile": {
+    "currentBalance": "Current Balance",
+    "monthlyPayment": "Monthly payment",
+    "principal": "Principal:",
+    "interest": "Interest:",
+    "toPayOff": "To pay off",
+    "paid": "paid",
+    "payoffDate": "Payoff date",
+    "autopayEnabled": "Autopay enabled",
+    "autopayDisabled": "Autopay disabled"
+  },
+  "paymentActions": {
+    "addPayment": "Add Payment",
+    "overduePayNow": "Overdue - Pay Now",
+    "withdraw": "Withdraw",
+    "payExtra": "Pay Extra",
+    "payNow": "Pay Now",
+    "autoPay": "Auto-pay",
+    "autoPaid": "Auto-paid",
+    "due": "Due {{day}}{{suffix}}",
+    "completed": "Completed"
+  },
+  "debtDetail": {
+    "addNewPayment": "Add New Payment",
+    "paymentHistory": "Payment History",
+    "notificationHistory": "Notification History",
+    "withdrawPayment": "Withdraw Payment",
+    "reminder": "Reminder",
+    "overdue": "Overdue",
+    "dayOff": "Due Date",
+    "email": "Email",
+    "sms": "SMS"
+  },
+  "mergedPlan": {
+    "snapshotMode": "Snapshot mode",
+    "viewingAsOf": "Viewing merged plan as of payment #{{id}}",
+    "backToCurrent": "Back to current plan",
+    "showDebtDetails": "Show debt principle and interest",
+    "noScheduleRows": "No schedule rows for this horizon."
+  },
+  "calendar": {
+    "today": "Today",
+    "scheduleError": "Could not load payment schedule.",
+    "syncTitle": "Sync with Your Calendar",
+    "syncDescription": "Never miss a payment. Sync your debt payments to Google Calendar or Outlook and get automatic reminders before each due date.",
+    "syncFeature1": "All upcoming payments added as calendar events",
+    "syncFeature2": "Automatic updates when payments are made",
+    "syncFeature3": "Customizable reminder notifications",
+    "googleCalendar": "Google Calendar",
+    "disconnectGoogle": "Disconnect Google Calendar",
+    "outlook": "Outlook",
+    "syncing": "Syncing…",
+    "syncFailed": "Sync failed",
+    "connected": "Connected",
+    "lastSynced": "Last synced {{datetime}}"
+  },
+  "strategyVisualization": {
+    "initialSnowball": "Initial Snowball",
+    "initialSnowballDescription": "Your starting point. Extra payments begin here and roll forward as debts are paid off.",
+    "snowballNumber": "Snowball #{{number}}",
+    "currentlyTargeting": "Currently targeting:",
+    "absorbedInto": "Absorbed into snowball:",
+    "notYetReached": "Not yet reached"
+  },
+  "toasts": {
+    "googleCalendarConnected": "Google Calendar connected",
+    "googleCalendarSyncDescription": "Your payment schedule will sync to Google Calendar.",
+    "couldNotLoadPlanDetail": "Could not load plan detail",
+    "planNotFound": "Plan not found.",
+    "couldNotLoadDebts": "Could not load debts",
+    "scheduleNotReady": "Plan schedule is not ready yet. Try again shortly.",
+    "planNotActive": "This plan is not active.",
+    "paymentFailed": "Payment failed",
+    "selectDate": "Select date",
+    "selectDateDescription": "Please select both month and year to calculate budget.",
+    "budgetCalculated": "Budget calculated",
+    "budgetCalculatedDescription": "We estimated the monthly budget for your target date.",
+    "invalidTargetDate": "Invalid target date",
+    "invalidTargetDateDescription": "Please choose a month in the future.",
+    "couldNotCalculateBudget": "Could not calculate budget",
+    "budgetRequired": "Budget Required",
+    "budgetRequiredDescription": "Please set a budget of at least ${{amount}} to activate the plan.",
+    "budgetTooLow": "Budget too low",
+    "budgetTooLowMinimum": "Budget must be at least the sum of minimum payments.",
+    "accessDenied": "Access denied",
+    "planNotYours": "This plan does not belong to you.",
+    "cannotActivate": "Cannot activate plan",
+    "minDebtCount": "The plan does not meet the minimum debt count requirement.",
+    "couldNotActivate": "Could not activate plan",
+    "planNotActiveBudget": "Only active plans can update the monthly budget.",
+    "noActiveDebts": "This plan has no active debts to recalculate.",
+    "budgetUnchanged": "Budget unchanged",
+    "budgetUpdated": "Budget Updated",
+    "budgetTooLowTitle": "Budget Too Low"
+  },
+  "horizon": {
+    "oneYear": "1 year",
+    "threeYears": "3 years",
+    "fiveYears": "5 years",
+    "all": "All"
+  }
+}

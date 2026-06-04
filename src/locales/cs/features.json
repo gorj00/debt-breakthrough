@@ -1,0 +1,272 @@
+{
+  "hero": {
+    "badge": "Výkonné funkce",
+    "title": "Vše, co potřebujete k zatočení s dluhy",
+    "subtitle": "Objevte kompletní sadu nástrojů navržených k urychlení cesty k finanční svobodě s přesností a přehledností.",
+    "cta": "Začít zdarma"
+  },
+  "snowball": {
+    "badge": "Strategie č. 1",
+    "title": "Strategie Sněhová koule",
+    "intro": "Budujte nezastavitelné momentum tím, že nejdříve řešíte nejmenší dluhy. Každé vítězství pohání motivaci, jak splátky přecházejí na větší dluhy a vytváří lavinu pokroku.",
+    "benefits": [
+      "Rychlé úspěchy posilují psychologickou motivaci",
+      "Jednoduché pochopení a provedení",
+      "Ideální pro dlouhodobou motivaci",
+      "Rychleji snižuje počet dluhů"
+    ],
+    "howItWorks": "Jak funguje Sněhová koule",
+    "step1": {
+      "title": "Seřadit podle zůstatku (nejmenší první)",
+      "bodyHtml": "Všechny dluhy se automaticky seřadí od <strong>nejmenšího zůstatku k největšímu</strong> bez ohledu na úrok. Vznikne pořadí splácení.",
+      "exampleLabel": "Příklad řazení:",
+      "examples": [
+        { "name": "1. Obchodní karta", "amount": "450 Kč" },
+        { "name": "2. Lékařský účet", "amount": "1 200 Kč" },
+        { "name": "3. Kreditní karta", "amount": "3 800 Kč" },
+        { "name": "4. Auto půjčka", "amount": "12 000 Kč" }
+      ]
+    },
+    "step2": {
+      "title": "Mimořádné splátky na dluh č. 1",
+      "bodyHtml": "U všech dluhů platíte minimum, ale veškeré <strong>extra peníze směřujte na nejmenší dluh</strong>. Dramaticky urychlíte jeho splacení."
+    },
+    "step3": {
+      "title": "Efekt sněhové koule",
+      "bodyHtml": "Když je nejmenší dluh splacen, vezměte <strong>celou jeho splátku</strong> a přidejte k minimu dalšího dluhu. Vaše síla splácení roste jako sněhová koule!",
+      "exampleTitle": "Příklad růstu sněhové koule:",
+      "growthLines": [
+        "Dluh 1: 150 Kč/měs. → <paid>SPLACENO!</paid>",
+        "Dluh 2: 75 min + 150 = <amount>225 Kč/měs.</amount>",
+        "Dluh 3: 100 min + 225 = <amount>325 Kč/měs.</amount>",
+        "Dluh 4: 200 min + 325 = <amount>525 Kč/měs.</amount>"
+      ]
+    },
+    "step4": {
+      "title": "Co uvidíte v aplikaci",
+      "items": [
+        "Dluhy automaticky seřazené podle zůstatku v harmonogramu",
+        "Měsíční amortizace s přesným rozpisem splátek",
+        "Vizuální ukazatele pokroku při každém splaceném dluhu",
+        "Projekce data splacení aktualizované podle pokroku"
+      ]
+    },
+    "noteHtml": "<strong>Poznámka:</strong> Sněhová koule může stát o něco více úroků než Lavina, ale výzkum ukazuje, že lidé ji lépe dodržují díky psychologickým výhrám z rychlého splácení.",
+    "card": {
+      "title": "Sněhová koule dluhů",
+      "subtitle": "Aktivní strategie",
+      "debts": [
+        { "name": "Kreditní karta A", "amount": "500 Kč" },
+        { "name": "Lékařský účet", "amount": "1 200 Kč" },
+        { "name": "Osobní půjčka", "amount": "5 000 Kč" },
+        { "name": "Auto půjčka", "amount": "12 000 Kč" }
+      ]
+    }
+  },
+  "avalanche": {
+    "badge": "Strategie č. 2",
+    "title": "Strategie Lavina",
+    "intro": "Maximalizujte úspory útokem na dluhy s vysokým úrokem. Matematicky optimální přístup minimalizuje celkové úroky, které zaplatíte.",
+    "benefits": [
+      "Minimalizuje celkové úroky",
+      "Matematicky optimální přístup",
+      "Nejrychlejší cesta k nulovému dluhu",
+      "Ideální pro analytické mysli"
+    ],
+    "howItWorks": "Jak funguje Lavina",
+    "step1": {
+      "title": "Seřadit podle úroku (nejvyšší první)",
+      "bodyHtml": "Všechny dluhy se automaticky seřadí od <strong>nejvyššího úroku k nejnižšímu</strong> bez ohledu na zůstatek. Nejdříve eliminujete nejdražší dluh.",
+      "exampleLabel": "Příklad řazení:",
+      "examples": [
+        { "name": "1. Obchodní karta (450 Kč)", "apr": "24,99 %" },
+        { "name": "2. Kreditní karta (3 800 Kč)", "apr": "19,99 %" },
+        { "name": "3. Osobní půjčka (8 000 Kč)", "apr": "12,5 %" },
+        { "name": "4. Auto půjčka (12 000 Kč)", "apr": "5,9 %" }
+      ]
+    },
+    "step2": {
+      "title": "Útok na nejvyšší úrok",
+      "bodyHtml": "U všech dluhů platíte minimum, ale každý extra dolar směřujte na <strong>dluh s nejvyšším úrokem</strong>. Zastavíte nejdražší úročení."
+    },
+    "step3": {
+      "title": "Efekt laviny",
+      "bodyHtml": "Když je dluh s nejvyšším úrokem splacen, jeho splátka <strong>„se sune“ dolů</strong> na další nejvyšší sazbu. Úspory rostou, jak eliminujete drahé dluhy!",
+      "whyTitle": "Proč to šetří peníze:",
+      "highAprLineHtml": "Dluh 5 000 Kč při <rate>24,99 %</rate> stojí <cost>1 250 Kč/rok</cost> na úrocích",
+      "lowAprLineHtml": "Dluh 5 000 Kč při <rate>5,9 %</rate> stojí <cost>295 Kč/rok</cost> na úrocích",
+      "conclusion": "Eliminací vysokoúrokových dluhů nejdříve zabráníte nejdražšímu úročení!"
+    },
+    "step4": {
+      "title": "Co uvidíte v aplikaci",
+      "items": [
+        "Dluhy seřazené podle úroku v harmonogramu",
+        "Porovnání celkových ušetřených úroků vs. minimální splátky",
+        "Amortizační tabulky úrok vs. jistina po měsících",
+        "Kalkulačka projekce úspor při mimořádných splátkách"
+      ]
+    },
+    "noteHtml": "<strong>Poznámka:</strong> Lavina matematicky ušetří nejvíce, ale první dluh může trvat déle (při vysokém zůstatku). Vyžaduje trpělivost — zvažte Sněhovou kouli, pokud potřebujete rychlejší motivační výhry.",
+    "card": {
+      "title": "Ušetřené úroky",
+      "subtitle": "Metoda Lavina",
+      "totalSaved": "4 250 Kč",
+      "totalSavedLabel": "Celkem ušetřené úroky",
+      "highestApr": "24,9 %",
+      "highestAprLabel": "Nejvyšší úrok řešen první",
+      "timeToFree": "18 měs.",
+      "timeToFreeLabel": "Čas do splacení"
+    }
+  },
+  "ai": {
+    "badge": "Strategie s AI č. 3",
+    "title": "Dynamická optimalizace AI",
+    "introHtml": "<strong>Výhody Sněhové koule a Laviny</strong> bez jejich nevýhod! Pokročilý algoritmus analyzuje všechny kombinace variací obou přístupů — zůstatky dluhů i sazby — a najde nejoptimálnější cestu splácení. Personalizovaný AI plánovač s matematickou přesností.",
+    "benefits": [
+      "Zohledňuje všechny varianty splátek",
+      "Optimalizuje pro váš jedinečný profil dluhů",
+      "Vyvažuje rychlost a úsporu úroků",
+      "Průběžně přepočítává při splácení"
+    ],
+    "howItWorksHtml": "<strong>Jak to funguje:</strong> Algoritmus vyhodnotí tisíce kombinací splátek a určí absolutně nejlepší strategii pro vaši situaci.",
+    "card": {
+      "title": "Analýza AI",
+      "optimalBadge": "Optimální",
+      "combinationsLabel": "Analyzovaných kombinací",
+      "combinationsValue": "12 847",
+      "strategyLabel": "Nalezená optimální strategie",
+      "strategyValue": "Hybridní",
+      "savingsLabel": "Další úspory",
+      "savingsValue": "+1 340 Kč",
+      "outperforms": "Překonává standardní metody o 15 %"
+    }
+  },
+  "calendar": {
+    "badge": "Synchronizace kalendáře",
+    "title": "Integrace kalendáře",
+    "intro": "Synchronizujte harmonogram splátek s Google Kalendářem, Apple Kalendářem nebo Outlookem. Už nikdy nezmeškejte splatnost díky bezproblémové integraci.",
+    "benefits": [
+      "Synchronizace kalendáře jedním kliknutím",
+      "Automatická aktualizace událostí",
+      "Podpora všech hlavních kalendářů",
+      "Chytré připomínky splátek"
+    ],
+    "weekdays": ["N", "P", "Ú", "S", "Č", "P", "S"],
+    "mock": {
+      "monthTitle": "Prosinec 2024",
+      "subtitle": "Harmonogram splátek",
+      "scheduledCount": "3 splátky naplánované tento měsíc"
+    }
+  },
+  "notifications": {
+    "badge": "Upozornění",
+    "title": "E-mailová a SMS upozornění",
+    "intro": "Zůstaňte v tempu s včasnými připomínkami přesně když je potřebujete. Zvolte kanál a frekvenci upozornění.",
+    "emailTitle": "E-mailové připomínky",
+    "emailDescription": "Podrobné souhrny splátek a upozornění na splatnosti",
+    "smsTitle": "SMS upozornění",
+    "smsDescription": "Rychlé textové alerty pro naléhavé termíny",
+    "benefits": [
+      "Nastavitelné načasování připomínek",
+      "Potvrzení o zaplacení",
+      "Týdenní souhrny pokroku",
+      "Oslavy milníků"
+    ],
+    "mock": {
+      "paymentReminder": {
+        "title": "Připomínka splátky",
+        "time": "před 2 min",
+        "body": "Zítra splatná splátka 250 Kč na Kreditní kartu A. Klikněte pro zaplacení!"
+      },
+      "smsAlert": {
+        "title": "SMS",
+        "time": "před 1 h",
+        "body": "🎉 Gratulujeme! Splacen Lékařský účet. Dluh 1 200 Kč eliminován!"
+      },
+      "weeklySummary": {
+        "title": "Týdenní souhrn",
+        "time": "Neděle",
+        "body": "Tento týden: 750 Kč zaplaceno, o 2,3 % blíž k bezdlužnosti. Jen tak dál!"
+      }
+    }
+  },
+  "amortization": {
+    "badge": "Detailní pohled",
+    "title": "Amortizační tabulky",
+    "introHtml": "Vidíte přesně, kam jde každý dolar a <strong>kolik ušetří</strong>. Detailní amortizační tabulky rozepisují každou splátku na jistinu (splácení dluhu), úrok (náklady), <strong>ušetřený úrok</strong> (oproti minimálním splátkám) a efekt strategie — úplná transparentnost.",
+    "benefits": [
+      "Měsíční rozpis splátek",
+      "Pro jednotlivé dluhy i sloučený komplexní plán",
+      "Vizualizace jistina vs. úrok",
+      "Sledování zůstatku, úroků, ušetřených úroků a efektu strategie",
+      "Export do PDF nebo tisk",
+      "Automatický přepočet při nových či upravených dluzích nebo změně rozpočtu se zachováním předchozích snímků"
+    ],
+    "table": {
+      "title": "Amortizační plán",
+      "subtitle": "Osobní půjčka • 5 000 Kč",
+      "headers": {
+        "num": "#",
+        "date": "Datum",
+        "payment": "Splátka",
+        "principal": "Jistina",
+        "interest": "Úrok",
+        "balance": "Zůstatek"
+      },
+      "showing": "Zobrazeno 5 z 24 měsíců"
+    }
+  },
+  "support": {
+    "badge": "Podpora 24/7",
+    "title": "Prvotřídní podpora",
+    "intro": "Náš tým podpory je tu, kdykoli potřebujete pomoc. Rychlé odpovědi přes live chat, dokumentaci nebo osobní konzultace.",
+    "stats": {
+      "responseTime": "<2 min",
+      "responseLabel": "Prům. doba odpovědi",
+      "satisfaction": "98 %",
+      "satisfactionLabel": "Spokojenost",
+      "availability": "24/7",
+      "availabilityLabel": "Dostupná podpora"
+    },
+    "benefits": [
+      "Live chat s reálnými lidmi",
+      "Komplexní centrum nápovědy",
+      "Video tutoriály a průvodci",
+      "Prioritní podpora pro Pro"
+    ],
+    "chat": {
+      "title": "Live chat",
+      "online": "Online",
+      "agentGreeting": "Ahoj! Jak vám mohu pomoci s plánem splácení dluhů?",
+      "userMessage": "Potřebuji pomoct nastavit strategii Lavina",
+      "agentReply": "Skvělá volba! Provedu vás tím krok za krokem...",
+      "inputPlaceholder": "Napište zprávu..."
+    }
+  },
+  "customSolutions": {
+    "badge": "Enterprise",
+    "title": "Řešení na míru",
+    "subtitle": "Potřebujete něco specifického? Spolupracujeme s finančními poradci, firmami a organizacemi na řešeních správy dluhů podle jejich požadavků.",
+    "cards": [
+      {
+        "title": "Pro finanční poradce",
+        "description": "White-label řešení, hromadná správa klientů a reporty s vaší značkou."
+      },
+      {
+        "title": "Pro firmy",
+        "description": "Programy finanční pohody zaměstnanců s analytikou, SSO integrací a vyhrazenou podporou."
+      },
+      {
+        "title": "Vývoj na míru",
+        "description": "Funkce na zakázku, API integrace a vlastní workflow podle vašich specifikací."
+      }
+    ],
+    "cta": "Kontaktovat obchod"
+  },
+  "cta": {
+    "title": "Jste připraveni začít?",
+    "subtitle": "Připojte se k tisícům, kteří už převzali kontrolu nad svou finanční budoucností. Začněte cestu k bezdlužnosti ještě dnes.",
+    "getStarted": "Začít zdarma",
+    "viewPricing": "Zobrazit ceník"
+  }
+}

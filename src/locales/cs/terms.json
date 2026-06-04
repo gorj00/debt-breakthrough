@@ -1,0 +1,472 @@
+{
+  "content": {
+    "meta": {
+      "badge": "Právní dokument",
+      "title": "Obchodní podmínky",
+      "lastUpdated": "Naposledy aktualizováno:"
+    },
+    "acknowledgment": "Používáním služby potvrzujete, že jste si přečetli, porozuměli a souhlasíte s těmito obchodními podmínkami.",
+    "sections": [
+      {
+        "title": "1. Introduction and Acceptance",
+        "paragraphs": [
+          "Welcome to Owino (\"we,\" \"our,\" or \"us\"). These Terms of Service (\"Terms\") govern your access to and use of the Owino debt payoff planning application and related services (collectively, the \"Service\"). By accessing or using the Service, you agree to be bound by these Terms.",
+          "Company Information:",
+          "If you do not agree to these Terms, you must not access or use the Service."
+        ],
+        "subsections": [],
+        "lists": [
+          [
+            "Company Name: [YOUR COMPANY NAME]",
+            "Registered Address: [YOUR REGISTERED ADDRESS, CZECHIA]",
+            "Contact Email: [YOUR CONTACT EMAIL]"
+          ]
+        ]
+      },
+      {
+        "title": "2. Age Requirement",
+        "paragraphs": [
+          "You must be at least 18 years old (or the age of majority in your jurisdiction) to use the Service. By using the Service, you represent and warrant that you meet this age requirement."
+        ],
+        "subsections": [],
+        "lists": []
+      },
+      {
+        "title": "3. Service Description",
+        "paragraphs": [
+          "Owino provides a web-based debt payoff planning application that helps users create, manage, and track debt repayment plans using various debt payoff strategies. The Service includes features designed to assist with debt planning and efficient debt payoff.",
+          "Certain advanced features and strategies may be available only to Pro tier subscribers."
+        ],
+        "subsections": [],
+        "lists": []
+      },
+      {
+        "title": "4. Account Registration and Security",
+        "paragraphs": [
+          "To use the Service, you must create an account by providing accurate, current, and complete information. You are responsible for:"
+        ],
+        "subsections": [],
+        "lists": [
+          [
+            "Maintaining the confidentiality of your account credentials",
+            "All activities that occur under your account",
+            "Notifying us immediately of any unauthorized access or security breach",
+            "Ensuring the accuracy of all information you provide"
+          ]
+        ]
+      },
+      {
+        "title": "5. Subscription Plans and Billing",
+        "paragraphs": [
+          "We offer the following subscription tiers:",
+          "Subscriptions automatically renew at the end of each billing period unless you cancel before the renewal date. By subscribing, you authorize us to charge your payment method automatically for each renewal period.",
+          "You may cancel your subscription at any time. Cancellation takes effect at the end of your current billing period. You will continue to have access to paid features until the end of the period for which you have already paid.",
+          "You may upgrade or downgrade your subscription at any time. Upgrades take effect immediately, while downgrades take effect at the end of your current billing period. Downgrades may result in loss of access to certain features.",
+          "Payments are processed through Stripe and its associated services. By providing payment information, you agree to Stripe's terms of service and privacy policy. We do not store your complete payment card information on our servers."
+        ],
+        "subsections": [
+          {
+            "heading": "5.1 Subscription Tiers",
+            "text": "We offer the following subscription tiers:"
+          },
+          {
+            "heading": "5.2 Auto-Renewal",
+            "text": "Subscriptions automatically renew at the end of each billing period unless you cancel before the renewal date. By subscribing, you authorize us to charge your payment method automatically for each renewal period."
+          },
+          {
+            "heading": "5.3 Cancellation",
+            "text": "You may cancel your subscription at any time. Cancellation takes effect at the end of your current billing period. You will continue to have access to paid features until the end of the period for which you have already paid."
+          },
+          {
+            "heading": "5.4 Plan Changes",
+            "text": "You may upgrade or downgrade your subscription at any time. Upgrades take effect immediately, while downgrades take effect at the end of your current billing period. Downgrades may result in loss of access to certain features."
+          },
+          {
+            "heading": "5.5 Payment Processing",
+            "text": "Payments are processed through Stripe and its associated services. By providing payment information, you agree to Stripe's terms of service and privacy policy. We do not store your complete payment card information on our servers."
+          }
+        ],
+        "lists": [
+          [
+            "Free: Basic features with limited plan and debt capacity",
+            "Plus: Enhanced features with monthly or yearly billing",
+            "Pro: Full feature access including AI Dynamic Strategy, with monthly or yearly billing"
+          ]
+        ]
+      },
+      {
+        "title": "6. Refund Policy",
+        "paragraphs": [
+          "Refunds are generally not available for subscription fees. However, we may provide a refund if you can demonstrate severely faulty behavior of the application that significantly impairs core functionality. Refund requests must be submitted within 3 days of using the service and must include detailed documentation of the fault. All refund decisions are at our sole discretion."
+        ],
+        "subsections": [],
+        "lists": []
+      },
+      {
+        "title": "7. Money-Back Guarantee",
+        "paragraphs": [
+          "We are confident in the value our Service provides. If you use Owino consistently to track and pay off your debts, and you can demonstrate that your total interest savings were less than the total cost of your subscription during the period you used the Service, we will reimburse you the full cost of your plan usage.",
+          "To qualify for reimbursement under this guarantee:",
+          "This guarantee does not apply to financial advisors or other users who create plans for other people. This guarantee is only available to individuals using Owino to manage their own personal debts.",
+          "This guarantee is separate from our standard refund policy and is designed to demonstrate our confidence that Owino will save you significantly more in interest than the cost of your subscription. Reimbursement under this guarantee is limited to the total amount you actually paid for your subscription during the tracking period and will not exceed that amount. All reimbursement decisions are subject to verification and our sole discretion."
+        ],
+        "subsections": [],
+        "lists": [
+          [
+            "You must have actively and consistently used Owino to track your debt payoff plan",
+            "You must provide proof of consistent usage and debt payments made according to your plan",
+            "You must demonstrate through documentation that your total interest savings were less than your total subscription costs during the tracking period",
+            "Reimbursement applies to the specific plan tier you used during the tracking period",
+            "Proof of debts being paid off must be under the same name as the user of the subscription account"
+          ]
+        ]
+      },
+      {
+        "title": "8. Disclaimers and Limitation of Liability",
+        "paragraphs": [
+          "The Service provides planning tools and calculations for informational purposes only. Owino is not a financial advisor, credit counselor, or financial institution. The Service does not constitute financial, investment, legal, or tax advice. You should consult with qualified professionals before making financial decisions.",
+          "While we strive for accuracy, we do not guarantee that calculations, projections, or recommendations are error-free. Interest rates, payment amounts, and payoff timelines are estimates based on the information you provide. Actual results may vary due to factors beyond our control, including changes in interest rates, payment processing delays, and creditor policies.",
+          "TO THE MAXIMUM EXTENT PERMITTED BY LAW, OWINO SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, DATA, OR USE, ARISING OUT OF OR RELATING TO YOUR USE OF THE SERVICE, REGARDLESS OF THE THEORY OF LIABILITY.",
+          "Our total liability for any claims arising from or related to the Service shall not exceed the total amount you have paid to us for the Service, or Kč100 Kč, whichever is less.",
+          "While the Service is designed to help you manage and pay off debt, individual results may vary. Your financial outcomes depend on various factors including your payment consistency, interest rates, creditor policies, and other circumstances beyond our control. We provide planning tools and strategies, but cannot guarantee specific financial results."
+        ],
+        "subsections": [
+          {
+            "heading": "8.1 Not Financial Advice",
+            "text": "The Service provides planning tools and calculations for informational purposes only. Owino is not a financial advisor, credit counselor, or financial institution. The Service does not constitute financial, investment, legal, or tax advice. You should consult with qualified professionals before making financial decisions."
+          },
+          {
+            "heading": "8.2 Accuracy Disclaimer",
+            "text": "While we strive for accuracy, we do not guarantee that calculations, projections, or recommendations are error-free. Interest rates, payment amounts, and payoff timelines are estimates based on the information you provide. Actual results may vary due to factors beyond our control, including changes in interest rates, payment processing delays, and creditor policies."
+          },
+          {
+            "heading": "8.3 Limitation of Liability",
+            "text": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, OWINO SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, DATA, OR USE, ARISING OUT OF OR RELATING TO YOUR USE OF THE SERVICE, REGARDLESS OF THE THEORY OF LIABILITY."
+          },
+          {
+            "heading": "8.4 Results Disclaimer",
+            "text": "While the Service is designed to help you manage and pay off debt, individual results may vary. Your financial outcomes depend on various factors including your payment consistency, interest rates, creditor policies, and other circumstances beyond our control. We provide planning tools and strategies, but cannot guarantee specific financial results."
+          }
+        ],
+        "lists": []
+      },
+      {
+        "title": "9. Intellectual Property Rights",
+        "paragraphs": [
+          "The Service, including all software, algorithms, designs, text, graphics, logos, and other content, is owned by Owino and protected by copyright, trademark, and other intellectual property laws.",
+          "You retain ownership of your data, including debt information, payment plans, and other content you create or upload to the Service. However, by using the Service, you grant Owino a perpetual, worldwide, royalty-free, non-exclusive, transferable, and sublicensable license to use, reproduce, modify, adapt, publish, aggregate, anonymize, analyze, and commercialize your data for any purpose.",
+          "Important: When we use your data for commercial purposes, research, analytics, or sharing with third parties, we will anonymize and aggregate it to ensure your personal information and individual debt details cannot be identified. This means any data used for these purposes will be stripped of personally identifiable information and combined with data from other users to create statistical insights.",
+          "Your data may be used for purposes including but not limited to:",
+          "This license survives termination of your account and these Terms."
+        ],
+        "subsections": [
+          {
+            "heading": "9.1 Service Ownership",
+            "text": "The Service, including all software, algorithms, designs, text, graphics, logos, and other content, is owned by Owino and protected by copyright, trademark, and other intellectual property laws."
+          },
+          {
+            "heading": "9.2 User Data Ownership and License",
+            "text": "You retain ownership of your data, including debt information, payment plans, and other content you create or upload to the Service. However, by using the Service, you grant Owino a perpetual, worldwide, royalty-free, non-exclusive, transferable, and sublicensable license to use, reproduce, modify, adapt, publish, aggregate, anonymize, analyze, and commercialize your data for any purpose."
+          }
+        ],
+        "lists": [
+          [
+            "Improving and developing the Service",
+            "Creating aggregated and anonymized analytics and insights",
+            "Conducting research and analysis (using anonymized data only)",
+            "Marketing and promotional purposes (using anonymized, aggregated data only)",
+            "Sharing with third parties (as described in Section 10, using anonymized data only)"
+          ]
+        ]
+      },
+      {
+        "title": "10. Data Retention and Third-Party Data Sharing",
+        "paragraphs": [
+          "We retain your data for as long as necessary to provide the Service and for legitimate business purposes, including compliance with legal obligations, dispute resolution, and enforcement of our agreements. We may retain data indefinitely for analytical, research, and commercial purposes, even after account deletion.",
+          "However, if you explicitly request deletion of your data along with account termination, we will delete your personal data and identifiable information from our systems, subject to any legal obligations that require us to retain certain information. Note that anonymized and aggregated data that cannot be associated with you may still be retained for analytical and commercial purposes.",
+          "By using the Service, you consent to our sharing, selling, or otherwise transferring your data to third parties for commercial purposes. When we share data with third parties, we will anonymize and aggregate it so that your personal information, individual debt details, and identifiable information cannot be associated with you.",
+          "Third parties may include:",
+          "If you are located in the European Union or European Economic Area, you will have access to an explicit consent mechanism within the Service that allows you to opt-in or opt-out of third-party data sharing. Your data will not be sold or shared with third parties without your explicit consent through this mechanism. However, we may still use your data for Service improvement and internal analytics as necessary for Service provision."
+        ],
+        "subsections": [
+          {
+            "heading": "10.1 Data Retention",
+            "text": "We retain your data for as long as necessary to provide the Service and for legitimate business purposes, including compliance with legal obligations, dispute resolution, and enforcement of our agreements. We may retain data indefinitely for analytical, research, and commercial purposes, even after account deletion."
+          },
+          {
+            "heading": "10.2 Third-Party Data Sharing",
+            "text": "By using the Service, you consent to our sharing, selling, or otherwise transferring your data to third parties for commercial purposes. When we share data with third parties, we will anonymize and aggregate it so that your personal information, individual debt details, and identifiable information cannot be associated with you."
+          },
+          {
+            "heading": "10.3 EU Users - Additional Rights",
+            "text": "If you are located in the European Union or European Economic Area, you will have access to an explicit consent mechanism within the Service that allows you to opt-in or opt-out of third-party data sharing. Your data will not be sold or shared with third parties without your explicit consent through this mechanism. However, we may still use your data for Service improvement and internal analytics as necessary for Service provision."
+          }
+        ],
+        "lists": [
+          [
+            "Marketing and advertising partners (anonymized data only)",
+            "Data analytics companies (anonymized data only)",
+            "Financial service providers (anonymized data only)",
+            "Research organizations (anonymized data only)",
+            "Other commercial entities (anonymized data only)"
+          ]
+        ]
+      },
+      {
+        "title": "11. Privacy Policy",
+        "paragraphs": [
+          "We collect information that you provide directly to us, including:",
+          "We also automatically collect certain information when you use the Service:",
+          "We use the information we collect to:",
+          "We share your information as described in Section 10 (Data Retention and Third-Party Data Sharing). When we share data with third parties for commercial purposes, we anonymize and aggregate it to ensure your personal information cannot be identified. We may also share information with:",
+          "We implement appropriate technical and organizational security measures to protect your data against unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet or electronic storage is 100% secure. While we strive to protect your data, we cannot guarantee absolute security.",
+          "You have the right to:",
+          "To exercise these rights, contact us at [YOUR CONTACT EMAIL]. We will respond to your request within 30 days.",
+          "We use cookies and similar tracking technologies to:",
+          "You can control cookies through your browser settings. However, disabling cookies may limit your ability to use certain features of the Service.",
+          "The Service is not intended for users under the age of 18. We do not knowingly collect personal information from children under 18. If we become aware that we have collected information from a child under 18, we will delete that information immediately.",
+          "We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the updated policy on our website and updating the \"Last updated\" date. Your continued use of the Service after such changes constitutes acceptance of the updated Privacy Policy.",
+          "If you have questions or concerns about our privacy practices or this Privacy Policy, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA]."
+        ],
+        "subsections": [
+          {
+            "heading": "11.1 Information We Collect",
+            "text": "We collect information that you provide directly to us, including:"
+          },
+          {
+            "heading": "11.2 How We Use Your Information",
+            "text": "We use the information we collect to:"
+          },
+          {
+            "heading": "11.3 Data Sharing and Disclosure",
+            "text": "We share your information as described in Section 10 (Data Retention and Third-Party Data Sharing). When we share data with third parties for commercial purposes, we anonymize and aggregate it to ensure your personal information cannot be identified. We may also share information with:"
+          },
+          {
+            "heading": "11.4 Data Security",
+            "text": "We implement appropriate technical and organizational security measures to protect your data against unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet or electronic storage is 100% secure. While we strive to protect your data, we cannot guarantee absolute security."
+          },
+          {
+            "heading": "11.5 Your Privacy Rights",
+            "text": "You have the right to:"
+          },
+          {
+            "heading": "11.6 Cookies and Tracking Technologies",
+            "text": "We use cookies and similar tracking technologies to:"
+          },
+          {
+            "heading": "11.7 Children's Privacy",
+            "text": "The Service is not intended for users under the age of 18. We do not knowingly collect personal information from children under 18. If we become aware that we have collected information from a child under 18, we will delete that information immediately."
+          },
+          {
+            "heading": "11.8 Changes to This Privacy Policy",
+            "text": "We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the updated policy on our website and updating the \"Last updated\" date. Your continued use of the Service after such changes constitutes acceptance of the updated Privacy Policy."
+          },
+          {
+            "heading": "11.9 Contact Us About Privacy",
+            "text": "If you have questions or concerns about our privacy practices or this Privacy Policy, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA]."
+          }
+        ],
+        "lists": [
+          [
+            "Account information (name, email address, authentication credentials)",
+            "Debt information (balances, interest rates, payment amounts, creditor information)",
+            "Payment plan data and financial goals",
+            "Payment history and transaction records",
+            "Communication preferences and settings",
+            "Customer support communications"
+          ],
+          [
+            "Usage data (pages visited, features used, time spent)",
+            "Device information (browser type, operating system, IP address)",
+            "Log data (access times, error logs, performance data)",
+            "Cookies and similar tracking technologies (see Section 11.6)"
+          ],
+          [
+            "Provide, maintain, and improve the Service",
+            "Process transactions and manage your account",
+            "Calculate debt payoff plans and strategies",
+            "Send you service-related communications (notifications, updates, reminders)",
+            "Respond to your inquiries and provide customer support",
+            "Detect, prevent, and address technical issues and security threats",
+            "Comply with legal obligations and enforce our agreements",
+            "Conduct research and analytics (using anonymized data)",
+            "Personalize your experience and provide relevant content"
+          ],
+          [
+            "Service providers who assist us in operating the Service (payment processors, hosting providers, analytics services)",
+            "Legal authorities when required by law or to protect our rights",
+            "Business partners in connection with mergers, acquisitions, or asset sales"
+          ],
+          [
+            "Access your personal data",
+            "Correct inaccurate or incomplete data",
+            "Request deletion of your data (subject to legal obligations)",
+            "Object to processing of your data",
+            "Request restriction of processing",
+            "Data portability (export your data)",
+            "Withdraw consent at any time (where processing is based on consent)"
+          ],
+          [
+            "Maintain your session and authentication status",
+            "Remember your preferences and settings",
+            "Analyze how you use the Service",
+            "Improve our services and user experience"
+          ]
+        ]
+      },
+      {
+        "title": "12. GDPR Compliance (EU Users)",
+        "paragraphs": [
+          "If you are located in the European Union or European Economic Area, the following additional terms apply:",
+          "Under the General Data Protection Regulation (GDPR), you have the right to:",
+          "To exercise these rights, contact us at [YOUR CONTACT EMAIL]. We will respond within 30 days.",
+          "We process your data based on: (1) your consent (which you may withdraw), (2) performance of our contract with you, (3) our legitimate interests in providing and improving the Service, and (4) compliance with legal obligations.",
+          "[YOUR COMPANY NAME], located at [YOUR REGISTERED ADDRESS, CZECHIA], is the data controller for your personal data."
+        ],
+        "subsections": [
+          {
+            "heading": "12.1 Your Rights",
+            "text": "Under the General Data Protection Regulation (GDPR), you have the right to:"
+          },
+          {
+            "heading": "12.2 Legal Basis",
+            "text": "We process your data based on: (1) your consent (which you may withdraw), (2) performance of our contract with you, (3) our legitimate interests in providing and improving the Service, and (4) compliance with legal obligations."
+          },
+          {
+            "heading": "12.3 Data Controller",
+            "text": "[YOUR COMPANY NAME], located at [YOUR REGISTERED ADDRESS, CZECHIA], is the data controller for your personal data."
+          }
+        ],
+        "lists": [
+          [
+            "Access your personal data",
+            "Rectify inaccurate data",
+            "Request erasure of your data",
+            "Object to processing of your data",
+            "Request restriction of processing",
+            "Data portability",
+            "Withdraw consent at any time"
+          ]
+        ]
+      },
+      {
+        "title": "13. Milestone Rewards Program (Pro Tier)",
+        "paragraphs": [
+          "Pro subscribers may be eligible for milestone rewards upon meeting the following requirements:",
+          "Reward amounts:",
+          "Rewards are applicable each year for qualifying Pro subscribers. For financial advisors, milestone rewards are provided as Owino subscription discounts rather than cash payments. All rewards are subject to verification and our sole discretion. We reserve the right to modify or discontinue the rewards program at any time."
+        ],
+        "subsections": [],
+        "lists": [
+          [
+            "Active Pro subscription for at least 12 months",
+            "Minimum of 2 debts in your payoff plan",
+            "Original plan size of at least Kč50,000 Kč",
+            "Submission of payment confirmations proving adherence to your plan"
+          ],
+          [
+            "6 months of adherence: Kč50 Kč",
+            "9 months of adherence: Kč100 Kč",
+            "12 months of adherence: Kč150 Kč"
+          ]
+        ]
+      },
+      {
+        "title": "14. Financial Advisors and Enterprise Customers",
+        "paragraphs": [
+          "Financial advisors and enterprise customers may be subject to separate agreements that supersede these Terms. If no separate agreement exists, these Terms apply.",
+          "Financial advisors are responsible for:",
+          "Enterprise customers with custom solutions may have different terms, limits, and conditions as specified in their separate agreement."
+        ],
+        "subsections": [],
+        "lists": [
+          [
+            "Compliance with all applicable professional regulations and standards",
+            "Obtaining necessary client consents for data input and processing",
+            "Ensuring accuracy of client data entered into the Service",
+            "Maintaining confidentiality of client information"
+          ]
+        ]
+      },
+      {
+        "title": "15. Account Termination",
+        "paragraphs": [
+          "You may cancel your account at any time through your account settings or by contacting us. Cancellation takes effect at the end of your current billing period for paid subscriptions. You may export your data before cancellation.",
+          "We may suspend or terminate your account immediately if you:",
+          "Upon termination: (1) your right to access and use the Service immediately ceases (for termination by us due to violation) or at the end of your billing period (for cancellation by you), (2) you may export your data for 30 days following termination, (3) we will permanently delete your data after our retention period, and (4) no refunds will be provided except as specified in Section 6."
+        ],
+        "subsections": [
+          {
+            "heading": "15.1 Termination by You",
+            "text": "You may cancel your account at any time through your account settings or by contacting us. Cancellation takes effect at the end of your current billing period for paid subscriptions. You may export your data before cancellation."
+          },
+          {
+            "heading": "15.2 Termination by Us",
+            "text": "We may suspend or terminate your account immediately if you:"
+          },
+          {
+            "heading": "15.3 Effect of Termination",
+            "text": "Upon termination: (1) your right to access and use the Service immediately ceases (for termination by us due to violation) or at the end of your billing period (for cancellation by you), (2) you may export your data for 30 days following termination, (3) we will permanently delete your data after our retention period, and (4) no refunds will be provided except as specified in Section 6."
+          }
+        ],
+        "lists": [
+          [
+            "Violate these Terms or any applicable laws",
+            "Engage in fraudulent, abusive, or illegal activity",
+            "Fail to pay subscription fees (after a grace period)",
+            "Misuse the Service or attempt to harm the Service or other users"
+          ]
+        ]
+      },
+      {
+        "title": "16. Dispute Resolution and Governing Law",
+        "paragraphs": [
+          "These Terms are governed by the laws of the Czech Republic and the European Union, as applicable. Any disputes arising from or relating to these Terms or the Service shall be subject to the exclusive jurisdiction of the courts of the Czech Republic, or, for EU-related matters, the competent courts of the European Union."
+        ],
+        "subsections": [],
+        "lists": []
+      },
+      {
+        "title": "17. Modifications to Terms",
+        "paragraphs": [
+          "We reserve the right to modify these Terms at any time. We will post the updated Terms on our website and provide at least 30 days' notice of material changes. Your continued use of the Service after the notice period constitutes acceptance of the modified Terms. If you do not agree to the modified Terms, you must stop using the Service and cancel your account before the changes take effect."
+        ],
+        "subsections": [],
+        "lists": []
+      },
+      {
+        "title": "18. Miscellaneous",
+        "paragraphs": [
+          "These Terms, including the Privacy Policy set forth in Section 11, constitute the entire agreement between you and Owino regarding the Service.",
+          "If any provision of these Terms is found to be unenforceable, the remaining provisions will remain in full effect.",
+          "Our failure to enforce any provision of these Terms does not constitute a waiver of that provision.",
+          "You may not assign or transfer these Terms or your account without our prior written consent. We may assign these Terms without restriction.",
+          "For questions about these Terms, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA]."
+        ],
+        "subsections": [
+          {
+            "heading": "18.1 Entire Agreement",
+            "text": "These Terms, including the Privacy Policy set forth in Section 11, constitute the entire agreement between you and Owino regarding the Service."
+          },
+          {
+            "heading": "18.2 Severability",
+            "text": "If any provision of these Terms is found to be unenforceable, the remaining provisions will remain in full effect."
+          },
+          {
+            "heading": "18.3 Waiver",
+            "text": "Our failure to enforce any provision of these Terms does not constitute a waiver of that provision."
+          },
+          {
+            "heading": "18.4 Assignment",
+            "text": "You may not assign or transfer these Terms or your account without our prior written consent. We may assign these Terms without restriction."
+          },
+          {
+            "heading": "18.5 Contact Information",
+            "text": "For questions about these Terms, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA]."
+          }
+        ],
+        "lists": []
+      }
+    ]
+  }
+}

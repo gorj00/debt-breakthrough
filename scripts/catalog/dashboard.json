@@ -1,0 +1,48 @@
+{
+  "title": "My Plans",
+  "subtitle": "Manage and track all your debt payoff plans",
+  "createNewPlan": "Create New Plan",
+  "stats": {
+    "totalRemaining": "Total Remaining",
+    "totalPaid": "Total Paid",
+    "activePlans": "Active Plans",
+    "monthlyBudget": "Monthly Budget"
+  },
+  "searchPlaceholder": "Search plans...",
+  "sortBy": "Sort by",
+  "sort": {
+    "newestFirst": "Newest First",
+    "oldestFirst": "Oldest First",
+    "highestBalance": "Highest Balance",
+    "lowestBalance": "Lowest Balance",
+    "mostProgress": "Most Progress",
+    "leastProgress": "Least Progress"
+  },
+  "loadingPlans": "Loading plans…",
+  "empty": {
+    "title": "No plans found",
+    "description": "Try adjusting your search or filter criteria"
+  },
+  "pagination": {
+    "showing": "Showing",
+    "of": "of",
+    "page": "Page {{current}} of {{total}}"
+  },
+  "card": {
+    "progress": "Progress",
+    "remaining": "Remaining",
+    "monthlyBudget": "Monthly Budget",
+    "noDebtsPrompt": "Start by adding at least 2 debts to begin tracking your payoff journey.",
+    "addDebts": "Add Debts",
+    "oneDebtAdded": "1 debt added • {{amount}} total",
+    "addAnotherPrompt": "Add at least one more debt to start your payoff strategy.",
+    "addAnotherDebt": "Add Another Debt",
+    "debtsAdded": "{{count}} debts added • {{amount}} total",
+    "setBudgetPrompt": "Set your monthly budget to activate the plan.",
+    "setBudgetActivate": "Set Budget & Activate"
+  },
+  "filter": {
+    "status": "Status",
+    "strategy": "Strategy"
+  }
+}

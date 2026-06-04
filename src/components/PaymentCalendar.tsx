@@ -42,6 +42,7 @@ import {
   type CalendarPaymentEvent,
   type CalendarPaymentEventType,
 } from "@/lib/calendarEvents";
+import { useTranslation } from "react-i18next";
 
 // Payment event types matching button types in debt tiles
 type PaymentEventType = CalendarPaymentEventType;
@@ -60,12 +61,12 @@ interface PaymentCalendarProps {
   refreshKey?: number;
 }
 
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"
-];
+const MONTH_KEYS = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+] as const;
 
-const DAYS_OF_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 // Generate sample events for demo - covers all types
 const generateSampleEvents = (year: number, month: number): PaymentEvent[] => {
@@ -151,12 +152,12 @@ const generateSampleEvents = (year: number, month: number): PaymentEvent[] => {
   return events;
 };
 
-const getEventConfig = (type: PaymentEventType) => {
+const getEventConfig = (type: PaymentEventType, t: (key: string) => string) => {
   switch (type) {
     case "payment":
       return {
         icon: Clock,
-        label: "Payment",
+        label: t("common:calendarEvent.payment"),
         bgColor: "bg-primary/10",
         textColor: "text-primary",
         borderColor: "border-primary/30",
@@ -165,7 +166,7 @@ const getEventConfig = (type: PaymentEventType) => {
     case "auto-payment":
       return {
         icon: Zap,
-        label: "Auto-payment",
+        label: t("common:calendarEvent.autoPayment"),
         bgColor: "bg-blue-50 dark:bg-blue-950/30",
         textColor: "text-blue-600 dark:text-blue-400",
         borderColor: "border-blue-200 dark:border-blue-800",
@@ -174,7 +175,7 @@ const getEventConfig = (type: PaymentEventType) => {
     case "paid":
       return {
         icon: CircleCheck,
-        label: "Paid",
+        label: t("common:calendarEvent.paid"),
         bgColor: "bg-emerald-50 dark:bg-emerald-950/30",
         textColor: "text-emerald-600 dark:text-emerald-400",
         borderColor: "border-emerald-200 dark:border-emerald-800",
@@ -183,7 +184,7 @@ const getEventConfig = (type: PaymentEventType) => {
     case "auto-paid":
       return {
         icon: Zap,
-        label: "Auto-paid",
+        label: t("common:calendarEvent.autoPaid"),
         bgColor: "bg-teal-50 dark:bg-teal-950/30",
         textColor: "text-teal-600 dark:text-teal-400",
         borderColor: "border-teal-200 dark:border-teal-800",
@@ -192,7 +193,7 @@ const getEventConfig = (type: PaymentEventType) => {
     case "payment-overdue":
       return {
         icon: AlertTriangle,
-        label: "Overdue",
+        label: t("common:calendarEvent.overdue"),
         bgColor: "bg-amber-50 dark:bg-amber-950/30",
         textColor: "text-amber-600 dark:text-amber-400",
         borderColor: "border-amber-200 dark:border-amber-800",
@@ -201,7 +202,7 @@ const getEventConfig = (type: PaymentEventType) => {
     case "extra-payment":
       return {
         icon: Plus,
-        label: "Extra",
+        label: t("common:calendarEvent.extra"),
         bgColor: "bg-purple-50 dark:bg-purple-950/30",
         textColor: "text-purple-600 dark:text-purple-400",
         borderColor: "border-purple-200 dark:border-purple-800",
@@ -228,8 +229,12 @@ const truncateName = (name: string, maxLength: number = 12) => {
 };
 
 // Event Chip Component
-const EventChip: React.FC<{ event: PaymentEvent; currency?: CurrencyOut }> = ({ event, currency }) => {
-  const config = getEventConfig(event.type);
+const EventChip: React.FC<{ event: PaymentEvent; currency?: CurrencyOut; t: (key: string) => string }> = ({
+  event,
+  currency,
+  t,
+}) => {
+  const config = getEventConfig(event.type, t);
   const Icon = config.icon;
   
   return (
@@ -272,12 +277,13 @@ const EventChip: React.FC<{ event: PaymentEvent; currency?: CurrencyOut }> = ({ 
 };
 
 // Mini Card Component (alternative display)
-const EventMiniCard: React.FC<{ event: PaymentEvent; isHovered: boolean; currency?: CurrencyOut }> = ({
-  event,
-  isHovered,
-  currency,
-}) => {
-  const config = getEventConfig(event.type);
+const EventMiniCard: React.FC<{
+  event: PaymentEvent;
+  isHovered: boolean;
+  currency?: CurrencyOut;
+  t: (key: string) => string;
+}> = ({ event, isHovered, currency, t }) => {
+  const config = getEventConfig(event.type, t);
   const Icon = config.icon;
   
   return (
@@ -329,7 +335,8 @@ const CalendarDay: React.FC<{
   isToday: boolean;
   displayMode: CalendarDisplayMode;
   currency?: CurrencyOut;
-}> = ({ day, events, isToday, displayMode, currency }) => {
+  t: (key: string, options?: Record<string, unknown>) => string;
+}> = ({ day, events, isToday, displayMode, currency, t }) => {
   const [isHovered, setIsHovered] = useState(false);
   
   if (day === null) {
@@ -369,14 +376,14 @@ const CalendarDay: React.FC<{
       )}>
         {(isHovered ? events : visibleEvents).map((event) => (
           displayMode === "chips" ? (
-            <EventChip key={event.id} event={event} currency={currency} />
+            <EventChip key={event.id} event={event} currency={currency} t={t} />
           ) : (
-            <EventMiniCard key={event.id} event={event} isHovered={isHovered} currency={currency} />
+            <EventMiniCard key={event.id} event={event} isHovered={isHovered} currency={currency} t={t} />
           )
         ))}
         {!isHovered && hiddenCount > 0 && (
           <div className="text-[10px] text-muted-foreground font-medium pl-1">
-            +{hiddenCount} more
+            {t("common:calendarEvent.moreCount", { count: hiddenCount })}
           </div>
         )}
       </div>
@@ -392,6 +399,15 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
   debts = [],
   refreshKey = 0,
 }) => {
+  const { t } = useTranslation(["paymentPlan", "common"]);
+  const months = useMemo(
+    () => MONTH_KEYS.map((key) => t(`common:months.${key}`)),
+    [t],
+  );
+  const daysOfWeek = useMemo(
+    () => DAY_KEYS.map((key) => t(`common:daysOfWeek.${key}`)),
+    [t],
+  );
   const today = new Date();
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
@@ -422,7 +438,7 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
       })
       .catch(() => {
         if (!cancelled) {
-          setScheduleError("Could not load payment schedule.");
+          setScheduleError(t("paymentPlan:calendar.scheduleError"));
           setApiEvents([]);
         }
       })
@@ -569,15 +585,17 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
       return null;
     }
     if (calendarStatus.lastSyncStatus === ECalendarSyncStatus.IN_PROGRESS) {
-      return "Syncing…";
+      return t("paymentPlan:calendar.syncing");
     }
     if (calendarStatus.lastSyncStatus === ECalendarSyncStatus.FAILED) {
-      return "Sync failed";
+      return t("paymentPlan:calendar.syncFailed");
     }
     if (calendarStatus.lastSyncStatus === ECalendarSyncStatus.SUCCESS && calendarStatus.lastSyncAt) {
-      return `Last synced ${new Date(calendarStatus.lastSyncAt).toLocaleString()}`;
+      return t("paymentPlan:calendar.lastSynced", {
+        datetime: new Date(calendarStatus.lastSyncAt).toLocaleString(),
+      });
     }
-    return "Connected";
+    return t("paymentPlan:calendar.connected");
   })();
   
   return (
@@ -605,7 +623,7 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {MONTHS.map((month, index) => (
+                {months.map((month, index) => (
                   <SelectItem key={month} value={index.toString()}>
                     {month}
                   </SelectItem>
@@ -648,21 +666,23 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
           className="hover:bg-primary/10 hover:text-primary hover:border-primary/30"
         >
           <CalendarIcon className="h-4 w-4 mr-2" />
-          Today
+          {t("paymentPlan:calendar.today")}
         </Button>
       </div>
       
       {/* Legend */}
       <div className="flex flex-wrap gap-3 p-3 rounded-xl bg-muted/30 backdrop-blur-sm border border-border/30">
-        {[
-          { type: "payment" as const, label: "Payment" },
-          { type: "auto-payment" as const, label: "Auto-payment" },
-          { type: "paid" as const, label: "Paid" },
-          { type: "auto-paid" as const, label: "Auto-paid" },
-          { type: "payment-overdue" as const, label: "Overdue" },
-          { type: "extra-payment" as const, label: "Extra" },
-        ].map(({ type, label }) => {
-          const config = getEventConfig(type);
+        {(
+          [
+            "payment",
+            "auto-payment",
+            "paid",
+            "auto-paid",
+            "payment-overdue",
+            "extra-payment",
+          ] as const
+        ).map((type) => {
+          const config = getEventConfig(type, t);
           const Icon = config.icon;
           return (
             <div
@@ -676,7 +696,7 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
               )}
             >
               <Icon className="h-3 w-3" />
-              <span>{label}</span>
+              <span>{config.label}</span>
             </div>
           );
         })}
@@ -694,7 +714,7 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
         )}
         {/* Days of Week Header */}
         <div className="grid grid-cols-7 gap-1 mb-2">
-          {DAYS_OF_WEEK.map((day) => (
+          {daysOfWeek.map((day) => (
             <div
               key={day}
               className="h-8 flex items-center justify-center text-xs font-semibold text-muted-foreground uppercase tracking-wider"
@@ -714,6 +734,7 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
               isToday={day ? isToday(day) : false}
               displayMode={displayMode}
               currency={currency}
+              t={t}
             />
           ))}
         </div>
@@ -729,25 +750,24 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
                   <CalendarIcon className="h-5 w-5 text-primary" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">
-                  Sync with Your Calendar
+                  {t("paymentPlan:calendar.syncTitle")}
                 </h3>
               </div>
               <p className="text-sm text-muted-foreground max-w-md">
-                Never miss a payment. Sync your debt payments to Google Calendar or Outlook 
-                and get automatic reminders before each due date.
+                {t("paymentPlan:calendar.syncDescription")}
               </p>
               <ul className="text-xs text-muted-foreground space-y-1 mt-3">
                 <li className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
-                  All upcoming payments added as calendar events
+                  {t("paymentPlan:calendar.syncFeature1")}
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
-                  Automatic updates when payments are made
+                  {t("paymentPlan:calendar.syncFeature2")}
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
-                  Customizable reminder notifications
+                  {t("paymentPlan:calendar.syncFeature3")}
                 </li>
               </ul>
             </div>
@@ -771,7 +791,9 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
                     <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/>
                   </svg>
                 )}
-                {calendarStatus?.connected ? "Disconnect Google Calendar" : "Google Calendar"}
+                {calendarStatus?.connected
+                  ? t("paymentPlan:calendar.disconnectGoogle")
+                  : t("paymentPlan:calendar.googleCalendar")}
                 {!calendarStatus?.connected && <ExternalLink className="h-3 w-3 ml-1 opacity-50" />}
               </Button>
               
@@ -782,7 +804,7 @@ const PaymentCalendar: React.FC<PaymentCalendarProps> = ({
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M7.88 12.04q0 .45-.11.87-.1.41-.33.74-.22.33-.58.52-.37.2-.87.2t-.85-.2q-.35-.21-.57-.55-.22-.33-.33-.75-.1-.42-.1-.86t.1-.87q.1-.43.34-.76.22-.34.59-.54.36-.2.87-.2t.86.2q.35.21.57.55.22.34.31.77.1.43.1.88zM24 12v9.38q0 .46-.33.8-.33.32-.8.32H7.13q-.46 0-.8-.33-.32-.33-.32-.8V18H1q-.41 0-.7-.3-.3-.29-.3-.7V7q0-.41.3-.7Q.58 6 1 6h6.5V2.55q0-.44.3-.75.3-.3.75-.3h12.9q.44 0 .75.3.3.3.3.75V12zm-6-8.25v3h3v-3zm0 4.5v3h3v-3zm0 4.5v1.83l3.05-1.83zm-5.25-9v3h3.75v-3zm0 4.5v3h3.75v-3zm0 4.5v2.03l2.41 1.5 1.34-.8v-2.73zM9 3.75V6h2l.13.01.12.04v-2.3zM5.98 15.98q.9 0 1.6-.3.7-.32 1.19-.86.48-.55.73-1.28.25-.74.25-1.61 0-.83-.25-1.55-.24-.71-.71-1.24t-1.15-.83q-.68-.3-1.55-.3-.92 0-1.64.3-.71.3-1.2.85-.5.54-.75 1.3-.25.74-.25 1.63 0 .85.26 1.56.26.72.74 1.23.48.52 1.17.81.69.3 1.56.3zM7.5 21h12.39L12 16.08V17q0 .41-.3.7-.29.3-.7.3H7.5zm15-.13v-7.24l-5.9 3.54Z"/>
                 </svg>
-                Outlook
+                {t("paymentPlan:calendar.outlook")}
                 <ExternalLink className="h-3 w-3 ml-1 opacity-50" />
               </Button>
             </div>

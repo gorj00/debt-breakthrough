@@ -11,6 +11,7 @@ import {
   DollarSign,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type PaymentState =
   | "pending"
@@ -45,6 +46,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
   onPayExtra,
   onPayNow,
 }) => {
+  const { t } = useTranslation(["paymentPlan", "common"]);
   const buttonId = useId();
   const [isHovered, setIsHovered] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -320,7 +322,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
       >
         <span className="flex items-center gap-2.5">
           <Undo2 className="h-4 w-4" />
-          Withdraw
+          {t("paymentPlan:paymentActions.withdraw")}
         </span>
       </button>
     );
@@ -361,7 +363,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
       >
         <span className="flex items-center gap-2.5">
           <Sparkles className="h-4 w-4" />
-          Pay Extra
+          {t("paymentPlan:paymentActions.payExtra")}
         </span>
       </button>
     );
@@ -402,7 +404,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
       >
         <span className="flex items-center gap-2.5">
           <DollarSign className="h-4 w-4" />
-          Pay Now
+          {t("paymentPlan:paymentActions.payNow")}
         </span>
       </button>
     );
@@ -503,7 +505,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
           onClick={onAddPayment}
         >
           <Plus className="h-3.5 w-3.5 mr-1.5" />
-          Add Payment
+          {t("paymentPlan:paymentActions.addPayment")}
         </Button>
       </SlideContainer>
     );
@@ -519,7 +521,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
           onClick={onAddPayment}
         >
           <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
-          Overdue - Pay Now
+          {t("paymentPlan:paymentActions.overduePayNow")}
         </Button>
       </SlideContainer>
     );
@@ -539,7 +541,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
         <div className="min-w-[150px] flex items-center gap-2.5 px-4 py-2 rounded-md bg-primary/10 border border-primary/20 shrink-0">
           <CheckCircle className="h-5 w-5 text-primary" />
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-primary">Paid</span>
+            <span className="text-sm font-semibold text-primary">{t("common:paymentStatus.paid")}</span>
             <span className="text-xs text-primary/80">{paidDate}</span>
           </div>
         </div>
@@ -562,11 +564,14 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
           <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">Auto-pay</span>
+              <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">{t("paymentPlan:paymentActions.autoPay")}</span>
               <span className="text-sm font-bold text-blue-800 dark:text-blue-200">${minimumPayment}</span>
             </div>
             <span className="text-xs text-blue-600 dark:text-blue-400">
-              Due {dueDate}{getDueDateSuffix(dueDate)}
+              {t("paymentPlan:paymentActions.due", {
+                day: dueDate,
+                suffix: getDueDateSuffix(dueDate),
+              })}
             </span>
           </div>
         </div>
@@ -593,7 +598,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold bg-gradient-to-r from-blue-700 to-primary dark:from-blue-300 dark:to-primary bg-clip-text text-transparent">
-                Auto-paid
+                {t("paymentPlan:paymentActions.autoPaid")}
               </span>
               <span className="text-sm font-bold text-primary">${minimumPayment}</span>
             </div>
@@ -612,8 +617,8 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
           <CheckCircle className="h-4 w-4 text-white" />
         </div>
         <div className="flex flex-col">
-          <span className="text-sm font-bold text-primary">Completed</span>
-          <span className="text-xs text-primary/80">Debt paid off! 🎉</span>
+          <span className="text-sm font-bold text-primary">{t("paymentPlan:paymentActions.completed")}</span>
+          <span className="text-xs text-primary/80">{t("common:labels.paidOffCelebration")}</span>
         </div>
       </div>
     );
@@ -623,7 +628,7 @@ export const PaymentActionButton: React.FC<PaymentActionButtonProps> = ({
   return (
     <Button size="sm" variant="hero" className="w-full sm:w-auto" onClick={onAddPayment}>
       <Plus className="h-3.5 w-3.5 mr-1.5" />
-      Add Payment
+      {t("paymentPlan:paymentActions.addPayment")}
     </Button>
   );
 };

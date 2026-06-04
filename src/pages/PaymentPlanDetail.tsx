@@ -108,6 +108,7 @@ import {
   DEBT_PLAN_TABLE_COLUMN_COUNT,
   debtPlanApiRowsToTableRows,
   debtPlanMonthRowSpans,
+  getDebtRecalculationMessage,
   horizonUiToApi,
   type DebtPlanHorizonUi,
   type DebtPlanRowType,
@@ -124,6 +125,8 @@ import {
 import { MergedPlanTrackingTable } from "@/components/MergedPlanTrackingTable";
 import { formatCurrencyAmount } from "@/lib/formatCurrency";
 import { paymentErrorMessage, paymentInFromModalOption } from "@/lib/payment";
+import { Trans, useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 
 /** Backend rate is a fraction; show as % with at most 2 decimal places (integer rounding avoids float noise). */
 function formatInitiatedDebtAprPercent(backendRate: number): string {
@@ -167,6 +170,7 @@ function BudgetForTargetFeedback({
   currency,
   applyAction,
 }: BudgetForTargetFeedbackProps) {
+  const { t } = useTranslation(["paymentPlan", "common"]);
   const accentText = variant === "amber" ? "text-amber-700" : "text-primary";
   const successBg =
     variant === "amber"
@@ -180,7 +184,7 @@ function BudgetForTargetFeedback({
     return (
       <div className="flex items-center gap-2 p-3 rounded-lg bg-muted/50 border border-border text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-        Calculating budget for your target date…
+        {t("paymentPlan:budgetTarget.calculating")}
       </div>
     );
   }
@@ -189,14 +193,14 @@ function BudgetForTargetFeedback({
     return (
       <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 space-y-2">
         <p className="text-sm font-medium text-red-800 dark:text-red-200">
-          This target date isn&apos;t achievable with your current debts.
+          {t("paymentPlan:budgetTarget.notFeasibleTitle")}
         </p>
         <p className="text-xs text-red-700 dark:text-red-300">
-          Try a later date, or{" "}
+          {t("paymentPlan:budgetTarget.notFeasibleHint")}{" "}
           <a href="/#contact" className="font-medium underline underline-offset-2 hover:text-red-900 dark:hover:text-red-100">
-            contact us
+            {t("paymentPlan:budgetTarget.contactUs")}
           </a>{" "}
-          and we&apos;ll help you find a realistic path forward.
+          {t("paymentPlan:budgetTarget.notFeasibleSuffix")}
         </p>
       </div>
     );
@@ -209,22 +213,22 @@ function BudgetForTargetFeedback({
   return (
     <div className={`p-3 rounded-lg border space-y-2 ${successBg}`}>
       <p className="text-sm font-medium text-foreground">
-        Required monthly budget:{" "}
+        {t("paymentPlan:budgetTarget.requiredMonthly")}{" "}
         <span className={`font-bold ${accentText}`}>
           {currency
             ? formatCurrencyAmount(calculatedBudget, currency)
             : `$${calculatedBudget.toLocaleString()}`}
-          /month
+          {t("paymentPlan:budgetTarget.perMonth")}
         </span>
       </p>
       {projected && (
         <p className="text-xs text-muted-foreground">
-          Projected debt-free: <span className="font-medium text-foreground">{projected.formatted}</span>
+          {t("paymentPlan:budgetTarget.projectedDebtFree")}{" "}
+          <span className="font-medium text-foreground">{projected.formatted}</span>
         </p>
       )}
       <p className="text-xs text-muted-foreground leading-relaxed">
-        This estimate has some tolerance — we get you as close as possible to your target date, and we keep improving
-        our calculation engine.
+        {t("paymentPlan:budgetTarget.estimateNote")}
       </p>
       {applyAction && (
         <Button
@@ -240,7 +244,7 @@ function BudgetForTargetFeedback({
           ) : (
             <Zap className="h-4 w-4" />
           )}
-          {applyAction.loading ? "Saving..." : applyAction.label}
+          {applyAction.loading ? t("common:actions.saving") : applyAction.label}
         </Button>
       )}
     </div>
@@ -260,14 +264,31 @@ function planTypeToUiMethod(type: EPlanType): PlanUiMethod {
   }
 }
 
-function planMethodDisplayName(method: PlanUiMethod, variant: "short" | "long" = "long"): string {
+function planMethodDisplayName(
+  t: TFunction<["paymentPlan", "common"]>,
+  method: PlanUiMethod,
+  variant: "short" | "long" = "long",
+): string {
   switch (method) {
     case "snowball":
-      return variant === "short" ? "Snowball" : "Snowball Strategy";
+      return variant === "short" ? t("common:strategy.snowball") : t("common:strategy.snowballStrategy");
     case "avalanche":
-      return variant === "short" ? "Avalanche" : "Avalanche Strategy";
+      return variant === "short" ? t("common:strategy.avalanche") : t("common:strategy.avalancheStrategy");
     case "ai-dynamic":
-      return variant === "short" ? "AI Dynamic" : "AI Dynamic Strategy";
+      return variant === "short" ? t("common:strategy.aiDynamic") : t("common:strategy.aiDynamicStrategy");
+  }
+}
+
+function horizonLabel(t: TFunction<["paymentPlan", "common"]>, horizon: DebtPlanHorizonUi): string {
+  switch (horizon) {
+    case "1 year":
+      return t("paymentPlan:horizon.oneYear");
+    case "3 years":
+      return t("paymentPlan:horizon.threeYears");
+    case "5 years":
+      return t("paymentPlan:horizon.fiveYears");
+    case "All":
+      return t("paymentPlan:horizon.all");
   }
 }
 
@@ -349,22 +370,22 @@ const getStatusStyles = (status: PlanTrackingStatus) => {
   }
 };
 
-const getStatusLabel = (status: PlanTrackingStatus) => {
+const getStatusLabel = (t: TFunction<"common">, status: PlanTrackingStatus) => {
   switch (status) {
     case "paid-auto":
-      return "Paid auto";
+      return t("common:paymentStatus.paidAuto");
     case "paid":
-      return "Paid";
+      return t("common:paymentStatus.paid");
     case "extra":
-      return "Extra";
+      return t("common:paymentStatus.extra");
     case "paid-extra":
-      return "Paid + Extra";
+      return t("common:paymentStatus.paidPlusExtra");
     case "missed":
-      return "Missed";
+      return t("common:paymentStatus.missed");
     case "unpaid":
-      return "Unpaid";
+      return t("common:paymentStatus.unpaid");
     case "completed":
-      return "Paid off";
+      return t("common:paymentStatus.paidOff");
   }
 };
 
@@ -610,22 +631,25 @@ const DebtPlanTableColGroup = () => (
   </colgroup>
 );
 
-const DebtPlanTableHeader = () => (
-  <thead>
-    <tr className="hover:bg-transparent">
-      <th className={`${debtPlanHeaderCellClass} text-left`}>Month</th>
-      <th className={`${debtPlanHeaderCellClass} text-right`}>Balance Start</th>
-      <th className={`${debtPlanHeaderCellClass} text-right`}>Payment</th>
-      <th className={`${debtPlanHeaderCellClass} text-right`}>Principal</th>
-      <th className={`${debtPlanHeaderCellClass} text-right`}>Interest</th>
-      <th className={`${debtPlanHeaderCellClass} text-right`}>Balance End</th>
-      <th className={`${debtPlanHeaderCellClass} text-right`}>Strategy Effect</th>
-      <th className={`${debtPlanHeaderCellClass} text-right`}>Total paid</th>
-      <th className={`${debtPlanHeaderCellClass} text-right`}>Total interest</th>
-      <th className={`${debtPlanHeaderCellClass} text-center`}>Status</th>
-    </tr>
-  </thead>
-);
+const DebtPlanTableHeader = () => {
+  const { t } = useTranslation(["paymentPlan", "common"]);
+  return (
+    <thead>
+      <tr className="hover:bg-transparent">
+        <th className={`${debtPlanHeaderCellClass} text-left`}>{t("common:table.month")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-right`}>{t("common:table.balanceStart")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-right`}>{t("common:table.payment")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-right`}>{t("common:table.principal")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-right`}>{t("common:table.interest")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-right`}>{t("common:table.balanceEnd")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-right`}>{t("common:table.strategyEffect")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-right`}>{t("common:table.totalPaid")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-right`}>{t("common:table.totalInterest")}</th>
+        <th className={`${debtPlanHeaderCellClass} text-center`}>{t("common:table.status")}</th>
+      </tr>
+    </thead>
+  );
+};
 
 const PlanTrackingTable = ({
   planId,
@@ -644,6 +668,7 @@ const PlanTrackingTable = ({
   unpaidOnly: boolean;
   onViewMergedPlan: () => void;
 }) => {
+  const { t } = useTranslation(["paymentPlan", "common"]);
   const [visibleRows, setVisibleRows] = useState(10);
   const [loadMoreLoading, setLoadMoreLoading] = useState(false);
   const [fetchLoading, setFetchLoading] = useState(false);
@@ -695,7 +720,7 @@ const PlanTrackingTable = ({
         const message =
           err instanceof ApiHttpError
             ? `${err.message}${err.errorCode ? ` (${err.errorCode})` : ""}`
-            : "Failed to load debt plan";
+            : t("paymentPlan:debtPlan.loadError");
         setFetchError(message);
         setAllRows([]);
       })
@@ -729,7 +754,11 @@ const PlanTrackingTable = ({
           <div className={`flex items-center justify-center gap-4 text-sm ${textClass}`}>
             <div className="flex items-center gap-2">
               <RotateCcw className="h-4 w-4" />
-              <span className="font-medium">{row.fillerMessage}</span>
+              <span className="font-medium">
+                {row.recalculationCause != null
+                  ? getDebtRecalculationMessage(row.recalculationCause)
+                  : row.fillerMessage}
+              </span>
             </div>
             {row.snapshotPaymentId != null && cutoffAppliedPaymentId !== row.snapshotPaymentId ? (
               <button
@@ -738,7 +767,7 @@ const PlanTrackingTable = ({
                 className={`inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity bg-transparent border-0 p-0 cursor-pointer ${textClass}`}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                <span className="underline underline-offset-2 hover:no-underline">View snapshot</span>
+                <span className="underline underline-offset-2 hover:no-underline">{t("paymentPlan:debtPlan.viewSnapshot")}</span>
               </button>
             ) : null}
           </div>
@@ -752,14 +781,14 @@ const PlanTrackingTable = ({
       <div className="shrink-0 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 flex items-start gap-2 text-xs text-muted-foreground">
         <Info className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
         <p>
-          This payoff schedule relates only to this individual debt. To see a plan that combines all of your debts,{" "}
+          {t("paymentPlan:debtPlan.scheduleIntro")}{" "}
           <button
             type="button"
             onClick={onViewMergedPlan}
             className="relative top-[2px] inline-flex items-center gap-1.5 text-blue-600/80 hover:text-blue-700 dark:text-blue-400/80 dark:hover:text-blue-300 transition-colors bg-transparent border-0 p-0 m-0 align-baseline"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            <span className="underline underline-offset-2 hover:no-underline">view merged plan</span>
+            <span className="underline underline-offset-2 hover:no-underline">{t("paymentPlan:debtPlan.viewMergedPlan")}</span>
           </button>
           .
         </p>
@@ -776,14 +805,14 @@ const PlanTrackingTable = ({
             </div>
             <div className="min-w-0 space-y-0.5">
               <p className="text-sm font-semibold uppercase tracking-wide text-amber-950 dark:text-amber-50">
-                Snapshot mode
+                {t("paymentPlan:debtPlan.snapshotMode")}
               </p>
               <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
-                Viewing schedule as of payment{" "}
+                {t("paymentPlan:debtPlan.viewingAsOfPayment")}{" "}
                 <span className="font-mono font-bold">#{cutoffAppliedPaymentId}</span>
               </p>
               <p className="text-xs text-amber-800/90 dark:text-amber-200/80">
-                Future rows show the plan as it was calculated after that paymentâ€”not today&apos;s live plan.
+                {t("paymentPlan:debtPlan.snapshotNote")}
               </p>
             </div>
           </div>
@@ -794,7 +823,7 @@ const PlanTrackingTable = ({
             onClick={() => setCutoffAppliedPaymentId(null)}
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to current plan
+            {t("paymentPlan:mergedPlan.backToCurrent")}
           </Button>
         </div>
       )}
@@ -806,7 +835,7 @@ const PlanTrackingTable = ({
       ) : fetchError ? (
         <p className="text-center text-destructive py-8 text-sm">{fetchError}</p>
       ) : allRows.length === 0 ? (
-        <p className="text-center text-muted-foreground py-8 text-sm">No schedule rows for this horizon.</p>
+        <p className="text-center text-muted-foreground py-8 text-sm">{t("paymentPlan:mergedPlan.noScheduleRows")}</p>
       ) : (
         <>
           <div className="flex flex-col flex-1 min-h-0 min-w-0 rounded-lg border border-border overflow-hidden">
@@ -908,7 +937,7 @@ const PlanTrackingTable = ({
                 {loadMoreLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Loading...
+                    {t("common:actions.loading")}
                   </>
                 ) : (
                   <>
@@ -988,6 +1017,16 @@ const getTabTintClasses = (tintMode: CardTintMode = CARD_TINT_MODE) => {
 
 const DEBT_PLAN_HORIZON_OPTIONS: DebtPlanHorizonUi[] = ["1 year", "3 years", "5 years", "All"];
 
+function dueDaySuffix(day: number, language: string): string {
+  if (language.startsWith("cs")) return ".";
+  if (day >= 11 && day <= 13) return "th";
+  const last = day % 10;
+  if (last === 1) return "st";
+  if (last === 2) return "nd";
+  if (last === 3) return "rd";
+  return "th";
+}
+
 const DebtTile = ({
   planId,
   debt,
@@ -1001,6 +1040,7 @@ const DebtTile = ({
   onShowMergedPlan: () => void;
   onPaymentCreated?: () => void;
 }) => {
+  const { t, i18n } = useTranslation(["paymentPlan", "common"]);
   const navigate = useNavigate();
   const [paymentsSheetOpen, setPaymentsSheetOpen] = useState(false);
   const [paymentsHistoryLoading, setPaymentsHistoryLoading] = useState(false);
@@ -1029,18 +1069,18 @@ const DebtTile = ({
   const getPaymentTypeLabel = (status: EPaymentStatus): string => {
     switch (status) {
       case EPaymentStatus.PAID_MINIMAL:
-        return "Minimum";
+        return t("common:paymentStatus.minimum");
       case EPaymentStatus.PAID_EXTRA:
-        return "Extra";
+        return t("common:paymentStatus.extra");
       case EPaymentStatus.PAID_PLANNED:
       case EPaymentStatus.PAID_PLANNED_AUTO:
-        return "Planned";
+        return t("common:paymentStatus.planned");
       case EPaymentStatus.MISSED:
-        return "Missed";
+        return t("common:paymentStatus.missed");
       case EPaymentStatus.WITHDRAWAL:
-        return "Withdrawal";
+        return t("common:paymentStatus.withdrawal");
       case EPaymentStatus.CLOSING:
-        return "Closing";
+        return t("common:paymentStatus.closing");
       case EPaymentStatus.DEPOSIT:
       case EPaymentStatus.UNPAID:
       default:
@@ -1054,21 +1094,21 @@ const DebtTile = ({
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-destructive/10 text-destructive">
             <XCircle className="h-3 w-3" />
-            Missed
+            {t("common:paymentStatus.missed")}
           </span>
         );
       case EPaymentStatus.WITHDRAWAL:
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-muted/40 text-muted-foreground">
             <XCircle className="h-3 w-3" />
-            Withdrawn
+            {t("common:paymentStatus.withdrawal")}
           </span>
         );
       case EPaymentStatus.CLOSING:
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
             <CheckCircle className="h-3 w-3" />
-            Paid off
+            {t("common:paymentStatus.paidOff")}
           </span>
         );
       case EPaymentStatus.PAID_PLANNED:
@@ -1079,7 +1119,7 @@ const DebtTile = ({
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
             <CheckCircle className="h-3 w-3" />
-            Paid
+            {t("common:paymentStatus.paid")}
           </span>
         );
     }
@@ -1118,7 +1158,7 @@ const DebtTile = ({
         const message =
           err instanceof ApiHttpError
             ? `${err.message}${err.errorCode ? ` (${err.errorCode})` : ""}`
-            : "Failed to load payment history";
+            : t("paymentPlan:debtPlan.paymentHistoryLoadError");
         setPaymentsHistoryError(message);
         setPaymentsHistory([]);
       })
@@ -1153,10 +1193,10 @@ const DebtTile = ({
   const handleAutopayToggle = () => {
     setIsAutopayEnabled(!isAutopayEnabled);
     toast({
-      title: isAutopayEnabled ? "Autopay disabled" : "Autopay enabled",
+      title: isAutopayEnabled ? t("paymentPlan:debtTile.autopayDisabled") : t("paymentPlan:debtTile.autopayEnabled"),
       description: isAutopayEnabled
-        ? `Autopay has been turned off for ${debt.name}`
-        : `Autopay has been turned on for ${debt.name}`,
+        ? t("paymentPlan:debtTile.autopayTurnedOff", { name: debt.name })
+        : t("paymentPlan:debtTile.autopayTurnedOn", { name: debt.name }),
     });
   };
 
@@ -1277,25 +1317,25 @@ const DebtTile = ({
                 <div className="p-3 space-y-2.5">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-0.5">
-                      <span className="text-xs text-muted-foreground">Current Balance</span>
+                      <span className="text-xs text-muted-foreground">{t("paymentPlan:debtTile.currentBalance")}</span>
                       <p className="text-sm font-bold text-foreground">{fmt(remaining)}</p>
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-xs text-muted-foreground">Original</span>
+                      <span className="text-xs text-muted-foreground">{t("common:labels.original")}</span>
                       <p className="text-sm font-medium text-foreground">{fmt(total)}</p>
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-xs text-muted-foreground">APR</span>
+                      <span className="text-xs text-muted-foreground">{t("common:labels.apr")}</span>
                       <p className="text-sm font-medium text-foreground">{aprLabel}%</p>
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-xs text-muted-foreground">Monthly payment</span>
+                      <span className="text-xs text-muted-foreground">{t("paymentPlan:debtTile.monthlyPayment")}</span>
                       <p className="text-sm font-medium text-foreground">{fmt(debt.minimumPayment)}</p>
                     </div>
                   </div>
                   <div className="pt-2 border-t border-border">
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs text-muted-foreground">Progress</span>
+                      <span className="text-xs text-muted-foreground">{t("common:labels.progress")}</span>
                       <span className="text-xs font-medium text-primary">{progressPercentageString}%</span>
                     </div>
                     <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
@@ -1308,12 +1348,12 @@ const DebtTile = ({
                   <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
                     <div className="flex items-center gap-1.5 text-xs">
                       <TrendingUp className="h-3 w-3 text-primary" />
-                      <span className="text-muted-foreground">Principal:</span>
+                      <span className="text-muted-foreground">{t("paymentPlan:debtTile.principal")}</span>
                       <span className="font-medium">{fmt(debt.principalPaid)}</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-xs">
                       <Target className="h-3 w-3 text-orange-500" />
-                      <span className="text-muted-foreground">Interest:</span>
+                      <span className="text-muted-foreground">{t("paymentPlan:debtTile.interest")}</span>
                       <span className="font-medium">{fmt(debt.currentInterest)}</span>
                     </div>
                   </div>
@@ -1332,30 +1372,32 @@ const DebtTile = ({
                   debt.monthlyPaymentStatus === EMonthlyPaymentStatus.BEHIND_DUE_DATE && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-destructive/50 text-destructive bg-destructive/10 shrink-0">
                     <AlertTriangle className="h-3 w-3" />
-                    Behind
+                    {t("paymentPlan:debtTileUi.behind")}
                   </span>
                 )}
                 {debt.debtStatus === EDebtStatus.ACTIVE &&
                   debt.monthlyPaymentStatus === EMonthlyPaymentStatus.PAID && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-primary/50 text-primary bg-primary/10 shrink-0">
                     <CheckCircle className="h-3 w-3" />
-                    Paid
+                    {t("common:paymentStatus.paid")}
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Banknote className="h-3 w-3" />
-                  Min. {fmt(debt.minimumPayment)}/mo
+                  {t("paymentPlan:debtTileUi.minPerMonth", { amount: fmt(debt.minimumPayment) })}
                 </span>
                 <span className="flex items-center gap-1">
                   <DollarSign className="h-3 w-3" />
-                  Original: {fmt(debt.originalBalance)}
+                  {t("paymentPlan:debtTileUi.originalLabel")} {fmt(debt.originalBalance)}
                 </span>
                 <span className="flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
-                  Due {debt.dueDate}
-                  {debt.dueDate === 1 ? "st" : debt.dueDate === 2 ? "nd" : debt.dueDate === 3 ? "rd" : "th"}
+                  {t("paymentPlan:debtTileUi.dueDay", {
+                    day: debt.dueDate,
+                    suffix: dueDaySuffix(debt.dueDate, i18n.language),
+                  })}
                 </span>
               </div>
             </div>
@@ -1377,11 +1419,11 @@ const DebtTile = ({
           <div className="flex items-baseline justify-between mb-2">
             <div>
               <span className="text-2xl font-bold text-foreground">{fmt(remaining)}</span>
-              <span className="text-sm text-muted-foreground ml-2">To pay off</span>
+              <span className="text-sm text-muted-foreground ml-2">{t("paymentPlan:debtTile.toPayOff")}</span>
             </div>
             <span className="text-primary">
               <span className="text-xl font-semibold">{progressPercentageString}%</span>
-              <span className="text-sm font-medium ml-1">paid</span>
+              <span className="text-sm font-medium ml-1">{t("paymentPlan:debtTile.paid")}</span>
             </span>
           </div>
 
@@ -1398,15 +1440,15 @@ const DebtTile = ({
           <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground flex-wrap">
             <span className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-primary" />
-              Paid Principal: {fmt(debt.principalPaid)}
+              {t("paymentPlan:debtTile.paidPrincipal")}: {fmt(debt.principalPaid)}
             </span>
             <span className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-orange-500" />
-              Paid Interest: {fmt(debt.currentInterest)}
+              {t("paymentPlan:debtTile.paidInterest")}: {fmt(debt.currentInterest)}
             </span>
             <span className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-700" />
-              Remaining interest: {fmt(remainingInterestEstimate)}
+              {t("paymentPlan:debtTile.remainingInterest")}: {fmt(remainingInterestEstimate)}
             </span>
           </div>
         </div>
@@ -1425,12 +1467,12 @@ const DebtTile = ({
             </p>
           </div>
           <div>
-            <span className="text-muted-foreground text-xs">APR</span>
+            <span className="text-muted-foreground text-xs">{t("common:labels.apr")}</span>
             <p className="font-medium">{aprLabel}%</p>
           </div>
           {payoffInfo && (
             <div>
-              <span className="text-muted-foreground text-xs">Payoff date</span>
+              <span className="text-muted-foreground text-xs">{t("paymentPlan:debtTile.payoffDate")}</span>
               <p className="font-medium">
                 {payoffInfo.formatted}{" "}
                 <span className="font-normal text-muted-foreground">
@@ -1451,7 +1493,7 @@ const DebtTile = ({
             }`}
           >
             <span className="text-muted-foreground text-xs flex items-center gap-1">
-              Autopay
+              {t("paymentPlan:debtTileUi.autopay")}
               <Zap
                 className={`h-3 w-3 transition-colors ${isAutopayEnabled ? "text-emerald-500 dark:text-emerald-400" : "text-muted-foreground/50"}`}
               />
@@ -1467,7 +1509,7 @@ const DebtTile = ({
               <span
                 className={`text-sm transition-colors min-w-[28px] ${isAutopayEnabled ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-muted-foreground"}`}
               >
-                {isAutopayEnabled ? "On" : "Off"}
+                {isAutopayEnabled ? t("paymentPlan:debtTileUi.on") : t("paymentPlan:debtTileUi.off")}
               </span>
             </div>
           </div>
@@ -1482,8 +1524,8 @@ const DebtTile = ({
               onAddPayment={() => setPaymentModalOpen(true)}
               onWithdraw={() => {
                 toast({
-                  title: "Withdraw Payment",
-                  description: `Withdraw action for ${debt.name}`,
+                  title: t("paymentPlan:debtDetail.withdrawPayment"),
+                  description: t("paymentPlan:debtTileUi.withdrawDescription", { name: debt.name }),
                 });
               }}
               onPayExtra={() => {
@@ -1505,7 +1547,7 @@ const DebtTile = ({
           className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 border-r border-border"
         >
           <Banknote className="h-4 w-4" />
-          Payments
+          {t("paymentPlan:debtTileUi.payments")}
         </Button>
         <Button
           variant="ghost"
@@ -1513,7 +1555,7 @@ const DebtTile = ({
           className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 border-r border-border"
         >
           <Bell className="h-4 w-4" />
-          Notifications
+          {t("paymentPlan:debtTileUi.notifications")}
         </Button>
         <Button
           variant="ghost"
@@ -1521,7 +1563,7 @@ const DebtTile = ({
           className="flex items-center justify-center gap-2 rounded-none py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50"
         >
           <FileText className="h-4 w-4" />
-          Debt Plan
+          {t("paymentPlan:debtTileUi.debtPlan")}
         </Button>
       </div>
 
@@ -1562,15 +1604,15 @@ const DebtTile = ({
               <div className="space-y-6">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">Add New Payment</CardTitle>
+                    <CardTitle className="text-lg">{t("paymentPlan:debtDetail.addNewPayment")}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Record a planned, extra, or minimum payment. Your payoff plan will recalculate automatically.
+                      {t("paymentPlan:debtTileUi.addPaymentDescription")}
                     </p>
                     <Button className="w-full" variant="hero" onClick={openPaymentModal}>
                       <Plus className="h-4 w-4 mr-2" />
-                      Add Payment
+                      {t("paymentPlan:paymentActions.addPayment")}
                     </Button>
                   </CardContent>
                 </Card>
@@ -1578,23 +1620,23 @@ const DebtTile = ({
                 {/* Payment History */}
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">Payment History</CardTitle>
+                    <CardTitle className="text-lg">{t("paymentPlan:debtDetail.paymentHistory")}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Date</TableHead>
-                          <TableHead>Amount</TableHead>
-                          <TableHead>Type</TableHead>
-                          <TableHead>Status</TableHead>
+                          <TableHead>{t("common:table.date")}</TableHead>
+                          <TableHead>{t("common:table.amount")}</TableHead>
+                          <TableHead>{t("common:table.type")}</TableHead>
+                          <TableHead>{t("common:table.status")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {paymentsHistoryLoading ? (
                           <TableRow>
                             <TableCell colSpan={4} className="text-center text-muted-foreground py-4">
-                              Loading...
+                              {t("common:actions.loading")}
                             </TableCell>
                           </TableRow>
                         ) : paymentsHistoryError ? (
@@ -1606,7 +1648,7 @@ const DebtTile = ({
                         ) : paymentsHistory.length === 0 ? (
                           <TableRow>
                             <TableCell colSpan={4} className="text-center text-muted-foreground py-4">
-                              No payments yet.
+                              {t("paymentPlan:debtTileUi.noPaymentsYet")}
                             </TableCell>
                           </TableRow>
                         ) : (
@@ -1665,18 +1707,18 @@ const DebtTile = ({
             <div className="flex-1 overflow-auto p-6 animate-slide-down">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Notification History</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Type</TableHead>
-                        <TableHead>Channel</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
+                  <CardTitle className="text-lg">{t("paymentPlan:debtDetail.notificationHistory")}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{t("common:table.date")}</TableHead>
+                          <TableHead>{t("common:table.type")}</TableHead>
+                          <TableHead>{t("common:table.channel")}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                       {notificationHistory.map((notification) => (
                         <TableRow key={notification.id}>
                           <TableCell className="font-medium">{notification.date}</TableCell>
@@ -1691,10 +1733,10 @@ const DebtTile = ({
                               }`}
                             >
                               {notification.type === "reminder"
-                                ? "Reminder"
+                                ? t("paymentPlan:debtDetail.reminder")
                                 : notification.type === "overdue"
-                                  ? "Overdue"
-                                  : "Day Off"}
+                                  ? t("paymentPlan:debtDetail.overdue")
+                                  : t("paymentPlan:debtDetail.dayOff")}
                             </span>
                           </TableCell>
                           <TableCell>
@@ -1702,12 +1744,12 @@ const DebtTile = ({
                               {notification.channel === "email" ? (
                                 <>
                                   <Mail className="h-4 w-4 text-rose-600" />
-                                  <span className="text-sm text-muted-foreground">Email</span>
+                                  <span className="text-sm text-muted-foreground">{t("paymentPlan:debtDetail.email")}</span>
                                 </>
                               ) : (
                                 <>
                                   <MessageSquare className="h-4 w-4 text-rose-600" />
-                                  <span className="text-sm text-muted-foreground">SMS</span>
+                                  <span className="text-sm text-muted-foreground">{t("paymentPlan:debtDetail.sms")}</span>
                                 </>
                               )}
                             </div>
@@ -1767,7 +1809,7 @@ const DebtTile = ({
                     onClick={() => setDebtPlanHorizon(period)}
                     className={`text-sm ${period === debtPlanHorizon ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}
                   >
-                    {period}
+                    {horizonLabel(t, period)}
                   </Button>
                 ))}
               </div>
@@ -1779,17 +1821,17 @@ const DebtTile = ({
                     onCheckedChange={setDebtPlanUnpaidOnly}
                   />
                   <Label htmlFor={`unpaid-only-${debt.debtId}`} className="text-sm text-muted-foreground cursor-pointer">
-                    Unpaid only
+                    {t("paymentPlan:debtPlan.unpaidOnly")}
                   </Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="secondary" size="sm" className="gap-1.5">
                     <Printer className="h-4 w-4" />
-                    Print
+                    {t("paymentPlan:debtPlan.print")}
                   </Button>
                   <Button variant="secondary" size="sm" className="gap-1.5">
                     <FileDown className="h-4 w-4" />
-                    PDF
+                    {t("paymentPlan:debtPlan.pdf")}
                   </Button>
                 </div>
               </div>
@@ -1829,7 +1871,7 @@ const DebtTile = ({
           } catch (error) {
             const errorCode = error instanceof ApiHttpError ? error.errorCode : undefined;
             toast({
-              title: "Payment failed",
+              title: t("paymentPlan:toasts.paymentFailed"),
               description: paymentErrorMessage(errorCode),
               variant: "destructive",
             });
@@ -1841,10 +1883,20 @@ const DebtTile = ({
   );
 };
 
+const MONTH_NAME_KEYS = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+] as const;
+
 const PaymentPlanDetail = () => {
+  const { t } = useTranslation(["paymentPlan", "common", "dashboard"]);
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
+  const localizedMonthNames = useMemo(
+    () => MONTH_NAME_KEYS.map((key) => t(`common:months.${key}`)),
+    [t],
+  );
   const [planDetailSummary, setPlanDetailSummary] = useState<PlanDetailSummaryOut | null>(null);
   const planLabel = planDetailSummary?.planName ?? "";
   const [initiatedPlanDebts, setInitiatedPlanDebts] = useState<DebtListInitiatedPlanOut | null>(null);
@@ -1911,8 +1963,8 @@ const PaymentPlanDetail = () => {
 
     if (calendarConnected) {
       toast({
-        title: "Google Calendar connected",
-        description: "Your payment schedule will sync to Google Calendar.",
+        title: t("paymentPlan:toasts.googleCalendarConnected"),
+        description: t("paymentPlan:toasts.googleCalendarSyncDescription"),
       });
       params.delete("calendarConnected");
       skipNextUrlTabInitRef.current = true;
@@ -1930,8 +1982,8 @@ const PaymentPlanDetail = () => {
 
     if (!Number.isFinite(planId)) {
       toast({
-        title: "Could not load plan detail",
-        description: "Request was not successful.",
+        title: t("paymentPlan:toasts.couldNotLoadPlanDetail"),
+        description: t("common:errors.requestNotSuccessful"),
         variant: "destructive",
       });
       navigate("/plans");
@@ -1951,15 +2003,15 @@ const PaymentPlanDetail = () => {
         }
         if (error instanceof ApiHttpError && error.errorCode === "E010") {
           toast({
-            title: "Could not load plan detail",
-            description: "Plan not found.",
+            title: t("paymentPlan:toasts.couldNotLoadPlanDetail"),
+            description: t("paymentPlan:toasts.planNotFound"),
             variant: "destructive",
           });
           return;
         }
         toast({
-          title: "Could not load plan detail",
-          description: "Request was not successful.",
+          title: t("paymentPlan:toasts.couldNotLoadPlanDetail"),
+          description: t("common:errors.requestNotSuccessful"),
           variant: "destructive",
         });
         navigate("/plans");
@@ -1996,14 +2048,14 @@ const PaymentPlanDetail = () => {
         }
         if (error instanceof ApiHttpError && error.errorCode === "E010") {
           toast({
-            title: "Could not load plan debts",
-            description: "Plan not found.",
+            title: t("paymentPlan:toasts.couldNotLoadDebts"),
+            description: t("paymentPlan:toasts.planNotFound"),
             variant: "destructive",
           });
         } else {
           toast({
-            title: "Could not load plan debts",
-            description: "Request was not successful.",
+            title: t("paymentPlan:toasts.couldNotLoadDebts"),
+            description: t("common:errors.requestNotSuccessful"),
             variant: "destructive",
           });
         }
@@ -2061,32 +2113,32 @@ const PaymentPlanDetail = () => {
         if (error instanceof ApiHttpError) {
           if (error.errorCode === "E010") {
             toast({
-              title: "Could not load debts",
-              description: "Plan not found.",
+              title: t("paymentPlan:toasts.couldNotLoadDebts"),
+              description: t("paymentPlan:toasts.planNotFound"),
               variant: "destructive",
             });
             return;
           }
           if (error.errorCode === "E017") {
             toast({
-              title: "Could not load debts",
-              description: "Plan schedule is not ready yet. Try again shortly.",
+              title: t("paymentPlan:toasts.couldNotLoadDebts"),
+              description: t("paymentPlan:toasts.scheduleNotReady"),
               variant: "destructive",
             });
             return;
           }
           if (error.errorCode === "E018") {
             toast({
-              title: "Could not load debts",
-              description: "This plan is not active.",
+              title: t("paymentPlan:toasts.couldNotLoadDebts"),
+              description: t("paymentPlan:toasts.planNotActive"),
               variant: "destructive",
             });
             return;
           }
         }
         toast({
-          title: "Could not load debts",
-          description: "Request was not successful.",
+          title: t("paymentPlan:toasts.couldNotLoadDebts"),
+          description: t("common:errors.requestNotSuccessful"),
           variant: "destructive",
         });
       })
@@ -2173,22 +2225,6 @@ const PaymentPlanDetail = () => {
     });
   }, [displayedDebtTiles]);
 
-  // Generate month options
-  const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-
   // Generate year options (current year to 50 years ahead)
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth();
@@ -2196,7 +2232,9 @@ const PaymentPlanDetail = () => {
 
   // Update target date when month/year changes
   const targetDate =
-    selectedMonth && selectedYear ? new Date(parseInt(selectedYear), months.indexOf(selectedMonth), 1) : undefined;
+    selectedMonth && selectedYear
+      ? new Date(parseInt(selectedYear), localizedMonthNames.indexOf(selectedMonth), 1)
+      : undefined;
 
   // Calculate months until target date
   const getMonthsUntilTarget = () => {
@@ -2310,12 +2348,12 @@ const PaymentPlanDetail = () => {
     context: "activation" | "modal",
   ) => {
     const planId = Number(id);
-    const targetYearMonth = monthYearToTargetYearMonth(monthName, year, months);
+    const targetYearMonth = monthYearToTargetYearMonth(monthName, year, localizedMonthNames);
 
     if (!targetYearMonth) {
       toast({
-        title: "Select date",
-        description: "Please select both month and year to calculate budget.",
+        title: t("paymentPlan:toasts.selectDate"),
+        description: t("paymentPlan:toasts.selectDateDescription"),
         variant: "destructive",
       });
       return;
@@ -2349,8 +2387,8 @@ const PaymentPlanDetail = () => {
       setProjected(result.projectedDebtFreeYearMonth);
       setMonthsUntil(result.monthsUntilTarget);
       toast({
-        title: "Budget calculated",
-        description: "We estimated the monthly budget for your target date.",
+        title: t("paymentPlan:toasts.budgetCalculated"),
+        description: t("paymentPlan:toasts.budgetCalculatedDescription"),
       });
     } catch (error) {
       if (error instanceof ApiHttpError && error.errorCode === "E030") {
@@ -2359,15 +2397,15 @@ const PaymentPlanDetail = () => {
       }
       if (error instanceof ApiHttpError && error.errorCode === "E029") {
         toast({
-          title: "Invalid target date",
-          description: "Please choose a month in the future.",
+          title: t("paymentPlan:toasts.invalidTargetDate"),
+          description: t("paymentPlan:toasts.invalidTargetDateDescription"),
           variant: "destructive",
         });
         return;
       }
       toast({
-        title: "Could not calculate budget",
-        description: "Request was not successful. Please try again.",
+        title: t("paymentPlan:toasts.couldNotCalculateBudget"),
+        description: t("common:errors.requestNotSuccessful"),
         variant: "destructive",
       });
     } finally {
@@ -2430,7 +2468,7 @@ const PaymentPlanDetail = () => {
     const budgetValue = parseInt(monthlyBudget.replace(/,/g, "")) || 0;
     if (budgetValue < minimumBudget) {
       toast({
-        title: "Budget Required",
+        title: t("paymentPlan:toasts.budgetRequired"),
         description: `Please set a budget of at least $${minimumBudget.toLocaleString()} to activate the plan.`,
         variant: "destructive",
       });
@@ -2444,32 +2482,32 @@ const PaymentPlanDetail = () => {
       .catch((error) => {
         if (error instanceof ApiHttpError && error.errorCode === "E003") {
           toast({
-            title: "Budget too low",
-            description: "Budget must be at least the sum of minimum payments.",
+            title: t("paymentPlan:toasts.budgetTooLow"),
+            description: t("paymentPlan:toasts.budgetTooLowMinimum"),
             variant: "destructive",
           });
         } else if (error instanceof ApiHttpError && error.errorCode === "E010") {
           toast({
-            title: "Plan not found",
-            description: "The plan could not be found.",
+            title: t("paymentPlan:toasts.planNotFound"),
+            description: t("paymentPlan:toasts.planNotFound"),
             variant: "destructive",
           });
         } else if (error instanceof ApiHttpError && error.errorCode === "E009") {
           toast({
-            title: "Access denied",
-            description: "This plan does not belong to you.",
+            title: t("paymentPlan:toasts.accessDenied"),
+            description: t("paymentPlan:toasts.planNotYours"),
             variant: "destructive",
           });
         } else if (error instanceof ApiHttpError && error.errorCode === "E005") {
           toast({
-            title: "Cannot activate plan",
-            description: "The plan does not meet the minimum debt count requirement.",
+            title: t("paymentPlan:toasts.cannotActivate"),
+            description: t("paymentPlan:toasts.minDebtCount"),
             variant: "destructive",
           });
         } else {
           toast({
-            title: "Could not activate plan",
-            description: "Request was not successful.",
+            title: t("paymentPlan:toasts.couldNotActivate"),
+            description: t("common:errors.requestNotSuccessful"),
             variant: "destructive",
           });
         }
@@ -2479,47 +2517,47 @@ const PaymentPlanDetail = () => {
   const handleUpdatePlanBudgetError = (error: unknown) => {
     if (error instanceof ApiHttpError && error.errorCode === "E003") {
       toast({
-        title: "Budget too low",
-        description: "Budget must be at least the sum of minimum payments.",
+        title: t("paymentPlan:toasts.budgetTooLow"),
+        description: t("paymentPlan:toasts.budgetTooLowMinimum"),
         variant: "destructive",
       });
       return;
     }
     if (error instanceof ApiHttpError && error.errorCode === "E018") {
       toast({
-        title: "Plan not active",
-        description: "Only active plans can update the monthly budget.",
+        title: t("paymentPlan:toasts.planNotActive"),
+        description: t("paymentPlan:toasts.planNotActiveBudget"),
         variant: "destructive",
       });
       return;
     }
     if (error instanceof ApiHttpError && error.errorCode === "E031") {
       toast({
-        title: "No active debts",
-        description: "This plan has no active debts to recalculate.",
+        title: t("paymentPlan:toasts.noActiveDebts"),
+        description: t("paymentPlan:toasts.noActiveDebts"),
         variant: "destructive",
       });
       return;
     }
     if (error instanceof ApiHttpError && error.errorCode === "E009") {
       toast({
-        title: "Access denied",
-        description: "This plan does not belong to you.",
+        title: t("paymentPlan:toasts.accessDenied"),
+        description: t("paymentPlan:toasts.planNotYours"),
         variant: "destructive",
       });
       return;
     }
     if (error instanceof ApiHttpError && error.errorCode === "E010") {
       toast({
-        title: "Plan not found",
-        description: "The plan could not be found.",
+        title: t("paymentPlan:toasts.planNotFound"),
+        description: t("paymentPlan:toasts.planNotFound"),
         variant: "destructive",
       });
       return;
     }
     toast({
-      title: "Could not update budget",
-      description: "Request was not successful.",
+      title: t("paymentPlan:toasts.couldNotUpdateBudget"),
+      description: t("common:errors.requestNotSuccessful"),
       variant: "destructive",
     });
   };
@@ -2527,10 +2565,12 @@ const PaymentPlanDetail = () => {
   const persistModalPlanBudget = async (budgetValue: number, budgetDisplay: string) => {
     if (budgetValue < activeDebtsMinPaymentsSum) {
       toast({
-        title: "Budget Too Low",
+        title: t("paymentPlan:toasts.budgetTooLowTitle"),
         description: planDetailSummary
-          ? `Your budget must be at least ${formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency)} to cover minimum payments.`
-          : "Your budget must be at least the sum of minimum payments.",
+          ? t("paymentPlan:summary.budgetAtLeast", {
+              amount: formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency),
+            })
+          : t("paymentPlan:toasts.budgetTooLowMinimum"),
         variant: "destructive",
       });
       return;
@@ -2544,10 +2584,12 @@ const PaymentPlanDetail = () => {
     const currentBudget = planDetailSummary ? Math.round(Number(planDetailSummary.budget)) : null;
     if (currentBudget !== null && budgetValue === currentBudget) {
       toast({
-        title: "Budget unchanged",
+        title: t("paymentPlan:toasts.budgetUnchanged"),
         description: planDetailSummary
-          ? `Your plan is already set to ${formatCurrencyAmount(budgetValue, planDetailSummary.currency)} per month.`
-          : "This is already your current monthly budget.",
+          ? t("paymentPlan:summary.budgetAlreadySet", {
+              amount: formatCurrencyAmount(budgetValue, planDetailSummary.currency),
+            })
+          : t("paymentPlan:toasts.budgetUnchangedFallback"),
       });
       return;
     }
@@ -2562,7 +2604,7 @@ const PaymentPlanDetail = () => {
 
       const projected = formatPayoffFromYearMonth(result.projectedDebtFreeYearMonth);
       toast({
-        title: "Budget Updated",
+        title: t("paymentPlan:toasts.budgetUpdated"),
         description: planDetailSummary
           ? `Monthly budget updated to ${formatCurrencyAmount(budgetValue, planDetailSummary.currency)}${
               projected ? ` — debt-free by ${projected.formatted}` : ""
@@ -2640,7 +2682,7 @@ const PaymentPlanDetail = () => {
                                 : "text-emerald-700 dark:text-emerald-300"
                           }`}
                         >
-                          {planMethodDisplayName(planMethod)}
+                          {planMethodDisplayName(t, planMethod)}
                         </span>
                         <ChevronRight
                           className={`h-4 w-4 transition-transform duration-200 ${
@@ -2673,7 +2715,7 @@ const PaymentPlanDetail = () => {
                         onClick={() => setChangeStrategyModalOpen(true)}
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
-                        Change Strategy
+                        {t("paymentPlan:header.changeStrategy")}
                       </Button>
                     </div>
                     )}
@@ -2684,7 +2726,7 @@ const PaymentPlanDetail = () => {
                 <div className="flex items-start gap-12">
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <p className="text-xs text-muted-foreground mb-1">Monthly Budget</p>
+                      <p className="text-xs text-muted-foreground mb-1">{t("paymentPlan:header.monthlyBudget")}</p>
                       <p className="text-2xl font-bold text-foreground">
                         {planDetailSummary
                           ? formatCurrencyAmount(planDetailSummary.budget, planDetailSummary.currency)
@@ -2702,17 +2744,17 @@ const PaymentPlanDetail = () => {
                   </div>
                   {debtFreeDate && timeUntilDebtFree && (
                     <div className="text-right">
-                      <p className="text-xs text-muted-foreground mb-1">Debt-Free Date</p>
+                      <p className="text-xs text-muted-foreground mb-1">{t("paymentPlan:header.debtFreeDate")}</p>
                       <p className="text-2xl font-bold text-foreground mb-0.5">{format(debtFreeDate, "MMM yyyy")}</p>
                       <p className="text-xs text-muted-foreground">
                         {timeUntilDebtFree.years > 0
-                          ? `${timeUntilDebtFree.years} ${timeUntilDebtFree.years === 1 ? "year" : "years"}`
+                          ? `${timeUntilDebtFree.years} ${timeUntilDebtFree.years === 1 ? t("common:labels.year") : t("common:labels.years")}`
                           : ""}
                         {timeUntilDebtFree.years > 0 && timeUntilDebtFree.months > 0 ? ", " : ""}
                         {timeUntilDebtFree.months > 0
-                          ? `${timeUntilDebtFree.months} ${timeUntilDebtFree.months === 1 ? "month" : "months"}`
+                          ? `${timeUntilDebtFree.months} ${timeUntilDebtFree.months === 1 ? t("common:labels.month") : t("common:labels.months")}`
                           : ""}
-                        {timeUntilDebtFree.years === 0 && timeUntilDebtFree.months === 0 && "Less than 1 month"}
+                        {timeUntilDebtFree.years === 0 && timeUntilDebtFree.months === 0 && t("common:labels.lessThanOneMonth")}
                       </p>
                     </div>
                   )}
@@ -2775,7 +2817,7 @@ const PaymentPlanDetail = () => {
                             : "text-emerald-700 dark:text-emerald-300"
                       }`}
                     >
-                      {planMethodDisplayName(planMethod)}
+                      {planMethodDisplayName(t, planMethod)}
                     </span>
                   </div>
                   )}
@@ -2792,15 +2834,14 @@ const PaymentPlanDetail = () => {
               <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-500/20 to-violet-500/10 flex items-center justify-center">
                 <CreditCard className="h-10 w-10 text-violet-500" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground mb-3">Add Your First Debt</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-3">{t("paymentPlan:emptyStates.addFirstDebtTitle")}</h2>
               <p className="text-muted-foreground mb-8">
-                Start your debt-free journey by adding the debts you want to pay off. We'll help you create a
-                personalized payoff strategy.
+                {t("paymentPlan:emptyStates.addFirstDebtDescription")}
               </p>
               <AddNewDebtModal planId={Number(id)} onDebtCreated={() => setPlanDetailRefreshKey((k) => k + 1)}>
                 <Button variant="hero" size="lg" className="gap-2">
                   <Plus className="h-5 w-5" />
-                  Add Your First Debt
+                  {t("paymentPlan:emptyStates.addFirstDebtCta")}
                 </Button>
               </AddNewDebtModal>
             </div>
@@ -2816,7 +2857,7 @@ const PaymentPlanDetail = () => {
                 <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-500/20 to-violet-500/10 flex items-center justify-center">
                   <Plus className="h-10 w-10 text-violet-500" />
                 </div>
-                <h2 className="text-2xl font-bold text-foreground mb-3">Add Another Debt</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-3">{t("paymentPlan:emptyStates.addAnotherDebtTitle")}</h2>
                 <p className="text-sm text-muted-foreground mb-6">
                   <span className="font-medium text-foreground">1 debt</span> added â€¢{" "}
                   {loadingInitiatedPlanDebts ? (
@@ -2866,12 +2907,12 @@ const PaymentPlanDetail = () => {
                 </div>
 
                 <p className="text-muted-foreground mb-8">
-                  Add at least one more debt to start your payoff strategy. We'll optimize your payments to help you become debt-free faster.
+                  {t("paymentPlan:emptyStates.addAnotherDebtDescription")}
                 </p>
                 <AddNewDebtModal planId={Number(id)} onDebtCreated={() => setPlanDetailRefreshKey((k) => k + 1)}>
                   <Button variant="hero" size="lg" className="gap-2">
                     <Plus className="h-5 w-5" />
-                    Add Another Debt
+                    {t("paymentPlan:emptyStates.addAnotherDebtCta")}
                   </Button>
                 </AddNewDebtModal>
               </div>
@@ -2893,8 +2934,8 @@ const PaymentPlanDetail = () => {
                         <DollarSign className="h-6 w-6 text-amber-600" />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold text-foreground">Set Your Monthly Budget</h2>
-                        <p className="text-sm text-muted-foreground">One step away from activating your plan</p>
+                        <h2 className="text-xl font-bold text-foreground">{t("paymentPlan:budgetSetup.title")}</h2>
+                        <p className="text-sm text-muted-foreground">{t("paymentPlan:budgetSetup.subtitle")}</p>
                       </div>
                     </div>
 
@@ -2902,16 +2943,18 @@ const PaymentPlanDetail = () => {
                       <div className="flex items-start gap-3">
                         <div>
                           <p className="font-medium text-foreground">
-                            Minimum required:{" "}
+                            {t("paymentPlan:budgetSetup.minimumRequired")}{" "}
                             {loadingInitiatedPlanDebts || !initiatedPlanDebts ? (
                               <span className="text-muted-foreground">â€¦</span>
                             ) : (
-                              <>{formatCurrencyAmount(minimumBudget, initiatedPlanDebts.currency)}/month</>
+                              <>
+                                {formatCurrencyAmount(minimumBudget, initiatedPlanDebts.currency)}
+                                {t("paymentPlan:budgetTarget.perMonth")}
+                              </>
                             )}
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            This covers all your minimum payments. Every dollar above minimum activates your payoff
-                            strategy.
+                            {t("paymentPlan:budgetSetup.minimumDescription")}
                           </p>
                         </div>
                       </div>
@@ -2932,12 +2975,12 @@ const PaymentPlanDetail = () => {
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <span className="text-xs font-bold text-amber-600 bg-amber-500/20 px-2 py-0.5 rounded">
-                              Option #1
+                              {t("paymentPlan:budgetSetup.option1Label")}
                             </span>
-                            <p className="font-semibold text-foreground">I know I can afford this certain budget</p>
+                            <p className="font-semibold text-foreground">{t("paymentPlan:budgetSetup.option1Title")}</p>
                           </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">
-                            Set your budget based on how much extra you know you can provide monthly.
+                            {t("paymentPlan:budgetSetup.option1Description")}
                           </p>
                         </div>
                       </button>
@@ -2962,7 +3005,7 @@ const PaymentPlanDetail = () => {
                           </div>
                           <Button variant="hero" size="lg" className="gap-2 h-12" onClick={handleActivatePlan}>
                             <Zap className="h-5 w-5" />
-                            Activate Plan
+                            {t("paymentPlan:budgetSetup.activatePlan")}
                           </Button>
                         </div>
                       )}
@@ -2983,12 +3026,12 @@ const PaymentPlanDetail = () => {
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <span className="text-xs font-bold text-amber-600 bg-amber-500/20 px-2 py-0.5 rounded">
-                              Option #2
+                              {t("paymentPlan:budgetSetup.option2Label")}
                             </span>
-                            <p className="font-semibold text-foreground">I know exactly when I want to be debt-free</p>
+                            <p className="font-semibold text-foreground">{t("paymentPlan:budgetSetup.option2Title")}</p>
                           </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">
-                            Pick a target date and we'll calculate the monthly budget needed.
+                            {t("paymentPlan:budgetSetup.option2Description")}
                           </p>
                         </div>
                       </button>
@@ -3002,21 +3045,21 @@ const PaymentPlanDetail = () => {
                                 htmlFor="month-select"
                                 className="text-xs font-medium text-foreground"
                               >
-                                Month
+                                {t("paymentPlan:budgetTarget.monthLabel")}
                               </Label>
                               <Select value={selectedMonth} onValueChange={setSelectedMonth}>
                                 <SelectTrigger
                                   id="month-select"
                                   className="h-9 w-full !border-amber-500/30 focus:!ring-amber-500 focus:!ring-2"
                                 >
-                                  <SelectValue placeholder="Select month">
+                                  <SelectValue placeholder={t("paymentPlan:budgetTarget.selectMonth")}>
                                     {selectedMonth && (
                                       <span className="font-medium">{selectedMonth.slice(0, 3)}</span>
                                     )}
                                   </SelectValue>
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {months.map((month, index) => {
+                                  {localizedMonthNames.map((month, index) => {
                                     const today = new Date();
                                     const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
                                     const monthDate = new Date(
@@ -3036,7 +3079,7 @@ const PaymentPlanDetail = () => {
                                         <div className="flex items-center justify-between w-full">
                                           <span>{month}</span>
                                           {isDisabled && (
-                                            <span className="text-xs text-muted-foreground ml-2">(Past)</span>
+                                            <span className="text-xs text-muted-foreground ml-2">{t("paymentPlan:budgetSetup.pastMonth")}</span>
                                           )}
                                         </div>
                                       </SelectItem>
@@ -3050,14 +3093,14 @@ const PaymentPlanDetail = () => {
                                 htmlFor="year-select"
                                 className="text-xs font-medium text-foreground"
                               >
-                                Year
+                                {t("paymentPlan:budgetTarget.yearLabel")}
                               </Label>
                               <Select value={selectedYear} onValueChange={setSelectedYear}>
                                 <SelectTrigger
                                   id="year-select"
                                   className="h-9 w-full !border-amber-500/30 focus:!ring-amber-500 focus:!ring-2"
                                 >
-                                  <SelectValue placeholder="Select year" />
+                                  <SelectValue placeholder={t("paymentPlan:budgetTarget.selectYear")} />
                                 </SelectTrigger>
                                 <SelectContent className="max-h-[300px]">
                                   {years.map((year) => {
@@ -3068,7 +3111,7 @@ const PaymentPlanDetail = () => {
                                           <span>{year}</span>
                                           {isCurrentYear && (
                                             <span className="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 font-medium">
-                                              This year
+                                              {t("paymentPlan:budgetSetup.thisYear")}
                                             </span>
                                           )}
                                         </div>
@@ -3089,8 +3132,8 @@ const PaymentPlanDetail = () => {
                                   void handleCalculateBudgetForTarget(selectedMonth, selectedYear, "activation");
                                 } else {
                                   toast({
-                                    title: "Select Date",
-                                    description: "Please select a future month and year to calculate budget.",
+                                    title: t("paymentPlan:toasts.selectDate"),
+                                    description: t("paymentPlan:budgetTarget.selectDateFuture"),
                                     variant: "destructive",
                                   });
                                 }
@@ -3101,7 +3144,7 @@ const PaymentPlanDetail = () => {
                               ) : (
                                 <Calculator className="h-4 w-4" />
                               )}
-                              Calculate Budget
+                              {t("paymentPlan:budgetTarget.calculateBudget")}
                             </Button>
                           </div>
 
@@ -3109,18 +3152,18 @@ const PaymentPlanDetail = () => {
                             <div className="p-3 rounded-lg bg-gradient-to-r from-amber-500/10 to-amber-500/5 border border-amber-500/20">
                               <div className="flex items-center justify-between">
                                 <div>
-                                  <p className="text-xs text-muted-foreground mb-0.5">Target date</p>
+                                  <p className="text-xs text-muted-foreground mb-0.5">{t("paymentPlan:budgetTarget.targetDate")}</p>
                                   <p className="text-sm font-semibold text-foreground">
                                     {selectedMonth} {selectedYear}
                                   </p>
                                 </div>
                                 {displayMonthsUntilTarget !== null && displayMonthsUntilTarget > 0 && (
                                   <div className="text-right">
-                                    <p className="text-xs text-muted-foreground mb-0.5">Timeframe</p>
+                                    <p className="text-xs text-muted-foreground mb-0.5">{t("paymentPlan:budgetTarget.timeframe")}</p>
                                     <p className="text-sm font-semibold text-amber-700">
                                       {displayMonthsUntilTarget === 1
-                                        ? "1 month"
-                                        : `${displayMonthsUntilTarget} months`}
+                                        ? t("paymentPlan:budgetTarget.oneMonth")
+                                        : t("paymentPlan:budgetTarget.monthsCount", { count: displayMonthsUntilTarget })}
                                     </p>
                                   </div>
                                 )}
@@ -3130,9 +3173,7 @@ const PaymentPlanDetail = () => {
 
                           {targetDate && !isDateValid && (
                             <div className="p-2.5 rounded-lg bg-red-50 border border-red-200">
-                              <p className="text-xs text-red-700">
-                                Please select a date in the future. The selected date has already passed.
-                              </p>
+                              <p className="text-xs text-red-700">{t("paymentPlan:budgetTarget.futureDateRequired")}</p>
                             </div>
                           )}
 
@@ -3174,7 +3215,7 @@ const PaymentPlanDetail = () => {
 
                   {/* Right: Debt Summary */}
                   <div className="lg:w-80 bg-background/50 border-t lg:border-t-0 lg:border-l border-border p-6">
-                    <h3 className="font-semibold text-foreground mb-4">Debts</h3>
+                    <h3 className="font-semibold text-foreground mb-4">{t("paymentPlan:pages.debtsTitle")}</h3>
                     <div className="space-y-3">
                       {loadingInitiatedPlanDebts ? (
                         <div className="flex justify-center py-8">
@@ -3215,15 +3256,16 @@ const PaymentPlanDetail = () => {
                       ) : (
                         <>
                           <div className="flex justify-between items-center">
-                            <span className="text-sm text-muted-foreground">Total Debt</span>
+                            <span className="text-sm text-muted-foreground">{t("paymentPlan:planOverview.totalDebt")}</span>
                             <span className="text-lg font-bold text-foreground">
                               {formatCurrencyAmount(totalRemaining, initiatedPlanDebts.currency)}
                             </span>
                           </div>
                           <div className="flex justify-between items-center mt-1">
-                            <span className="text-sm text-muted-foreground">Min. Payment</span>
+                            <span className="text-sm text-muted-foreground">{t("paymentPlan:planOverview.minPayment")}</span>
                             <span className="text-sm font-medium text-foreground">
-                              {formatCurrencyAmount(minimumBudget, initiatedPlanDebts.currency)}/mo
+                              {formatCurrencyAmount(minimumBudget, initiatedPlanDebts.currency)}
+                              {t("common:labels.perMonth")}
                             </span>
                           </div>
                         </>
@@ -3232,7 +3274,7 @@ const PaymentPlanDetail = () => {
                     <AddNewDebtModal planId={Number(id)} onDebtCreated={() => setPlanDetailRefreshKey((k) => k + 1)}>
                       <Button variant="outline" size="sm" className="w-full mt-4 gap-2">
                         <Plus className="h-4 w-4" />
-                        Add Another Debt
+                        {t("paymentPlan:emptyStates.addAnotherDebtCta")}
                       </Button>
                     </AddNewDebtModal>
                   </div>
@@ -3247,9 +3289,9 @@ const PaymentPlanDetail = () => {
                   <Info className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-foreground">Flexible Budget</p>
+                  <p className="text-sm font-medium text-foreground">{t("paymentPlan:infoBoxes.flexibleBudgetTitle")}</p>
                   <p className="text-sm text-muted-foreground">
-                    You can adjust your monthly budget anytime. Life changes, and your plan can adapt with you.
+                    {t("paymentPlan:infoBoxes.flexibleBudgetDescription")}
                   </p>
                 </div>
               </div>
@@ -3258,9 +3300,9 @@ const PaymentPlanDetail = () => {
                   <Info className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-foreground">Dynamic Plan Updates</p>
+                  <p className="text-sm font-medium text-foreground">{t("paymentPlan:infoBoxes.dynamicPlanTitle")}</p>
                   <p className="text-sm text-muted-foreground">
-                    Add new debts or update existing ones anytime. Your payoff strategy will automatically recalculate.
+                    {t("paymentPlan:infoBoxes.dynamicPlanDescription")}
                   </p>
                 </div>
               </div>
@@ -3284,12 +3326,12 @@ const PaymentPlanDetail = () => {
                           ? formatCurrencyAmount(planDetailSummary.totalRemaining, planDetailSummary.currency)
                           : "â€”"}
                       </div>
-                      <div className="text-sm text-muted-foreground">Total Remaining</div>
+                      <div className="text-sm text-muted-foreground">{t("dashboard:stats.totalRemaining")}</div>
                     </div>
                   </div>
                   <div className="border-t pt-3 space-y-1">
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Principal</span>
+                      <span className="text-muted-foreground">{t("common:table.principal")}</span>
                       <span className="font-medium">
                         {planDetailSummary
                           ? formatCurrencyAmount(
@@ -3300,7 +3342,7 @@ const PaymentPlanDetail = () => {
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Interest</span>
+                      <span className="text-muted-foreground">{t("common:table.interest")}</span>
                       <span className="font-medium">
                         {planDetailSummary
                           ? formatCurrencyAmount(
@@ -3326,12 +3368,12 @@ const PaymentPlanDetail = () => {
                           ? formatCurrencyAmount(planDetailSummary.totalPaid, planDetailSummary.currency)
                           : "â€”"}
                       </div>
-                      <div className="text-sm text-muted-foreground">Total Paid</div>
+                      <div className="text-sm text-muted-foreground">{t("dashboard:stats.totalPaid")}</div>
                     </div>
                   </div>
                   <div className="border-t pt-3 space-y-1">
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Principal</span>
+                      <span className="text-muted-foreground">{t("common:table.principal")}</span>
                       <span className="font-medium">
                         {planDetailSummary
                           ? formatCurrencyAmount(planDetailSummary.totalPaidPrincipal, planDetailSummary.currency)
@@ -3339,7 +3381,7 @@ const PaymentPlanDetail = () => {
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Interest</span>
+                      <span className="text-muted-foreground">{t("common:table.interest")}</span>
                       <span className="font-medium">
                         {planDetailSummary
                           ? formatCurrencyAmount(planDetailSummary.totalPaidInterest, planDetailSummary.currency)
@@ -3358,7 +3400,7 @@ const PaymentPlanDetail = () => {
                         <div className="p-1.5 bg-blue-100 dark:bg-blue-950/30 rounded-md">
                           <CreditCard className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                         </div>
-                        <span className="text-sm text-muted-foreground">Active Debts</span>
+                        <span className="text-sm text-muted-foreground">{t("paymentPlan:summary.activeDebts")}</span>
                       </div>
                       <span className="text-lg font-bold text-foreground">
                         {planDetailSummary?.activeDebtsCount ?? 0}
@@ -3369,7 +3411,7 @@ const PaymentPlanDetail = () => {
                         <div className="p-1.5 bg-primary/10 rounded-md">
                           <CheckCircle className="h-3.5 w-3.5 text-primary" />
                         </div>
-                        <span className="text-sm text-muted-foreground">Paid-off Debts</span>
+                        <span className="text-sm text-muted-foreground">{t("paymentPlan:summary.paidOffDebts")}</span>
                       </div>
                       <span className="text-lg font-bold text-primary">{planDetailSummary?.paidOffDebts ?? 0}</span>
                     </div>
@@ -3378,7 +3420,7 @@ const PaymentPlanDetail = () => {
                         <div className="p-1.5 bg-gray-100 dark:bg-gray-800/50 rounded-md">
                           <XCircle className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                         </div>
-                        <span className="text-sm text-muted-foreground">Closed Debts</span>
+                        <span className="text-sm text-muted-foreground">{t("paymentPlan:summary.closedDebts")}</span>
                       </div>
                       <span className="text-lg font-bold text-foreground">{planDetailSummary?.closedDebts ?? 0}</span>
                     </div>
@@ -3394,13 +3436,13 @@ const PaymentPlanDetail = () => {
                     </div>
                     <div>
                       <div className="text-2xl font-bold text-foreground">{overallProgress}%</div>
-                      <div className="text-sm text-muted-foreground">Progress</div>
+                      <div className="text-sm text-muted-foreground">{t("paymentPlan:summary.progress")}</div>
                     </div>
                   </div>
                   <TooltipProvider delayDuration={100}>
                     <div className="border-t pt-3 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm text-muted-foreground">Strategy Effect</span>
+                        <span className="text-sm text-muted-foreground">{t("paymentPlan:summary.strategyEffect")}</span>
                         <div className="text-right">
                           <span className="text-sm font-bold text-primary">
                             {planDetailSummary
@@ -3415,7 +3457,7 @@ const PaymentPlanDetail = () => {
                               <button
                                 type="button"
                                 className="inline-flex items-center gap-0.5 text-xs text-muted-foreground ml-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                aria-label="Strategy effect progress explained"
+                                aria-label={t("paymentPlan:summary.strategyEffectAria")}
                               >
                                 <span>({strategyEffectPercent}%)</span>
                                 <HelpCircle className="h-3 w-3 shrink-0 opacity-70" />
@@ -3424,19 +3466,20 @@ const PaymentPlanDetail = () => {
                             <TooltipContent side="top" align="end" className="max-w-xs text-left">
                               <p className="text-xs leading-relaxed text-left">
                                 {planDetailSummary ? (
-                                  <>
-                                    Keep paying off debts with Owino â€” at the end, your strategy effect can reach{" "}
-                                    <span className="font-semibold">
-                                      {formatCurrencyAmount(
+                                  <Trans
+                                    ns="paymentPlan"
+                                    i18nKey="summary.strategyEffectTooltip"
+                                    values={{
+                                      max: formatCurrencyAmount(
                                         planDetailSummary.maximalStrategyContribution,
                                         planDetailSummary.currency,
-                                      )}
-                                    </span>
-                                    . You&apos;re currently at{" "}
-                                    <span className="font-semibold">{strategyEffectPercent}%</span> of that potential.
-                                  </>
+                                      ),
+                                      percent: strategyEffectPercent,
+                                    }}
+                                    components={{ strong: <span className="font-semibold" /> }}
+                                  />
                                 ) : (
-                                  "Strategy effect progress will appear once plan data is loaded."
+                                  t("paymentPlan:summary.strategyEffectLoading")
                                 )}
                               </p>
                             </TooltipContent>
@@ -3444,7 +3487,7 @@ const PaymentPlanDetail = () => {
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm text-muted-foreground">Saved Interest</span>
+                        <span className="text-sm text-muted-foreground">{t("paymentPlan:summary.savedInterest")}</span>
                         <div className="text-right">
                           <span className="text-sm font-bold text-primary">
                             {planDetailSummary
@@ -3459,7 +3502,7 @@ const PaymentPlanDetail = () => {
                               <button
                                 type="button"
                                 className="inline-flex items-center gap-0.5 text-xs text-muted-foreground ml-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                aria-label="Interest savings progress explained"
+                                aria-label={t("paymentPlan:summary.savedInterestAria")}
                               >
                                 <span>({savedInterestPercent}%)</span>
                                 <HelpCircle className="h-3 w-3 shrink-0 opacity-70" />
@@ -3468,20 +3511,20 @@ const PaymentPlanDetail = () => {
                             <TooltipContent side="top" align="end" className="max-w-xs text-left">
                               <p className="text-xs leading-relaxed text-left">
                                 {planDetailSummary ? (
-                                  <>
-                                    Keep paying off debts with Owino â€” in total, you could save{" "}
-                                    <span className="font-semibold">
-                                      {formatCurrencyAmount(
+                                  <Trans
+                                    ns="paymentPlan"
+                                    i18nKey="summary.savedInterestTooltip"
+                                    values={{
+                                      max: formatCurrencyAmount(
                                         totalInterestSavingPotential,
                                         planDetailSummary.currency,
-                                      )}
-                                    </span>{" "}
-                                    in interest. You&apos;ve already reached{" "}
-                                    <span className="font-semibold">{savedInterestPercent}%</span> of that saving
-                                    potential.
-                                  </>
+                                      ),
+                                      percent: savedInterestPercent,
+                                    }}
+                                    components={{ strong: <span className="font-semibold" /> }}
+                                  />
                                 ) : (
-                                  "Interest savings progress will appear once plan data is loaded."
+                                  t("paymentPlan:summary.savedInterestLoading")
                                 )}
                               </p>
                             </TooltipContent>
@@ -3507,10 +3550,10 @@ const PaymentPlanDetail = () => {
             >
               {TAB_STYLE_MODE === "1" ? (
                 <TabsList className="grid w-full grid-cols-4">
-                  <TabsTrigger value="debts" className={getTabTintClasses()}>Debts</TabsTrigger>
-                  <TabsTrigger value="calendar" className={getTabTintClasses()}>Calendar</TabsTrigger>
-                  <TabsTrigger value="notifications" className={getTabTintClasses()}>Notification Settings</TabsTrigger>
-                  <TabsTrigger value="calculate" className={getTabTintClasses()} onClick={(e) => { e.preventDefault(); handleOpenMergedPlanSheet(); }}>Merged Plan</TabsTrigger>
+                  <TabsTrigger value="debts" className={getTabTintClasses()}>{t("paymentPlan:tabs.debts")}</TabsTrigger>
+                  <TabsTrigger value="calendar" className={getTabTintClasses()}>{t("paymentPlan:tabs.calendar")}</TabsTrigger>
+                  <TabsTrigger value="notifications" className={getTabTintClasses()}>{t("paymentPlan:tabs.notificationSettings")}</TabsTrigger>
+                  <TabsTrigger value="calculate" className={getTabTintClasses()} onClick={(e) => { e.preventDefault(); handleOpenMergedPlanSheet(); }}>{t("paymentPlan:tabs.mergedPlan")}</TabsTrigger>
                 </TabsList>
               ) : (
                 <div className="flex items-center gap-2 mb-6 pb-4 border-b border-border/50">
@@ -3523,7 +3566,7 @@ const PaymentPlanDetail = () => {
                     }`}
                   >
                     <CreditCard className="h-4 w-4" />
-                    Debts
+                    {t("paymentPlan:tabs.debts")}
                   </button>
                   <button
                     onClick={() => setActiveTab("calendar")}
@@ -3534,7 +3577,7 @@ const PaymentPlanDetail = () => {
                     }`}
                   >
                     <Calendar className="h-4 w-4" />
-                    Calendar
+                    {t("paymentPlan:tabs.calendar")}
                   </button>
                   <button
                     onClick={() => setActiveTab("notifications")}
@@ -3545,7 +3588,7 @@ const PaymentPlanDetail = () => {
                     }`}
                   >
                     <Bell className="h-4 w-4" />
-                    Notifications
+                    {t("paymentPlan:tabs.notificationSettings")}
                   </button>
                   <button
                     onClick={handleOpenMergedPlanSheet}
@@ -3556,18 +3599,18 @@ const PaymentPlanDetail = () => {
                     }`}
                   >
                     <Calculator className="h-4 w-4" />
-                    Merged Plan
+                    {t("paymentPlan:tabs.mergedPlan")}
                   </button>
                 </div>
               )}
 
               <TabsContent value="debts" className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <h2 className="text-2xl font-bold text-foreground">Debts</h2>
+                  <h2 className="text-2xl font-bold text-foreground">{t("paymentPlan:pages.debtsTitle")}</h2>
                   <AddNewDebtModal planId={Number(id)} onDebtCreated={() => setPlanDetailRefreshKey((k) => k + 1)}>
                     <Button variant="hero">
                       <Plus className="h-4 w-4 mr-2" />
-                      Add New Debt
+                      {t("paymentPlan:pages.addNewDebt")}
                     </Button>
                   </AddNewDebtModal>
                 </div>
@@ -3578,7 +3621,7 @@ const PaymentPlanDetail = () => {
                       <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                     </div>
                   ) : !tileCurrency ? null : displayedDebtTiles.length === 0 ? (
-                    <p className="text-muted-foreground text-center py-8">No debts to display.</p>
+                    <p className="text-muted-foreground text-center py-8">{t("paymentPlan:pages.noDebtsToDisplay")}</p>
                   ) : (
                     displayedDebtTiles.map((debt) => (
                       <DebtTile
@@ -3597,7 +3640,7 @@ const PaymentPlanDetail = () => {
               <TabsContent value="calendar" className="space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-2xl font-bold text-foreground">Payment Calendar</h2>
+                    <h2 className="text-2xl font-bold text-foreground">{t("paymentPlan:pages.paymentCalendar")}</h2>
                   </div>
                   {tileCurrency != null && Number.isFinite(Number(id)) && displayedPlanDebts ? (
                     <PaymentCalendar
@@ -3626,9 +3669,9 @@ const PaymentPlanDetail = () => {
                             <Bell className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                           </div>
                           <div>
-                            <h3 className="font-semibold text-foreground">Pause Notifications</h3>
+                            <h3 className="font-semibold text-foreground">{t("paymentPlan:notifications.pauseTitle")}</h3>
                             <p className="text-sm text-muted-foreground">
-                              Pause notifications but preserve the current settings for future
+                              {t("paymentPlan:notifications.pauseDescription")}
                             </p>
                           </div>
                         </div>
@@ -3650,7 +3693,7 @@ const PaymentPlanDetail = () => {
                             <div className="p-2 rounded-lg bg-rose-100 dark:bg-rose-900/30">
                               <Mail className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                             </div>
-                            <CardTitle className="text-foreground">Email Notifications</CardTitle>
+                            <CardTitle className="text-foreground">{t("paymentPlan:notifications.emailTitle")}</CardTitle>
                           </div>
                         </CardHeader>
                         <CardContent className="p-6 space-y-6">
@@ -3660,9 +3703,9 @@ const PaymentPlanDetail = () => {
                                 <CheckCircle2 className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                                 <div>
                                   <Label htmlFor="email-monthly" className="font-medium text-foreground cursor-pointer">
-                                    Monthly Summary
+                                    {t("paymentPlan:notifications.monthlySummary")}
                                   </Label>
-                                  <p className="text-sm text-muted-foreground">Receive monthly payment summaries</p>
+                                  <p className="text-sm text-muted-foreground">{t("paymentPlan:notifications.monthlySummaryDescription")}</p>
                                 </div>
                               </div>
                               <Checkbox
@@ -3678,9 +3721,9 @@ const PaymentPlanDetail = () => {
                                 <Zap className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                                 <div>
                                   <Label htmlFor="email-autopay" className="font-medium text-foreground cursor-pointer">
-                                    Auto-pay
+                                    {t("paymentPlan:notifications.autopay")}
                                   </Label>
-                                  <p className="text-sm text-muted-foreground">Notifications for automatic payments</p>
+                                  <p className="text-sm text-muted-foreground">{t("paymentPlan:notifications.autopayDescription")}</p>
                                 </div>
                               </div>
                               <Checkbox
@@ -3694,15 +3737,15 @@ const PaymentPlanDetail = () => {
 
                           {/* Debts Matrix - Email */}
                           <div className="pt-4 border-t border-border">
-                            <h4 className="font-semibold text-foreground mb-4">Debt Notifications</h4>
+                            <h4 className="font-semibold text-foreground mb-4">{t("paymentPlan:notifications.debtNotifications")}</h4>
                             <div className="overflow-x-auto">
                               <Table>
                                 <TableHeader>
                                   <TableRow>
-                                    <TableHead className="min-w-[200px]">Debt</TableHead>
-                                    <TableHead className="text-center">Reminder</TableHead>
-                                    <TableHead className="text-center">Day Off</TableHead>
-                                    <TableHead className="text-center">Overdue</TableHead>
+                                    <TableHead className="min-w-[200px]">{t("common:labels.debt")}</TableHead>
+                                    <TableHead className="text-center">{t("paymentPlan:debtDetail.reminder")}</TableHead>
+                                    <TableHead className="text-center">{t("paymentPlan:debtDetail.dayOff")}</TableHead>
+                                    <TableHead className="text-center">{t("paymentPlan:debtDetail.overdue")}</TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -3781,7 +3824,7 @@ const PaymentPlanDetail = () => {
                             <div className="p-2 rounded-lg bg-rose-100 dark:bg-rose-900/30">
                               <MessageSquare className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                             </div>
-                            <CardTitle className="text-foreground">SMS Notifications</CardTitle>
+                            <CardTitle className="text-foreground">{t("paymentPlan:notifications.smsTitle")}</CardTitle>
                           </div>
                         </CardHeader>
                         <CardContent className="p-6 space-y-6">
@@ -3791,9 +3834,9 @@ const PaymentPlanDetail = () => {
                                 <CheckCircle2 className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                                 <div>
                                   <Label htmlFor="sms-monthly" className="font-medium text-foreground cursor-pointer">
-                                    Monthly Summary
+                                    {t("paymentPlan:notifications.monthlySummary")}
                                   </Label>
-                                  <p className="text-sm text-muted-foreground">Receive monthly payment summaries</p>
+                                  <p className="text-sm text-muted-foreground">{t("paymentPlan:notifications.monthlySummaryDescription")}</p>
                                 </div>
                               </div>
                               <Checkbox
@@ -3809,9 +3852,9 @@ const PaymentPlanDetail = () => {
                                 <Zap className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                                 <div>
                                   <Label htmlFor="sms-autopay" className="font-medium text-foreground cursor-pointer">
-                                    Auto-pay
+                                    {t("paymentPlan:notifications.autopay")}
                                   </Label>
-                                  <p className="text-sm text-muted-foreground">Notifications for automatic payments</p>
+                                  <p className="text-sm text-muted-foreground">{t("paymentPlan:notifications.autopayDescription")}</p>
                                 </div>
                               </div>
                               <Checkbox
@@ -3825,15 +3868,15 @@ const PaymentPlanDetail = () => {
 
                           {/* Debts Matrix - SMS */}
                           <div className="pt-4 border-t border-border">
-                            <h4 className="font-semibold text-foreground mb-4">Debt Notifications</h4>
+                            <h4 className="font-semibold text-foreground mb-4">{t("paymentPlan:notifications.debtNotifications")}</h4>
                             <div className="overflow-x-auto">
                               <Table>
                                 <TableHeader>
                                   <TableRow>
-                                    <TableHead className="min-w-[200px]">Debt</TableHead>
-                                    <TableHead className="text-center">Reminder</TableHead>
-                                    <TableHead className="text-center">Day Off</TableHead>
-                                    <TableHead className="text-center">Overdue</TableHead>
+                                    <TableHead className="min-w-[200px]">{t("common:labels.debt")}</TableHead>
+                                    <TableHead className="text-center">{t("paymentPlan:debtDetail.reminder")}</TableHead>
+                                    <TableHead className="text-center">{t("paymentPlan:debtDetail.dayOff")}</TableHead>
+                                    <TableHead className="text-center">{t("paymentPlan:debtDetail.overdue")}</TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -3912,13 +3955,13 @@ const PaymentPlanDetail = () => {
                           className="gap-2 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700"
                           onClick={() => {
                             toast({
-                              title: "Settings Saved",
-                              description: "Your notification preferences have been updated.",
+                              title: t("paymentPlan:notifications.settingsSaved"),
+                              description: t("paymentPlan:notifications.settingsSavedDescription"),
                             });
                           }}
                         >
                           <CheckCircle2 className="h-4 w-4" />
-                          Save Settings
+                          {t("paymentPlan:notifications.saveSettings")}
                         </Button>
                       </div>
                     </>
@@ -3945,22 +3988,25 @@ const PaymentPlanDetail = () => {
         >
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Edit Monthly Budget</DialogTitle>
-              <DialogDescription>Update your monthly budget to adjust your debt payoff strategy</DialogDescription>
+              <DialogTitle>{t("paymentPlan:budgetModal.title")}</DialogTitle>
+              <DialogDescription>{t("paymentPlan:budgetModal.description")}</DialogDescription>
             </DialogHeader>
 
             <div className="space-y-6 py-4">
               {/* Minimum Required */}
               <div className="p-4 rounded-lg bg-muted/50 border border-border">
                 <p className="font-medium text-foreground mb-1">
-                  Minimum required:{" "}
-                  {planDetailSummary
-                    ? `${formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency)}/month`
-                    : "â€”"}
+                  {t("paymentPlan:budgetSetup.minimumRequired")}{" "}
+                  {planDetailSummary ? (
+                    <>
+                      {formatCurrencyAmount(activeDebtsMinPaymentsSum, planDetailSummary.currency)}
+                      {t("paymentPlan:budgetTarget.perMonth")}
+                    </>
+                  ) : (
+                    "—"
+                  )}
                 </p>
-                <p className="text-sm text-muted-foreground">
-                  This covers all your minimum payments. Every dollar above minimum activates your payoff strategy.
-                </p>
+                <p className="text-sm text-muted-foreground">{t("paymentPlan:budgetSetup.minimumDescription")}</p>
               </div>
 
               {/* Option #1 */}
@@ -3979,12 +4025,12 @@ const PaymentPlanDetail = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded">
-                      Option #1
+                      {t("paymentPlan:budgetSetup.option1Label")}
                     </span>
-                    <p className="font-semibold text-foreground">I know I can afford this certain budget</p>
+                    <p className="font-semibold text-foreground">{t("paymentPlan:budgetSetup.option1Title")}</p>
                   </div>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Set your budget based on how much extra you know you can provide monthly.
+                    {t("paymentPlan:budgetSetup.option1Description")}
                   </p>
                 </div>
               </button>
@@ -4011,7 +4057,7 @@ const PaymentPlanDetail = () => {
                     className="gap-2 h-12"
                   >
                     <Zap className="h-4 w-4" />
-                    {isModalBudgetSaving ? "Saving..." : "Set New Budget"}
+                    {isModalBudgetSaving ? t("common:actions.saving") : t("paymentPlan:budgetModal.setNewBudget")}
                   </Button>
                 </div>
               )}
@@ -4032,12 +4078,12 @@ const PaymentPlanDetail = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-primary bg-primary/20 px-2 py-0.5 rounded">
-                      Option #2
+                      {t("paymentPlan:budgetSetup.option2Label")}
                     </span>
-                    <p className="font-semibold text-foreground">I know exactly when I want to be debt-free</p>
+                    <p className="font-semibold text-foreground">{t("paymentPlan:budgetSetup.option2Title")}</p>
                   </div>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Pick a target date and we'll calculate the monthly budget needed.
+                    {t("paymentPlan:budgetSetup.option2Description")}
                   </p>
                 </div>
               </button>
@@ -4048,21 +4094,21 @@ const PaymentPlanDetail = () => {
                     <div className="flex flex-1 max-w-xs gap-2">
                       <div className="flex flex-col gap-1.5 flex-1">
                         <Label htmlFor="modal-month-select" className="text-xs font-medium text-foreground">
-                          Month
+                          {t("paymentPlan:budgetTarget.monthLabel")}
                         </Label>
                         <Select value={modalSelectedMonth} onValueChange={setModalSelectedMonth}>
                           <SelectTrigger
                             id="modal-month-select"
                             className="h-9 w-full !border-primary/30 focus:!ring-primary focus:!ring-2"
                           >
-                            <SelectValue placeholder="Select month">
+                            <SelectValue placeholder={t("paymentPlan:budgetTarget.selectMonth")}>
                               {modalSelectedMonth && (
                                 <span className="font-medium">{modalSelectedMonth.slice(0, 3)}</span>
                               )}
                             </SelectValue>
                           </SelectTrigger>
                           <SelectContent>
-                            {months.map((month, index) => {
+                            {localizedMonthNames.map((month, index) => {
                               const today = new Date();
                               const firstOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
                               const monthDate = new Date(
@@ -4081,7 +4127,11 @@ const PaymentPlanDetail = () => {
                                 >
                                   <div className="flex items-center justify-between w-full">
                                     <span>{month}</span>
-                                    {isDisabled && <span className="text-xs text-muted-foreground ml-2">(Past)</span>}
+                                    {isDisabled && (
+                                      <span className="text-xs text-muted-foreground ml-2">
+                                        {t("paymentPlan:budgetSetup.pastMonth")}
+                                      </span>
+                                    )}
                                   </div>
                                 </SelectItem>
                               );
@@ -4091,14 +4141,14 @@ const PaymentPlanDetail = () => {
                       </div>
                       <div className="flex flex-col gap-1.5 flex-1">
                         <Label htmlFor="modal-year-select" className="text-xs font-medium text-foreground">
-                          Year
+                          {t("paymentPlan:budgetTarget.yearLabel")}
                         </Label>
                         <Select value={modalSelectedYear} onValueChange={setModalSelectedYear}>
                           <SelectTrigger
                             id="modal-year-select"
                             className="h-9 w-full !border-primary/30 focus:!ring-primary focus:!ring-2"
                           >
-                            <SelectValue placeholder="Select year" />
+                            <SelectValue placeholder={t("paymentPlan:budgetTarget.selectYear")} />
                           </SelectTrigger>
                           <SelectContent className="max-h-[300px]">
                             {years.map((year) => {
@@ -4109,7 +4159,7 @@ const PaymentPlanDetail = () => {
                                     <span>{year}</span>
                                     {isCurrentYear && (
                                       <span className="text-xs px-1.5 py-0.5 rounded bg-primary/20 text-primary font-medium">
-                                        This year
+                                        {t("paymentPlan:budgetSetup.thisYear")}
                                       </span>
                                     )}
                                   </div>
@@ -4135,8 +4185,8 @@ const PaymentPlanDetail = () => {
                           void handleCalculateBudgetForTarget(modalSelectedMonth, modalSelectedYear, "modal");
                         } else {
                           toast({
-                            title: "Select Date",
-                            description: "Please select a future month and year to calculate budget.",
+                            title: t("paymentPlan:toasts.selectDate"),
+                            description: t("paymentPlan:budgetTarget.selectDateFuture"),
                             variant: "destructive",
                           });
                         }
@@ -4147,7 +4197,7 @@ const PaymentPlanDetail = () => {
                       ) : (
                         <Calculator className="h-4 w-4" />
                       )}
-                      Calculate Budget
+                      {t("paymentPlan:budgetTarget.calculateBudget")}
                     </Button>
                   </div>
 
@@ -4155,18 +4205,18 @@ const PaymentPlanDetail = () => {
                     <div className="p-3 rounded-lg bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-xs text-muted-foreground mb-0.5">Target date</p>
+                          <p className="text-xs text-muted-foreground mb-0.5">{t("paymentPlan:budgetTarget.targetDate")}</p>
                           <p className="text-sm font-semibold text-foreground">
                             {modalSelectedMonth} {modalSelectedYear}
                           </p>
                         </div>
                         {displayModalMonthsUntilTarget > 0 && (
                           <div className="text-right">
-                            <p className="text-xs text-muted-foreground mb-0.5">Timeframe</p>
+                            <p className="text-xs text-muted-foreground mb-0.5">{t("paymentPlan:budgetTarget.timeframe")}</p>
                             <p className="text-sm font-semibold text-primary">
                               {displayModalMonthsUntilTarget === 1
-                                ? "1 month"
-                                : `${displayModalMonthsUntilTarget} months`}
+                                ? t("paymentPlan:budgetTarget.oneMonth")
+                                : t("paymentPlan:budgetTarget.monthsCount", { count: displayModalMonthsUntilTarget })}
                             </p>
                           </div>
                         )}
@@ -4176,9 +4226,7 @@ const PaymentPlanDetail = () => {
 
                   {modalSelectedMonth && modalSelectedYear && !isModalDateValid && (
                     <div className="p-2.5 rounded-lg bg-red-50 border border-red-200">
-                      <p className="text-xs text-red-700">
-                        Please select a date in the future. The selected date has already passed.
-                      </p>
+                      <p className="text-xs text-red-700">{t("paymentPlan:budgetTarget.futureDateRequired")}</p>
                     </div>
                   )}
 
@@ -4192,7 +4240,7 @@ const PaymentPlanDetail = () => {
                     applyAction={
                       modalCalculatedBudget !== null && !modalBudgetForTargetNotFeasible
                         ? {
-                            label: "Apply calculated budget",
+                            label: t("paymentPlan:budgetTarget.applyCalculatedBudget"),
                             loading: isModalBudgetSaving,
                             disabled: modalCalculatingBudgetForTarget,
                             onClick: handleApplyModalCalculatedBudget,
@@ -4222,7 +4270,7 @@ const PaymentPlanDetail = () => {
                       className="gap-2 h-12"
                     >
                       <Zap className="h-4 w-4" />
-                      {isModalBudgetSaving ? "Saving..." : "Set New Budget"}
+                      {isModalBudgetSaving ? t("common:actions.saving") : t("paymentPlan:budgetModal.setNewBudget")}
                     </Button>
                   </div>
                 </div>
@@ -4238,7 +4286,7 @@ const PaymentPlanDetail = () => {
                   resetBudgetEditModal();
                 }}
               >
-                Cancel
+                {t("common:actions.cancel")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -4274,10 +4322,10 @@ const PaymentPlanDetail = () => {
                       <FileText className="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-semibold text-foreground">Merged Plan</h2>
+                      <h2 className="text-xl font-semibold text-foreground">{t("paymentPlan:tabs.mergedPlan")}</h2>
                       {planMethod && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/50 text-secondary-foreground mt-1">
-                        {planMethodDisplayName(planMethod)}
+                        {planMethodDisplayName(t, planMethod)}
                       </span>
                       )}
                     </div>
@@ -4304,30 +4352,30 @@ const PaymentPlanDetail = () => {
                       onClick={() => setMergedPlanTimeFilter(period)}
                       className={`text-sm ${mergedPlanTimeFilter === period ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}
                     >
-                      {period}
+                      {horizonLabel(t, period)}
                     </Button>
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="secondary" size="sm" className="gap-1.5">
                     <Share2 className="h-4 w-4" />
-                    Share
+                    {t("paymentPlan:debtPlan.share")}
                   </Button>
                   <Button variant="secondary" size="sm" className="gap-1.5">
                     <Mail className="h-4 w-4" />
-                    Send in email
+                    {t("paymentPlan:debtPlan.sendInEmail")}
                   </Button>
                   <Button variant="secondary" size="sm" className="gap-1.5">
                     <FileText className="h-4 w-4" />
-                    CSV
+                    {t("paymentPlan:debtPlan.csv")}
                   </Button>
                   <Button variant="secondary" size="sm" className="gap-1.5">
                     <Printer className="h-4 w-4" />
-                    Print
+                    {t("paymentPlan:debtPlan.print")}
                   </Button>
                   <Button variant="secondary" size="sm" className="gap-1.5">
                     <FileDown className="h-4 w-4" />
-                    PDF
+                    {t("paymentPlan:debtPlan.pdf")}
                   </Button>
                 </div>
               </div>
@@ -4336,8 +4384,10 @@ const PaymentPlanDetail = () => {
               <div className="flex flex-1 min-h-0 w-full min-w-0 flex-col overflow-hidden px-6 pb-6 pt-4">
                 <p className="shrink-0 text-muted-foreground mb-4">
                   {planMethod
-                    ? `Combined payment schedule for all debts in your ${planMethodDisplayName(planMethod, "short")} plan`
-                    : "Combined payment schedule for all debts in your plan"}
+                    ? t("paymentPlan:debtPlan.combinedSchedule", {
+                        method: planMethodDisplayName(t, planMethod, "short"),
+                      })
+                    : t("paymentPlan:debtPlan.combinedScheduleGeneric")}
                 </p>
 
                 {tileCurrency != null && Number.isFinite(Number(id)) ? (

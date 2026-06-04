@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import owinoLogo from "@/assets/owino-logo.png";
@@ -44,6 +45,7 @@ const backgroundImages: Record<number, { url: string; flip: boolean; isImport?: 
 };
 
 const Auth = () => {
+  const { t } = useTranslation(["auth", "common"]);
   const { isAuthenticated } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -83,10 +85,8 @@ const Auth = () => {
   
   // Determine if this is a signup (has tier) or login (no params)
   const isSignup = searchParams.has("tier");
-  const pageTitle = isSignup ? "Create Your Account" : "Welcome Back";
-  const pageDescription = isSignup 
-    ? "Choose your sign-in method to get started" 
-    : "Sign in to continue your debt-free journey";
+  const pageTitle = isSignup ? t("auth:createAccount") : t("auth:welcomeBack");
+  const pageDescription = isSignup ? t("auth:signupDescription") : t("auth:loginDescription");
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
@@ -115,7 +115,7 @@ const Auth = () => {
         <CardHeader className="text-center pt-10 pb-6">
           {/* Logo */}
           <Link to="/" className="inline-flex justify-center mb-6 group">
-            <img src={owinoLogo} alt="Owino" className="h-10 transition-transform duration-300 group-hover:scale-105" />
+            <img src={owinoLogo} alt={t("common:header.logoAlt")} className="h-10 transition-transform duration-300 group-hover:scale-105" />
           </Link>
 
           <h1 className="text-2xl font-bold text-foreground mb-2">{pageTitle}</h1>
@@ -129,19 +129,19 @@ const Auth = () => {
                   <svg className="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span className="text-sm font-medium text-foreground">{tier} Plan</span>
+                  <span className="text-sm font-medium text-foreground">{t("auth:planSelected", { tier })}</span>
                 </div>
                 {period && (
                   <>
                     <span className="text-muted-foreground">·</span>
-                    <span className="text-sm text-muted-foreground">{period === "YEAR" ? "Yearly" : "Monthly"}</span>
+                    <span className="text-sm text-muted-foreground">
+                      {period === "YEAR" ? t("auth:billingYearly") : t("auth:billingMonthly")}
+                    </span>
                   </>
                 )}
               </div>
               <p className="text-xs text-muted-foreground text-center">
-                {tier === "FREE" 
-                  ? "You'll be registered with a free account"
-                  : "You'll be redirected to secure payment after sign-in"}
+                {tier === "FREE" ? t("auth:freeAccountNote") : t("auth:paidRedirectNote")}
               </p>
             </div>
           )}
@@ -152,8 +152,8 @@ const Auth = () => {
           {error && (
             <div className="mb-4 p-3 bg-destructive/10 dark:bg-destructive/20 border border-destructive/20 dark:border-destructive/30 rounded-md">
               <p className="text-sm text-destructive dark:text-destructive">
-                {error === 'authentication_failed' && 'Authentication failed. Please try again.'}
-                {error === 'missing_tokens' && 'Authentication incomplete. Please try again.'}
+                {error === "authentication_failed" && t("auth:errors.authFailed")}
+                {error === "missing_tokens" && t("auth:errors.missingTokens")}
                 {!error.includes('_') && error}
               </p>
             </div>
@@ -185,7 +185,7 @@ const Auth = () => {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                 />
               </svg>
-              <span className="font-medium relative z-10">Continue with Google</span>
+              <span className="font-medium relative z-10">{t("auth:continueGoogle")}</span>
               {isSignup && tier !== "FREE" && (
                 <span className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               )}
@@ -201,8 +201,8 @@ const Auth = () => {
               <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24" fill="#1877F2">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
               </svg>
-              <span className="font-medium">Continue with Facebook</span>
-              <span className="ml-2 text-xs text-muted-foreground">(Coming Soon)</span>
+              <span className="font-medium">{t("auth:continueFacebook")}</span>
+              <span className="ml-2 text-xs text-muted-foreground">{t("auth:comingSoon")}</span>
             </Button>
 
             {/* X (Twitter) */}
@@ -215,8 +215,8 @@ const Auth = () => {
               <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
-              <span className="font-medium">Continue with X</span>
-              <span className="ml-2 text-xs text-muted-foreground">(Coming Soon)</span>
+              <span className="font-medium">{t("auth:continueX")}</span>
+              <span className="ml-2 text-xs text-muted-foreground">{t("auth:comingSoon")}</span>
             </Button>
           </div>
 
@@ -226,15 +226,15 @@ const Auth = () => {
               <div className="w-full border-t border-gray-200 dark:border-zinc-700" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-white dark:bg-zinc-950 px-4 text-muted-foreground">Secure authentication</span>
+              <span className="bg-white dark:bg-zinc-950 px-4 text-muted-foreground">{t("auth:secureAuth")}</span>
             </div>
           </div>
 
           {/* Footer text */}
           <p className="text-center text-xs text-muted-foreground leading-relaxed">
-            By continuing, you agree to our{" "}
+            {t("auth:termsFooter")}{" "}
             <Link to="/terms" className="text-primary hover:underline font-medium">
-              Terms of Service
+              {t("auth:termsOfService")}
             </Link>
           </p>
 
@@ -247,7 +247,7 @@ const Auth = () => {
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
-              Back to home
+              {t("common:actions.backToHome")}
             </Link>
           </div>
         </CardContent>
@@ -255,7 +255,7 @@ const Auth = () => {
 
       {/* Bottom attribution */}
       <div className="absolute bottom-6 left-0 right-0 text-center z-10">
-        <p className="text-white/60 text-xs">© 2024 Owino. All rights reserved.</p>
+        <p className="text-white/60 text-xs">{t("auth:copyright")}</p>
       </div>
     </div>
   );

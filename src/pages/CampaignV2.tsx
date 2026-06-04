@@ -35,8 +35,52 @@ import {
 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useState } from "react";
+import { useCampaignTranslations } from "@/pages/campaign/useCampaignTranslations";
 
 const CampaignV2 = () => {
+  const {
+    t,
+    heroParagraphs,
+    heroQuestions,
+    itTellsYouItems,
+    itTellsYouAdaptItems,
+    whyOwinoNotList,
+    whyOwinoLackList,
+    whatMakesDifferentNotList,
+    whatMakesDifferentFeatures,
+    whatMakesDifferentSidebarList,
+    smartExecutionItems,
+    snowballEmotional,
+    snowballMath,
+    avalancheEmotional,
+    avalancheMath,
+    aiHybridItems,
+    snowballBenefits,
+    snowballStep1Examples,
+    snowballStep3Examples,
+    snowballStep4Items,
+    avalancheBenefits,
+    avalancheStep1Examples,
+    avalancheStep4Items,
+    calendarItems,
+    amortizationItems,
+    trackingMetrics,
+    whyNowContext,
+    whyNowBanksItems,
+    whyNowPaysForItselfItems,
+    pricingFreeFeatures,
+    pricingPlusFeatures,
+    pricingProFeatures,
+    pricingEnterpriseFeatures,
+    indiegogoRaisingItems,
+    indiegogoSupportersBenefits,
+    indiegogoDisclaimer,
+    indiegogoContributionItems,
+    indiegogoClosing,
+    rewardsSmallTeamItems,
+    rewardsLargeTeamItems,
+    rewardsStrategicItems,
+  } = useCampaignTranslations();
   const [isSnowballOpen, setIsSnowballOpen] = useState(true);
   const [isAvalancheOpen, setIsAvalancheOpen] = useState(true);
   return (
@@ -50,22 +94,20 @@ const CampaignV2 = () => {
                 <div className="space-y-7">
                   <div className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-foreground">
                     <Sparkles className="h-3 w-3 text-primary" />
-                    Debt Freedom • Indiegogo
+                    {t("hero.eyebrow")}
                   </div>
 
                   <h1 className="text-4xl sm:text-5xl md:text-[3.25rem] font-semibold leading-tight tracking-tight">
-                    <span className="block text-foreground">Take Control of Your</span>
-                    <span className="block text-foreground">Debt.</span>
-                    <span className="mt-2 inline-block text-primary">For Real.</span>
+                    <span className="block text-foreground">{t("hero.titleLine1")}</span>
+                    <span className="block text-foreground">{t("hero.titleLine2")}</span>
+                    <span className="mt-2 inline-block text-primary">{t("hero.titleHighlight")}</span>
                   </h1>
 
                   <div className="space-y-2 text-base md:text-lg text-muted-foreground leading-relaxed">
-                    <p>Debt isn’t just a number on a screen.</p>
-                    <p>It’s stress in the background of your life.</p>
-                    <p>You make payments every month.</p>
-                    <p>You’re responsible.</p>
-                    <p>You’re trying.</p>
-                    <p className="font-semibold text-foreground">But the balance barely moves.</p>
+                    {heroParagraphs.slice(0, -1).map((paragraph, i) => (
+                      <p key={i}>{paragraph}</p>
+                    ))}
+                    <p className="font-semibold text-foreground">{t("hero.balanceBarelyMovesEmphasis")}</p>
                   </div>
                 </div>
 
@@ -76,15 +118,11 @@ const CampaignV2 = () => {
                         <Target className="h-4 w-4 text-primary" />
                       </div>
                       <p className="font-semibold tracking-wide text-foreground uppercase text-[11px] md:text-xs">
-                        The questions that keep you up at night
+                        {t("hero.questionsTitle")}
                       </p>
                     </div>
                     <ul className="space-y-2.5">
-                        {[
-                          "Am I paying the right debt first?",
-                          "Am I wasting money on interest?",
-                          "How long will this actually take?",
-                        ].map((q, i) => (
+                        {heroQuestions.map((q, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <div className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary/10">
                               <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
@@ -94,14 +132,13 @@ const CampaignV2 = () => {
                         ))}
                       </ul>
                       <p className="pt-3 text-sm text-muted-foreground leading-relaxed">
-                        It’s waking up at night wondering how you’ll make it through another month.
-                        That uncertainty is exhausting.
+                        {t("hero.uncertainty")}
                       </p>
 
                       <div className="mt-6 rounded-lg border border-border overflow-hidden">
                         <img
                           src="https://owino.app/lovable-uploads/41de47ed-b46e-4405-af99-a79202a87dde.png"
-                          alt="Person feeling overwhelmed by debt and bills"
+                          alt={t("hero.imageAlt")}
                           className="w-full h-36 md:h-44 object-cover"
                         />
                       </div>
@@ -115,44 +152,38 @@ const CampaignV2 = () => {
               <SectionCard accent="green" className="p-6 md:p-8">
                 <div className="grid gap-10 md:grid-cols-[1fr,0.85fr] md:items-start">
                   <div className="space-y-6">
-                    <Eyebrow icon={Zap} accent="green">Adaptive execution</Eyebrow>
-                    <SectionTitle as="h2">It tells you exactly what to do.</SectionTitle>
+                    <Eyebrow icon={Zap} accent="green">{t("itTellsYou.eyebrow")}</Eyebrow>
+                    <SectionTitle as="h2">{t("itTellsYou.title")}</SectionTitle>
                     <ul className="space-y-3 text-base md:text-lg text-foreground">
-                      <li className="flex items-center gap-3">
-                        <DollarSign className="h-5 w-5 text-primary shrink-0" />
-                        <span className="font-medium">Exactly what to pay</span>
-                      </li>
-                      <li className="flex items-center gap-3">
-                        <Clock className="h-5 w-5 text-primary shrink-0" />
-                        <span className="font-medium">Exactly when</span>
-                      </li>
-                      <li className="flex items-center gap-3">
-                        <Coins className="h-5 w-5 text-primary shrink-0" />
-                        <span className="font-medium">Exactly how much</span>
-                      </li>
+                      {itTellsYouItems.map((item, i) => (
+                        <li key={i} className="flex items-center gap-3">
+                          {i === 0 ? (
+                            <DollarSign className="h-5 w-5 text-primary shrink-0" />
+                          ) : i === 1 ? (
+                            <Clock className="h-5 w-5 text-primary shrink-0" />
+                          ) : (
+                            <Coins className="h-5 w-5 text-primary shrink-0" />
+                          )}
+                          <span className="font-medium">{item}</span>
+                        </li>
+                      ))}
                     </ul>
                     <p className="text-lg md:text-xl font-semibold text-foreground">
-                      Life happens — and Owino adapts instantly.
+                      {t("itTellsYou.adaptsTitle")}
                     </p>
                     <ul className="space-y-3 text-sm md:text-base text-muted-foreground">
-                      <li className="flex items-start gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-primary/80 shrink-0 mt-0.5" />
-                        <span>Missed a payment? The plan recalculates.</span>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-primary/80 shrink-0 mt-0.5" />
-                        <span>Got extra cash? The timeline shortens.</span>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-primary/80 shrink-0 mt-0.5" />
-                        <span>Budget changed? Everything adjusts automatically.</span>
-                      </li>
+                      {itTellsYouAdaptItems.map((item, i) => (
+                        <li key={i} className="flex items-start gap-3">
+                          <CheckCircle2 className="h-5 w-5 text-primary/80 shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                   <div className="rounded-lg border border-primary/15 overflow-hidden bg-background">
                     <img
                       src="/couple-budgeting.webp"
-                      alt="Couple budgeting together"
+                      alt={t("itTellsYou.imageAlt")}
                       className="w-full h-auto object-cover aspect-[4/3]"
                     />
                   </div>
@@ -164,44 +195,41 @@ const CampaignV2 = () => {
             <Section className="grid gap-8 md:grid-cols-[1.2fr,0.8fr]">
               <div className="space-y-4 text-base md:text-lg text-muted-foreground leading-relaxed">
                 <p className="text-sm font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-                  When debt becomes a trap
+                  {t("debtTrap.eyebrow")}
                 </p>
                 <p>
-                  <span className="font-semibold text-foreground">Millions feel trapped</span>
-                  <span>
-                    {" "}
-                    — not because they’re irresponsible, but because the system is designed to keep them paying interest forever.
-                    Minimum payments barely touch the principal. Balances shrink painfully slowly. Motivation collapses.
-                  </span>
+                  <span className="font-semibold text-foreground">{t("debtTrap.millionsTrapped")}</span>
+                  <span>{t("debtTrap.trapBody")}</span>
                 </p>
                 <img
                   src="/man-in-debt.jpg"
-                  alt="Person sitting with bills, feeling the weight of debt"
+                  alt={t("debtTrap.imageAlt")}
                   className="mt-6 mx-auto w-2/3 h-auto object-contain object-center rounded-2xl"
                 />
-                <p>Owino exists to change that.</p>
+                <p>{t("debtTrap.owinoExists")}</p>
               </div>
               <div className="space-y-3 rounded-xl border border-emerald-100 bg-emerald-50/40 p-5">
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  The Problem Isn’t Effort. It’s Strategy.
+                  {t("whyOwino.eyebrow")}
                 </p>
                 <p className="text-sm md:text-base text-foreground leading-relaxed">
-                  Owino is built for one purpose: to help people to tackle their debt with clarity, confidence, and dignity.
+                  {t("whyOwino.purpose")}
                 </p>
                 <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                  <li>Not by lecturing.</li>
-                  <li>Not by shaming.</li>
-                  <li>Not by telling you to “just budget better.”</li>
+                  {whyOwinoNotList.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
                 </ul>
                 <p className="text-sm md:text-base text-foreground leading-relaxed font-medium">
-                  But by giving you something you’ve never had before:
+                  {t("whyOwino.neverHad")}
                 </p>
                 <p className="text-sm md:text-base font-semibold text-foreground leading-relaxed">
-                  A clear, automated, step‑by‑step path out of debt — one that adapts to your life, not the other way around.
+                  {t("whyOwino.path")}
                 </p>
                 <ul className="space-y-1.5 text-sm md:text-base text-muted-foreground list-disc list-inside">
-                  <li>Most people don’t lack discipline.</li>
-                  <li>They lack a clear, adaptive system.</li>
+                  {whyOwinoLackList.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
                 </ul>
               </div>
             </Section>
@@ -212,52 +240,36 @@ const CampaignV2 = () => {
                 <div className="space-y-4">
                   <div className="inline-flex items-center gap-2 rounded-full bg-muted/50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
                     <Target className="h-3 w-3 text-primary" />
-                    What Makes Owino Different
+                    {t("whatMakesDifferent.eyebrow")}
                   </div>
                   <ul className="space-y-1.5 text-base md:text-lg text-foreground leading-relaxed list-disc list-inside">
-                    <li>Owino is not a budgeting app.</li>
-                    <li>It’s not a calculator.</li>
-                    <li>It’s not a spreadsheet.</li>
-                    <li>It’s not a motivational quote generator.</li>
+                    {whatMakesDifferentNotList.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                   <div className="inline-flex items-center gap-2 rounded-full bg-muted/50 px-3 py-1 text-xs md:text-sm font-semibold tracking-wide text-foreground">
                     <Sparkles className="h-3 w-3 text-primary" />
-                    <span>Precision debt‑elimination engine</span>
+                    <span>{t("whatMakesDifferent.engineBadge")}</span>
                   </div>
                   <ul className="space-y-2 text-sm md:text-base text-foreground">
-                    <li className="flex gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                      <span>Calculates the optimal payment for every debt</span>
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                      <span>Adapts instantly when life or your budget changes</span>
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                      <span>Shows your exact debt‑free date</span>
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                      <span>Tracks every dollar of interest saved</span>
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                      <span>Gives you momentum through real, visible progress</span>
-                    </li>
+                    {whatMakesDifferentFeatures.map((item, i) => (
+                      <li key={i} className="flex gap-2">
+                        <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
 
                 <div className="rounded-2xl bg-muted/50 border border-border px-5 py-4 space-y-3">
                   <ul className="space-y-1.5 text-sm md:text-base text-muted-foreground list-disc list-inside">
-                    <li>Your plan evolves with you, not against you.</li>
-                    <li>No spreadsheets.</li>
-                    <li>No guesswork.</li>
-                    <li>No second-guessing yourself.</li>
+                    {whatMakesDifferentSidebarList.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                   <div className="mt-4 flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2 text-sm md:text-base text-foreground">
                     <Heart className="h-4 w-4 text-emerald-600" />
-                    <span className="font-semibold">And most importantly: It gives you hope.</span>
+                    <span className="font-semibold">{t("whatMakesDifferent.hope")}</span>
                   </div>
                 </div>
               </div>
@@ -267,9 +279,9 @@ const CampaignV2 = () => {
             <Section>
               <BrowserMockup
                 src="/screen1.png"
-                alt="Plan overview"
-                caption="Plan overview"
-                label="A glimpse inside Owino"
+                alt={t("mockups.planOverview.alt")}
+                caption={t("mockups.planOverview.caption")}
+                label={t("mockups.planOverview.label")}
               />
             </Section>
 
@@ -277,18 +289,16 @@ const CampaignV2 = () => {
             <Section className="space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
                 <Target className="h-3 w-3 text-primary" />
-                Core Feature
+                {t("smartExecution.eyebrow")}
               </div>
-              <h2 className="text-2xl md:text-3xl font-semibold">Smart Execution</h2>
+              <h2 className="text-2xl md:text-3xl font-semibold">{t("smartExecution.title")}</h2>
               <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
-                Owino tells you exactly what to pay, when, and how much — removing guesswork, stress, and confusion.
+                {t("smartExecution.subtitle")}
               </p>
               <ul className="mt-4 space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                <li>Automatic payment calculations</li>
-                <li>Exact monthly instructions</li>
-                <li>Clear payoff timeline</li>
-                <li>No more juggling portals or due dates</li>
-                <li>You finally know exactly what to do.</li>
+                {smartExecutionItems.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
               </ul>
             </Section>
 
@@ -296,8 +306,9 @@ const CampaignV2 = () => {
             <Section>
               <BrowserMockup
                 src="/screen3.png"
-                alt="Progress & savings view"
-                caption="Progress & savings" />
+                alt={t("mockups.progressSavings.alt")}
+                caption={t("mockups.progressSavings.caption")}
+              />
             </Section>
 
             {/* The Three Strategies That Change Everything */}
@@ -305,10 +316,10 @@ const CampaignV2 = () => {
               <div className="space-y-2">
                 <h2 className="text-2xl md:text-3xl font-semibold flex items-center gap-2">
                   <Sparkles className="h-5 w-5 text-primary" />
-                  <span>The Three Strategies That Change Everything</span>
+                  <span>{t("strategiesOverview.title")}</span>
                 </h2>
                 <p className="text-sm md:text-base text-muted-foreground">
-                  These are the heart of Owino — and the reason people finally escape debt.
+                  {t("strategiesOverview.subtitle")}
                 </p>
               </div>
 
@@ -316,43 +327,44 @@ const CampaignV2 = () => {
                 <div className="rounded-xl border border-border border-l-[3px] border-l-blue-500 bg-card p-6 space-y-3">
                   <h3 className="text-lg font-semibold flex items-center gap-2">
                     <Target className="h-5 w-5 text-blue-600" />
-                    Snowball Strategy — For Motivation &amp; Momentum
+                    {t("strategiesOverview.snowball.title")}
                   </h3>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                    <li>Pay off your smallest debts first. See results as soon as possible!</li>
+                    <li>{t("strategiesOverview.snowball.summary")}</li>
                   </ul>
-                  <p className="text-sm font-medium text-foreground pt-2">Why it works emotionally:</p>
+                  <p className="text-sm font-medium text-foreground pt-2">{t("strategiesOverview.snowball.emotionalTitle")}</p>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                    <li>Quick wins build confidence</li>
-                    <li>Each paid‑off debt gives a psychological boost</li>
-                    <li>Momentum grows naturally</li>
+                    {snowballEmotional.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
-                  <p className="text-sm font-medium text-foreground pt-2">Why it works mathematically:</p>
+                  <p className="text-sm font-medium text-foreground pt-2">{t("strategiesOverview.snowball.mathTitle")}</p>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                    <li>Freed‑up payments roll into the next debt</li>
-                    <li>Your payoff speed accelerates</li>
-                    <li>Snowball is perfect for people who feel overwhelmed and need early victories.</li>
+                    {snowballMath.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                 </div>
 
                 <div className="rounded-xl border border-border border-l-[3px] border-l-emerald-500 bg-card p-6 space-y-3">
                   <h3 className="text-lg font-semibold flex items-center gap-2">
                     <TrendingDown className="h-5 w-5 text-emerald-600" />
-                    Avalanche Strategy — For Maximum Interest Savings
+                    {t("strategiesOverview.avalanche.title")}
                   </h3>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                    <li>Pay off your highest‑interest debts first. Save the most money you can!</li>
+                    <li>{t("strategiesOverview.avalanche.summary")}</li>
                   </ul>
-                  <p className="text-sm font-medium text-foreground pt-2">Why it works emotionally:</p>
+                  <p className="text-sm font-medium text-foreground pt-2">{t("strategiesOverview.avalanche.emotionalTitle")}</p>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                    <li>You stop the worst debt from draining you</li>
-                    <li>You feel in control of the “biggest enemy”</li>
+                    {avalancheEmotional.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
-                  <p className="text-sm font-medium text-foreground pt-2">Why it works mathematically:</p>
+                  <p className="text-sm font-medium text-foreground pt-2">{t("strategiesOverview.avalanche.mathTitle")}</p>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                    <li>Minimizes total interest paid</li>
-                    <li>Shortens your overall timeline</li>
-                    <li>Avalanche is ideal for people who want the fastest, most efficient path.</li>
+                    {avalancheMath.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                 </div>
               </div>
@@ -360,11 +372,12 @@ const CampaignV2 = () => {
               <div className="rounded-xl border border-border bg-blue-50/30 p-6 space-y-3">
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                   <Sparkles className="h-5 w-5 text-blue-600" />
-                  AI Hybrid Strategy — For Dynamic Debts
+                  {t("strategiesOverview.aiHybrid.title")}
                 </h3>
                 <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                  <li>Snowball or Avalanche are best for static debts, but they fall short when the interest rate changes dynamically!</li>
-                  <li>Such debts require more math and strategizing! Owino will be able to do that for you and bring the same benefits as Snowball or Avalanche</li>
+                  {aiHybridItems.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
                 </ul>
               </div>
             </Section>
@@ -373,8 +386,9 @@ const CampaignV2 = () => {
             <Section>
               <BrowserMockup
                 src="/screen2.png"
-                alt="Smart strategy pick helper"
-                caption="Smart strategy pick helper" />
+                alt={t("mockups.strategyHelper.alt")}
+                caption={t("mockups.strategyHelper.caption")}
+              />
             </Section>
 
             {/* Snowball Strategy – full expandable section from Features */}
@@ -384,20 +398,14 @@ const CampaignV2 = () => {
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted mb-6">
                     <Target className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-medium text-foreground">Strategy #1</span>
+                    <span className="text-sm font-medium text-foreground">{t("snowballDetail.badge")}</span>
                   </div>
-                  <h2 className="text-2xl md:text-3xl font-semibold mb-4">Snowball Strategy</h2>
+                  <h2 className="text-2xl md:text-3xl font-semibold mb-4">{t("snowballDetail.title")}</h2>
                   <p className="text-sm md:text-base text-muted-foreground mb-6 leading-relaxed">
-                    Build unstoppable momentum by tackling your smallest debts first. Watch each victory fuel your motivation
-                    as you roll payments into larger debts, creating an avalanche of progress.
+                    {t("snowballDetail.intro")}
                   </p>
                   <div className="space-y-3 mb-6">
-                    {[
-                      "Quick wins boost psychological motivation",
-                      "Simple to understand and execute",
-                      "Perfect for staying motivated long-term",
-                      "Reduces number of debts faster",
-                    ].map((item, i) => (
+                    {snowballBenefits.map((item, i) => (
                       <div key={i} className="flex items-center gap-3">
                         <div className="flex-shrink-0 w-6 h-6 rounded-full bg-muted flex items-center justify-center">
                           <CheckCircle2 className="h-4 w-4 text-primary" />
@@ -412,7 +420,7 @@ const CampaignV2 = () => {
                       <div className="flex items-center justify-between p-4 bg-muted/50 rounded-xl border border-border hover:bg-muted cursor-pointer">
                         <div className="flex items-center gap-3">
                           <Info className="h-5 w-5 text-primary" />
-                          <span className="font-medium text-foreground">How the Snowball Works</span>
+                          <span className="font-medium text-foreground">{t("snowballDetail.howItWorks")}</span>
                         </div>
                         <ChevronDown
                           className={`h-5 w-5 text-primary transition-transform duration-200 ${isSnowballOpen ? "rotate-180" : ""}`}
@@ -428,31 +436,20 @@ const CampaignV2 = () => {
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <ArrowDownUp className="h-4 w-4 text-primary" />
-                              Sort by Balance (Smallest First)
+                              {t("snowballDetail.step1.title")}
                             </h4>
                             <p className="text-muted-foreground text-sm leading-relaxed">
-                              All your debts are automatically sorted from <strong>smallest balance to largest</strong>,
-                              regardless of interest rate. This creates your payoff order.
+                              {t("snowballDetail.step1.body")}
                             </p>
                             <div className="mt-3 p-3 bg-muted/50 rounded-lg">
-                              <p className="text-xs text-muted-foreground mb-2">Example sorting:</p>
+                              <p className="text-xs text-muted-foreground mb-2">{t("snowballDetail.step1.exampleLabel")}</p>
                               <div className="space-y-1.5 font-mono text-sm">
-                                <div className="flex justify-between text-foreground">
-                                  <span>1. Store Card</span>
-                                  <span className="text-primary font-semibold">$450</span>
-                                </div>
-                                <div className="flex justify-between text-foreground">
-                                  <span>2. Medical Bill</span>
-                                  <span className="text-primary font-semibold">$1,200</span>
-                                </div>
-                                <div className="flex justify-between text-foreground">
-                                  <span>3. Credit Card</span>
-                                  <span className="text-primary font-semibold">$3,800</span>
-                                </div>
-                                <div className="flex justify-between text-foreground">
-                                  <span>4. Car Loan</span>
-                                  <span className="text-primary font-semibold">$12,000</span>
-                                </div>
+                                {snowballStep1Examples.map((example, i) => (
+                                  <div key={i} className="flex justify-between text-foreground">
+                                    <span>{example.name}</span>
+                                    <span className="text-primary font-semibold">{example.amount}</span>
+                                  </div>
+                                ))}
                               </div>
                             </div>
                           </div>
@@ -465,11 +462,10 @@ const CampaignV2 = () => {
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <DollarSign className="h-4 w-4 text-primary" />
-                              Focus Extra Payments on #1
+                              {t("snowballDetail.step2.title")}
                             </h4>
                             <p className="text-muted-foreground text-sm leading-relaxed">
-                              Pay minimum payments on all debts, but direct any{" "}
-                              <strong>extra money toward the smallest debt</strong>. This accelerates its payoff dramatically.
+                              {t("snowballDetail.step2.body")}
                             </p>
                           </div>
                         </div>
@@ -481,39 +477,23 @@ const CampaignV2 = () => {
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <Zap className="h-4 w-4 text-primary" />
-                              The Snowball Effect
+                              {t("snowballDetail.step3.title")}
                             </h4>
                             <p className="text-muted-foreground text-sm leading-relaxed">
-                              When the smallest debt is paid off, take <strong>its entire payment amount</strong> and add it
-                              to the next debt&apos;s minimum payment. Your payment power grows like a snowball rolling downhill!
+                              {t("snowballDetail.step3.body")}
                             </p>
                             <div className="mt-3 p-4 bg-muted/40 rounded-xl border border-border/50">
-                              <p className="text-sm text-foreground font-medium mb-2">Example Snowball Growth:</p>
+                              <p className="text-sm text-foreground font-medium mb-2">{t("snowballDetail.step3.exampleTitle")}</p>
                               <div className="space-y-2 text-sm">
-                                <div className="flex items-center gap-2">
-                                  <div className="w-3 h-3 rounded-full bg-primary" />
-                                  <span className="text-foreground">
-                                    Debt 1: $150/mo → <span className="text-primary font-medium">PAID OFF!</span>
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="w-4 h-4 rounded-full bg-primary" />
-                                  <span className="text-foreground">
-                                    Debt 2: $75 min + $150 = <span className="text-primary font-semibold">$225/mo</span>
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="w-5 h-5 rounded-full bg-primary" />
-                                  <span className="text-foreground">
-                                    Debt 3: $100 min + $225 = <span className="text-primary font-semibold">$325/mo</span>
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="w-6 h-6 rounded-full bg-primary" />
-                                  <span className="text-foreground">
-                                    Debt 4: $200 min + $325 = <span className="text-primary font-semibold">$525/mo</span>
-                                  </span>
-                                </div>
+                                {snowballStep3Examples.map((line, i) => (
+                                  <div key={i} className="flex items-center gap-2">
+                                    <div
+                                      className="rounded-full bg-primary"
+                                      style={{ width: `${12 + i * 4}px`, height: `${12 + i * 4}px` }}
+                                    />
+                                    <span className="text-foreground">{line}</span>
+                                  </div>
+                                ))}
                               </div>
                             </div>
                           </div>
@@ -526,34 +506,21 @@ const CampaignV2 = () => {
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <LineChart className="h-4 w-4 text-primary" />
-                              What You'll See in the App
+                              {t("snowballDetail.step4.title")}
                             </h4>
                             <ul className="text-muted-foreground text-sm leading-relaxed space-y-2">
-                              <li className="flex items-start gap-2">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                                <span>Your debts automatically ordered by balance in the payment schedule</span>
-                              </li>
-                              <li className="flex items-start gap-2">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                                <span>Month-by-month amortization showing exact payment breakdowns</span>
-                              </li>
-                              <li className="flex items-start gap-2">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                                <span>Visual progress bars celebrating each debt elimination</span>
-                              </li>
-                              <li className="flex items-start gap-2">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                                <span>Projected payoff dates that update as you make progress</span>
-                              </li>
+                              {snowballStep4Items.map((item, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
                             </ul>
                           </div>
                         </div>
 
                         <div className="p-4 bg-muted/40 rounded-xl border border-border/50">
-                          <p className="text-sm text-foreground">
-                            <strong>Note:</strong> The Snowball method may cost slightly more in total interest compared to Avalanche, but
-                            research shows people are more likely to stick with it due to the psychological wins from quick debt eliminations.
-                          </p>
+                          <p className="text-sm text-foreground">{t("snowballDetail.note")}</p>
                         </div>
                       </div>
                     </CollapsibleContent>
@@ -566,8 +533,9 @@ const CampaignV2 = () => {
             <Section>
               <BrowserMockup
                 src="/screen4.png"
-                alt="All debts merged into one clear timeline"
-                caption="All debts merged into one clear timeline" />
+                alt={t("mockups.mergedTimeline.alt")}
+                caption={t("mockups.mergedTimeline.caption")}
+              />
             </Section>
 
             {/* Avalanche Strategy – full expandable section from Features */}
@@ -577,20 +545,14 @@ const CampaignV2 = () => {
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted mb-6">
                     <TrendingDown className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-medium text-foreground">Strategy #2</span>
+                    <span className="text-sm font-medium text-foreground">{t("avalancheDetail.badge")}</span>
                   </div>
-                  <h2 className="text-2xl md:text-3xl font-semibold mb-4">Avalanche Strategy</h2>
+                  <h2 className="text-2xl md:text-3xl font-semibold mb-4">{t("avalancheDetail.title")}</h2>
                   <p className="text-sm md:text-base text-muted-foreground mb-6 leading-relaxed">
-                    Maximize your savings by attacking high-interest debt first. This mathematically optimal approach minimizes the
-                    total interest you&apos;ll pay over time.
+                    {t("avalancheDetail.intro")}
                   </p>
                   <div className="space-y-3 mb-6">
-                    {[
-                      "Minimizes total interest paid",
-                      "Mathematically optimal approach",
-                      "Fastest path to zero debt",
-                      "Ideal for analytical minds",
-                    ].map((item, i) => (
+                    {avalancheBenefits.map((item, i) => (
                       <div key={i} className="flex items-center gap-3">
                         <div className="flex-shrink-0 w-6 h-6 rounded-full bg-muted flex items-center justify-center">
                           <CheckCircle2 className="h-4 w-4 text-primary" />
@@ -605,7 +567,7 @@ const CampaignV2 = () => {
                       <div className="flex items-center justify-between p-4 bg-muted/50 rounded-xl border border-border hover:bg-muted cursor-pointer">
                         <div className="flex items-center gap-3">
                           <Info className="h-5 w-5 text-primary" />
-                          <span className="font-medium text-foreground">How the Avalanche Works</span>
+                          <span className="font-medium text-foreground">{t("avalancheDetail.howItWorks")}</span>
                         </div>
                         <ChevronDown
                           className={`h-5 w-5 text-primary transition-transform duration-200 ${isAvalancheOpen ? "rotate-180" : ""}`}
@@ -621,31 +583,20 @@ const CampaignV2 = () => {
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <Percent className="h-4 w-4 text-primary" />
-                              Sort by Interest Rate (Highest First)
+                              {t("avalancheDetail.step1.title")}
                             </h4>
                             <p className="text-muted-foreground text-sm leading-relaxed">
-                              All your debts are automatically sorted from <strong>highest APR to lowest</strong>, regardless of balance.
-                              This ensures you eliminate the most expensive debt first.
+                              {t("avalancheDetail.step1.body")}
                             </p>
                             <div className="mt-3 p-3 bg-muted/50 rounded-lg">
-                              <p className="text-xs text-muted-foreground mb-2">Example sorting:</p>
+                              <p className="text-xs text-muted-foreground mb-2">{t("avalancheDetail.step1.exampleLabel")}</p>
                               <div className="space-y-1.5 font-mono text-sm">
-                                <div className="flex justify-between text-foreground">
-                                  <span>1. Store Card ($450)</span>
-                                  <span className="text-primary font-semibold">24.99% APR</span>
-                                </div>
-                                <div className="flex justify-between text-foreground">
-                                  <span>2. Credit Card ($3,800)</span>
-                                  <span className="text-primary font-semibold">19.99% APR</span>
-                                </div>
-                                <div className="flex justify-between text-foreground">
-                                  <span>3. Personal Loan ($8,000)</span>
-                                  <span className="text-primary font-semibold">12.5% APR</span>
-                                </div>
-                                <div className="flex justify-between text-foreground">
-                                  <span>4. Car Loan ($12,000)</span>
-                                  <span className="text-primary font-semibold">5.9% APR</span>
-                                </div>
+                                {avalancheStep1Examples.map((example, i) => (
+                                  <div key={i} className="flex justify-between text-foreground">
+                                    <span>{example.name}</span>
+                                    <span className="text-primary font-semibold">{example.apr}</span>
+                                  </div>
+                                ))}
                               </div>
                             </div>
                           </div>
@@ -658,11 +609,10 @@ const CampaignV2 = () => {
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <DollarSign className="h-4 w-4 text-primary" />
-                              Attack the Highest Interest First
+                              {t("avalancheDetail.step2.title")}
                             </h4>
                             <p className="text-muted-foreground text-sm leading-relaxed">
-                              Pay minimum payments on all debts, but throw every extra dollar at the{" "}
-                              <strong>highest interest rate debt</strong>. This stops the most expensive interest from compounding.
+                              {t("avalancheDetail.step2.body")}
                             </p>
                           </div>
                         </div>
@@ -674,26 +624,17 @@ const CampaignV2 = () => {
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <TrendingDown className="h-4 w-4 text-primary" />
-                              The Avalanche Effect
+                              {t("avalancheDetail.step3.title")}
                             </h4>
                             <p className="text-muted-foreground text-sm leading-relaxed">
-                              When the highest-interest debt is eliminated, that payment <strong>"avalanches" down</strong> to the next
-                              highest rate debt. Your savings compound as you eliminate expensive debts first!
+                              {t("avalancheDetail.step3.body")}
                             </p>
                             <div className="mt-3 p-4 bg-muted/40 rounded-xl border border-border/50">
-                              <p className="text-sm text-foreground font-medium mb-2">Why This Saves Money:</p>
+                              <p className="text-sm text-foreground font-medium mb-2">{t("avalancheDetail.step3.whyTitle")}</p>
                               <div className="space-y-2 text-sm text-muted-foreground">
-                                <p>
-                                  A $5,000 debt at <strong className="text-primary">24.99%</strong> APR costs{" "}
-                                  <strong className="text-destructive">$1,250/year</strong> in interest
-                                </p>
-                                <p>
-                                  A $5,000 debt at <strong className="text-primary">5.9%</strong> APR costs{" "}
-                                  <strong className="text-primary">$295/year</strong> in interest
-                                </p>
-                                <p className="pt-2 text-foreground font-medium">
-                                  By eliminating high-interest debt first, you prevent the most costly interest from accumulating!
-                                </p>
+                                <p>{t("avalancheDetail.step3.highAprExample")}</p>
+                                <p>{t("avalancheDetail.step3.lowAprExample")}</p>
+                                <p className="pt-2 text-foreground font-medium">{t("avalancheDetail.step3.conclusion")}</p>
                               </div>
                             </div>
                           </div>
@@ -706,35 +647,21 @@ const CampaignV2 = () => {
                           <div>
                             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                               <LineChart className="h-4 w-4 text-primary" />
-                              What You'll See in the App
+                              {t("avalancheDetail.step4.title")}
                             </h4>
                             <ul className="text-muted-foreground text-sm leading-relaxed space-y-2">
-                              <li className="flex items-start gap-2">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                                <span>Your debts ordered by interest rate in the payment schedule</span>
-                              </li>
-                              <li className="flex items-start gap-2">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                                <span>Total interest saved comparison vs. minimum payments</span>
-                              </li>
-                              <li className="flex items-start gap-2">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                                <span>Amortization tables showing interest vs. principal each month</span>
-                              </li>
-                              <li className="flex items-start gap-2">
-                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                                <span>Projected savings calculator as you make extra payments</span>
-                              </li>
+                              {avalancheStep4Items.map((item, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
                             </ul>
                           </div>
                         </div>
 
                         <div className="p-4 bg-muted/40 rounded-xl border border-border/50">
-                          <p className="text-sm text-foreground">
-                            <strong>Note:</strong> The Avalanche method saves the most money mathematically, but the first debt might take
-                            longer to pay off (if it has a high balance). This requires patience—consider Snowball if you need quicker
-                            motivational wins.
-                          </p>
+                          <p className="text-sm text-foreground">{t("avalancheDetail.note")}</p>
                         </div>
                       </div>
                     </CollapsibleContent>
@@ -747,8 +674,9 @@ const CampaignV2 = () => {
             <Section>
               <BrowserMockup
                 src="/screen5.png"
-                alt="Individual debt timeline"
-                caption="Individual debt timeline" />
+                alt={t("mockups.debtTimeline.alt")}
+                caption={t("mockups.debtTimeline.caption")}
+              />
             </Section>
 
             {/* Calendar & Amortization & Tracking */}
@@ -757,35 +685,33 @@ const CampaignV2 = () => {
                 <div className="space-y-4">
                   <h2 className="text-xl md:text-2xl font-semibold flex items-center gap-2">
                     <CalendarDays className="h-5 w-5 text-primary" />
-                    Calendar Sync
+                    {t("calendarAmortizationTracking.calendar.title")}
                   </h2>
                   <p className="text-sm md:text-base text-muted-foreground">
-                    Never miss a due date again.
+                    {t("calendarAmortizationTracking.calendar.subtitle")}
                   </p>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground">
-                    <li>Sync with Google Calendar</li>
-                    <li>Sync with Apple Calendar</li>
-                    <li>Sync with Outlook</li>
+                    {calendarItems.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                   <p className="text-sm md:text-base text-muted-foreground">
-                    Your debt plan becomes part of your daily life — effortlessly.
+                    {t("calendarAmortizationTracking.calendar.closing")}
                   </p>
                 </div>
 
                 <div className="space-y-4">
                   <h2 className="text-xl md:text-2xl font-semibold flex items-center gap-2">
                     <Table2 className="h-5 w-5 text-primary" />
-                    Amortization Tables
+                    {t("calendarAmortizationTracking.amortization.title")}
                   </h2>
                   <p className="text-sm md:text-base text-muted-foreground">
-                    See exactly where every dollar goes.
+                    {t("calendarAmortizationTracking.amortization.subtitle")}
                   </p>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                    <li>Principal vs. interest breakdown</li>
-                    <li>Month‑by‑month projections</li>
-                    <li>Transparent payoff timeline</li>
-                    <li>No more guessing.</li>
-                    <li>No more surprises.</li>
+                    {amortizationItems.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                 </div>
               </div>
@@ -793,20 +719,18 @@ const CampaignV2 = () => {
               <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
                 <h2 className="text-xl md:text-2xl font-semibold flex items-center gap-2">
                   <LineChart className="h-5 w-5 text-primary" />
-                  Precision Tracking
+                  {t("calendarAmortizationTracking.tracking.title")}
                 </h2>
                 <p className="text-sm md:text-base text-muted-foreground">
-                  Every payment, every change, every improvement — tracked automatically.
+                  {t("calendarAmortizationTracking.tracking.subtitle")}
                 </p>
                 <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                  <li>Total paid</li>
-                  <li>Total remaining</li>
-                  <li>Interest saved</li>
-                  <li>Strategy effect</li>
-                  <li>Progress percentage</li>
+                  {trackingMetrics.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
                 </ul>
                 <p className="text-sm md:text-base text-muted-foreground">
-                  You see your journey clearly, every step of the way.
+                  {t("calendarAmortizationTracking.tracking.closing")}
                 </p>
               </div>
             </Section>
@@ -815,8 +739,9 @@ const CampaignV2 = () => {
             <Section>
               <BrowserMockup
                 src="/screen6.png"
-                alt="Payments in calendar"
-                caption="Payments in calendar" />
+                alt={t("mockups.calendarPayments.alt")}
+                caption={t("mockups.calendarPayments.caption")}
+              />
             </Section>
 
             {/* Why now / Banks / Pays for itself */}
@@ -824,21 +749,16 @@ const CampaignV2 = () => {
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-foreground">
                   <Sparkles className="h-3 w-3 text-primary" />
-                  The moment we&apos;re in
+                  {t("whyNow.eyebrow")}
                 </div>
                 <h2 className="text-2xl font-semibold">
-                  Why This Matters Now
+                  {t("whyNow.title")}
                 </h2>
                 <div className="rounded-2xl border border-border bg-muted/30 p-4 space-y-2">
                   <ul className="space-y-1.5 text-sm md:text-base text-muted-foreground list-disc list-inside">
-                    <li>In both the US and EU, household debt is at historic highs.</li>
-                    <li>Credit standards are tightening.</li>
-                    <li>Refinancing is harder.</li>
-                    <li>Interest rates remain elevated.</li>
-                  </ul>
-                  <ul className="space-y-1.5 text-sm md:text-base text-muted-foreground list-disc list-inside">
-                    <li>The old advice — “just pay more” — isn’t enough.</li>
-                    <li>People need precision.</li>
+                    {whyNowContext.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                 </div>
               </div>
@@ -847,23 +767,22 @@ const CampaignV2 = () => {
                 <div className="rounded-2xl border border-border bg-card p-6 space-y-3">
                   <h3 className="text-lg font-semibold flex items-center gap-2">
                     <Shield className="h-5 w-5 text-primary" />
-                    Banks profit when you stay in debt
+                    {t("whyNow.banksTitle")}
                   </h3>
                   <ul className="space-y-1.5 text-sm md:text-base text-muted-foreground list-disc list-inside">
-                    <li>Minimum payments are intentionally low.</li>
-                    <li>Interest compounds quietly in the background.</li>
+                    {whyNowBanksItems.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-border bg-card p-6 space-y-3">
-                <h3 className="text-lg font-semibold text-foreground">Owino pays for itself</h3>
+                <h3 className="text-lg font-semibold text-foreground">{t("whyNow.paysForItselfTitle")}</h3>
                 <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                  <li>Users will save 10× more in interest than the subscription cost.</li>
-                  <li>
-                    If they don’t? They get their money back — guaranteed. You tracked with us and did not save on interest? You will
-                    get your money back for your continuous plan tracking!
-                  </li>
+                  {whyNowPaysForItselfItems.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
                 </ul>
               </div>
             </Section>
@@ -872,10 +791,10 @@ const CampaignV2 = () => {
             <Section className="space-y-8">
               <div className="space-y-2 text-center">
                 <h2 className="text-2xl md:text-3xl font-semibold">
-                  Pricing Strategy &amp; Revenue Model
+                  {t("pricing.title")}
                 </h2>
                 <p className="text-sm md:text-base text-muted-foreground">
-                  Tiered SaaS model optimized for consumer adoption and high‑value professional use.
+                  {t("pricing.subtitle")}
                 </p>
               </div>
 
@@ -884,111 +803,46 @@ const CampaignV2 = () => {
                 <div className="flex flex-col rounded-2xl border border-border bg-background p-5 space-y-4">
                   <div className="space-y-1">
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                      Free
+                      {t("pricing.free.name")}
                     </p>
-                    <p className="text-xs text-muted-foreground">Get familiar with the platform</p>
+                    <p className="text-xs text-muted-foreground">{t("pricing.free.tagline")}</p>
                   </div>
-                  <p className="text-3xl font-semibold text-foreground">$0</p>
+                  <p className="text-3xl font-semibold text-foreground">{t("pricing.free.price")}</p>
                   <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>
-                        Lifetime plans <span className="font-semibold text-primary">(1)</span>
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>
-                        Debts per plan <span className="font-semibold text-primary">(3)</span>
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>
-                        Max plan size <span className="font-semibold text-primary">($50,000)</span>
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Basic debt tracking</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Platform exploration</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Manual updates</span>
-                    </li>
+                    {pricingFreeFeatures.map((feature, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-primary" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
 
                 {/* Plus */}
                 <div className="relative flex flex-col rounded-2xl border border-primary/20 bg-card p-5 space-y-4">
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
-                    Most popular
+                    {t("pricing.plus.mostPopular")}
                   </div>
                   <div className="space-y-1 pt-2">
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-foreground">
-                      Plus
+                      {t("pricing.plus.name")}
                     </p>
-                    <p className="text-xs text-muted-foreground">For serious debt elimination</p>
+                    <p className="text-xs text-muted-foreground">{t("pricing.plus.tagline")}</p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-3xl font-semibold text-foreground">
-                      $15<span className="text-base font-medium text-muted-foreground">/mo</span>
+                      {t("pricing.plus.priceMonthly")}
+                      <span className="text-base font-medium text-muted-foreground">{t("pricing.plus.perMo")}</span>
                     </p>
-                    <p className="text-xs font-semibold text-foreground">
-                      or $144/year <span className="text-primary">(Save 20%)</span>
-                    </p>
+                    <p className="text-xs font-semibold text-foreground">{t("pricing.plus.yearly")}</p>
                   </div>
                   <ul className="mt-2 space-y-1.5 text-sm text-foreground">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>
-                        Lifetime plans <span className="font-semibold text-primary">(3)</span>
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>
-                        Debts per plan <span className="font-semibold text-primary">(7)</span>
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>
-                        Max plan size <span className="font-semibold text-primary">($500,000)</span>
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Avalanche &amp; Snowball</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Auto‑payments</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Changing strategy</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Calendar sync</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Plan snapshots &amp; export</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Payoff budget calculator</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                      <span>Email notifications</span>
-                    </li>
+                    {pricingPlusFeatures.map((feature, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-primary" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
 
@@ -996,61 +850,29 @@ const CampaignV2 = () => {
                 <div className="flex flex-col rounded-2xl border border-border bg-card p-5 space-y-4">
                   <div className="space-y-1">
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                      Pro
+                      {t("pricing.pro.name")}
                     </p>
-                    <p className="text-xs text-muted-foreground">Advisors &amp; complex cases</p>
+                    <p className="text-xs text-muted-foreground">{t("pricing.pro.tagline")}</p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-3xl font-semibold text-foreground">
-                      $100<span className="text-base font-medium text-muted-foreground">/mo</span>
+                      {t("pricing.pro.priceMonthly")}
+                      <span className="text-base font-medium text-muted-foreground">{t("pricing.pro.perMo")}</span>
                     </p>
-                    <p className="text-xs text-muted-foreground">or $960/year</p>
+                    <p className="text-xs text-muted-foreground">{t("pricing.pro.yearly")}</p>
                   </div>
                   <div className="mt-1 space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary flex items-center gap-1.5">
                       <Sparkles className="h-3 w-3 text-primary" />
-                      AI Dynamic Strategy
+                      {t("pricing.pro.aiBadge")}
                     </p>
                     <ul className="space-y-1.5 text-sm text-foreground">
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>
-                          Lifetime plans{" "}
-                          <span className="font-semibold text-foreground">(Unlimited – 20/month)</span>
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>
-                          Debts per plan <span className="font-semibold text-foreground">(40)</span>
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>
-                          Max plan size <span className="font-semibold text-foreground">(Unlimited)</span>
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>Monthly expert consult</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>Multi‑currency plans</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>SMS notifications</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>Share plan (password)</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>Milestone rewards</span>
-                      </li>
+                      {pricingProFeatures.map((feature, i) => (
+                        <li key={i} className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-primary" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 </div>
@@ -1062,33 +884,19 @@ const CampaignV2 = () => {
                 <div className="flex flex-col rounded-2xl border border-border bg-background p-6 space-y-4 w-full">
                   <div className="space-y-1">
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                      Enterprise
+                      {t("pricing.enterprise.name")}
                     </p>
-                    <p className="text-xs text-muted-foreground">Large organizations</p>
+                    <p className="text-xs text-muted-foreground">{t("pricing.enterprise.tagline")}</p>
                   </div>
-                  <p className="text-xl font-bold text-foreground">Custom</p>
-                  <div className="mt-2 grid gap-4 md:grid-cols-2">
-                    <ul className="space-y-1.5 text-sm text-muted-foreground">
-                      <li className="flex items-center gap-2">
+                  <p className="text-xl font-bold text-foreground">{t("pricing.enterprise.price")}</p>
+                  <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
+                    {pricingEnterpriseFeatures.map((feature, i) => (
+                      <li key={i} className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>Custom solutions</span>
+                        <span>{feature}</span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>Bulk licensing</span>
-                      </li>
-                    </ul>
-                    <ul className="space-y-1.5 text-sm text-muted-foreground">
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>Advanced security</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-primary" />
-                        <span>Priority support</span>
-                      </li>
-                    </ul>
-                  </div>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </Section>
@@ -1098,51 +906,51 @@ const CampaignV2 = () => {
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-foreground">
                   <Sparkles className="h-3 w-3 text-primary" />
-                  Why Indiegogo
+                  {t("indiegogo.eyebrow")}
                 </div>
                 <h2 className="text-2xl md:text-3xl font-semibold">
-                  Why Launching on Indiegogo
+                  {t("indiegogo.title")}
                 </h2>
                 <p className="text-sm md:text-base text-muted-foreground">
-                  Owino’s core platform is built and publicly prototyped — Indiegogo lets early supporters shape and accelerate what comes next.
+                  {t("indiegogo.intro")}
                 </p>
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
                 <div className="rounded-2xl border border-border bg-card p-6 space-y-3">
                   <p className="text-sm md:text-base font-medium text-foreground">
-                    I am raising funds to:
+                    {t("indiegogo.raisingTitle")}
                   </p>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                    <li>Finalize the automated execution engine</li>
-                    <li>Launch mobile apps (iOS &amp; Android)</li>
-                    <li>Implement secure bank auto-sync (not in MVP but this is a long term goal)</li>
-                    <li>Strengthen infrastructure and security</li>
-                    <li>Scale across US &amp; EU markets</li>
+                    {indiegogoRaisingItems.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                 </div>
 
                 <div className="rounded-2xl border border-border bg-card p-6 space-y-3">
                   <p className="text-sm md:text-base text-muted-foreground">
-                    This campaign allows early supporters to:
+                    {t("indiegogo.supportersIntro")}
                   </p>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground">
-                    <li>Lock in discounted or lifetime access</li>
-                    <li>Get early product access</li>
+                    {indiegogoSupportersBenefits.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                   <ul className="space-y-1.5 text-sm md:text-base text-muted-foreground pt-2 list-disc list-inside">
-                    <li>Backing Owino does not provide equity or ownership.</li>
-                    <li>Your contribution gives you:</li>
+                    {indiegogoDisclaimer.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                   <ul className="space-y-1.5 text-sm md:text-base text-foreground">
-                    <li>Software access</li>
-                    <li>Lifetime plans (limited)</li>
-                    <li>Early access perks</li>
-                    <li>Supporter recognition</li>
+                    {indiegogoContributionItems.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                   <ul className="space-y-1.5 text-sm md:text-base text-muted-foreground pt-2 list-disc list-inside">
-                    <li>You’re helping bring the product to full launch — and benefiting from early pricing in return.</li>
-                    <li>Support a fintech focused on real financial relief.</li>
+                    {indiegogoClosing.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
                   </ul>
                 </div>
               </div>
@@ -1154,39 +962,37 @@ const CampaignV2 = () => {
               <div className="relative space-y-4">
                 <div className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.3em] text-foreground">
                   <Sparkles className="h-3 w-3 text-primary" />
-                  Community-powered launch acceleration
+                  {t("communityLaunch.eyebrow")}
                 </div>
 
                 <h2 className="text-2xl md:text-3xl font-semibold">
-                  Fuel the launch — and the round that follows.
+                  {t("communityLaunch.title")}
                 </h2>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="rounded-2xl border border-border bg-muted/30 p-4 space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                      What this campaign unlocks
+                      {t("communityLaunch.unlocksLabel")}
                     </p>
-                    <p className="text-lg md:text-xl font-bold text-foreground">$50,000 launch boost</p>
+                    <p className="text-lg md:text-xl font-bold text-foreground">{t("communityLaunch.unlocksAmount")}</p>
                     <p className="text-sm md:text-base text-muted-foreground">
-                      Helps take the working prototype to a{" "}
-                      <span className="font-semibold">polished MVP ready for first users and seed investors.</span>
+                      {t("communityLaunch.unlocksBody")}
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
-                      Where we&apos;re headed next
+                      {t("communityLaunch.nextLabel")}
                     </p>
-                    <p className="text-lg md:text-xl font-bold text-foreground">$1.5M seed after MVP</p>
+                    <p className="text-lg md:text-xl font-bold text-foreground">{t("communityLaunch.nextAmount")}</p>
                     <p className="text-sm md:text-base text-foreground/90">
-                      Planned raise to scale Owino once the MVP is live and delivering real results.
+                      {t("communityLaunch.nextBody")}
                     </p>
                   </div>
                 </div>
 
                 <p className="text-sm md:text-base text-foreground leading-relaxed">
-                  Backing this campaign means{" "}
-                  <span className="font-semibold">you help push Owino over the line from prototype to fundable company.</span>
+                  {t("communityLaunch.backing")}
                 </p>
               </div>
             </Section>
@@ -1198,137 +1004,113 @@ const CampaignV2 = () => {
                 <div className="space-y-3 text-center">
                   <div className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.3em] text-foreground">
                     <Sparkles className="h-3 w-3 text-primary" />
-                    Rewards &amp; Support
+                    {t("rewards.eyebrow")}
                   </div>
                   <h2 className="text-2xl md:text-3xl font-semibold">
-                    Choose a reward that actually moves your debt plan forward.
+                    {t("rewards.title")}
                   </h2>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                  {/* $15 – Early Plus Supporter */}
                   <div className="rounded-2xl border border-border bg-muted/30 p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <Gift className="h-5 w-5 text-primary" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$15</span>
-                        <span>– Early Plus Supporter</span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.earlyPlus15.title")}
                       </p>
                     </div>
-                    <p className="text-sm md:text-base text-foreground">PLUS plan for 3 months for the price of 1 month</p>
+                    <p className="text-sm md:text-base text-foreground">{t("rewards.earlyPlus15.description")}</p>
                   </div>
 
-                  {/* $100 – 1-Year Plus Plan */}
                   <div className="rounded-2xl border border-border bg-muted/30 p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <Star className="h-5 w-5 text-primary" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$100</span>
-                        <span>– 1-Year Plus Plan (Early Plus Bird)</span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.plusBird100.title")}
                       </p>
                     </div>
-                    <p className="text-sm md:text-base text-foreground">PLUS for one year at 55% discount</p>
+                    <p className="text-sm md:text-base text-foreground">{t("rewards.plusBird100.description")}</p>
                   </div>
 
-                  {/* $350 – Lifetime Plus (Limited #1) */}
                   <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <Award className="h-5 w-5 text-primary" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$350</span>
-                        <span>
-                          – Lifetime Plus (Limited #1){" "}
-                          <span className="text-primary">(100)</span>
-                        </span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.lifetimePlus350.title")}
                       </p>
                     </div>
-                    <p className="text-sm md:text-base text-foreground">Lifetime PLUS plan</p>
+                    <p className="text-sm md:text-base text-foreground">{t("rewards.lifetimePlus350.description")}</p>
                   </div>
 
-                  {/* $500 – Lifetime Plus (Limited #2) */}
                   <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <Award className="h-5 w-5 text-primary" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$500</span>
-                        <span>
-                          – Lifetime Plus (Limited #2){" "}
-                          <span className="text-primary">(200)</span>
-                        </span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.lifetimePlus500.title")}
                       </p>
                     </div>
-                    <p className="text-sm md:text-base text-foreground">Lifetime PLUS plan</p>
+                    <p className="text-sm md:text-base text-foreground">{t("rewards.lifetimePlus500.description")}</p>
                   </div>
 
-                  {/* $100 – Early Pro Supporter */}
                   <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <Gift className="h-5 w-5 text-primary" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$100</span>
-                        <span>– Early Pro Supporter</span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.earlyPro100.title")}
                       </p>
                     </div>
-                    <p className="text-sm md:text-base text-foreground">PRO plan for 3 months for the price of 1 month</p>
+                    <p className="text-sm md:text-base text-foreground">{t("rewards.earlyPro100.description")}</p>
                   </div>
 
-                  {/* $550 – 1-Year Pro Plan */}
                   <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <Star className="h-5 w-5 text-primary" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$550</span>
-                        <span>– 1-Year Pro Plan (Early Pro Bird)</span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.proBird550.title")}
                       </p>
                     </div>
-                    <p className="text-sm md:text-base text-foreground">PRO for one year at 45% discount</p>
+                    <p className="text-sm md:text-base text-foreground">{t("rewards.proBird550.description")}</p>
                   </div>
 
-                  {/* $2500 – Small Team Support */}
                   <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <Users className="h-5 w-5 text-foreground" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$2500</span>
-                        <span> – Small Team Support</span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.smallTeam2500.title")}
                       </p>
                     </div>
                     <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                      <li>3x 5-year Lifetime PRO plans</li>
-                      <li>Priority feature input</li>
+                      {rewardsSmallTeamItems.map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
                     </ul>
                   </div>
 
-                  {/* $5000 – Large Team Support */}
                   <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <Users className="h-5 w-5 text-foreground" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$5000</span>
-                        <span> – Large Team Support</span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.largeTeam5000.title")}
                       </p>
                     </div>
                     <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                      <li>10x 5-year Lifetime PRO plans</li>
-                      <li>Priority feature input</li>
+                      {rewardsLargeTeamItems.map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
                     </ul>
                   </div>
 
-                  {/* $5500 – Strategic Supporter Pack */}
                   <div className="rounded-2xl border border-primary/25 bg-card p-4 space-y-2 md:col-span-2">
                     <div className="flex items-center gap-2">
                       <Briefcase className="h-5 w-5 text-foreground" />
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground flex items-baseline gap-1">
-                        <span className="text-sm md:text-base">$5500</span>
-                        <span> – Strategic Supporter Pack</span>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
+                        {t("rewards.strategic5500.title")}
                       </p>
                     </div>
                     <ul className="space-y-1.5 text-sm md:text-base text-foreground list-disc list-inside">
-                      <li>Lifetime PRO</li>
-                      <li>Priority feature input</li>
-                      <li>Invitation to private roadmap calls</li>
-                      <li>Name or company listed as a “Founding Sponsor”</li>
-                      <li>Custom service adjustment</li>
+                      {rewardsStrategicItems.map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
                     </ul>
                   </div>
                 </div>

@@ -1,0 +1,37 @@
+{
+  "welcome": {
+    "subject": "Vítejte v Owino",
+    "preview": "Začněte svou cestu ke svobodě od dluhů",
+    "greeting": "Ahoj {{name}},",
+    "body": "Vítejte v Owino! Těšíme se, že vám pomůžeme převzít kontrolu nad splácením dluhů.",
+    "cta": "Přejít na přehled"
+  },
+  "paymentReminder": {
+    "subject": "Připomínka platby: {{debtName}}",
+    "preview": "Blíží se splatnost vaší platby",
+    "greeting": "Ahoj {{name}},",
+    "body": "Připomínáme, že platba za {{debtName}} je splatná {{dueDate}}.",
+    "amount": "Částka k úhradě: {{amount}}",
+    "cta": "Zobrazit platební plán"
+  },
+  "monthlySummary": {
+    "subject": "Váš měsíční souhrn splácení dluhů",
+    "preview": "Podívejte se na svůj pokrok tento měsíc",
+    "greeting": "Ahoj {{name}},",
+    "body": "Zde je váš měsíční souhrn za {{month}}.",
+    "interestSaved": "Úspora z úroků tento měsíc: {{amount}}",
+    "cta": "Zobrazit celý report"
+  },
+  "autoPayment": {
+    "subject": "Automatická platba provedena: {{debtName}}",
+    "preview": "Vaše automatická platba proběhla úspěšně",
+    "greeting": "Ahoj {{name}},",
+    "body": "Zpracovali jsme vaši automatickou platbu za {{debtName}}.",
+    "amount": "Zaplacená částka: {{amount}}",
+    "cta": "Historie plateb"
+  },
+  "preview": {
+    "title": "Náhled e-mailu",
+    "selectTemplate": "Vyberte šablonu"
+  }
+}

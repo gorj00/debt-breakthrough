@@ -1,0 +1,266 @@
+{
+  "hero": {
+    "titleLine1": "Take Control of Your",
+    "titleLine2": "Debt Journey",
+    "subtitle": "End the stress of overwhelming bills with proven debt management strategies. Track your progress, optimize payments, and build lasting financial confidence.",
+    "pillSnowball": "Snowball Method",
+    "pillAvalanche": "Avalanche Strategy",
+    "pillTracking": "Smart Tracking",
+    "ctaStart": "Start Your Journey",
+    "ctaLearnMore": "Learn More",
+    "statDebtEliminated": "Debt Eliminated",
+    "statSuccessStories": "Success Stories",
+    "statFasterPayoff": "Faster Payoff",
+    "saveOnInterest": "Save on interest",
+    "trackProgress": "Track progress",
+    "heroImageAlt": "Woman stressed about debt and bills",
+    "statDebtEliminatedValue": "$4.5M+",
+    "statSuccessStoriesValue": "1,000+",
+    "statFasterPayoffValue": "85%",
+    "saveOnInterestValue": "+$2,340",
+    "trackProgressValue": "67%"
+  },
+  "features": {
+    "sectionTitle": "Powerful Tools for Debt Freedom",
+    "sectionSubtitle": "Our comprehensive suite of features helps you create, track, and optimize your debt payment strategy for maximum efficiency.",
+    "snowballTitle": "Snowball Method",
+    "snowballDescription": "Pay off smallest debts first for psychological wins and momentum building.",
+    "avalancheTitle": "Avalanche Strategy",
+    "avalancheDescription": "Tackle highest interest rates first to minimize total interest paid.",
+    "visualTrackingTitle": "Visual Progress Tracking",
+    "visualTrackingDescription": "Beautiful charts and graphs to visualize your debt elimination journey.",
+    "calculatorTitle": "Payment Calculator",
+    "calculatorDescription": "Smart calculations showing interest vs principal for each payment.",
+    "schedulingTitle": "Automated Scheduling",
+    "schedulingDescription": "Set up automatic payment reminders and due date tracking.",
+    "analyticsTitle": "Detailed Analytics",
+    "analyticsDescription": "Comprehensive reports on your payment history and projections.",
+    "exploreAll": "Explore All Features",
+    "automationTitle": "Smart Automation Features",
+    "automationSubtitle": "Let our intelligent system handle the calculations and tracking while you focus on achieving your financial goals.",
+    "paymentReminders": "Payment Reminders",
+    "securePrivate": "Secure & Private",
+    "realTimeUpdates": "Real-time Updates"
+  },
+  "howItWorks": {
+    "title": "How It Works",
+    "subtitle": "Get started on your debt-free journey in just four simple steps. Our proven process has helped thousands achieve financial freedom.",
+    "step1Title": "Add Your Debts",
+    "step1Description": "Enter all your debts with current balances, interest rates, and minimum payments.",
+    "step1Details": [
+      "Credit cards",
+      "Student loans",
+      "Personal loans",
+      "Medical debt"
+    ],
+    "step2Title": "Choose Your Strategy",
+    "step2Description": "Select between snowball and avalanche methods, or let our AI recommend the best approach.",
+    "step2Details": [
+      "Snowball method",
+      "Avalanche strategy",
+      "Custom approach",
+      "AI recommendations"
+    ],
+    "step3Title": "Track Progress",
+    "step3Description": "Monitor your payments, visualize progress, and stay motivated with detailed analytics.",
+    "step3Details": [
+      "Payment tracking",
+      "Progress charts",
+      "Interest savings",
+      "Completion timeline"
+    ],
+    "step4Title": "Achieve Freedom",
+    "step4Description": "Celebrate milestones and enjoy financial freedom as you eliminate debt systematically.",
+    "step4Details": [
+      "Milestone rewards",
+      "Freedom date",
+      "Total savings",
+      "Success celebration"
+    ],
+    "timelineTitle": "Your Debt Freedom Timeline",
+    "timelineSubtitle": "Visualize your progress every step of the way",
+    "untilDebtFree": "Until debt-free",
+    "interestSaved": "Interest Saved",
+    "timeSaved": "Time Saved",
+    "timelineDebts": [
+      { "name": "Credit Card 1", "percent": "85%" },
+      { "name": "Student Loan", "percent": "42%" },
+      { "name": "Personal Loan", "percent": "18%" }
+    ],
+    "monthsUntilFree": "8 months",
+    "interestSavedAmount": "$3,240",
+    "timeSavedValue": "2.3 years"
+  },
+  "payoffComparison": {
+    "title": "Strategic vs. Standard Debt Payment",
+    "subtitle": "Compare the power of strategic debt elimination methods against traditional minimum payment approaches.",
+    "strategicTitle": "Strategic Debt Elimination",
+    "strategicSubtitle": "Choose your approach for faster debt freedom",
+    "minimumApproachTitle": "Minimum Payment Approach",
+    "minimumApproachSubtitle": "Traditional debt management without strategy",
+    "toDebtFreedom": "to debt freedom",
+    "interestSaved": "interest saved",
+    "totalDebt": "total debt",
+    "debtEliminated": "debt eliminated",
+    "paymentTimeline": "Payment Timeline",
+    "monthlyBudgetTotal": "Monthly Budget Total",
+    "perMonth": "per month",
+    "advantages": "Advantages",
+    "considerations": "Considerations",
+    "noStrategicApproach": "No Strategic Approach",
+    "extendedTimeline": "extended timeline",
+    "totalInterestPaid": "total interest paid",
+    "minimumPaymentSchedule": "Minimum Payment Schedule",
+    "minPayment": "Min Payment",
+    "timeline": "Timeline",
+    "whyMinimumsFallShort": "Why Minimum Payments Fall Short",
+    "hiddenCosts": "The Hidden Costs",
+    "twoTimesLonger": "2x longer",
+    "comparedToStrategic": "compared to strategic methods",
+    "extraInterestPaid": "extra interest paid",
+    "snowballMethod": "Snowball Method",
+    "avalancheStrategy": "Avalanche Strategy",
+    "tableDebt": "Debt",
+    "tableBalance": "Balance",
+    "tableMonths": "Months",
+    "snowball": {
+      "description": "Pay minimum on all debts, then attack the smallest balance first. This builds momentum through quick wins.",
+      "pros": [
+        "Quick psychological wins",
+        "Builds momentum fast",
+        "Great for motivation",
+        "Reduces number of payments quickly"
+      ],
+      "cons": [
+        "May pay more interest overall",
+        "Takes longer than avalanche",
+        "Less mathematically optimal"
+      ],
+      "debts": [
+        { "name": "Credit Card 1", "balance": "$2,000", "payment": "$300", "months": "7" },
+        { "name": "Personal Loan", "balance": "$5,000", "payment": "$450", "months": "12" },
+        { "name": "Car Loan", "balance": "$15,000", "payment": "$650", "months": "24" }
+      ]
+    },
+    "avalanche": {
+      "description": "Pay minimum on all debts, then attack the highest interest rate first. This saves the most money mathematically.",
+      "pros": [
+        "Saves the most money",
+        "Mathematically optimal",
+        "Faster debt freedom",
+        "Lower total interest paid"
+      ],
+      "cons": [
+        "Less immediate satisfaction",
+        "Requires more discipline",
+        "Slower initial progress feeling"
+      ],
+      "debts": [
+        { "name": "Car Loan (8.5%)", "balance": "$15,000", "payment": "$700", "months": "22" },
+        { "name": "Personal Loan (6.2%)", "balance": "$5,000", "payment": "$400", "months": "13" },
+        { "name": "Credit Card (4.9%)", "balance": "$2,000", "payment": "$250", "months": "8" }
+      ]
+    },
+    "minimum": {
+      "issues": [
+        "Paying only minimums extends debt indefinitely",
+        "Interest compounds continuously",
+        "No clear payoff timeline",
+        "Higher total cost over time"
+      ],
+      "debts": [
+        { "name": "Credit Card 1", "balance": "$2,000", "payment": "$50", "months": "45+" },
+        { "name": "Personal Loan", "balance": "$5,000", "payment": "$125", "months": "45+" },
+        { "name": "Car Loan", "balance": "$15,000", "payment": "$300", "months": "45+" }
+      ]
+    }
+  },
+  "successStories": {
+    "title": "Real People, Real Results",
+    "subtitle": "Join thousands who have transformed their financial lives with Owino's proven debt elimination strategies.",
+    "paidOff": "Paid Off",
+    "duration": "Duration",
+    "trustedBy": "Trusted by Professionals",
+    "professionalsTitle": "Financial Advisors & Enterprise Teams",
+    "disclaimer": "* Stories and figures are real, names and photos are illustrative to respect real users debt-free journeys and privacy.",
+    "individuals": {
+      "sarah": {
+        "name": "Sarah M.",
+        "location": "Denver, CO",
+        "amount": "$47,000",
+        "timeframe": "18 months",
+        "quote": "When I started, I had no idea which card to pay first. Owino showed me exactly how much I'd save by targeting my 24% APR card first. Seeing that interest savings number grow each month kept me going."
+      },
+      "marcusLisa": {
+        "name": "Marcus & Lisa T.",
+        "location": "Austin, TX",
+        "amount": "$82,500",
+        "timeframe": "3 years",
+        "quote": "We tried budgeting apps before but always fell off after a month. What made the difference was the automatic payment scheduling - we set it once and stopped arguing about who forgot to pay what. Three years later, we're debt-free and actually talking about buying a house."
+      },
+      "jennifer": {
+        "name": "Jennifer K.",
+        "location": "Seattle, WA",
+        "amount": "$31,200",
+        "timeframe": "14 months",
+        "quote": "I kept forgetting payment dates and getting hit with late fees. The calendar sync and reminders solved that completely. Haven't missed one in 14 months."
+      }
+    },
+    "professionals": {
+      "advisor": {
+        "name": "Robert Chen, CFP®",
+        "role": "Certified Financial Planner",
+        "company": "Chen Wealth Advisors",
+        "metric": "120+ client plans created",
+        "quote": "I build debt payoff plans with my clients right in our sessions, then share them so they can track progress between meetings. It's replaced my spreadsheets entirely and clients actually follow through because they own the plan."
+      },
+      "enterprise": {
+        "name": "Amanda Foster",
+        "role": "HR Director",
+        "company": "TechFlow Inc.",
+        "metric": "230 employees enrolled",
+        "quote": "We added Owino to our financial wellness benefits last year. Employee survey showed 67% of users felt less stressed about money. It's become one of our most-used perks."
+      },
+      "enterpriseEu": {
+        "name": "Daniel Müller",
+        "role": "CFO",
+        "company": "NovaTech GmbH",
+        "metric": "€4.2M liabilities managed",
+        "quote": "Managing vendor payments across 12 countries with different currencies was a nightmare. Owino's multi-currency tracking and priority scheduling helped us reduce our outstanding liabilities by 34% in the first year while avoiding late payment penalties."
+      }
+    }
+  },
+  "notFound": {
+    "code": "404",
+    "message": "Oops! Page not found",
+    "returnHome": "Return to Home"
+  },
+  "featuresPage": {
+    "heroTitle": "Everything You Need to Become Debt-Free",
+    "snowballStrategy": "Snowball Strategy",
+    "avalancheStrategy": "Avalanche Strategy",
+    "aiDynamic": "AI Dynamic Optimization",
+    "calendarIntegration": "Calendar Integration",
+    "emailSmsAlerts": "Email & SMS Alerts",
+    "amortizationTables": "Amortization Tables",
+    "support": "World-Class Support",
+    "customSolutions": "Custom Solutions for Your Needs",
+    "readyCta": "Ready to Start Your Journey?"
+  },
+  "termsSample": {
+    "legalDocument": "Legal Document",
+    "title": "Terms of Service",
+    "lastUpdated": "Last updated:",
+    "section1": "1. Introduction and Acceptance",
+    "section2": "2. Age Requirement",
+    "introParagraph": "Welcome to Owino (\"we,\" \"our,\" or \"us\"). These Terms of Service (\"Terms\") govern your access to and use of the Owino debt payoff planning application and related services (collectively, the \"Service\"). By accessing or using the Service, you agree to be bound by these Terms."
+  },
+  "marketing": {
+    "title": "Marketing Assets",
+    "subtitle": "Download banners for promotional use.",
+    "banner1": "Banner 1 — Hero",
+    "headline": "Are Your Debts\nStressing You Out?\nUse Owino!",
+    "tagline": "Outsmart Banks!",
+    "subheadline": "Debts Payoff Planner\nSave Money & Time"
+  }
+}

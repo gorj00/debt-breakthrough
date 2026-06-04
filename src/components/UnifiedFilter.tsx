@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ChevronDown, X, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EPlanStatus, EPlanType } from "@/lib/api";
+import { useTranslation } from "react-i18next";
 
 interface UnifiedFilterProps {
   statusFilter: string;
@@ -11,33 +12,39 @@ interface UnifiedFilterProps {
   onStrategyChange: (value: string) => void;
 }
 
-const statusOptions: { value: EPlanStatus; label: string; color: string }[] = [
-  { value: EPlanStatus.INITIATED, label: "Initiated", color: "bg-violet-500/10 text-violet-600 border-violet-500/20" },
-  { value: EPlanStatus.ACTIVE, label: "Active", color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" },
-  { value: EPlanStatus.CLOSED, label: "Closed", color: "bg-slate-500/10 text-slate-600 border-slate-500/20" },
-  { value: EPlanStatus.PAID_OFF, label: "Paid off", color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
-  { value: EPlanStatus.BLOCKED, label: "Blocked", color: "bg-red-500/10 text-red-600 border-red-500/20" },
-  { value: EPlanStatus.PAUSED, label: "Paused", color: "bg-amber-500/10 text-amber-600 border-amber-500/20" },
-];
-
-const strategyOptions: { value: EPlanType; label: string; color: string }[] = [
-  { value: EPlanType.SNOWBALL, label: "Snowball", color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
-  { value: EPlanType.AVALANCHE, label: "Avalanche", color: "bg-purple-500/10 text-purple-600 border-purple-500/20" },
-  { value: EPlanType.AI_DYNAMIC, label: "AI Dynamic", color: "bg-fuchsia-500/10 text-fuchsia-600 border-fuchsia-500/20" },
-];
-
 export function UnifiedFilter({
   statusFilter,
   strategyFilter,
   onStatusChange,
   onStrategyChange,
 }: UnifiedFilterProps) {
+  const { t } = useTranslation(["dashboard", "common"]);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const statusOptions = useMemo(
+    () => [
+      { value: EPlanStatus.INITIATED, label: t("common:planStatus.initiated"), color: "bg-violet-500/10 text-violet-600 border-violet-500/20" },
+      { value: EPlanStatus.ACTIVE, label: t("common:planStatus.active"), color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" },
+      { value: EPlanStatus.CLOSED, label: t("common:planStatus.closed"), color: "bg-slate-500/10 text-slate-600 border-slate-500/20" },
+      { value: EPlanStatus.PAID_OFF, label: t("common:planStatus.paidOff"), color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
+      { value: EPlanStatus.BLOCKED, label: t("common:planStatus.blocked"), color: "bg-red-500/10 text-red-600 border-red-500/20" },
+      { value: EPlanStatus.PAUSED, label: t("common:planStatus.paused"), color: "bg-amber-500/10 text-amber-600 border-amber-500/20" },
+    ],
+    [t],
+  );
+
+  const strategyOptions = useMemo(
+    () => [
+      { value: EPlanType.SNOWBALL, label: t("common:strategy.snowball"), color: "bg-blue-500/10 text-blue-600 border-blue-500/20" },
+      { value: EPlanType.AVALANCHE, label: t("common:strategy.avalanche"), color: "bg-purple-500/10 text-purple-600 border-purple-500/20" },
+      { value: EPlanType.AI_DYNAMIC, label: t("common:strategy.aiDynamic"), color: "bg-fuchsia-500/10 text-fuchsia-600 border-fuchsia-500/20" },
+    ],
+    [t],
+  );
+
   const hasFilters = statusFilter !== "all" || strategyFilter !== "all";
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
@@ -63,28 +70,27 @@ export function UnifiedFilter({
 
   return (
     <div ref={containerRef} className="relative">
-      {/* Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
           "flex items-center gap-2 min-w-[180px] h-10 px-3 py-2 rounded-md border bg-background text-sm transition-colors",
           "hover:bg-accent/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
           isOpen && "ring-2 ring-ring ring-offset-2",
-          hasFilters ? "border-primary/50" : "border-input"
+          hasFilters ? "border-primary/50" : "border-input",
         )}
       >
         <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
-        
+
         <div className="flex items-center gap-1.5 flex-1 overflow-hidden">
           {!hasFilters ? (
-            <span className="text-muted-foreground">Filter</span>
+            <span className="text-muted-foreground">{t("common:actions.filter")}</span>
           ) : (
             <>
               {getStatusOption() && (
                 <Badge
                   className={cn(
                     "text-xs px-2 py-0.5 flex items-center gap-1 shrink-0",
-                    getStatusOption()?.color
+                    getStatusOption()?.color,
                   )}
                 >
                   {getStatusOption()?.label}
@@ -98,7 +104,7 @@ export function UnifiedFilter({
                 <Badge
                   className={cn(
                     "text-xs px-2 py-0.5 flex items-center gap-1 shrink-0",
-                    getStrategyOption()?.color
+                    getStrategyOption()?.color,
                   )}
                 >
                   {getStrategyOption()?.label}
@@ -111,22 +117,20 @@ export function UnifiedFilter({
             </>
           )}
         </div>
-        
+
         <ChevronDown
           className={cn(
             "h-4 w-4 text-muted-foreground shrink-0 transition-transform ml-auto",
-            isOpen && "rotate-180"
+            isOpen && "rotate-180",
           )}
         />
       </button>
 
-      {/* Dropdown */}
       {isOpen && (
         <div className="absolute top-full left-0 mt-1 w-56 rounded-md border bg-popover shadow-lg z-50 overflow-hidden animate-in fade-in-0 zoom-in-95">
-          {/* Status Category */}
           <div className="p-2">
             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Status
+              {t("dashboard:filter.status")}
             </div>
             <div className="space-y-0.5">
               {statusOptions.map((option) => (
@@ -138,7 +142,7 @@ export function UnifiedFilter({
                   className={cn(
                     "w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm transition-colors text-left",
                     "hover:bg-accent",
-                    statusFilter === option.value && "bg-accent"
+                    statusFilter === option.value && "bg-accent",
                   )}
                 >
                   <div
@@ -146,7 +150,7 @@ export function UnifiedFilter({
                       "w-4 h-4 rounded border-2 flex items-center justify-center transition-colors",
                       statusFilter === option.value
                         ? "border-primary bg-primary"
-                        : "border-muted-foreground/30"
+                        : "border-muted-foreground/30",
                     )}
                   >
                     {statusFilter === option.value && (
@@ -167,13 +171,11 @@ export function UnifiedFilter({
             </div>
           </div>
 
-          {/* Divider */}
           <div className="h-px bg-border mx-2" />
 
-          {/* Strategy Category */}
           <div className="p-2">
             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Strategy
+              {t("dashboard:filter.strategy")}
             </div>
             <div className="space-y-0.5">
               {strategyOptions.map((option) => (
@@ -185,7 +187,7 @@ export function UnifiedFilter({
                   className={cn(
                     "w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm transition-colors text-left",
                     "hover:bg-accent",
-                    strategyFilter === option.value && "bg-accent"
+                    strategyFilter === option.value && "bg-accent",
                   )}
                 >
                   <div
@@ -193,7 +195,7 @@ export function UnifiedFilter({
                       "w-4 h-4 rounded border-2 flex items-center justify-center transition-colors",
                       strategyFilter === option.value
                         ? "border-primary bg-primary"
-                        : "border-muted-foreground/30"
+                        : "border-muted-foreground/30",
                     )}
                   >
                     {strategyFilter === option.value && (
@@ -214,7 +216,6 @@ export function UnifiedFilter({
             </div>
           </div>
 
-          {/* Clear All */}
           {hasFilters && (
             <>
               <div className="h-px bg-border mx-2" />
@@ -226,7 +227,7 @@ export function UnifiedFilter({
                   }}
                   className="w-full px-2 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-foreground transition-colors text-center"
                 >
-                  Clear all filters
+                  {t("common:actions.clearAllFilters")}
                 </button>
               </div>
             </>

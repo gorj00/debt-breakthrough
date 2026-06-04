@@ -31,9 +31,24 @@ import Header from "@/components/Landing/Header";
 import Footer from "@/components/Landing/Footer";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { formatDemoMoney, tStringList } from "@/lib/i18nLists";
+
+type DebtExample = { name: string; amount?: string; apr?: string };
+type DebtCardItem = { name: string; amount: string };
+type CustomSolutionCard = { title: string; description: string };
+
+const transStrong = { strong: <strong /> };
+
 // Snowball Section Component with Expandable Algorithm Explanation
 const SnowballSection = () => {
+  const { t } = useTranslation("features");
   const [isOpen, setIsOpen] = useState(false);
+  const snowballBenefits = tStringList(t, "snowball.benefits");
+  const step4Items = tStringList(t, "snowball.step4.items");
+  const growthLineCount = tStringList(t, "snowball.step3.growthLines").length;
+  const step1Examples = t("snowball.step1.examples", { returnObjects: true }) as DebtExample[];
+  const cardDebts = (t("snowball.card.debts", { returnObjects: true }) as DebtCardItem[]) ?? [];
   return (
     <section className="py-24 bg-gradient-to-br from-blue-50/80 to-indigo-50/50 dark:from-blue-950/20 dark:to-indigo-950/10 relative overflow-hidden">
       <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-200/30 dark:bg-blue-800/10 rounded-full blur-3xl" />
@@ -43,20 +58,12 @@ const SnowballSection = () => {
           <div className="order-2 lg:order-1">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/30 mb-6">
               <Target className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Strategy #1</span>
+              <span className="text-sm font-medium text-blue-700 dark:text-blue-300">{t("snowball.badge")}</span>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">Snowball Strategy</h2>
-            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-              Build unstoppable momentum by tackling your smallest debts first. Watch each victory fuel your motivation
-              as you roll payments into larger debts, creating an avalanche of progress.
-            </p>
+            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">{t("snowball.title")}</h2>
+            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">{t("snowball.intro")}</p>
             <div className="space-y-4 mb-8">
-              {[
-                "Quick wins boost psychological motivation",
-                "Simple to understand and execute",
-                "Perfect for staying motivated long-term",
-                "Reduces number of debts faster",
-              ].map((item, i) => (
+              {snowballBenefits.map((item, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
                     <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
@@ -72,7 +79,7 @@ const SnowballSection = () => {
                 <div className="flex items-center justify-between p-4 bg-blue-100/50 dark:bg-blue-900/20 rounded-xl border border-blue-200/50 dark:border-blue-800/30 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors cursor-pointer group">
                   <div className="flex items-center gap-3">
                     <Info className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    <span className="font-medium text-blue-800 dark:text-blue-300">How the Snowball Works</span>
+                    <span className="font-medium text-blue-800 dark:text-blue-300">{t("snowball.howItWorks")}</span>
                   </div>
                   <ChevronDown
                     className={`h-5 w-5 text-blue-600 dark:text-blue-400 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
@@ -89,31 +96,20 @@ const SnowballSection = () => {
                     <div>
                       <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <ArrowDownUp className="h-4 w-4 text-blue-600" />
-                        Sort by Balance (Smallest First)
+                        {t("snowball.step1.title")}
                       </h4>
                       <p className="text-muted-foreground text-sm leading-relaxed">
-                        All your debts are automatically sorted from <strong>smallest balance to largest</strong>,
-                        regardless of interest rate. This creates your payoff order.
+                        <Trans ns="features" i18nKey="snowball.step1.bodyHtml" components={transStrong} />
                       </p>
                       <div className="mt-3 p-3 bg-muted/50 rounded-lg">
-                        <p className="text-xs text-muted-foreground mb-2">Example sorting:</p>
+                        <p className="text-xs text-muted-foreground mb-2">{t("snowball.step1.exampleLabel")}</p>
                         <div className="space-y-1.5 font-mono text-sm">
-                          <div className="flex justify-between text-foreground">
-                            <span>1. Store Card</span>
-                            <span className="text-blue-600 font-semibold">$450</span>
-                          </div>
-                          <div className="flex justify-between text-foreground">
-                            <span>2. Medical Bill</span>
-                            <span className="text-blue-600 font-semibold">$1,200</span>
-                          </div>
-                          <div className="flex justify-between text-foreground">
-                            <span>3. Credit Card</span>
-                            <span className="text-blue-600 font-semibold">$3,800</span>
-                          </div>
-                          <div className="flex justify-between text-foreground">
-                            <span>4. Car Loan</span>
-                            <span className="text-blue-600 font-semibold">$12,000</span>
-                          </div>
+                          {step1Examples.map((row, i) => (
+                            <div key={i} className="flex justify-between text-foreground">
+                              <span>{row.name}</span>
+                              <span className="text-blue-600 font-semibold">{row.amount}</span>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </div>
@@ -127,11 +123,10 @@ const SnowballSection = () => {
                     <div>
                       <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <DollarSign className="h-4 w-4 text-blue-600" />
-                        Focus Extra Payments on #1
+                        {t("snowball.step2.title")}
                       </h4>
                       <p className="text-muted-foreground text-sm leading-relaxed">
-                        Pay minimum payments on all debts, but direct any{" "}
-                        <strong>extra money toward the smallest debt</strong>. This accelerates its payoff dramatically.
+                        <Trans ns="features" i18nKey="snowball.step2.bodyHtml" components={transStrong} />
                       </p>
                     </div>
                   </div>
@@ -144,41 +139,34 @@ const SnowballSection = () => {
                     <div>
                       <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <Zap className="h-4 w-4 text-blue-600" />
-                        The Snowball Effect
+                        {t("snowball.step3.title")}
                       </h4>
                       <p className="text-muted-foreground text-sm leading-relaxed">
-                        When the smallest debt is paid off, take <strong>its entire payment amount</strong> and add it
-                        to the next debt's minimum payment. Your payment power grows like a snowball rolling downhill!
+                        <Trans ns="features" i18nKey="snowball.step3.bodyHtml" components={transStrong} />
                       </p>
                       <div className="mt-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50 rounded-xl border border-blue-200/50 dark:border-blue-800/30">
                         <p className="text-sm text-blue-800 dark:text-blue-200 font-medium mb-2">
-                          Example Snowball Growth:
+                          {t("snowball.step3.exampleTitle")}
                         </p>
                         <div className="space-y-2 text-sm">
-                          <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 rounded-full bg-blue-400"></div>
-                            <span className="text-foreground">
-                              Debt 1: $150/mo → <span className="text-green-600 font-medium">PAID OFF!</span>
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 rounded-full bg-blue-500"></div>
-                            <span className="text-foreground">
-                              Debt 2: $75 min + $150 = <span className="text-blue-600 font-semibold">$225/mo</span>
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-5 h-5 rounded-full bg-blue-600"></div>
-                            <span className="text-foreground">
-                              Debt 3: $100 min + $225 = <span className="text-blue-600 font-semibold">$325/mo</span>
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-full bg-indigo-600"></div>
-                            <span className="text-foreground">
-                              Debt 4: $200 min + $325 = <span className="text-blue-600 font-semibold">$525/mo</span>
-                            </span>
-                          </div>
+                          {Array.from({ length: growthLineCount }, (_, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <div
+                                className="rounded-full bg-blue-500"
+                                style={{ width: `${12 + i * 4}px`, height: `${12 + i * 4}px` }}
+                              />
+                              <span className="text-foreground">
+                                <Trans
+                                  ns="features"
+                                  i18nKey={`snowball.step3.growthLines.${i}`}
+                                  components={{
+                                    paid: <span className="text-green-600 font-medium" />,
+                                    amount: <span className="text-blue-600 font-semibold" />,
+                                  }}
+                                />
+                              </span>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </div>
@@ -192,25 +180,15 @@ const SnowballSection = () => {
                     <div>
                       <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <LineChart className="h-4 w-4 text-blue-600" />
-                        What You'll See in the App
+                        {t("snowball.step4.title")}
                       </h4>
                       <ul className="text-muted-foreground text-sm leading-relaxed space-y-2">
-                        <li className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                          <span>Your debts automatically ordered by balance in the payment schedule</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                          <span>Month-by-month amortization showing exact payment breakdowns</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                          <span>Visual progress bars celebrating each debt elimination</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                          <span>Projected payoff dates that update as you make progress</span>
-                        </li>
+                        {step4Items.map((item, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <CheckCircle2 className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   </div>
@@ -218,9 +196,7 @@ const SnowballSection = () => {
                   {/* Trade-off Note */}
                   <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200/50 dark:border-amber-800/30">
                     <p className="text-sm text-amber-800 dark:text-amber-200">
-                      <strong>Note:</strong> The Snowball method may cost slightly more in total interest compared to
-                      Avalanche, but research shows people are more likely to stick with it due to the psychological
-                      wins from quick debt eliminations.
+                      <Trans ns="features" i18nKey="snowball.noteHtml" components={transStrong} />
                     </p>
                   </div>
                 </div>
@@ -236,37 +212,21 @@ const SnowballSection = () => {
                     <Target className="h-7 w-7 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">Debt Snowball</h3>
-                    <p className="text-sm text-muted-foreground">Active Strategy</p>
+                    <h3 className="font-semibold text-foreground">{t("snowball.card.title")}</h3>
+                    <p className="text-sm text-muted-foreground">{t("snowball.card.subtitle")}</p>
                   </div>
                 </div>
                 <div className="space-y-3">
                   {[
-                    {
-                      name: "Credit Card A",
-                      amount: "$500",
-                      progress: 95,
-                    },
-                    {
-                      name: "Medical Bill",
-                      amount: "$1,200",
-                      progress: 60,
-                    },
-                    {
-                      name: "Personal Loan",
-                      amount: "$5,000",
-                      progress: 25,
-                    },
-                    {
-                      name: "Car Loan",
-                      amount: "$12,000",
-                      progress: 10,
-                    },
+                    { progress: 95 },
+                    { progress: 60 },
+                    { progress: 25 },
+                    { progress: 10 },
                   ].map((debt, i) => (
                     <div key={i} className="p-4 bg-muted/50 rounded-xl">
                       <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium text-foreground text-sm">{debt.name}</span>
-                        <span className="text-sm text-muted-foreground">{debt.amount}</span>
+                        <span className="font-medium text-foreground text-sm">{cardDebts[i]?.name}</span>
+                        <span className="text-sm text-muted-foreground">{cardDebts[i]?.amount}</span>
                       </div>
                       <div className="h-2 bg-muted rounded-full overflow-hidden">
                         <div
@@ -290,7 +250,11 @@ const SnowballSection = () => {
 
 // Avalanche Section Component with Expandable Algorithm Explanation
 const AvalancheSection = () => {
+  const { t } = useTranslation("features");
   const [isOpen, setIsOpen] = useState(false);
+  const avalancheBenefits = tStringList(t, "avalanche.benefits");
+  const step4Items = tStringList(t, "avalanche.step4.items");
+  const step1Examples = t("avalanche.step1.examples", { returnObjects: true }) as DebtExample[];
   return (
     <section className="py-24 bg-gradient-to-br from-purple-50/80 to-pink-50/50 dark:from-purple-950/20 dark:to-pink-950/10 relative overflow-hidden">
       <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-200/30 dark:bg-purple-800/10 rounded-full blur-3xl" />
@@ -306,24 +270,24 @@ const AvalancheSection = () => {
                     <TrendingDown className="h-7 w-7 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">Interest Saved</h3>
-                    <p className="text-sm text-muted-foreground">Avalanche Method</p>
+                    <h3 className="font-semibold text-foreground">{t("avalanche.card.title")}</h3>
+                    <p className="text-sm text-muted-foreground">{t("avalanche.card.subtitle")}</p>
                   </div>
                 </div>
                 <div className="text-center py-8">
                   <div className="text-6xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
-                    $4,250
+                    {t("avalanche.card.totalSaved")}
                   </div>
-                  <p className="text-muted-foreground">Total interest saved</p>
+                  <p className="text-muted-foreground">{t("avalanche.card.totalSavedLabel")}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 bg-muted/50 rounded-xl text-center">
-                    <div className="text-2xl font-bold text-foreground">24.9%</div>
-                    <p className="text-xs text-muted-foreground">Highest APR tackled first</p>
+                    <div className="text-2xl font-bold text-foreground">{t("avalanche.card.highestApr")}</div>
+                    <p className="text-xs text-muted-foreground">{t("avalanche.card.highestAprLabel")}</p>
                   </div>
                   <div className="p-4 bg-muted/50 rounded-xl text-center">
-                    <div className="text-2xl font-bold text-foreground">18 mo</div>
-                    <p className="text-xs text-muted-foreground">Time to debt-free</p>
+                    <div className="text-2xl font-bold text-foreground">{t("avalanche.card.timeToFree")}</div>
+                    <p className="text-xs text-muted-foreground">{t("avalanche.card.timeToFreeLabel")}</p>
                   </div>
                 </div>
               </div>
@@ -332,20 +296,12 @@ const AvalancheSection = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30 mb-6">
               <TrendingDown className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-              <span className="text-sm font-medium text-purple-700 dark:text-purple-300">Strategy #2</span>
+              <span className="text-sm font-medium text-purple-700 dark:text-purple-300">{t("avalanche.badge")}</span>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">Avalanche Strategy</h2>
-            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-              Maximize your savings by attacking high-interest debt first. This mathematically optimal approach
-              minimizes the total interest you'll pay over time.
-            </p>
+            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">{t("avalanche.title")}</h2>
+            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">{t("avalanche.intro")}</p>
             <div className="space-y-4 mb-8">
-              {[
-                "Minimizes total interest paid",
-                "Mathematically optimal approach",
-                "Fastest path to zero debt",
-                "Ideal for analytical minds",
-              ].map((item, i) => (
+              {avalancheBenefits.map((item, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center">
                     <CheckCircle2 className="h-4 w-4 text-purple-600 dark:text-purple-400" />
@@ -361,7 +317,7 @@ const AvalancheSection = () => {
                 <div className="flex items-center justify-between p-4 bg-purple-100/50 dark:bg-purple-900/20 rounded-xl border border-purple-200/50 dark:border-purple-800/30 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors cursor-pointer group">
                   <div className="flex items-center gap-3">
                     <Info className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                    <span className="font-medium text-purple-800 dark:text-purple-300">How the Avalanche Works</span>
+                    <span className="font-medium text-purple-800 dark:text-purple-300">{t("avalanche.howItWorks")}</span>
                   </div>
                   <ChevronDown
                     className={`h-5 w-5 text-purple-600 dark:text-purple-400 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
@@ -378,31 +334,20 @@ const AvalancheSection = () => {
                     <div>
                       <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <Percent className="h-4 w-4 text-purple-600" />
-                        Sort by Interest Rate (Highest First)
+                        {t("avalanche.step1.title")}
                       </h4>
                       <p className="text-muted-foreground text-sm leading-relaxed">
-                        All your debts are automatically sorted from <strong>highest APR to lowest</strong>, regardless
-                        of balance. This ensures you eliminate the most expensive debt first.
+                        <Trans ns="features" i18nKey="avalanche.step1.bodyHtml" components={transStrong} />
                       </p>
                       <div className="mt-3 p-3 bg-muted/50 rounded-lg">
-                        <p className="text-xs text-muted-foreground mb-2">Example sorting:</p>
+                        <p className="text-xs text-muted-foreground mb-2">{t("avalanche.step1.exampleLabel")}</p>
                         <div className="space-y-1.5 font-mono text-sm">
-                          <div className="flex justify-between text-foreground">
-                            <span>1. Store Card ($450)</span>
-                            <span className="text-purple-600 font-semibold">24.99% APR</span>
-                          </div>
-                          <div className="flex justify-between text-foreground">
-                            <span>2. Credit Card ($3,800)</span>
-                            <span className="text-purple-600 font-semibold">19.99% APR</span>
-                          </div>
-                          <div className="flex justify-between text-foreground">
-                            <span>3. Personal Loan ($8,000)</span>
-                            <span className="text-purple-600 font-semibold">12.5% APR</span>
-                          </div>
-                          <div className="flex justify-between text-foreground">
-                            <span>4. Car Loan ($12,000)</span>
-                            <span className="text-purple-600 font-semibold">5.9% APR</span>
-                          </div>
+                          {step1Examples.map((row, i) => (
+                            <div key={i} className="flex justify-between text-foreground">
+                              <span>{row.name}</span>
+                              <span className="text-purple-600 font-semibold">{row.apr}</span>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </div>
@@ -416,12 +361,10 @@ const AvalancheSection = () => {
                     <div>
                       <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <DollarSign className="h-4 w-4 text-purple-600" />
-                        Attack the Highest Interest First
+                        {t("avalanche.step2.title")}
                       </h4>
                       <p className="text-muted-foreground text-sm leading-relaxed">
-                        Pay minimum payments on all debts, but throw every extra dollar at the{" "}
-                        <strong>highest interest rate debt</strong>. This stops the most expensive interest from
-                        compounding.
+                        <Trans ns="features" i18nKey="avalanche.step2.bodyHtml" components={transStrong} />
                       </p>
                     </div>
                   </div>
@@ -434,29 +377,37 @@ const AvalancheSection = () => {
                     <div>
                       <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <TrendingDown className="h-4 w-4 text-purple-600" />
-                        The Avalanche Effect
+                        {t("avalanche.step3.title")}
                       </h4>
                       <p className="text-muted-foreground text-sm leading-relaxed">
-                        When the highest-interest debt is eliminated, that payment <strong>"avalanches" down</strong> to
-                        the next highest rate debt. Your savings compound as you eliminate expensive debts first!
+                        <Trans ns="features" i18nKey="avalanche.step3.bodyHtml" components={transStrong} />
                       </p>
                       <div className="mt-3 p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/50 dark:to-pink-950/50 rounded-xl border border-purple-200/50 dark:border-purple-800/30">
                         <p className="text-sm text-purple-800 dark:text-purple-200 font-medium mb-2">
-                          Why This Saves Money:
+                          {t("avalanche.step3.whyTitle")}
                         </p>
                         <div className="space-y-2 text-sm text-muted-foreground">
                           <p>
-                            A $5,000 debt at <strong className="text-purple-600">24.99%</strong> APR costs{" "}
-                            <strong className="text-red-600">$1,250/year</strong> in interest
+                            <Trans
+                              ns="features"
+                              i18nKey="avalanche.step3.highAprLineHtml"
+                              components={{
+                                rate: <strong className="text-purple-600" />,
+                                cost: <strong className="text-red-600" />,
+                              }}
+                            />
                           </p>
                           <p>
-                            A $5,000 debt at <strong className="text-purple-600">5.9%</strong> APR costs{" "}
-                            <strong className="text-green-600">$295/year</strong> in interest
+                            <Trans
+                              ns="features"
+                              i18nKey="avalanche.step3.lowAprLineHtml"
+                              components={{
+                                rate: <strong className="text-purple-600" />,
+                                cost: <strong className="text-green-600" />,
+                              }}
+                            />
                           </p>
-                          <p className="pt-2 text-foreground font-medium">
-                            By eliminating high-interest debt first, you prevent the most costly interest from
-                            accumulating!
-                          </p>
+                          <p className="pt-2 text-foreground font-medium">{t("avalanche.step3.conclusion")}</p>
                         </div>
                       </div>
                     </div>
@@ -470,25 +421,15 @@ const AvalancheSection = () => {
                     <div>
                       <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <LineChart className="h-4 w-4 text-purple-600" />
-                        What You'll See in the App
+                        {t("avalanche.step4.title")}
                       </h4>
                       <ul className="text-muted-foreground text-sm leading-relaxed space-y-2">
-                        <li className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
-                          <span>Your debts ordered by interest rate in the payment schedule</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
-                          <span>Total interest saved comparison vs. minimum payments</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
-                          <span>Amortization tables showing interest vs. principal each month</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
-                          <span>Projected savings calculator as you make extra payments</span>
-                        </li>
+                        {step4Items.map((item, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   </div>
@@ -496,9 +437,7 @@ const AvalancheSection = () => {
                   {/* Trade-off Note */}
                   <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200/50 dark:border-amber-800/30">
                     <p className="text-sm text-amber-800 dark:text-amber-200">
-                      <strong>Note:</strong> The Avalanche method saves the most money mathematically, but the first
-                      debt might take longer to pay off (if it has a high balance). This requires patience—consider
-                      Snowball if you need quicker motivational wins.
+                      <Trans ns="features" i18nKey="avalanche.noteHtml" components={transStrong} />
                     </p>
                   </div>
                 </div>
@@ -511,6 +450,14 @@ const AvalancheSection = () => {
   );
 };
 const Features = () => {
+  const { t, i18n } = useTranslation("features");
+  const aiBenefits = tStringList(t, "ai.benefits");
+  const calendarBenefits = tStringList(t, "calendar.benefits");
+  const notificationBenefits = tStringList(t, "notifications.benefits");
+  const amortizationBenefits = tStringList(t, "amortization.benefits");
+  const supportBenefits = tStringList(t, "support.benefits");
+  const calendarWeekdays = tStringList(t, "calendar.weekdays");
+  const customSolutionCards = (t("customSolutions.cards", { returnObjects: true }) as CustomSolutionCard[]) ?? [];
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -525,21 +472,13 @@ const Features = () => {
           <div className="text-center max-w-4xl mx-auto">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8">
               <Sparkles className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Powerful Features</span>
+              <span className="text-sm font-medium text-primary">{t("hero.badge")}</span>
             </div>
-            <h1 className="text-5xl md:text-7xl font-bold text-foreground mb-6 leading-tight">
-              Everything You Need to
-              <span className="block bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                Crush Your Debt
-              </span>
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-              Discover the complete suite of tools designed to accelerate your journey to financial freedom with
-              precision and clarity.
-            </p>
+            <h1 className="text-5xl md:text-7xl font-bold text-foreground mb-6 leading-tight">{t("hero.title")}</h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10">{t("hero.subtitle")}</p>
             <Link to="/pricing">
               <Button variant="hero" size="lg" className="gap-2">
-                Get Started Free
+                {t("hero.cta")}
                 <ArrowRight className="h-5 w-5" />
               </Button>
             </Link>
@@ -563,24 +502,14 @@ const Features = () => {
             <div className="order-2 lg:order-1">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 mb-6">
                 <Brain className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                  AI-Powered strategy #3
-                </span>
+                <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">{t("ai.badge")}</span>
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">AI Dynamic Optimization</h2>
+              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">{t("ai.title")}</h2>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                The <strong>benefits of Snowball and Avalanche</strong> without any of their drawbacks! Our advanced
-                algorithm analyzes all possible combinations and variations related to both — the debts balances AND
-                their rates to find the most optimal repayment path. A personalized AI planner with mathematical
-                precision.
+                <Trans ns="features" i18nKey="ai.introHtml" components={transStrong} />
               </p>
               <div className="space-y-4">
-                {[
-                  "Considers all payment variations",
-                  "Optimizes for your unique debt profile",
-                  "Balances speed and interest savings",
-                  "Continuously recalculates as you pay",
-                ].map((item, i) => (
+                {aiBenefits.map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -593,8 +522,7 @@ const Features = () => {
                 <div className="flex items-start gap-3">
                   <Zap className="h-5 w-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-emerald-800 dark:text-emerald-300">
-                    <strong>How it works:</strong> The algorithm evaluates thousands of payment combinations to
-                    determine the absolute best strategy for your specific situation.
+                    <Trans ns="features" i18nKey="ai.howItWorksHtml" components={transStrong} />
                   </p>
                 </div>
               </div>
@@ -608,34 +536,36 @@ const Features = () => {
                       <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
                         <Brain className="h-6 w-6 text-white" />
                       </div>
-                      <span className="font-semibold text-foreground">AI Analysis</span>
+                      <span className="font-semibold text-foreground">{t("ai.card.title")}</span>
                     </div>
                     <div className="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-sm font-medium">
-                      Optimal
+                      {t("ai.card.optimalBadge")}
                     </div>
                   </div>
                   <div className="space-y-6">
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Combinations analyzed</span>
-                      <span className="font-mono text-lg font-bold text-foreground">12,847</span>
+                      <span className="text-muted-foreground">{t("ai.card.combinationsLabel")}</span>
+                      <span className="font-mono text-lg font-bold text-foreground">{t("ai.card.combinationsValue")}</span>
                     </div>
                     <div className="h-px bg-border" />
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Optimal strategy found</span>
-                      <span className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">Hybrid</span>
-                    </div>
-                    <div className="h-px bg-border" />
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Additional savings</span>
+                      <span className="text-muted-foreground">{t("ai.card.strategyLabel")}</span>
                       <span className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                        +$1,340
+                        {t("ai.card.strategyValue")}
+                      </span>
+                    </div>
+                    <div className="h-px bg-border" />
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">{t("ai.card.savingsLabel")}</span>
+                      <span className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                        {t("ai.card.savingsValue")}
                       </span>
                     </div>
                   </div>
                   <div className="mt-8 p-4 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-xl">
                     <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
                       <LineChart className="h-5 w-5" />
-                      <span className="text-sm font-medium">Outperforms standard methods by 15%</span>
+                      <span className="text-sm font-medium">{t("ai.card.outperforms")}</span>
                     </div>
                   </div>
                 </div>
@@ -660,12 +590,12 @@ const Features = () => {
                       <Calendar className="h-7 w-7 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-foreground">December 2024</h3>
-                      <p className="text-sm text-muted-foreground">Payment Schedule</p>
+                      <h3 className="font-semibold text-foreground">{t("calendar.mock.monthTitle")}</h3>
+                      <p className="text-sm text-muted-foreground">{t("calendar.mock.subtitle")}</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-7 gap-1 text-center text-xs mb-2">
-                    {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+                    {calendarWeekdays.map((d, i) => (
                       <div key={i} className="p-2 text-muted-foreground font-medium">
                         {d}
                       </div>
@@ -693,7 +623,7 @@ const Features = () => {
                   </div>
                   <div className="mt-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-xl flex items-center gap-3">
                     <div className="w-2 h-2 rounded-full bg-orange-500" />
-                    <span className="text-sm text-foreground">3 payments scheduled this month</span>
+                    <span className="text-sm text-foreground">{t("calendar.mock.scheduledCount")}</span>
                   </div>
                 </div>
               </div>
@@ -701,20 +631,12 @@ const Features = () => {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-100 dark:bg-orange-900/30 mb-6">
                 <Calendar className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-                <span className="text-sm font-medium text-orange-700 dark:text-orange-300">Calendar Sync</span>
+                <span className="text-sm font-medium text-orange-700 dark:text-orange-300">{t("calendar.badge")}</span>
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">Calendar Integration</h2>
-              <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Sync your payment schedule directly with Google Calendar, Apple Calendar, or Outlook. Never miss a due
-                date with seamless integration.
-              </p>
+              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">{t("calendar.title")}</h2>
+              <p className="text-lg text-muted-foreground mb-8 leading-relaxed">{t("calendar.intro")}</p>
               <div className="space-y-4">
-                {[
-                  "One-click calendar sync",
-                  "Automatic event updates",
-                  "Support for all major calendars",
-                  "Smart payment reminders",
-                ].map((item, i) => (
+                {calendarBenefits.map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-orange-100 dark:bg-orange-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-orange-600 dark:text-orange-400" />
@@ -737,32 +659,24 @@ const Features = () => {
             <div className="order-2 lg:order-1">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-100 dark:bg-rose-900/30 mb-6">
                 <Bell className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-                <span className="text-sm font-medium text-rose-700 dark:text-rose-300">Notifications</span>
+                <span className="text-sm font-medium text-rose-700 dark:text-rose-300">{t("notifications.badge")}</span>
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">Email & SMS Alerts</h2>
-              <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Stay on track with timely reminders delivered exactly when you need them. Choose your preferred channel
-                and notification frequency.
-              </p>
+              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">{t("notifications.title")}</h2>
+              <p className="text-lg text-muted-foreground mb-8 leading-relaxed">{t("notifications.intro")}</p>
               <div className="grid sm:grid-cols-2 gap-4 mb-8">
                 <div className="p-4 bg-card border border-border rounded-xl">
                   <Mail className="h-8 w-8 text-rose-600 dark:text-rose-400 mb-3" />
-                  <h4 className="font-semibold text-foreground mb-1">Email Reminders</h4>
-                  <p className="text-sm text-muted-foreground">Detailed payment summaries and due date alerts</p>
+                  <h4 className="font-semibold text-foreground mb-1">{t("notifications.emailTitle")}</h4>
+                  <p className="text-sm text-muted-foreground">{t("notifications.emailDescription")}</p>
                 </div>
                 <div className="p-4 bg-card border border-border rounded-xl">
                   <MessageSquare className="h-8 w-8 text-rose-600 dark:text-rose-400 mb-3" />
-                  <h4 className="font-semibold text-foreground mb-1">SMS Notifications</h4>
-                  <p className="text-sm text-muted-foreground">Quick text alerts for urgent deadlines</p>
+                  <h4 className="font-semibold text-foreground mb-1">{t("notifications.smsTitle")}</h4>
+                  <p className="text-sm text-muted-foreground">{t("notifications.smsDescription")}</p>
                 </div>
               </div>
               <div className="space-y-4">
-                {[
-                  "Customizable reminder timing",
-                  "Payment confirmation receipts",
-                  "Weekly progress summaries",
-                  "Milestone celebrations",
-                ].map((item, i) => (
+                {notificationBenefits.map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
@@ -784,12 +698,12 @@ const Features = () => {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-medium text-foreground">Payment Reminder</span>
-                          <span className="text-xs text-muted-foreground">2 min ago</span>
+                          <span className="font-medium text-foreground">{t("notifications.mock.paymentReminder.title")}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {t("notifications.mock.paymentReminder.time")}
+                          </span>
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          Your $250 payment to Credit Card A is due tomorrow. Click to pay now!
-                        </p>
+                        <p className="text-sm text-muted-foreground">{t("notifications.mock.paymentReminder.body")}</p>
                       </div>
                     </div>
                   </div>
@@ -801,12 +715,10 @@ const Features = () => {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-medium text-foreground">SMS Alert</span>
-                          <span className="text-xs text-muted-foreground">1 hour ago</span>
+                          <span className="font-medium text-foreground">{t("notifications.mock.smsAlert.title")}</span>
+                          <span className="text-xs text-muted-foreground">{t("notifications.mock.smsAlert.time")}</span>
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          🎉 Congrats! You've paid off Medical Bill. $1,200 debt eliminated!
-                        </p>
+                        <p className="text-sm text-muted-foreground">{t("notifications.mock.smsAlert.body")}</p>
                       </div>
                     </div>
                   </div>
@@ -818,12 +730,12 @@ const Features = () => {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-medium text-foreground">Weekly Summary</span>
-                          <span className="text-xs text-muted-foreground">Sunday</span>
+                          <span className="font-medium text-foreground">{t("notifications.mock.weeklySummary.title")}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {t("notifications.mock.weeklySummary.time")}
+                          </span>
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          This week: $750 paid, 2.3% closer to debt-free. Keep it up!
-                        </p>
+                        <p className="text-sm text-muted-foreground">{t("notifications.mock.weeklySummary.body")}</p>
                       </div>
                     </div>
                   </div>
@@ -849,20 +761,32 @@ const Features = () => {
                       <Table2 className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-foreground">Amortization Schedule</h3>
-                      <p className="text-sm text-muted-foreground">Personal Loan • $5,000</p>
+                      <h3 className="font-semibold text-foreground">{t("amortization.table.title")}</h3>
+                      <p className="text-sm text-muted-foreground">{t("amortization.table.subtitle")}</p>
                     </div>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-border">
-                          <th className="py-3 px-2 text-left text-muted-foreground font-medium">#</th>
-                          <th className="py-3 px-2 text-left text-muted-foreground font-medium">Date</th>
-                          <th className="py-3 px-2 text-right text-muted-foreground font-medium">Payment</th>
-                          <th className="py-3 px-2 text-right text-muted-foreground font-medium">Principal</th>
-                          <th className="py-3 px-2 text-right text-muted-foreground font-medium">Interest</th>
-                          <th className="py-3 px-2 text-right text-muted-foreground font-medium">Balance</th>
+                          <th className="py-3 px-2 text-left text-muted-foreground font-medium">
+                            {t("amortization.table.headers.num")}
+                          </th>
+                          <th className="py-3 px-2 text-left text-muted-foreground font-medium">
+                            {t("amortization.table.headers.date")}
+                          </th>
+                          <th className="py-3 px-2 text-right text-muted-foreground font-medium">
+                            {t("amortization.table.headers.payment")}
+                          </th>
+                          <th className="py-3 px-2 text-right text-muted-foreground font-medium">
+                            {t("amortization.table.headers.principal")}
+                          </th>
+                          <th className="py-3 px-2 text-right text-muted-foreground font-medium">
+                            {t("amortization.table.headers.interest")}
+                          </th>
+                          <th className="py-3 px-2 text-right text-muted-foreground font-medium">
+                            {t("amortization.table.headers.balance")}
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
@@ -911,11 +835,13 @@ const Features = () => {
                           <tr key={row.num} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
                             <td className="py-3 px-2 text-foreground">{row.num}</td>
                             <td className="py-3 px-2 text-foreground">{row.date}</td>
-                            <td className="py-3 px-2 text-right text-foreground">${row.payment}</td>
-                            <td className="py-3 px-2 text-right text-cyan-600 dark:text-cyan-400">${row.principal}</td>
-                            <td className="py-3 px-2 text-right text-rose-500">${row.interest}</td>
+                            <td className="py-3 px-2 text-right text-foreground">{formatDemoMoney(row.payment, i18n.language)}</td>
+                            <td className="py-3 px-2 text-right text-cyan-600 dark:text-cyan-400">
+                              {formatDemoMoney(row.principal, i18n.language)}
+                            </td>
+                            <td className="py-3 px-2 text-right text-rose-500">{formatDemoMoney(row.interest, i18n.language)}</td>
                             <td className="py-3 px-2 text-right font-medium text-foreground">
-                              ${row.balance.toLocaleString()}
+                              {formatDemoMoney(row.balance, i18n.language)}
                             </td>
                           </tr>
                         ))}
@@ -923,7 +849,7 @@ const Features = () => {
                     </table>
                   </div>
                   <div className="mt-4 flex items-center justify-center gap-2 text-muted-foreground text-sm">
-                    <span>Showing 5 of 24 months</span>
+                    <span>{t("amortization.table.showing")}</span>
                   </div>
                 </div>
               </div>
@@ -931,24 +857,14 @@ const Features = () => {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-100 dark:bg-cyan-900/30 mb-6">
                 <Table2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-                <span className="text-sm font-medium text-cyan-700 dark:text-cyan-300">Detailed View</span>
+                <span className="text-sm font-medium text-cyan-700 dark:text-cyan-300">{t("amortization.badge")}</span>
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">Amortization Tables</h2>
+              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">{t("amortization.title")}</h2>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                See exactly where every dollar goes and <strong>how much it saves</strong>. Our detailed amortization
-                tables break down each payment into principal (pay back what you owe), interest (the cost of it),{" "}
-                <strong>saved interest</strong> (compared to minimal payments), and strategy effect giving you complete
-                transparency.
+                <Trans ns="features" i18nKey="amortization.introHtml" components={transStrong} />
               </p>
               <div className="space-y-4">
-                {[
-                  "Month-by-month payment breakdown",
-                  "For individual debts and for merged comprehensive plan",
-                  "Principal vs interest visualization",
-                  "Running balance, interest, saved interest, and strategy effect tracking",
-                  "Export to PDF or print",
-                  "Automatically recalculated for new or edited debts, or your budget changes while preserving previous snapshots",
-                ].map((item, i) => (
+                {amortizationBenefits.map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-100 dark:bg-cyan-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
@@ -971,37 +887,29 @@ const Features = () => {
             <div className="order-2 lg:order-1">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-100 dark:bg-violet-900/30 mb-6">
                 <Headphones className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-                <span className="text-sm font-medium text-violet-700 dark:text-violet-300">24/7 Support</span>
+                <span className="text-sm font-medium text-violet-700 dark:text-violet-300">{t("support.badge")}</span>
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">World-Class Support</h2>
-              <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Our dedicated support team is here whenever you need help. Get answers fast with live chat,
-                comprehensive documentation, or personal consultations.
-              </p>
+              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">{t("support.title")}</h2>
+              <p className="text-lg text-muted-foreground mb-8 leading-relaxed">{t("support.intro")}</p>
               <div className="grid sm:grid-cols-3 gap-4 mb-8">
                 <div className="text-center p-4 bg-card border border-border rounded-xl">
                   <Clock className="h-8 w-8 text-violet-600 dark:text-violet-400 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-foreground">&lt;2min</div>
-                  <p className="text-xs text-muted-foreground">Avg. response time</p>
+                  <div className="text-2xl font-bold text-foreground">{t("support.stats.responseTime")}</div>
+                  <p className="text-xs text-muted-foreground">{t("support.stats.responseLabel")}</p>
                 </div>
                 <div className="text-center p-4 bg-card border border-border rounded-xl">
                   <Users className="h-8 w-8 text-violet-600 dark:text-violet-400 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-foreground">98%</div>
-                  <p className="text-xs text-muted-foreground">Satisfaction rate</p>
+                  <div className="text-2xl font-bold text-foreground">{t("support.stats.satisfaction")}</div>
+                  <p className="text-xs text-muted-foreground">{t("support.stats.satisfactionLabel")}</p>
                 </div>
                 <div className="text-center p-4 bg-card border border-border rounded-xl">
                   <Shield className="h-8 w-8 text-violet-600 dark:text-violet-400 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-foreground">24/7</div>
-                  <p className="text-xs text-muted-foreground">Available support</p>
+                  <div className="text-2xl font-bold text-foreground">{t("support.stats.availability")}</div>
+                  <p className="text-xs text-muted-foreground">{t("support.stats.availabilityLabel")}</p>
                 </div>
               </div>
               <div className="space-y-4">
-                {[
-                  "Live chat with real humans",
-                  "Comprehensive help center",
-                  "Video tutorials and guides",
-                  "Priority support for Pro users",
-                ].map((item, i) => (
+                {supportBenefits.map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="flex-shrink-0 w-6 h-6 rounded-full bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4 text-violet-600 dark:text-violet-400" />
@@ -1020,10 +928,10 @@ const Features = () => {
                       <Headphones className="h-7 w-7 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-foreground">Live Chat</h3>
+                      <h3 className="font-semibold text-foreground">{t("support.chat.title")}</h3>
                       <div className="flex items-center gap-2">
                         <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                        <p className="text-sm text-green-600 dark:text-green-400">Online now</p>
+                        <p className="text-sm text-green-600 dark:text-green-400">{t("support.chat.online")}</p>
                       </div>
                     </div>
                   </div>
@@ -1033,14 +941,12 @@ const Features = () => {
                         <span className="text-sm">👋</span>
                       </div>
                       <div className="bg-muted/50 rounded-2xl rounded-tl-none p-4 max-w-[80%]">
-                        <p className="text-sm text-foreground">
-                          Hi there! How can I help you with your debt payoff plan today?
-                        </p>
+                        <p className="text-sm text-foreground">{t("support.chat.agentGreeting")}</p>
                       </div>
                     </div>
                     <div className="flex gap-3 justify-end">
                       <div className="bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-2xl rounded-tr-none p-4 max-w-[80%]">
-                        <p className="text-sm text-white">I need help setting up my avalanche strategy</p>
+                        <p className="text-sm text-white">{t("support.chat.userMessage")}</p>
                       </div>
                     </div>
                     <div className="flex gap-3">
@@ -1048,16 +954,14 @@ const Features = () => {
                         <span className="text-sm">💡</span>
                       </div>
                       <div className="bg-muted/50 rounded-2xl rounded-tl-none p-4 max-w-[80%]">
-                        <p className="text-sm text-foreground">
-                          Great choice! Let me walk you through it step by step...
-                        </p>
+                        <p className="text-sm text-foreground">{t("support.chat.agentReply")}</p>
                       </div>
                     </div>
                   </div>
                   <div className="mt-6 flex items-center gap-2">
                     <input
                       type="text"
-                      placeholder="Type your message..."
+                      placeholder={t("support.chat.inputPlaceholder")}
                       className="flex-1 px-4 py-2 bg-muted/50 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50"
                     />
                     <Button
@@ -1084,33 +988,17 @@ const Features = () => {
           <div className="text-center max-w-4xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/20 border border-primary/30 mb-6">
               <Settings2 className="h-4 w-4 text-primary-foreground" />
-              <span className="text-sm font-medium text-primary-foreground">Enterprise</span>
+              <span className="text-sm font-medium text-primary-foreground">{t("customSolutions.badge")}</span>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Custom Solutions for Your Needs</h2>
-            <p className="text-lg text-zinc-400 leading-relaxed">
-              Need something tailored? We work with financial advisors, enterprises, and organizations to build custom
-              debt management solutions that fit their unique requirements.
-            </p>
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">{t("customSolutions.title")}</h2>
+            <p className="text-lg text-zinc-400 leading-relaxed">{t("customSolutions.subtitle")}</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              {
-                icon: Users,
-                title: "For Financial Advisors",
-                description: "White-label solutions, bulk client management, and branded reports for your practice.",
-              },
-              {
-                icon: Shield,
-                title: "For Enterprises",
-                description:
-                  "Employee financial wellness programs with analytics, SSO integration, and dedicated support.",
-              },
-              {
-                icon: Settings2,
-                title: "Custom Development",
-                description: "Bespoke features, API integrations, and custom workflows built to your specifications.",
-              },
+              { icon: Users },
+              { icon: Shield },
+              { icon: Settings2 },
             ].map((item, i) => (
               <div
                 key={i}
@@ -1119,15 +1007,15 @@ const Features = () => {
                 <div className="w-14 h-14 rounded-2xl bg-gradient-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <item.icon className="h-7 w-7 text-primary-foreground" />
                 </div>
-                <h3 className="text-xl font-semibold text-white mb-3">{item.title}</h3>
-                <p className="text-zinc-400 leading-relaxed">{item.description}</p>
+                <h3 className="text-xl font-semibold text-white mb-3">{customSolutionCards[i]?.title}</h3>
+                <p className="text-zinc-400 leading-relaxed">{customSolutionCards[i]?.description}</p>
               </div>
             ))}
           </div>
 
           <div className="mt-16 text-center">
             <Button variant="hero" size="lg" className="gap-2">
-              Contact Sales
+              {t("customSolutions.cta")}
               <ArrowRight className="h-5 w-5" />
             </Button>
           </div>
@@ -1139,14 +1027,12 @@ const Features = () => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent" />
 
         <div className="container mx-auto px-4 relative z-10 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-primary-foreground mb-6">Ready to Start Your Journey?</h2>
-          <p className="text-xl text-primary-foreground/90 max-w-2xl mx-auto mb-10">
-            Join thousands who have already taken control of their financial future. Start your debt-free journey today.
-          </p>
+          <h2 className="text-4xl md:text-5xl font-bold text-primary-foreground mb-6">{t("cta.title")}</h2>
+          <p className="text-xl text-primary-foreground/90 max-w-2xl mx-auto mb-10">{t("cta.subtitle")}</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/pricing">
               <Button size="lg" className="bg-white text-primary hover:bg-white/90 gap-2">
-                Get Started Free
+                {t("cta.getStarted")}
                 <ArrowRight className="h-5 w-5" />
               </Button>
             </Link>
@@ -1156,7 +1042,7 @@ const Features = () => {
                 variant="outline"
                 className="border-white/30 text-primary-foreground bg-[#282c34]/[0.68]"
               >
-                View Pricing
+                {t("cta.viewPricing")}
               </Button>
             </Link>
           </div>

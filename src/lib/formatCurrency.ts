@@ -1,4 +1,5 @@
 import type { CurrencyOut } from "./api";
+import i18n from "@/i18n";
 
 function symbolGap(symbol: string, position: CurrencyOut["symbolPosition"]): string {
   const s = symbol.trim();
@@ -9,10 +10,15 @@ function symbolGap(symbol: string, position: CurrencyOut["symbolPosition"]): str
   return " ";
 }
 
-export function formatCurrencyAmount(amount: number, currency: CurrencyOut): string {
+function resolveIntlLocale(locale?: string): string {
+  const lng = locale ?? i18n.language;
+  return lng === "cs" ? "cs-CZ" : "en-US";
+}
+
+export function formatCurrencyAmount(amount: number, currency: CurrencyOut, locale?: string): string {
   const abs = Math.abs(amount);
   const digits = Math.min(Math.max(Math.trunc(currency.decimalPlaces), 0), 20);
-  const formatted = new Intl.NumberFormat("en-US", {
+  const formatted = new Intl.NumberFormat(resolveIntlLocale(locale), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
     useGrouping: true,

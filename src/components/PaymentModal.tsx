@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -31,15 +32,18 @@ import { cn } from "@/lib/utils";
 import { apiService, ApiHttpError, EPaymentStatus, type CurrencyOut, type DebtPaymentRowOut } from "@/lib/api";
 import { formatCurrencyAmount } from "@/lib/formatCurrency";
 
-function getExtraPaymentTypeLabel(status: EPaymentStatus): string {
+function getExtraPaymentTypeLabel(
+  status: EPaymentStatus,
+  t: (key: string) => string,
+): string {
   switch (status) {
     case EPaymentStatus.PAID_MINIMAL:
-      return "Minimum";
+      return t("common:paymentStatus.minimum");
     case EPaymentStatus.PAID_EXTRA:
-      return "Extra";
+      return t("common:paymentStatus.extra");
     case EPaymentStatus.PAID_PLANNED:
     case EPaymentStatus.PAID_PLANNED_AUTO:
-      return "Planned";
+      return t("common:paymentStatus.planned");
     default:
       return status;
   }
@@ -62,48 +66,6 @@ interface PaymentModalProps {
   onConfirmPayment: (amount: number, option: PaymentOption) => Promise<void>;
 }
 
-const paymentOptionInfo: Record<PaymentOption, { title: string; description: string }> = {
-  planned: {
-    title: "Planned Monthly Payment",
-    description:
-      "This is your strategically calculated payment amount based on your debt payoff plan. Staying on track with planned payments ensures you meet your debt-free date goal.",
-  },
-  larger: {
-    title: "Pay More, Save More",
-    description:
-      "Making a larger payment reduces your principal faster, which means you'll pay less interest over time. Your plan will automatically recalculate to adjust for this payment.",
-  },
-  minimum: {
-    title: "Minimum Payment",
-    description:
-      "This covers only the required minimum. While it keeps you current, most goes toward interest. Your plan will automatically recalculate to adjust for this payment.",
-  },
-  extra: {
-    title: "Extra Payment",
-    description:
-      "This additional payment goes directly to principal for this month because your required payment is already covered.",
-  },
-};
-
-const successMessages: Record<PaymentOption, { title: string; subtitle: string }> = {
-  planned: {
-    title: "Right on Track!",
-    subtitle: "You're staying consistent with your debt payoff plan.",
-  },
-  larger: {
-    title: "Amazing Progress!",
-    subtitle: "That extra payment will save you interest and time!",
-  },
-  minimum: {
-    title: "Payment Recorded",
-    subtitle: "You've covered this month's minimum requirement.",
-  },
-  extra: {
-    title: "Great Progress!",
-    subtitle: "Extra payment recorded and applied to principal.",
-  },
-};
-
 export function PaymentModal({
   open,
   onOpenChange,
@@ -117,6 +79,7 @@ export function PaymentModal({
   mode = "standard",
   onConfirmPayment,
 }: PaymentModalProps) {
+  const { t } = useTranslation(["modals", "common"]);
   const [selectedOption, setSelectedOption] = useState<PaymentOption>(mode === "extra-only" ? "extra" : "planned");
   const [customAmount, setCustomAmount] = useState<string>("");
   const [showSuccess, setShowSuccess] = useState(false);
@@ -125,6 +88,54 @@ export function PaymentModal({
   const [monthPaymentsLoading, setMonthPaymentsLoading] = useState(false);
   const [monthPaymentsError, setMonthPaymentsError] = useState<string | null>(null);
   const [monthPayments, setMonthPayments] = useState<DebtPaymentRowOut[]>([]);
+
+  const paymentOptionInfo = useMemo(
+    () =>
+      ({
+        planned: {
+          title: t("modals:payment.options.plannedTitle"),
+          description: t("modals:payment.options.plannedDescription"),
+        },
+        larger: {
+          title: t("modals:payment.options.largerTitle"),
+          description: t("modals:payment.options.largerDescription"),
+        },
+        minimum: {
+          title: t("modals:payment.options.minimumTitle"),
+          description: t("modals:payment.options.minimumDescription"),
+        },
+        extra: {
+          title: t("modals:payment.options.extraTitle"),
+          description: t("modals:payment.options.extraDescription"),
+        },
+      }) satisfies Record<PaymentOption, { title: string; description: string }>,
+    [t],
+  );
+
+  const successMessages = useMemo(
+    () =>
+      ({
+        planned: {
+          title: t("modals:payment.success.plannedTitle"),
+          subtitle: t("modals:payment.success.plannedSubtitle"),
+        },
+        larger: {
+          title: t("modals:payment.success.largerTitle"),
+          subtitle: t("modals:payment.success.largerSubtitle"),
+        },
+        minimum: {
+          title: t("modals:payment.success.minimumTitle"),
+          subtitle: t("modals:payment.success.minimumSubtitle"),
+        },
+        extra: {
+          title: t("modals:payment.success.extraTitle"),
+          subtitle: t("modals:payment.success.extraSubtitle"),
+        },
+      }) satisfies Record<PaymentOption, { title: string; subtitle: string }>,
+    [t],
+  );
+
+  const monthYearLabel = format(new Date(), "MMMM yyyy");
 
   // Reset state when modal opens
   useEffect(() => {
@@ -165,7 +176,7 @@ export function PaymentModal({
         const message =
           err instanceof ApiHttpError
             ? `${err.message}${err.errorCode ? ` (${err.errorCode})` : ""}`
-            : "Failed to load this month payments";
+            : t("common:errors.failedToLoadMonthPayments");
         setMonthPaymentsError(message);
       })
       .finally(() => {
@@ -176,7 +187,7 @@ export function PaymentModal({
     return () => {
       cancelled = true;
     };
-  }, [open, mode, planId, debtId]);
+  }, [open, mode, planId, debtId, t]);
 
   const getPaymentAmount = (): number => {
     if (mode === "extra-only") {
@@ -269,7 +280,7 @@ export function PaymentModal({
                 <p className="text-4xl font-bold bg-gradient-to-r from-primary to-emerald-500 bg-clip-text text-transparent">
                   ${confirmedAmount.toLocaleString()}
                 </p>
-                <p className="text-sm text-muted-foreground mt-1">Payment Added</p>
+                <p className="text-sm text-muted-foreground mt-1">{t("modals:payment.paymentAdded")}</p>
               </div>
 
               {/* Success Message */}
@@ -304,7 +315,7 @@ export function PaymentModal({
                     }} 
                   />
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">Closing automatically...</p>
+                <p className="text-xs text-muted-foreground mt-2">{t("common:closingAutomatically")}</p>
               </div>
             </div>
           </div>
@@ -343,14 +354,18 @@ export function PaymentModal({
               ) : null}
               <div className="min-w-0">
                 <DialogTitle className="text-xl font-bold">
-                  {mode === "extra-only" ? "Add Extra Payment" : isOverdue ? "Overdue Payment" : "Add Payment"}
+                  {mode === "extra-only"
+                    ? t("modals:payment.addExtraPayment")
+                    : isOverdue
+                      ? t("modals:payment.overduePayment")
+                      : t("modals:payment.addPayment")}
                 </DialogTitle>
                 <DialogDescription className="text-muted-foreground mt-1">
                   {debtName}
                 </DialogDescription>
                 {mode === "extra-only" && (
                   <p className="text-sm text-emerald-700/90 dark:text-emerald-400/90 mt-2 leading-snug">
-                    This month&apos;s requirement is covered. Add more to pay down principal faster.
+                    {t("modals:payment.extraSubtitle")}
                   </p>
                 )}
               </div>
@@ -369,9 +384,9 @@ export function PaymentModal({
                     <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <div>
-                    <p className="font-semibold text-emerald-800 dark:text-emerald-300">This month is covered</p>
+                    <p className="font-semibold text-emerald-800 dark:text-emerald-300">{t("modals:payment.monthCoveredTitle")}</p>
                     <p className="text-sm text-muted-foreground mt-0.5">
-                      You&apos;ve met the requirement for {format(new Date(), "MMMM yyyy")}.
+                      {t("modals:payment.monthCoveredDescription", { monthYear: monthYearLabel })}
                     </p>
                   </div>
                 </div>
@@ -382,23 +397,23 @@ export function PaymentModal({
                 <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-center gap-2 text-muted-foreground mb-2">
                     <Wallet className="h-4 w-4" />
-                    <span className="text-xs font-medium uppercase tracking-wide">Minimum</span>
+                    <span className="text-xs font-medium uppercase tracking-wide">{t("modals:payment.minimum")}</span>
                   </div>
                   <p className="text-xl font-bold text-foreground tabular-nums">
                     {formatCurrencyAmount(minimumAmount, currency)}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">Required this month</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t("modals:payment.requiredThisMonth")}</p>
                 </div>
                 <div className="rounded-xl border border-emerald-200/50 dark:border-emerald-800/40 bg-gradient-to-br from-emerald-500/5 to-emerald-500/10 p-4 shadow-sm">
                   <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 mb-2">
                     <CheckCircle2 className="h-4 w-4" />
-                    <span className="text-xs font-medium uppercase tracking-wide">Paid</span>
+                    <span className="text-xs font-medium uppercase tracking-wide">{t("modals:payment.paid")}</span>
                   </div>
                   <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                     {formatCurrencyAmount(thisMonthPaidTotal, currency)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {thisMonthPaidRows.length} payment{thisMonthPaidRows.length === 1 ? "" : "s"} recorded
+                    {t("modals:payment.paymentsRecorded", { count: thisMonthPaidRows.length })}
                   </p>
                 </div>
               </div>
@@ -408,11 +423,11 @@ export function PaymentModal({
                 <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                    <h4 className="font-semibold text-sm">Payments this month</h4>
+                    <h4 className="font-semibold text-sm">{t("modals:payment.paymentsThisMonth")}</h4>
                   </div>
                   {!monthPaymentsLoading && !monthPaymentsError && thisMonthPaidRows.length > 0 && (
                     <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                      {thisMonthPaidRows.length} total
+                      {t("modals:payment.totalCount", { count: thisMonthPaidRows.length })}
                     </span>
                   )}
                 </div>
@@ -420,7 +435,7 @@ export function PaymentModal({
                   {monthPaymentsLoading ? (
                     <div className="flex flex-col items-center justify-center py-8 gap-2">
                       <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground">Loading payments...</p>
+                      <p className="text-sm text-muted-foreground">{t("modals:payment.loadingPayments")}</p>
                     </div>
                   ) : monthPaymentsError ? (
                     <div className="flex items-start gap-2 rounded-lg bg-destructive/10 border border-destructive/20 p-3">
@@ -428,7 +443,7 @@ export function PaymentModal({
                       <p className="text-sm text-destructive">{monthPaymentsError}</p>
                     </div>
                   ) : thisMonthPaidRows.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-6">No payments recorded yet.</p>
+                    <p className="text-sm text-muted-foreground text-center py-6">{t("modals:payment.noPaymentsYet")}</p>
                   ) : (
                     <ul className="space-y-2 max-h-40 overflow-y-auto pr-1">
                       {thisMonthPaidRows.map((p) => {
@@ -449,9 +464,9 @@ export function PaymentModal({
                             </div>
                             <div className="min-w-0">
                               <p className="text-sm font-medium truncate">
-                                {getExtraPaymentTypeLabel(p.paymentStatus)}
+                                {getExtraPaymentTypeLabel(p.paymentStatus, t)}
                               </p>
-                              <p className="text-xs text-muted-foreground">Applied to balance</p>
+                              <p className="text-xs text-muted-foreground">{t("modals:payment.appliedToBalance")}</p>
                             </div>
                           </div>
                           <span className="text-sm font-semibold tabular-nums shrink-0">
@@ -470,16 +485,16 @@ export function PaymentModal({
                 <div className="absolute -top-2.5 left-4">
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
                     <Zap className="h-3 w-3" />
-                    Principal only
+                    {t("modals:payment.principalOnly")}
                   </span>
                 </div>
                 <div className="space-y-3 pt-1">
                   <div>
                     <Label htmlFor="extra-amount" className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                      How much extra do you want to pay?
+                      {t("modals:payment.extraAmountLabel")}
                     </Label>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Any amount goes straight to principal — no minimum.
+                      {t("modals:payment.extraAmountHint")}
                     </p>
                   </div>
                   <div className="relative">
@@ -487,7 +502,7 @@ export function PaymentModal({
                     <Input
                       id="extra-amount"
                       type="number"
-                      placeholder="0.00"
+                      placeholder={t("modals:addDebt.amountPlaceholder")}
                       value={customAmount}
                       onChange={(e) => setCustomAmount(e.target.value)}
                       className="h-12 pl-11 text-lg font-semibold border-emerald-300/80 bg-background/80 focus-visible:ring-emerald-500 focus-visible:border-emerald-500"
@@ -498,7 +513,7 @@ export function PaymentModal({
                   {customAmount && (parseFloat(customAmount) || 0) <= 0 && (
                     <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                      Enter an amount greater than zero
+                      {t("modals:payment.amountGreaterThanZero")}
                     </p>
                   )}
                 </div>
@@ -535,7 +550,7 @@ export function PaymentModal({
                 <div className="absolute -top-2 -right-2">
                   <div className="bg-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
                     <Sparkles className="h-3 w-3" />
-                    Recommended
+                    {t("common:actions.recommended")}
                   </div>
                 </div>
               )}
@@ -557,10 +572,10 @@ export function PaymentModal({
                       "font-semibold",
                       selectedOption === "planned" ? "text-primary" : "text-foreground"
                     )}>
-                      Pay Planned Amount
+                      {t("modals:payment.payPlannedAmount")}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Stay on track with your payoff plan
+                      {t("modals:payment.stayOnTrack")}
                     </p>
                   </div>
                 </div>
@@ -574,7 +589,7 @@ export function PaymentModal({
               {selectedOption === "planned" && (
                 <div className="mt-3 flex items-center justify-center">
                   <CheckCircle2 className="h-4 w-4 text-primary mr-1.5" />
-                  <span className="text-sm text-primary font-medium">Selected</span>
+                  <span className="text-sm text-primary font-medium">{t("common:actions.selected")}</span>
                 </div>
               )}
             </div>
@@ -607,10 +622,10 @@ export function PaymentModal({
                       "font-semibold",
                       selectedOption === "larger" ? "text-amber-700 dark:text-amber-500" : "text-foreground"
                     )}>
-                      Pay Larger Amount
+                      {t("modals:payment.payLargerAmount")}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Pay extra to save on interest
+                      {t("modals:payment.payExtraInterest")}
                     </p>
                   </div>
                 </div>
@@ -621,7 +636,7 @@ export function PaymentModal({
               {selectedOption === "larger" && (
                 <div className="mt-4 space-y-2">
                   <Label htmlFor="custom-amount" className="text-sm text-amber-700 dark:text-amber-500">
-                    Enter amount (more than ${plannedAmount})
+                    {t("modals:payment.enterAmountMoreThan", { amount: plannedAmount })}
                   </Label>
                   <div className="relative">
                     <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-amber-600" />
@@ -638,7 +653,7 @@ export function PaymentModal({
                   {customAmount && parseFloat(customAmount) <= plannedAmount && (
                     <p className="text-xs text-amber-600 flex items-center gap-1">
                       <AlertTriangle className="h-3 w-3" />
-                      Amount must be greater than ${plannedAmount}
+                      {t("modals:payment.amountMustBeGreater", { amount: plannedAmount })}
                     </p>
                   )}
                 </div>
@@ -673,10 +688,10 @@ export function PaymentModal({
                       "font-semibold",
                       selectedOption === "minimum" ? "text-foreground" : "text-foreground"
                     )}>
-                      Pay Minimum Only
+                      {t("modals:payment.payMinimumOnly")}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Cover required minimum payment
+                      {t("modals:payment.coverMinimum")}
                     </p>
                   </div>
                 </div>
@@ -734,7 +749,7 @@ export function PaymentModal({
           <div className="flex items-center justify-between w-full gap-4">
             <div className="text-left min-w-0">
               <p className="text-sm text-muted-foreground">
-                {mode === "extra-only" ? "Extra payment" : "Payment Amount"}
+                {mode === "extra-only" ? t("modals:payment.extraPayment") : t("modals:payment.paymentAmount")}
               </p>
               <p className={cn(
                 "text-2xl font-bold tabular-nums truncate",
@@ -751,7 +766,7 @@ export function PaymentModal({
                 onClick={() => onOpenChange(false)}
                 disabled={isSubmitting}
               >
-                Cancel
+                {t("common:actions.cancel")}
               </Button>
               <Button
                 onClick={() => void handleConfirm()}
@@ -768,12 +783,12 @@ export function PaymentModal({
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Saving...
+                    {t("common:actions.saving")}
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="h-4 w-4 mr-2" />
-                    {mode === "extra-only" ? "Add Extra Payment" : "Add Payment"}
+                    {mode === "extra-only" ? t("modals:payment.addExtraPayment") : t("modals:payment.addPayment")}
                   </>
                 )}
               </Button>

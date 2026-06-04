@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -16,6 +17,14 @@ interface ChangeStrategyModalProps {
   onStrategyChange?: (newMethod: "snowball" | "avalanche" | "ai-dynamic") => void;
 }
 
+type StrategyMethod = "snowball" | "avalanche" | "ai-dynamic";
+
+function strategyI18nKey(method: StrategyMethod): string {
+  if (method === "ai-dynamic") return "common:strategy.aiDynamic";
+  if (method === "avalanche") return "common:strategy.avalanche";
+  return "common:strategy.snowball";
+}
+
 export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
   open,
   onOpenChange,
@@ -24,9 +33,9 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
   payoffDate,
   onStrategyChange,
 }) => {
-  const [selectedMethod, setSelectedMethod] = useState<"snowball" | "avalanche" | "ai-dynamic" | null>(null);
+  const { t } = useTranslation(["modals", "common"]);
+  const [selectedMethod, setSelectedMethod] = useState<StrategyMethod | null>(null);
 
-  // Mock data for comparison - in real app this would be calculated
   const strategyComparison = {
     snowball: {
       totalInterest: currentMethod === "snowball" ? totalInterest : totalInterest * 1.08,
@@ -42,57 +51,70 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
     },
   };
 
-  const methods = [
-    {
-      value: "snowball" as const,
-      label: "Snowball Strategy",
-      icon: Snowflake,
-      description: "Pay off smallest debts first for quick wins and motivation.",
-      gradient: "from-blue-500/10 to-cyan-500/10",
-      borderActive: "border-blue-500",
-      iconColor: "text-blue-500",
-      bgColor: "bg-blue-500",
-      pros: ["Quick wins boost motivation", "Simple to follow"],
-      cons: ["May pay more interest"],
-      disabled: false,
-    },
-    {
-      value: "avalanche" as const,
-      label: "Avalanche Strategy",
-      icon: TrendingDown,
-      description: "Pay off highest interest debts first to save the most money.",
-      gradient: "from-emerald-500/10 to-teal-500/10",
-      borderActive: "border-emerald-500",
-      iconColor: "text-emerald-500",
-      bgColor: "bg-emerald-500",
-      pros: ["Saves more in interest", "Mathematically optimal"],
-      cons: ["Results take longer to see"],
-      disabled: false,
-    },
-    {
-      value: "ai-dynamic" as const,
-      label: "AI Dynamic Strategy",
-      icon: Sparkles,
-      description: "AI analyzes your situation and dynamically adjusts strategy.",
-      gradient: "",
-      borderActive: "border-violet-500",
-      iconColor: "text-violet-500",
-      bgColor: "bg-violet-500",
-      pros: ["Outperforms traditional methods", "Adapts to your situation"],
-      cons: [],
-      disabled: true,
-    },
-  ];
+  const methods = useMemo(
+    () => [
+      {
+        value: "snowball" as const,
+        labelKey: "modals:changeStrategy.snowballLabel",
+        icon: Snowflake,
+        descriptionKey: "modals:changeStrategy.snowballDescription",
+        gradient: "from-blue-500/10 to-cyan-500/10",
+        borderActive: "border-blue-500",
+        iconColor: "text-blue-500",
+        bgColor: "bg-blue-500",
+        pros: [
+          t("modals:changeStrategy.pros.quickWins"),
+          t("modals:changeStrategy.pros.simple"),
+        ],
+        cons: [t("modals:changeStrategy.cons.moreInterest")],
+        disabled: false,
+      },
+      {
+        value: "avalanche" as const,
+        labelKey: "modals:changeStrategy.avalancheLabel",
+        icon: TrendingDown,
+        descriptionKey: "modals:changeStrategy.avalancheDescription",
+        gradient: "from-emerald-500/10 to-teal-500/10",
+        borderActive: "border-emerald-500",
+        iconColor: "text-emerald-500",
+        bgColor: "bg-emerald-500",
+        pros: [
+          t("modals:changeStrategy.pros.savesInterest"),
+          t("modals:changeStrategy.pros.mathematicallyOptimal"),
+        ],
+        cons: [t("modals:changeStrategy.cons.slowerResults")],
+        disabled: false,
+      },
+      {
+        value: "ai-dynamic" as const,
+        labelKey: "modals:changeStrategy.aiDynamicLabel",
+        icon: Sparkles,
+        descriptionKey: "modals:changeStrategy.aiDynamicDescription",
+        gradient: "",
+        borderActive: "border-violet-500",
+        iconColor: "text-violet-500",
+        bgColor: "bg-violet-500",
+        pros: [
+          t("modals:changeStrategy.pros.outperforms"),
+          t("modals:changeStrategy.pros.adapts"),
+        ],
+        cons: [] as string[],
+        disabled: true,
+      },
+    ],
+    [t],
+  );
 
-  // Filter out current method
   const availableMethods = methods.filter((m) => m.value !== currentMethod);
 
   const handleConfirm = () => {
     if (!selectedMethod) return;
-    
+
     toast({
-      title: "Strategy Changed",
-      description: `Your plan now uses the ${selectedMethod === "ai-dynamic" ? "AI Dynamic" : selectedMethod.charAt(0).toUpperCase() + selectedMethod.slice(1)} strategy.`,
+      title: t("modals:changeStrategy.toastTitle"),
+      description: t("modals:changeStrategy.toastDescription", {
+        strategy: t(strategyI18nKey(selectedMethod)),
+      }),
     });
     onStrategyChange?.(selectedMethod);
     onOpenChange(false);
@@ -113,23 +135,22 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
     }).format(amount);
   };
 
-  const currentMethodLabel = currentMethod === "snowball" ? "Snowball" : currentMethod === "avalanche" ? "Avalanche" : "AI Dynamic";
+  const currentMethodLabel = t(strategyI18nKey(currentMethod));
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[550px]">
         <DialogHeader>
-          <DialogTitle className="text-2xl">Change Strategy</DialogTitle>
-          <DialogDescription>
-            Switch to a different payoff strategy. Your payment schedule will be recalculated.
-          </DialogDescription>
+          <DialogTitle className="text-2xl">{t("modals:changeStrategy.title")}</DialogTitle>
+          <DialogDescription>{t("modals:changeStrategy.description")}</DialogDescription>
         </DialogHeader>
 
-        {/* Current Strategy Info */}
         <div className="p-4 rounded-xl bg-muted/50 border border-border/50 mb-4">
           <div className="flex items-center gap-2 mb-3">
             <Info className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium text-muted-foreground">Current Strategy: {currentMethodLabel}</span>
+            <span className="text-sm font-medium text-muted-foreground">
+              {t("modals:changeStrategy.currentStrategy", { strategy: currentMethodLabel })}
+            </span>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex items-center gap-3">
@@ -137,7 +158,7 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
                 <DollarSign className="h-4 w-4 text-amber-500" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Total Interest</p>
+                <p className="text-xs text-muted-foreground">{t("modals:changeStrategy.totalInterest")}</p>
                 <p className="text-lg font-bold text-foreground">{formatCurrency(totalInterest)}</p>
               </div>
             </div>
@@ -146,16 +167,15 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
                 <Calendar className="h-4 w-4 text-blue-500" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Payoff Date</p>
+                <p className="text-xs text-muted-foreground">{t("modals:changeStrategy.payoffDate")}</p>
                 <p className="text-lg font-bold text-foreground">{payoffDate}</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Strategy Options */}
         <div className="space-y-3">
-          <p className="text-sm font-medium text-foreground">Switch to:</p>
+          <p className="text-sm font-medium text-foreground">{t("modals:changeStrategy.switchTo")}</p>
           <TooltipProvider delayDuration={0}>
             {availableMethods.map((method) => {
               const isSelected = selectedMethod === method.value;
@@ -177,15 +197,13 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
                       : !method.disabled && "border-border/50 hover:border-border"
                   )}
                 >
-                  {/* PRO badge for disabled */}
                   {method.disabled && (
                     <Badge className="absolute top-3 right-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white border-0 gap-1">
                       <Lock className="h-3 w-3" />
-                      PRO
+                      {t("common:actions.pro")}
                     </Badge>
                   )}
 
-                  {/* Selection indicator for enabled options */}
                   {!method.disabled && (
                     <div
                       className={cn(
@@ -198,7 +216,6 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
                   )}
 
                   <div className="flex items-start gap-4">
-                    {/* Icon */}
                     <div
                       className={cn(
                         "flex-shrink-0 p-2.5 rounded-lg bg-background/80 backdrop-blur-sm",
@@ -209,21 +226,19 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
                       <Icon className={cn("h-5 w-5", method.iconColor)} />
                     </div>
 
-                    {/* Content */}
                     <div className="flex-1 pr-8">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-semibold text-foreground">{method.label}</span>
+                        <span className="font-semibold text-foreground">{t(method.labelKey)}</span>
                       </div>
-                      <p className="text-sm text-muted-foreground leading-relaxed mb-3">{method.description}</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-3">{t(method.descriptionKey)}</p>
                     </div>
                   </div>
 
-                  {/* Comparison Stats */}
                   <div className="mt-3 pt-3 border-t border-border/50 grid grid-cols-2 gap-4">
                     <div className="flex items-center gap-2">
                       <DollarSign className="h-3.5 w-3.5 text-muted-foreground" />
                       <div>
-                        <p className="text-xs text-muted-foreground">Total Interest</p>
+                        <p className="text-xs text-muted-foreground">{t("modals:changeStrategy.totalInterest")}</p>
                         <div className="flex items-center gap-1.5">
                           <span className="text-sm font-semibold">{formatCurrency(comparison.totalInterest)}</span>
                           {!method.disabled && (
@@ -237,13 +252,12 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
                     <div className="flex items-center gap-2">
                       <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                       <div>
-                        <p className="text-xs text-muted-foreground">Payoff Date</p>
+                        <p className="text-xs text-muted-foreground">{t("modals:changeStrategy.payoffDate")}</p>
                         <span className="text-sm font-semibold">{comparison.payoffDate}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Pros */}
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
                     {method.pros.map((pro, i) => (
                       <span key={i} className={method.disabled ? "text-muted-foreground" : "text-emerald-600"}>
@@ -266,7 +280,7 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
                       <div>{cardContent}</div>
                     </TooltipTrigger>
                     <TooltipContent side="top" className="max-w-[200px]">
-                      <p>Upgrade to Pro to unlock AI-powered dynamic debt optimization</p>
+                      <p>{t("modals:changeStrategy.proTooltip")}</p>
                     </TooltipContent>
                   </Tooltip>
                 );
@@ -283,7 +297,7 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
 
         <DialogFooter className="gap-2 sm:gap-0 mt-4">
           <Button type="button" variant="outline" onClick={handleClose}>
-            Cancel
+            {t("common:actions.cancel")}
           </Button>
           <Button
             type="button"
@@ -292,7 +306,7 @@ export const ChangeStrategyModal: React.FC<ChangeStrategyModalProps> = ({
             onClick={handleConfirm}
             className="gap-2"
           >
-            Change Strategy
+            {t("modals:changeStrategy.confirm")}
             <ArrowRight className="h-4 w-4" />
           </Button>
         </DialogFooter>

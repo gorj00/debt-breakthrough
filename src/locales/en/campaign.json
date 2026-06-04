@@ -1,0 +1,506 @@
+{
+  "hero": {
+    "eyebrow": "Debt Freedom • Indiegogo",
+    "titleLine1": "Take Control of Your",
+    "titleLine2": "Debt.",
+    "titleHighlight": "For Real.",
+    "paragraphs": [
+      "Debt isn't just a number on a screen.",
+      "It's stress in the background of your life.",
+      "You make payments every month.",
+      "You're responsible.",
+      "You're trying.",
+      "But the balance barely moves."
+    ],
+    "balanceBarelyMovesEmphasis": "But the balance barely moves.",
+    "questionsTitle": "The questions that keep you up at night",
+    "questions": [
+      "Am I paying the right debt first?",
+      "Am I wasting money on interest?",
+      "How long will this actually take?"
+    ],
+    "uncertainty": "It's waking up at night wondering how you'll make it through another month. That uncertainty is exhausting.",
+    "imageAlt": "Person feeling overwhelmed by debt and bills"
+  },
+  "itTellsYou": {
+    "eyebrow": "Adaptive execution",
+    "title": "It tells you exactly what to do.",
+    "titleColon": "It tells you:",
+    "items": [
+      "Exactly what to pay",
+      "Exactly when",
+      "Exactly how much"
+    ],
+    "adaptsTitle": "Life happens — and Owino adapts instantly.",
+    "adaptItems": [
+      "Missed a payment? The plan recalculates.",
+      "Got extra cash? The timeline shortens.",
+      "Budget changed? Everything adjusts automatically."
+    ],
+    "imageAlt": "Couple budgeting together"
+  },
+  "debtTrap": {
+    "eyebrow": "When debt becomes a trap",
+    "millionsTrapped": "Millions feel trapped",
+    "trapBody": " — not because they're irresponsible, but because the system is designed to keep them paying interest forever. Minimum payments barely touch the principal. Balances shrink painfully slowly. Motivation collapses.",
+    "imageAlt": "Person sitting with bills, feeling the weight of debt",
+    "owinoExists": "Owino exists to change that."
+  },
+  "whyOwino": {
+    "eyebrow": "The Problem Isn't Effort. It's Strategy.",
+    "purpose": "Owino is built for one purpose: to help people to tackle their debt with clarity, confidence, and dignity.",
+    "notList": [
+      "Not by lecturing.",
+      "Not by shaming.",
+      "Not by telling you to \"just budget better.\""
+    ],
+    "neverHad": "But by giving you something you've never had before:",
+    "path": "A clear, automated, step‑by‑step path out of debt — one that adapts to your life, not the other way around.",
+    "lackList": [
+      "Most people don't lack discipline.",
+      "They lack a clear, adaptive system."
+    ]
+  },
+  "whatMakesDifferent": {
+    "eyebrow": "What Makes Owino Different",
+    "notList": [
+      "Owino is not a budgeting app.",
+      "It's not a calculator.",
+      "It's not a spreadsheet.",
+      "It's not a motivational quote generator."
+    ],
+    "engineBadge": "Precision debt‑elimination engine",
+    "features": [
+      "Calculates the optimal payment for every debt",
+      "Adapts instantly when life or your budget changes",
+      "Shows your exact debt‑free date",
+      "Tracks every dollar of interest saved",
+      "Gives you momentum through real, visible progress"
+    ],
+    "sidebarList": [
+      "Your plan evolves with you, not against you.",
+      "No spreadsheets.",
+      "No guesswork.",
+      "No second-guessing yourself."
+    ],
+    "hope": "And most importantly: It gives you hope."
+  },
+  "mockups": {
+    "planOverview": {
+      "alt": "Plan overview",
+      "caption": "Plan overview",
+      "label": "A glimpse inside Owino",
+      "v1Eyebrow": "A Glimpse Inside Owino",
+      "v1Tagline": "Visual prototypes at owino.app"
+    },
+    "progressSavings": {
+      "alt": "Progress & savings view",
+      "caption": "Progress & savings"
+    },
+    "strategyHelper": {
+      "alt": "Smart strategy pick helper",
+      "caption": "Smart strategy pick helper"
+    },
+    "mergedTimeline": {
+      "alt": "All debts merged into one clear timeline",
+      "caption": "All debts merged into one clear timeline"
+    },
+    "debtTimeline": {
+      "alt": "Individual debt timeline",
+      "caption": "Individual debt timeline"
+    },
+    "calendarPayments": {
+      "alt": "Payments in calendar",
+      "caption": "Payments in calendar"
+    }
+  },
+  "smartExecution": {
+    "eyebrow": "Core Feature",
+    "title": "Smart Execution",
+    "subtitle": "Owino tells you exactly what to pay, when, and how much — removing guesswork, stress, and confusion.",
+    "items": [
+      "Automatic payment calculations",
+      "Exact monthly instructions",
+      "Clear payoff timeline",
+      "No more juggling portals or due dates",
+      "You finally know exactly what to do."
+    ]
+  },
+  "strategiesOverview": {
+    "title": "The Three Strategies That Change Everything",
+    "subtitle": "These are the heart of Owino — and the reason people finally escape debt.",
+    "snowball": {
+      "title": "Snowball Strategy — For Motivation & Momentum",
+      "summary": "Pay off your smallest debts first. See results as soon as possible!",
+      "emotionalTitle": "Why it works emotionally:",
+      "emotional": [
+        "Quick wins build confidence",
+        "Each paid‑off debt gives a psychological boost",
+        "Momentum grows naturally"
+      ],
+      "mathTitle": "Why it works mathematically:",
+      "math": [
+        "Freed‑up payments roll into the next debt",
+        "Your payoff speed accelerates",
+        "Snowball is perfect for people who feel overwhelmed and need early victories."
+      ]
+    },
+    "avalanche": {
+      "title": "Avalanche Strategy — For Maximum Interest Savings",
+      "summary": "Pay off your highest‑interest debts first. Save the most money you can!",
+      "emotionalTitle": "Why it works emotionally:",
+      "emotional": [
+        "You stop the worst debt from draining you",
+        "You feel in control of the \"biggest enemy\""
+      ],
+      "mathTitle": "Why it works mathematically:",
+      "math": [
+        "Minimizes total interest paid",
+        "Shortens your overall timeline",
+        "Avalanche is ideal for people who want the fastest, most efficient path."
+      ]
+    },
+    "aiHybrid": {
+      "title": "AI Hybrid Strategy — For Dynamic Debts",
+      "items": [
+        "Snowball or Avalanche are best for static debts, but they fall short when the interest rate changes dynamically!",
+        "Such debts require more math and strategizing! Owino will be able to do that for you and bring the same benefits as Snowball or Avalanche"
+      ]
+    }
+  },
+  "snowballDetail": {
+    "badge": "Strategy #1",
+    "title": "Snowball Strategy",
+    "intro": "Build unstoppable momentum by tackling your smallest debts first. Watch each victory fuel your motivation as you roll payments into larger debts, creating an avalanche of progress.",
+    "benefits": [
+      "Quick wins boost psychological motivation",
+      "Simple to understand and execute",
+      "Perfect for staying motivated long-term",
+      "Reduces number of debts faster"
+    ],
+    "howItWorks": "How the Snowball Works",
+    "step1": {
+      "title": "Sort by Balance (Smallest First)",
+      "body": "All your debts are automatically sorted from smallest balance to largest, regardless of interest rate. This creates your payoff order.",
+      "exampleLabel": "Example sorting:",
+      "examples": [
+        {
+          "name": "1. Store Card",
+          "amount": "$450"
+        },
+        {
+          "name": "2. Medical Bill",
+          "amount": "$1,200"
+        },
+        {
+          "name": "3. Credit Card",
+          "amount": "$3,800"
+        },
+        {
+          "name": "4. Car Loan",
+          "amount": "$12,000"
+        }
+      ]
+    },
+    "step2": {
+      "title": "Focus Extra Payments on #1",
+      "body": "Pay minimum payments on all debts, but direct any extra money toward the smallest debt. This accelerates its payoff dramatically."
+    },
+    "step3": {
+      "title": "The Snowball Effect",
+      "body": "When the smallest debt is paid off, take its entire payment amount and add it to the next debt's minimum payment. Your payment power grows like a snowball rolling downhill!",
+      "exampleTitle": "Example Snowball Growth:",
+      "examples": [
+        "Debt 1: $150/mo → PAID OFF!",
+        "Debt 2: $75 min + $150 = $225/mo",
+        "Debt 3: $100 min + $225 = $325/mo",
+        "Debt 4: $200 min + $325 = $525/mo"
+      ]
+    },
+    "step4": {
+      "title": "What You'll See in the App",
+      "items": [
+        "Your debts automatically ordered by balance in the payment schedule",
+        "Month-by-month amortization showing exact payment breakdowns",
+        "Visual progress bars celebrating each debt elimination",
+        "Projected payoff dates that update as you make progress"
+      ]
+    },
+    "note": "The Snowball method may cost slightly more in total interest compared to Avalanche, but research shows people are more likely to stick with it due to the psychological wins from quick debt eliminations."
+  },
+  "avalancheDetail": {
+    "badge": "Strategy #2",
+    "title": "Avalanche Strategy",
+    "intro": "Maximize your savings by attacking high-interest debt first. This mathematically optimal approach minimizes the total interest you'll pay over time.",
+    "benefits": [
+      "Minimizes total interest paid",
+      "Mathematically optimal approach",
+      "Fastest path to zero debt",
+      "Ideal for analytical minds"
+    ],
+    "howItWorks": "How the Avalanche Works",
+    "step1": {
+      "title": "Sort by Interest Rate (Highest First)",
+      "body": "All your debts are automatically sorted from highest APR to lowest, regardless of balance. This ensures you eliminate the most expensive debt first.",
+      "exampleLabel": "Example sorting:",
+      "examples": [
+        {
+          "name": "1. Store Card ($450)",
+          "apr": "24.99% APR"
+        },
+        {
+          "name": "2. Credit Card ($3,800)",
+          "apr": "19.99% APR"
+        },
+        {
+          "name": "3. Personal Loan ($8,000)",
+          "apr": "12.5% APR"
+        },
+        {
+          "name": "4. Car Loan ($12,000)",
+          "apr": "5.9% APR"
+        }
+      ]
+    },
+    "step2": {
+      "title": "Attack the Highest Interest First",
+      "body": "Pay minimum payments on all debts, but throw every extra dollar at the highest interest rate debt. This stops the most expensive interest from compounding."
+    },
+    "step3": {
+      "title": "The Avalanche Effect",
+      "body": "When the highest-interest debt is eliminated, that payment \"avalanches\" down to the next highest rate debt. Your savings compound as you eliminate expensive debts first!",
+      "whyTitle": "Why This Saves Money:",
+      "highAprExample": "A $5,000 debt at 24.99% APR costs $1,250/year in interest",
+      "lowAprExample": "A $5,000 debt at 5.9% APR costs $295/year in interest",
+      "conclusion": "By eliminating high-interest debt first, you prevent the most costly interest from accumulating!"
+    },
+    "step4": {
+      "title": "What You'll See in the App",
+      "items": [
+        "Your debts ordered by interest rate in the payment schedule",
+        "Total interest saved comparison vs. minimum payments",
+        "Amortization tables showing interest vs. principal each month",
+        "Projected savings calculator as you make extra payments"
+      ]
+    },
+    "note": "The Avalanche method saves the most money mathematically, but the first debt might take longer to pay off (if it has a high balance). This requires patience—consider Snowball if you need quicker motivational wins."
+  },
+  "calendarAmortizationTracking": {
+    "calendar": {
+      "title": "Calendar Sync",
+      "subtitle": "Never miss a due date again.",
+      "items": [
+        "Sync with Google Calendar",
+        "Sync with Apple Calendar",
+        "Sync with Outlook"
+      ],
+      "closing": "Your debt plan becomes part of your daily life — effortlessly."
+    },
+    "amortization": {
+      "title": "Amortization Tables",
+      "subtitle": "See exactly where every dollar goes.",
+      "items": [
+        "Principal vs. interest breakdown",
+        "Month‑by‑month projections",
+        "Transparent payoff timeline",
+        "No more guessing.",
+        "No more surprises."
+      ]
+    },
+    "tracking": {
+      "title": "Precision Tracking",
+      "subtitle": "Every payment, every change, every improvement — tracked automatically.",
+      "metrics": [
+        "Total paid",
+        "Total remaining",
+        "Interest saved",
+        "Strategy effect",
+        "Progress percentage"
+      ],
+      "closing": "You see your journey clearly, every step of the way."
+    }
+  },
+  "whyNow": {
+    "eyebrow": "The moment we're in",
+    "title": "Why This Matters Now",
+    "context": [
+      "In both the US and EU, household debt is at historic highs.",
+      "Credit standards are tightening.",
+      "Refinancing is harder.",
+      "Interest rates remain elevated.",
+      "The old advice — \"just pay more\" — isn't enough.",
+      "People need precision."
+    ],
+    "banksTitle": "Banks profit when you stay in debt",
+    "banksItems": [
+      "Minimum payments are intentionally low.",
+      "Interest compounds quietly in the background."
+    ],
+    "paysForItselfTitle": "Owino pays for itself",
+    "paysForItselfItems": [
+      "Users will save 10× more in interest than the subscription cost.",
+      "If they don't? They get their money back — guaranteed. You tracked with us and did not save on interest? You will get your money back for your continuous plan tracking!"
+    ]
+  },
+  "pricing": {
+    "title": "Pricing Strategy & Revenue Model",
+    "subtitle": "Tiered SaaS model optimized for consumer adoption and high‑value professional use.",
+    "free": {
+      "name": "Free",
+      "tagline": "Get familiar with the platform",
+      "price": "$0",
+      "features": [
+        "Lifetime plans (1)",
+        "Debts per plan (3)",
+        "Max plan size ($50,000)",
+        "Basic debt tracking",
+        "Platform exploration",
+        "Manual updates"
+      ]
+    },
+    "plus": {
+      "name": "Plus",
+      "tagline": "For serious debt elimination",
+      "mostPopular": "Most popular",
+      "priceMonthly": "$15",
+      "perMo": "/mo",
+      "yearly": "or $144/year (Save 20%)",
+      "features": [
+        "Lifetime plans (3)",
+        "Debts per plan (7)",
+        "Max plan size ($500,000)",
+        "Avalanche & Snowball",
+        "Auto‑payments",
+        "Changing strategy",
+        "Calendar sync",
+        "Plan snapshots & export",
+        "Payoff budget calculator",
+        "Email notifications"
+      ]
+    },
+    "pro": {
+      "name": "Pro",
+      "tagline": "Advisors & complex cases",
+      "priceMonthly": "$100",
+      "perMo": "/mo",
+      "yearly": "or $960/year",
+      "aiBadge": "AI Dynamic Strategy",
+      "features": [
+        "Lifetime plans (Unlimited – 20/month)",
+        "Debts per plan (40)",
+        "Max plan size (Unlimited)",
+        "Monthly expert consult",
+        "Multi‑currency plans",
+        "SMS notifications",
+        "Share plan (password)",
+        "Milestone rewards"
+      ]
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "tagline": "Large organizations",
+      "price": "Custom",
+      "features": [
+        "Custom solutions",
+        "Bulk licensing",
+        "Advanced security",
+        "Priority support"
+      ]
+    }
+  },
+  "indiegogo": {
+    "eyebrow": "Why Indiegogo",
+    "title": "Why Launching on Indiegogo",
+    "intro": "Owino's core platform is built and publicly prototyped — Indiegogo lets early supporters shape and accelerate what comes next.",
+    "raisingTitle": "I am raising funds to:",
+    "raisingItems": [
+      "Finalize the automated execution engine",
+      "Launch mobile apps (iOS & Android)",
+      "Implement secure bank auto-sync (not in MVP but this is a long term goal)",
+      "Strengthen infrastructure and security",
+      "Scale across US & EU markets"
+    ],
+    "supportersIntro": "This campaign allows early supporters to:",
+    "supportersBenefits": [
+      "Lock in discounted or lifetime access",
+      "Get early product access"
+    ],
+    "disclaimer": [
+      "Backing Owino does not provide equity or ownership.",
+      "Your contribution gives you:"
+    ],
+    "contributionItems": [
+      "Software access",
+      "Lifetime plans (limited)",
+      "Early access perks",
+      "Supporter recognition"
+    ],
+    "closing": [
+      "You're helping bring the product to full launch — and benefiting from early pricing in return.",
+      "Support a fintech focused on real financial relief."
+    ]
+  },
+  "communityLaunch": {
+    "eyebrow": "Community-powered launch acceleration",
+    "title": "Fuel the launch — and the round that follows.",
+    "unlocksLabel": "What this campaign unlocks",
+    "unlocksAmount": "$50,000 launch boost",
+    "unlocksBody": "Helps take the working prototype to a polished MVP ready for first users and seed investors.",
+    "nextLabel": "Where we're headed next",
+    "nextAmount": "$1.5M seed after MVP",
+    "nextBody": "Planned raise to scale Owino once the MVP is live and delivering real results.",
+    "backing": "Backing this campaign means you help push Owino over the line from prototype to fundable company."
+  },
+  "rewards": {
+    "eyebrow": "Rewards & Support",
+    "title": "Choose a reward that actually moves your debt plan forward.",
+    "earlyPlus15": {
+      "title": "$15 – Early Plus Supporter",
+      "description": "PLUS plan for 3 months for the price of 1 month"
+    },
+    "plusBird100": {
+      "title": "$100 – 1-Year Plus Plan (Early Plus Bird)",
+      "description": "PLUS for one year at 55% discount"
+    },
+    "lifetimePlus350": {
+      "title": "$350 – Lifetime Plus (Limited #1) (100)",
+      "description": "Lifetime PLUS plan"
+    },
+    "lifetimePlus500": {
+      "title": "$500 – Lifetime Plus (Limited #2) (200)",
+      "description": "Lifetime PLUS plan"
+    },
+    "earlyPro100": {
+      "title": "$100 – Early Pro Supporter",
+      "description": "PRO plan for 3 months for the price of 1 month"
+    },
+    "proBird550": {
+      "title": "$550 – 1-Year Pro Plan (Early Pro Bird)",
+      "description": "PRO for one year at 45% discount"
+    },
+    "smallTeam2500": {
+      "title": "$2500 – Small Team Support",
+      "items": [
+        "3x 5-year Lifetime PRO plans",
+        "Priority feature input"
+      ]
+    },
+    "largeTeam5000": {
+      "title": "$5000 – Large Team Support",
+      "items": [
+        "10x 5-year Lifetime PRO plans",
+        "Priority feature input"
+      ]
+    },
+    "strategic5500": {
+      "title": "$5500 – Strategic Supporter Pack",
+      "items": [
+        "Lifetime PRO",
+        "Priority feature input",
+        "Invitation to private roadmap calls",
+        "Name or company listed as a \"Founding Sponsor\"",
+        "Custom service adjustment"
+      ]
+    }
+  }
+}

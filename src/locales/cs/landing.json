@@ -1,0 +1,266 @@
+{
+  "hero": {
+    "titleLine1": "Zatočte",
+    "titleLine2": "se svými dluhy!",
+    "subtitle": "Ukončete stres z nezvladatelných dluhů pomocí osvědčených strategií. Sledujte pokrok, optimalizujte splátky a budujte trvalou finanční jistotu.",
+    "pillSnowball": "Strategie Sněhová koule",
+    "pillAvalanche": "Strategie Lavina",
+    "pillTracking": "Chytré sledování",
+    "ctaStart": "Zatočit s dluhy",
+    "ctaLearnMore": "Zjistit více",
+    "statDebtEliminated": "Dluhů splaceno",
+    "statSuccessStories": "Úspěšných příběhů",
+    "statFasterPayoff": "Rychlejší splácení",
+    "saveOnInterest": "Úspora na úrocích",
+    "trackProgress": "Sledování pokroku",
+    "heroImageAlt": "Žena ve stresu z dluhů a účtů",
+    "statDebtEliminatedValue": "90 mil. Kč+",
+    "statSuccessStoriesValue": "1 000+",
+    "statFasterPayoffValue": "85 %",
+    "saveOnInterestValue": "+45 600 Kč",
+    "trackProgressValue": "67 %"
+  },
+  "features": {
+    "sectionTitle": "Výkonné nástroje pro svobodu od dluhů",
+    "sectionSubtitle": "Komplexní sada funkcí vám pomůže vytvořit, sledovat a optimalizovat strategii splácení pro maximální efektivitu.",
+    "snowballTitle": "Strategie Sněhová koule",
+    "snowballDescription": "Nejdříve splácejte nejmenší dluhy pro psychologické úspěchy a budování momentum.",
+    "avalancheTitle": "Strategie Lavina",
+    "avalancheDescription": "Nejdříve útočte na nejvyšší úroky a minimalizujte celkové úroky.",
+    "visualTrackingTitle": "Vizuální sledování pokroku",
+    "visualTrackingDescription": "Přehledné grafy pro vizualizaci cesty ke zbavení se dluhů.",
+    "calculatorTitle": "Kalkulačka splátek",
+    "calculatorDescription": "Chytré výpočty úroků vs. jistiny u každé splátky.",
+    "schedulingTitle": "Automatické plánování",
+    "schedulingDescription": "Automatické připomínky splátek a sledování splatností.",
+    "analyticsTitle": "Podrobná analytika",
+    "analyticsDescription": "Komplexní reporty historie splátek a projekcí.",
+    "exploreAll": "Prozkoumat všechny funkcionality",
+    "automationTitle": "Chytrá automatizace",
+    "automationSubtitle": "Nechte inteligentní systém počítat a sledovat, zatímco se soustředíte na finanční cíle.",
+    "paymentReminders": "Připomínky splátek",
+    "securePrivate": "Bezpečné a soukromé",
+    "realTimeUpdates": "Aktualizace v reálném čase"
+  },
+  "howItWorks": {
+    "title": "Jak to funguje",
+    "subtitle": "Začněte cestu ke svobodě od dluhů ve čtyřech jednoduchých krocích. Náš osvědčený proces pomohl tisícům lidí.",
+    "step1Title": "Přidejte své dluhy",
+    "step1Description": "Zadejte všechny dluhy se zůstatky, úroky a minimálními splátkami.",
+    "step1Details": [
+      "Kreditní karty",
+      "Studentské půjčky",
+      "Osobní půjčky",
+      "Zdravotní dluhy"
+    ],
+    "step2Title": "Zvolte strategii",
+    "step2Description": "Vyberte sněhovou kouli nebo lavinu, nebo nechte AI doporučit nejlepší přístup.",
+    "step2Details": [
+      "Strategie Sněhová koule",
+      "Strategie Lavina",
+      "Vlastní přístup",
+      "Doporučení AI"
+    ],
+    "step3Title": "Sledujte pokrok",
+    "step3Description": "Monitorujte splátky, vizualizujte pokrok a zůstaňte motivovaní díky analytice.",
+    "step3Details": [
+      "Sledování splátek",
+      "Grafy pokroku",
+      "Úspory na úrocích",
+      "Časová osa dokončení"
+    ],
+    "step4Title": "Dosáhněte svobody",
+    "step4Description": "Oslavte milníky a užívejte finanční svobodu při systematickém splácení.",
+    "step4Details": [
+      "Odměny za milníky",
+      "Datum svobody",
+      "Celkové úspory",
+      "Oslava úspěchu"
+    ],
+    "timelineTitle": "Vaše časová osa ke svobodě od dluhů",
+    "timelineSubtitle": "Vizualizujte pokrok na každém kroku",
+    "untilDebtFree": "Do svobody od dluhů",
+    "interestSaved": "Ušetřené úroky",
+    "timeSaved": "Ušetřený čas",
+    "timelineDebts": [
+      { "name": "Kreditní karta 1", "percent": "85 %" },
+      { "name": "Studentská půjčka", "percent": "42 %" },
+      { "name": "Osobní půjčka", "percent": "18 %" }
+    ],
+    "monthsUntilFree": "8 měsíců",
+    "interestSavedAmount": "3 240 Kč",
+    "timeSavedValue": "2,3 roku"
+  },
+  "payoffComparison": {
+    "title": "Strategické vs. standardní splácení",
+    "subtitle": "Porovnejte strategické metody s tradičním přístupem minimálních splátek.",
+    "strategicTitle": "Strategické splácení dluhů",
+    "strategicSubtitle": "Zvolte přístup pro rychlejší svobodu od dluhů",
+    "minimumApproachTitle": "Přístup minimálních splátek",
+    "minimumApproachSubtitle": "Tradiční správa dluhů bez strategie",
+    "toDebtFreedom": "ke svobodě od dluhů",
+    "interestSaved": "ušetřených úroků",
+    "totalDebt": "celkový dluh",
+    "debtEliminated": "dluh splacen",
+    "paymentTimeline": "Časová osa splátek",
+    "monthlyBudgetTotal": "Celkový měsíční rozpočet",
+    "perMonth": "měsíčně",
+    "advantages": "Výhody",
+    "considerations": "Úvahy",
+    "noStrategicApproach": "Bez strategického přístupu",
+    "extendedTimeline": "prodloužená časová osa",
+    "totalInterestPaid": "celkem zaplacených úroků",
+    "minimumPaymentSchedule": "Harmonogram minimálních splátek",
+    "minPayment": "Min. splátka",
+    "timeline": "Časová osa",
+    "whyMinimumsFallShort": "Proč minimální splátky nestačí",
+    "hiddenCosts": "Skryté náklady",
+    "twoTimesLonger": "2× déle",
+    "comparedToStrategic": "oproti strategickým metodám",
+    "extraInterestPaid": "navíc zaplacených úroků",
+    "snowballMethod": "Strategie Sněhová koule",
+    "avalancheStrategy": "Strategie Lavina",
+    "tableDebt": "Dluh",
+    "tableBalance": "Zůstatek",
+    "tableMonths": "Měsíce",
+    "snowball": {
+      "description": "Plaťte minimum u všech dluhů, pak útočte na nejmenší zůstatek. Buduje to momentum rychlými výhrami.",
+      "pros": [
+        "Rychlé psychologické výhry",
+        "Rychlé budování momentum",
+        "Skvělé pro motivaci",
+        "Rychle snižuje počet plateb"
+      ],
+      "cons": [
+        "Může stát více na úrocích",
+        "Trvá déle než lavina",
+        "Méně matematicky optimální"
+      ],
+      "debts": [
+        { "name": "Kreditní karta 1", "balance": "2 000 Kč", "payment": "300 Kč", "months": "7" },
+        { "name": "Osobní půjčka", "balance": "5 000 Kč", "payment": "450 Kč", "months": "12" },
+        { "name": "Autoúvěr", "balance": "15 000 Kč", "payment": "650 Kč", "months": "24" }
+      ]
+    },
+    "avalanche": {
+      "description": "Plaťte minimum u všech dluhů, pak útočte na nejvyšší úrok. Matematicky ušetříte nejvíc.",
+      "pros": [
+        "Nejvíc peněz ušetříte",
+        "Matematicky optimální",
+        "Rychlejší svoboda od dluhů",
+        "Nižší celkové úroky"
+      ],
+      "cons": [
+        "Méně okamžité spokojenosti",
+        "Vyžaduje disciplínu",
+        "Pomalejší pocit pokroku na začátku"
+      ],
+      "debts": [
+        { "name": "Autoúvěr (8,5 %)", "balance": "15 000 Kč", "payment": "700 Kč", "months": "22" },
+        { "name": "Osobní půjčka (6,2 %)", "balance": "5 000 Kč", "payment": "400 Kč", "months": "13" },
+        { "name": "Kreditní karta (4,9 %)", "balance": "2 000 Kč", "payment": "250 Kč", "months": "8" }
+      ]
+    },
+    "minimum": {
+      "issues": [
+        "Placení jen minim z prodlužuje dluhy",
+        "Úroky se neustále sčítají",
+        "Žádný jasný termín splacení",
+        "Vyšší celkové náklady"
+      ],
+      "debts": [
+        { "name": "Kreditní karta 1", "balance": "2 000 Kč", "payment": "50 Kč", "months": "45+" },
+        { "name": "Osobní půjčka", "balance": "5 000 Kč", "payment": "125 Kč", "months": "45+" },
+        { "name": "Autoúvěr", "balance": "15 000 Kč", "payment": "300 Kč", "months": "45+" }
+      ]
+    }
+  },
+  "successStories": {
+    "title": "Skuteční lidé, skutečné výsledky",
+    "subtitle": "Připojte se k tisícům, kteří změnili finanční život díky strategiím Owino.",
+    "paidOff": "Splaceno",
+    "duration": "Doba trvání",
+    "trustedBy": "Důvěřují profesionálové",
+    "professionalsTitle": "Finanční poradci a firemní týmy",
+    "disclaimer": "* Příběhy a čísla jsou reálné, jména a fotografie jsou ilustrativní kvůli ochraně soukromí uživatelů na cestě ke svobodě od dluhů.",
+    "individuals": {
+      "sarah": {
+        "name": "Sarah M.",
+        "location": "Denver, CO",
+        "amount": "47 000 Kč",
+        "timeframe": "18 měsíců",
+        "quote": "Na začátku jsem nevěděla, kterou kartu splácet první. Owino mi ukázalo, kolik ušetřím, když cílím na kartu s 24% APR. Růst úspor z úroků mě každý měsíc motivoval."
+      },
+      "marcusLisa": {
+        "name": "Marcus & Lisa T.",
+        "location": "Austin, TX",
+        "amount": "82 500 Kč",
+        "timeframe": "3 roky",
+        "quote": "Zkoušeli jsme jiné aplikace, ale po měsíci jsme přestali. Rozdíl udělalo automatické plánování plateb — nastavili jsme to jednou a přestali se hádat. Za tři roky jsme bez dluhů a mluvíme o bydlení."
+      },
+      "jennifer": {
+        "name": "Jennifer K.",
+        "location": "Seattle, WA",
+        "amount": "31 200 Kč",
+        "timeframe": "14 měsíců",
+        "quote": "Pořád jsem zapomínala na splatnosti a platila poplatky. Kalendář a připomínky to vyřešily. Za 14 měsíců jsem nezmeškala ani jednu platbu."
+      }
+    },
+    "professionals": {
+      "advisor": {
+        "name": "Ing. Ondřej Lichý",
+        "role": "Certifikovaný finanční manager",
+        "company": "Alloy Finance",
+        "metric": "120+ plánů pro klienty",
+        "quote": "Plány tvoříme s klienty přímo v sezení a sdílíme je, aby sledovali pokrok mezi schůzkami. Nahradilo to tabulky a klienti plán skutečně dodržují."
+      },
+      "enterprise": {
+        "name": "Natalia Foster",
+        "role": "HR ředitelka",
+        "company": "TechFlow s.r.o.",
+        "metric": "230 zaměstnanců v programu",
+        "quote": "Owino jsme loni přidali do balíčku zaměstnaneckých benefitů. 67 % uživatelů se cítí méně ve stresu z peněz a má jasno, jak s nimi naložit. Je to jeden z nejpoužívanějších benefitů."
+      },
+      "enterpriseEu": {
+        "name": "Daniel Müller",
+        "role": "CFO",
+        "company": "NovaTech GmbH",
+        "metric": "$4,2 mil. spravovaných závazků",
+        "quote": "Platby dodavatelů ve 12 zemích a měnách byly noční můra. Sledování měn a priorit v Owinu snížilo závazky o 34 % první rok bez poplatků za prodlení."
+      }
+    }
+  },
+  "notFound": {
+    "code": "404",
+    "message": "Stránka nenalezena",
+    "returnHome": "Zpět na úvod"
+  },
+  "featuresPage": {
+    "heroTitle": "Vše, co potřebujete k zatočení s dluhy",
+    "snowballStrategy": "Strategie Sněhová koule",
+    "avalancheStrategy": "Strategie Lavina",
+    "aiDynamic": "Dynamická optimalizace AI",
+    "calendarIntegration": "Integrace kalendáře",
+    "emailSmsAlerts": "E-mailová a SMS upozornění",
+    "amortizationTables": "Amortizační tabulky",
+    "support": "Prvotřídní podpora",
+    "customSolutions": "Řešení na míru",
+    "readyCta": "Jste připraveni začít?"
+  },
+  "termsSample": {
+    "legalDocument": "Právní dokument",
+    "title": "Podmínky služby",
+    "lastUpdated": "Naposledy aktualizováno:",
+    "section1": "1. Úvod a přijetí",
+    "section2": "2. Věkový požadavek",
+    "introParagraph": "Vítejte v Owino („my“, „náš“ nebo „nás“). Tyto Podmínky služby („Podmínky“) upravují váš přístup k aplikaci Owino pro plánování splácení dluhů a souvisejícím službám (společně „Služba“). Používáním Služby souhlasíte s těmito Podmínkami."
+  },
+  "marketing": {
+    "title": "Marketingové podklady",
+    "subtitle": "Stáhněte si bannery pro propagaci.",
+    "banner1": "Banner 1 — Hero",
+    "headline": "Stresují vás\ndluhy?\nPoužijte Owino!",
+    "tagline": "Přelstěte banky!",
+    "subheadline": "Plánovač splácení dluhů\nUšetřete peníze i čas"
+  }
+}

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,36 +28,34 @@ import {
   EPayoffFrequency,
 } from "@/lib/api";
 
-const DEBT_TYPE_LABELS: Record<EDebtType, string> = {
-  [EDebtType.CREDIT_CARD]: "Credit card",
-  [EDebtType.STUDENT_LOAN]: "Student loan",
-  [EDebtType.AUTO_LOAN]: "Auto loan",
-  [EDebtType.FAMILY_LOAN]: "Family loan",
-  [EDebtType.FRIENDS_LOAN]: "Friends loan",
-  [EDebtType.EMPLOYEE_LOAN]: "Employee loan",
-  [EDebtType.LOAN]: "Other Loan",
-  [EDebtType.MORTGAGE]: "Mortgage",
-  [EDebtType.MEDICAL_LOAN]: "Medical loan",
-  [EDebtType.OTHER]: "Other",
+const DEBT_TYPE_I18N_KEYS: Record<EDebtType, string> = {
+  [EDebtType.CREDIT_CARD]: "debtTypes.creditCard",
+  [EDebtType.STUDENT_LOAN]: "debtTypes.studentLoan",
+  [EDebtType.AUTO_LOAN]: "debtTypes.autoLoan",
+  [EDebtType.FAMILY_LOAN]: "debtTypes.familyLoan",
+  [EDebtType.FRIENDS_LOAN]: "debtTypes.friendsLoan",
+  [EDebtType.EMPLOYEE_LOAN]: "debtTypes.employeeLoan",
+  [EDebtType.LOAN]: "debtTypes.otherLoan",
+  [EDebtType.MORTGAGE]: "debtTypes.mortgage",
+  [EDebtType.MEDICAL_LOAN]: "debtTypes.medicalLoan",
+  [EDebtType.OTHER]: "debtTypes.other",
 };
 
 function percentInputToRatio(percent: number): number {
   return Math.round((percent / 100) * 10000) / 10000;
 }
 
-const addDebtSchema = z.object({
-  name: z.string().min(3, "Name must be at least 3 characters"),
-  debtType: z.nativeEnum(EDebtType),
-  originalBalance: z.string().min(1, "Original balance is required"),
-  currentBalance: z.string().min(1, "Current balance is required"),
-  minimumPayment: z.string().min(1, "Minimum payment is required"),
-  interestRate: z.string().min(1, "Interest rate is required"),
-  dueDate: z.string().min(1, "Due date is required"),
-  lumpSumFee: z.string().optional(),
-  autopay: z.boolean(),
-});
-
-type AddDebtFormData = z.infer<typeof addDebtSchema>;
+type AddDebtFormData = {
+  name: string;
+  debtType: EDebtType;
+  originalBalance: string;
+  currentBalance: string;
+  minimumPayment: string;
+  interestRate: string;
+  dueDate: string;
+  lumpSumFee?: string;
+  autopay: boolean;
+};
 
 interface AddNewDebtModalProps {
   children: React.ReactNode;
@@ -65,8 +64,25 @@ interface AddNewDebtModalProps {
 }
 
 export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, planId, onDebtCreated }) => {
+  const { t } = useTranslation(["modals", "common"]);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const addDebtSchema = useMemo(
+    () =>
+      z.object({
+        name: z.string().min(3, t("modals:addDebt.validation.nameMin")),
+        debtType: z.nativeEnum(EDebtType),
+        originalBalance: z.string().min(1, t("modals:addDebt.validation.originalBalanceRequired")),
+        currentBalance: z.string().min(1, t("modals:addDebt.validation.currentBalanceRequired")),
+        minimumPayment: z.string().min(1, t("modals:addDebt.validation.minimumPaymentRequired")),
+        interestRate: z.string().min(1, t("modals:addDebt.validation.interestRateRequired")),
+        dueDate: z.string().min(1, t("modals:addDebt.validation.dueDateRequired")),
+        lumpSumFee: z.string().optional(),
+        autopay: z.boolean(),
+      }),
+    [t],
+  );
 
   const form = useForm<AddDebtFormData>({
     resolver: zodResolver(addDebtSchema),
@@ -86,8 +102,8 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
   const onSubmit = async (data: AddDebtFormData) => {
     if (!Number.isFinite(planId)) {
       toast({
-        title: "Could not add debt",
-        description: "Invalid plan.",
+        title: t("modals:addDebt.toast.title"),
+        description: t("modals:addDebt.toast.invalidPlan"),
         variant: "destructive",
       });
       return;
@@ -105,8 +121,8 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
       )
     ) {
       toast({
-        title: "Could not add debt",
-        description: "Please enter valid numbers.",
+        title: t("modals:addDebt.toast.title"),
+        description: t("modals:addDebt.toast.invalidNumbers"),
         variant: "destructive",
       });
       return;
@@ -131,8 +147,8 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
       const lumpPercent = parseFloat(lumpStr);
       if (Number.isNaN(lumpPercent)) {
         toast({
-          title: "Could not add debt",
-          description: "Please enter a valid lump-sum fee.",
+          title: t("modals:addDebt.toast.title"),
+          description: t("modals:addDebt.toast.invalidLumpSum"),
           variant: "destructive",
         });
         return;
@@ -151,57 +167,56 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
         const code = error.errorCode;
         if (code === "E006") {
           toast({
-            title: "Could not add debt",
-            description: "Invalid monthly due date.",
+            title: t("modals:addDebt.toast.title"),
+            description: t("modals:addDebt.toast.invalidDueDate"),
             variant: "destructive",
           });
           return;
         }
         if (code === "E010") {
           toast({
-            title: "Could not add debt",
-            description: "Plan not found.",
+            title: t("modals:addDebt.toast.title"),
+            description: t("modals:addDebt.toast.planNotFound"),
             variant: "destructive",
           });
           return;
         }
         if (code === "E003") {
           toast({
-            title: "Could not add debt",
-            description: "You have reached the maximum number of debts for this plan.",
+            title: t("modals:addDebt.toast.title"),
+            description: t("modals:addDebt.toast.maxDebts"),
             variant: "destructive",
           });
           return;
         }
         if (code === "E009") {
           toast({
-            title: "Could not add debt",
-            description: "This plan does not belong to your account.",
+            title: t("modals:addDebt.toast.title"),
+            description: t("modals:addDebt.toast.planNotYours"),
             variant: "destructive",
           });
           return;
         }
         if (code === "E016") {
           toast({
-            title: "Could not add debt",
-            description:
-              "Auto-payoff is not included in your current subscription. Upgrade to Plus or Pro to use autopay for debts.",
+            title: t("modals:addDebt.toast.title"),
+            description: t("modals:addDebt.toast.autopaySubscription"),
             variant: "destructive",
           });
           return;
         }
         if (code === "E015") {
           toast({
-            title: "Could not add debt",
-            description: "Periodic payment must be greater than the first payment's interest portion.",
+            title: t("modals:addDebt.toast.title"),
+            description: t("modals:addDebt.toast.paymentTooLow"),
             variant: "destructive",
           });
           return;
         }
       }
       toast({
-        title: "Could not add debt",
-        description: "Request was not successful.",
+        title: t("modals:addDebt.toast.title"),
+        description: t("common:errors.requestNotSuccessful"),
         variant: "destructive",
       });
     } finally {
@@ -219,10 +234,8 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add New Debt</DialogTitle>
-          <DialogDescription>
-            Enter the details of your new debt to add it to your payment plan.
-          </DialogDescription>
+          <DialogTitle>{t("modals:addDebt.title")}</DialogTitle>
+          <DialogDescription>{t("modals:addDebt.description")}</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -233,9 +246,9 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t("modals:addDebt.nameLabel")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Chase Freedom Card" {...field} />
+                      <Input placeholder={t("modals:addDebt.namePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -247,17 +260,17 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
                 name="debtType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Type</FormLabel>
+                    <FormLabel>{t("modals:addDebt.typeLabel")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select debt type" />
+                          <SelectValue placeholder={t("modals:addDebt.typePlaceholder")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {(Object.values(EDebtType) as EDebtType[]).map((value) => (
                           <SelectItem key={value} value={value}>
-                            {DEBT_TYPE_LABELS[value]}
+                            {t(`common:${DEBT_TYPE_I18N_KEYS[value]}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -272,9 +285,9 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
                 name="originalBalance"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Original Balance</FormLabel>
+                    <FormLabel>{t("modals:addDebt.originalBalance")}</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" placeholder="0.00" {...field} />
+                      <Input type="number" step="0.01" placeholder={t("modals:addDebt.amountPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -286,9 +299,9 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
                 name="currentBalance"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Current Balance</FormLabel>
+                    <FormLabel>{t("modals:addDebt.currentBalance")}</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" placeholder="0.00" {...field} />
+                      <Input type="number" step="0.01" placeholder={t("modals:addDebt.amountPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -300,9 +313,9 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
                 name="minimumPayment"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Minimum Payment</FormLabel>
+                    <FormLabel>{t("modals:addDebt.minimumPayment")}</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" placeholder="0.00" {...field} />
+                      <Input type="number" step="0.01" placeholder={t("modals:addDebt.amountPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -314,9 +327,9 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
                 name="interestRate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Interest Rate (%)</FormLabel>
+                    <FormLabel>{t("modals:addDebt.interestRatePercent")}</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" placeholder="0.00" {...field} />
+                      <Input type="number" step="0.01" placeholder={t("modals:addDebt.amountPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -328,11 +341,11 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
                 name="dueDate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Monthly Due Date</FormLabel>
+                    <FormLabel>{t("modals:addDebt.monthlyDueDate")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select day (1-28)" />
+                          <SelectValue placeholder={t("modals:addDebt.dueDatePlaceholder")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -353,9 +366,9 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
                 name="lumpSumFee"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Lump-sum Fee (%)</FormLabel>
+                    <FormLabel>{t("modals:addDebt.lumpSumFeePercent")}</FormLabel>
                     <FormControl>
-                      <Input type="number" step="0.01" placeholder="0.00 (optional)" {...field} />
+                      <Input type="number" step="0.01" placeholder={t("modals:addDebt.lumpSumOptionalPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -369,8 +382,8 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
               render={({ field }) => (
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <FormLabel className="text-base">Autopay</FormLabel>
-                    <div className="text-sm text-muted-foreground">Enable automatic payments for this debt</div>
+                    <FormLabel className="text-base">{t("modals:addDebt.autopay")}</FormLabel>
+                    <div className="text-sm text-muted-foreground">{t("modals:addDebt.autopayDescription")}</div>
                   </div>
                   <FormControl>
                     <Switch checked={field.value} onCheckedChange={field.onChange} />
@@ -381,16 +394,16 @@ export const AddNewDebtModal: React.FC<AddNewDebtModalProps> = ({ children, plan
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={submitting}>
-                Cancel
+                {t("common:actions.cancel")}
               </Button>
               <Button type="submit" disabled={submitting}>
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Adding…
+                    {t("modals:addDebt.adding")}
                   </>
                 ) : (
-                  "Add Debt"
+                  t("modals:addDebt.submit")
                 )}
               </Button>
             </DialogFooter>

@@ -1,0 +1,272 @@
+{
+  "hero": {
+    "badge": "Powerful Features",
+    "title": "Everything You Need to Become Debt-Free",
+    "subtitle": "Discover the complete suite of tools designed to accelerate your journey to financial freedom with precision and clarity.",
+    "cta": "Get Started Free"
+  },
+  "snowball": {
+    "badge": "Strategy #1",
+    "title": "Snowball Strategy",
+    "intro": "Build unstoppable momentum by tackling your smallest debts first. Watch each victory fuel your motivation as you roll payments into larger debts, creating an avalanche of progress.",
+    "benefits": [
+      "Quick wins boost psychological motivation",
+      "Simple to understand and execute",
+      "Perfect for staying motivated long-term",
+      "Reduces number of debts faster"
+    ],
+    "howItWorks": "How the Snowball Works",
+    "step1": {
+      "title": "Sort by Balance (Smallest First)",
+      "bodyHtml": "All your debts are automatically sorted from <strong>smallest balance to largest</strong>, regardless of interest rate. This creates your payoff order.",
+      "exampleLabel": "Example sorting:",
+      "examples": [
+        { "name": "1. Store Card", "amount": "$450" },
+        { "name": "2. Medical Bill", "amount": "$1,200" },
+        { "name": "3. Credit Card", "amount": "$3,800" },
+        { "name": "4. Car Loan", "amount": "$12,000" }
+      ]
+    },
+    "step2": {
+      "title": "Focus Extra Payments on #1",
+      "bodyHtml": "Pay minimum payments on all debts, but direct any <strong>extra money toward the smallest debt</strong>. This accelerates its payoff dramatically."
+    },
+    "step3": {
+      "title": "The Snowball Effect",
+      "bodyHtml": "When the smallest debt is paid off, take <strong>its entire payment amount</strong> and add it to the next debt's minimum payment. Your payment power grows like a snowball rolling downhill!",
+      "exampleTitle": "Example Snowball Growth:",
+      "growthLines": [
+        "Debt 1: $150/mo → <paid>PAID OFF!</paid>",
+        "Debt 2: $75 min + $150 = <amount>$225/mo</amount>",
+        "Debt 3: $100 min + $225 = <amount>$325/mo</amount>",
+        "Debt 4: $200 min + $325 = <amount>$525/mo</amount>"
+      ]
+    },
+    "step4": {
+      "title": "What You'll See in the App",
+      "items": [
+        "Your debts automatically ordered by balance in the payment schedule",
+        "Month-by-month amortization showing exact payment breakdowns",
+        "Visual progress bars celebrating each debt elimination",
+        "Projected payoff dates that update as you make progress"
+      ]
+    },
+    "noteHtml": "<strong>Note:</strong> The Snowball method may cost slightly more in total interest compared to Avalanche, but research shows people are more likely to stick with it due to the psychological wins from quick debt eliminations.",
+    "card": {
+      "title": "Debt Snowball",
+      "subtitle": "Active Strategy",
+      "debts": [
+        { "name": "Credit Card A", "amount": "$500" },
+        { "name": "Medical Bill", "amount": "$1,200" },
+        { "name": "Personal Loan", "amount": "$5,000" },
+        { "name": "Car Loan", "amount": "$12,000" }
+      ]
+    }
+  },
+  "avalanche": {
+    "badge": "Strategy #2",
+    "title": "Avalanche Strategy",
+    "intro": "Maximize your savings by attacking high-interest debt first. This mathematically optimal approach minimizes the total interest you'll pay over time.",
+    "benefits": [
+      "Minimizes total interest paid",
+      "Mathematically optimal approach",
+      "Fastest path to zero debt",
+      "Ideal for analytical minds"
+    ],
+    "howItWorks": "How the Avalanche Works",
+    "step1": {
+      "title": "Sort by Interest Rate (Highest First)",
+      "bodyHtml": "All your debts are automatically sorted from <strong>highest APR to lowest</strong>, regardless of balance. This ensures you eliminate the most expensive debt first.",
+      "exampleLabel": "Example sorting:",
+      "examples": [
+        { "name": "1. Store Card ($450)", "apr": "24.99% APR" },
+        { "name": "2. Credit Card ($3,800)", "apr": "19.99% APR" },
+        { "name": "3. Personal Loan ($8,000)", "apr": "12.5% APR" },
+        { "name": "4. Car Loan ($12,000)", "apr": "5.9% APR" }
+      ]
+    },
+    "step2": {
+      "title": "Attack the Highest Interest First",
+      "bodyHtml": "Pay minimum payments on all debts, but throw every extra dollar at the <strong>highest interest rate debt</strong>. This stops the most expensive interest from compounding."
+    },
+    "step3": {
+      "title": "The Avalanche Effect",
+      "bodyHtml": "When the highest-interest debt is eliminated, that payment <strong>\"avalanches\" down</strong> to the next highest rate debt. Your savings compound as you eliminate expensive debts first!",
+      "whyTitle": "Why This Saves Money:",
+      "highAprLineHtml": "A $5,000 debt at <rate>24.99%</rate> APR costs <cost>$1,250/year</cost> in interest",
+      "lowAprLineHtml": "A $5,000 debt at <rate>5.9%</rate> APR costs <cost>$295/year</cost> in interest",
+      "conclusion": "By eliminating high-interest debt first, you prevent the most costly interest from accumulating!"
+    },
+    "step4": {
+      "title": "What You'll See in the App",
+      "items": [
+        "Your debts ordered by interest rate in the payment schedule",
+        "Total interest saved comparison vs. minimum payments",
+        "Amortization tables showing interest vs. principal each month",
+        "Projected savings calculator as you make extra payments"
+      ]
+    },
+    "noteHtml": "<strong>Note:</strong> The Avalanche method saves the most money mathematically, but the first debt might take longer to pay off (if it has a high balance). This requires patience—consider Snowball if you need quicker motivational wins.",
+    "card": {
+      "title": "Interest Saved",
+      "subtitle": "Avalanche Method",
+      "totalSaved": "$4,250",
+      "totalSavedLabel": "Total interest saved",
+      "highestApr": "24.9%",
+      "highestAprLabel": "Highest APR tackled first",
+      "timeToFree": "18 mo",
+      "timeToFreeLabel": "Time to debt-free"
+    }
+  },
+  "ai": {
+    "badge": "AI-Powered strategy #3",
+    "title": "AI Dynamic Optimization",
+    "introHtml": "The <strong>benefits of Snowball and Avalanche</strong> without any of their drawbacks! Our advanced algorithm analyzes all possible combinations and variations related to both — the debts balances AND their rates to find the most optimal repayment path. A personalized AI planner with mathematical precision.",
+    "benefits": [
+      "Considers all payment variations",
+      "Optimizes for your unique debt profile",
+      "Balances speed and interest savings",
+      "Continuously recalculates as you pay"
+    ],
+    "howItWorksHtml": "<strong>How it works:</strong> The algorithm evaluates thousands of payment combinations to determine the absolute best strategy for your specific situation.",
+    "card": {
+      "title": "AI Analysis",
+      "optimalBadge": "Optimal",
+      "combinationsLabel": "Combinations analyzed",
+      "combinationsValue": "12,847",
+      "strategyLabel": "Optimal strategy found",
+      "strategyValue": "Hybrid",
+      "savingsLabel": "Additional savings",
+      "savingsValue": "+$1,340",
+      "outperforms": "Outperforms standard methods by 15%"
+    }
+  },
+  "calendar": {
+    "badge": "Calendar Sync",
+    "title": "Calendar Integration",
+    "intro": "Sync your payment schedule directly with Google Calendar, Apple Calendar, or Outlook. Never miss a due date with seamless integration.",
+    "benefits": [
+      "One-click calendar sync",
+      "Automatic event updates",
+      "Support for all major calendars",
+      "Smart payment reminders"
+    ],
+    "weekdays": ["S", "M", "T", "W", "T", "F", "S"],
+    "mock": {
+      "monthTitle": "December 2024",
+      "subtitle": "Payment Schedule",
+      "scheduledCount": "3 payments scheduled this month"
+    }
+  },
+  "notifications": {
+    "badge": "Notifications",
+    "title": "Email & SMS Alerts",
+    "intro": "Stay on track with timely reminders delivered exactly when you need them. Choose your preferred channel and notification frequency.",
+    "emailTitle": "Email Reminders",
+    "emailDescription": "Detailed payment summaries and due date alerts",
+    "smsTitle": "SMS Notifications",
+    "smsDescription": "Quick text alerts for urgent deadlines",
+    "benefits": [
+      "Customizable reminder timing",
+      "Payment confirmation receipts",
+      "Weekly progress summaries",
+      "Milestone celebrations"
+    ],
+    "mock": {
+      "paymentReminder": {
+        "title": "Payment Reminder",
+        "time": "2 min ago",
+        "body": "Your $250 payment to Credit Card A is due tomorrow. Click to pay now!"
+      },
+      "smsAlert": {
+        "title": "SMS Alert",
+        "time": "1 hour ago",
+        "body": "🎉 Congrats! You've paid off Medical Bill. $1,200 debt eliminated!"
+      },
+      "weeklySummary": {
+        "title": "Weekly Summary",
+        "time": "Sunday",
+        "body": "This week: $750 paid, 2.3% closer to debt-free. Keep it up!"
+      }
+    }
+  },
+  "amortization": {
+    "badge": "Detailed View",
+    "title": "Amortization Tables",
+    "introHtml": "See exactly where every dollar goes and <strong>how much it saves</strong>. Our detailed amortization tables break down each payment into principal (pay back what you owe), interest (the cost of it), <strong>saved interest</strong> (compared to minimal payments), and strategy effect giving you complete transparency.",
+    "benefits": [
+      "Month-by-month payment breakdown",
+      "For individual debts and for merged comprehensive plan",
+      "Principal vs interest visualization",
+      "Running balance, interest, saved interest, and strategy effect tracking",
+      "Export to PDF or print",
+      "Automatically recalculated for new or edited debts, or your budget changes while preserving previous snapshots"
+    ],
+    "table": {
+      "title": "Amortization Schedule",
+      "subtitle": "Personal Loan • $5,000",
+      "headers": {
+        "num": "#",
+        "date": "Date",
+        "payment": "Payment",
+        "principal": "Principal",
+        "interest": "Interest",
+        "balance": "Balance"
+      },
+      "showing": "Showing 5 of 24 months"
+    }
+  },
+  "support": {
+    "badge": "24/7 Support",
+    "title": "World-Class Support",
+    "intro": "Our dedicated support team is here whenever you need help. Get answers fast with live chat, comprehensive documentation, or personal consultations.",
+    "stats": {
+      "responseTime": "<2min",
+      "responseLabel": "Avg. response time",
+      "satisfaction": "98%",
+      "satisfactionLabel": "Satisfaction rate",
+      "availability": "24/7",
+      "availabilityLabel": "Available support"
+    },
+    "benefits": [
+      "Live chat with real humans",
+      "Comprehensive help center",
+      "Video tutorials and guides",
+      "Priority support for Pro users"
+    ],
+    "chat": {
+      "title": "Live Chat",
+      "online": "Online now",
+      "agentGreeting": "Hi there! How can I help you with your debt payoff plan today?",
+      "userMessage": "I need help setting up my avalanche strategy",
+      "agentReply": "Great choice! Let me walk you through it step by step...",
+      "inputPlaceholder": "Type your message..."
+    }
+  },
+  "customSolutions": {
+    "badge": "Enterprise",
+    "title": "Custom Solutions for Your Needs",
+    "subtitle": "Need something tailored? We work with financial advisors, enterprises, and organizations to build custom debt management solutions that fit their unique requirements.",
+    "cards": [
+      {
+        "title": "For Financial Advisors",
+        "description": "White-label solutions, bulk client management, and branded reports for your practice."
+      },
+      {
+        "title": "For Enterprises",
+        "description": "Employee financial wellness programs with analytics, SSO integration, and dedicated support."
+      },
+      {
+        "title": "Custom Development",
+        "description": "Bespoke features, API integrations, and custom workflows built to your specifications."
+      }
+    ],
+    "cta": "Contact Sales"
+  },
+  "cta": {
+    "title": "Ready to Start Your Journey?",
+    "subtitle": "Join thousands who have already taken control of their financial future. Start your debt-free journey today.",
+    "getStarted": "Get Started Free",
+    "viewPricing": "View Pricing"
+  }
+}

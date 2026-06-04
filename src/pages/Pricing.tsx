@@ -10,13 +10,26 @@ import { Label } from "@/components/ui/label";
 import { Check, X, Sparkles, Mail, Trophy, Info, ChevronDown, AlertCircle, TrendingUp, Shield } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
-import { features, progressFeatures, plans, getPrice as getPriceFromData } from "@/lib/pricing-data";
+import {
+  features,
+  progressFeatures,
+  plans,
+  formatPlanPriceAmount,
+  getPlanPricing,
+  getPrice as getPriceFromData,
+  formatPricingFeatureValue,
+  translatePricingFeature,
+  translatePlanCardDescription,
+  translatePlanName,
+} from "@/lib/pricing-data";
+import { useTranslation } from "react-i18next";
 
 const PricingTier = ({
   name,
   price,
   description,
   tierKey,
+  yearlyPerMonthLabel,
   popular = false,
   isYearly = false,
   showYearlyDiscount = false,
@@ -26,11 +39,13 @@ const PricingTier = ({
   price: string;
   description: string;
   tierKey: "free" | "plus" | "pro";
+  yearlyPerMonthLabel?: string;
   popular?: boolean;
   isYearly?: boolean;
   showYearlyDiscount?: boolean;
   onSubscribe: (tier: "free" | "plus" | "pro") => void;
 }) => {
+  const { t, i18n } = useTranslation("pricing");
   return (
     <Card
       className={`relative flex flex-col h-full transition-all duration-300 hover:shadow-xl bg-white/95 dark:bg-zinc-950/90 backdrop-blur-md ${
@@ -40,14 +55,14 @@ const PricingTier = ({
       {popular && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
           <span className="bg-gradient-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
-            Most Popular
+            {t("mostPopular")}
           </span>
         </div>
       )}
       {showYearlyDiscount && isYearly && (
         <div className="absolute -top-3 right-4">
           <span className="bg-amber-500 text-white text-xs font-semibold px-2 py-1 rounded-full shadow-md">
-            20% off
+            {t("twentyPercentOff")}
           </span>
         </div>
       )}
@@ -55,12 +70,12 @@ const PricingTier = ({
         <CardTitle className="text-xl font-bold text-foreground">{name}</CardTitle>
         <div className="mt-4 relative">
           <span className="text-4xl font-bold text-foreground">{price}</span>
-          {price !== "Free" && <span className="text-muted-foreground ml-1">{isYearly ? "/year" : "/month"}</span>}
+          {price !== t("priceFree") && (
+            <span className="text-muted-foreground ml-1">{isYearly ? t("perYear") : t("perMonth")}</span>
+          )}
         </div>
-        {price !== "Free" && isYearly && (
-          <p className="text-sm text-muted-foreground mt-1">
-            ${(parseFloat(price.replace("$", "")) / 12).toFixed(2)}/month
-          </p>
+        {yearlyPerMonthLabel && (
+          <p className="text-sm text-muted-foreground mt-1">{yearlyPerMonthLabel}</p>
         )}
         <CardDescription className="mt-2">{description}</CardDescription>
       </CardHeader>
@@ -73,9 +88,9 @@ const PricingTier = ({
 
             return (
               <li
-                key={feature.name}
+                key={feature.nameKey}
                 className={`flex items-start gap-3 ${
-                  feature.name === "AI Dynamic Strategy" && tierKey === "pro"
+                  feature.nameKey === "aiDynamic" && tierKey === "pro"
                     ? "bg-primary/10 -mx-2 px-2 py-1.5 rounded-lg"
                     : ""
                 }`}
@@ -92,21 +107,23 @@ const PricingTier = ({
                 <div className="flex-1">
                   <span
                     className={`text-sm ${
-                      feature.name === "AI Dynamic Strategy" && tierKey === "pro"
+                      feature.nameKey === "aiDynamic" && tierKey === "pro"
                         ? "font-semibold text-primary"
                         : isIncluded
                           ? "text-foreground"
                           : "text-muted-foreground"
                     }`}
                   >
-                    {feature.name}
+                    {translatePricingFeature(t, feature.nameKey)}
                     {!isBoolean && typeof value === "string" && (
-                      <span className="ml-1 font-medium text-primary">({value})</span>
+                      <span className="ml-1 font-medium text-primary">
+                        ({formatPricingFeatureValue(t, value, feature.nameKey, tierKey, i18n.language)})
+                      </span>
                     )}
                   </span>
-                  {progressFeatures[feature.name] && (
+                  {progressFeatures[feature.nameKey] && (
                     <div className="mt-1.5">
-                      <Progress value={progressFeatures[feature.name][tierKey]} className="h-2" />
+                      <Progress value={progressFeatures[feature.nameKey]![tierKey]} className="h-2" />
                     </div>
                   )}
                 </div>
@@ -119,7 +136,7 @@ const PricingTier = ({
           variant={popular ? "default" : "outline"}
           onClick={() => onSubscribe(tierKey)}
         >
-          {tierKey === "free" ? "Get Started Free" : "Subscribe Now"}
+          {tierKey === "free" ? t("getStartedFree") : t("subscribeNow")}
         </Button>
       </CardContent>
     </Card>
@@ -200,9 +217,20 @@ const BackgroundOption2 = () => (
 );
 
 const Pricing = () => {
+  const { t, i18n } = useTranslation("pricing");
   const [isYearly, setIsYearly] = useState(false);
   const [isConcernOpen, setIsConcernOpen] = useState(false);
   const navigate = useNavigate();
+
+  const yearlyPerMonthLabel = (tierKey: "plus" | "pro") => {
+    if (!isYearly) return undefined;
+    const { yearlyPrice } = getPlanPricing(t, tierKey);
+    const monthly = yearlyPrice / 12;
+    return t("yearlyMonthlyEquivalent", {
+      amount: formatPlanPriceAmount(monthly, i18n.language),
+      perMonth: t("perMonth"),
+    });
+  };
 
   // Check if user is authenticated (simple check, can be improved)
   const isAuthenticated = localStorage.getItem("accessToken") !== null;
@@ -228,7 +256,7 @@ const Pricing = () => {
   };
 
   // Use shared pricing data
-  const getPrice = (tierKey: "free" | "plus" | "pro") => getPriceFromData(tierKey, isYearly);
+  const getPrice = (tierKey: "free" | "plus" | "pro") => getPriceFromData(t, tierKey, isYearly);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -250,16 +278,16 @@ const Pricing = () => {
               }`}
             >
               <Sparkles className="h-4 w-4" />
-              Simple, Transparent Pricing
+              {t("badge")}
             </div>
             <h1
               className={`text-4xl md:text-5xl font-bold mb-4 ${
                 BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
               }`}
             >
-              Choose Your Path to{" "}
+              {t("title")}{" "}
               <span className={BACKGROUND_OPTION === 1 ? "text-[hsl(145,70%,70%)]" : "text-primary"}>
-                Financial Freedom
+                {t("titleHighlight")}
               </span>
             </h1>
             <p
@@ -267,8 +295,7 @@ const Pricing = () => {
                 BACKGROUND_OPTION === 1 ? "text-white/80" : "text-muted-foreground"
               }`}
             >
-              We’ll tell you exactly what to pay, when, how much, and even execute the plan automatically — saving you
-              thousands!
+              {t("subtitle")}
             </p>
 
             {/* Concern Expandable */}
@@ -290,7 +317,7 @@ const Pricing = () => {
                         BACKGROUND_OPTION === 1 ? "text-white" : "text-[#00c150]"
                       }`}
                     >
-                      Why pay for a debt-tracking service? I'm already in debt!
+                      {t("concernTrigger")}
                     </span>
                     <ChevronDown
                       className={`h-5 w-5 transition-transform duration-300 flex-shrink-0 ${
@@ -314,23 +341,21 @@ const Pricing = () => {
                         }`}
                       >
                         <AlertCircle className="h-5 w-5 text-primary" />
-                        Banks Want You to Pay Interest as Long as Possible
+                        {t("concern.banksTitle")}
                       </h3>
                       <p
                         className={`text-sm leading-relaxed ${
                           BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
                         }`}
                       >
-                        Banks keep minimum payments low for a reason: they want you stuck. You pay every month, but your
-                        debt barely shrinks while they collect interest over and over.
+                        {t("concern.banksParagraph1")}
                       </p>
                       <p
                         className={`text-sm leading-relaxed mt-3 ${
                           BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
                         }`}
                       >
-                        You can be trapped in this cycle for years, even decades — massively overpaying for an expensive
-                        debt when there are strategies to get rid of it faster and make its overall price fairer to you!
+                        {t("concern.banksParagraph2")}
                       </p>
                     </div>
                     <div>
@@ -340,15 +365,14 @@ const Pricing = () => {
                         }`}
                       >
                         <TrendingUp className="h-5 w-5 text-primary" />
-                        How Owino Pays for Itself
+                        {t("concern.paysForItselfTitle")}
                       </h3>
                       <p
                         className={`text-sm leading-relaxed ${
                           BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
                         }`}
                       >
-                        Our optimized strategies help you pay off debt faster, saving thousands in interest. The money
-                        you save typically far exceeds your subscription cost—often by 10x or more.
+                        {t("concern.paysForItselfParagraph")}
                       </p>
                     </div>
                     <div>
@@ -358,15 +382,14 @@ const Pricing = () => {
                         }`}
                       >
                         <Shield className="h-5 w-5 text-primary" />
-                        Our Money-Back Guarantee
+                        {t("concern.guaranteeTitle")}
                       </h3>
                       <p
                         className={`text-sm leading-relaxed ${
                           BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
                         }`}
                       >
-                        If you use Owino consistently to track and pay off your debts, and you can prove your interest
-                        savings were less than your subscription cost, we'll reimburse you the full cost of your plan!
+                        {t("concern.guaranteeParagraph")}
                       </p>
                     </div>
                   </div>
@@ -393,7 +416,7 @@ const Pricing = () => {
                         : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  Monthly
+                  {t("billingPeriod.monthly")}
                 </button>
                 <button
                   onClick={() => setIsYearly(true)}
@@ -405,10 +428,10 @@ const Pricing = () => {
                         : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  Yearly
+                  {t("billingPeriod.yearly")}
                   {!isYearly && (
                     <span className="absolute -top-3 -right-3 bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-md whitespace-nowrap">
-                      20% off
+                      {t("twentyPercentOff")}
                     </span>
                   )}
                 </button>
@@ -420,28 +443,30 @@ const Pricing = () => {
           <section className="container mx-auto px-4 mb-20">
             <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
               <PricingTier
-                name="Free"
+                name={translatePlanName(t, "free")}
                 price={getPrice("free")}
-                description="Perfect for getting started with debt management"
+                description={translatePlanCardDescription(t, "free")}
                 tierKey="free"
                 isYearly={isYearly}
                 onSubscribe={handleSubscribe}
               />
               <PricingTier
-                name="Plus"
+                name={translatePlanName(t, "plus")}
                 price={getPrice("plus")}
-                description="For those serious about paying off larger debt faster"
+                description={translatePlanCardDescription(t, "plus")}
                 tierKey="plus"
+                yearlyPerMonthLabel={yearlyPerMonthLabel("plus")}
                 popular
                 isYearly={isYearly}
                 showYearlyDiscount={isYearly}
                 onSubscribe={handleSubscribe}
               />
               <PricingTier
-                name="Pro"
+                name={translatePlanName(t, "pro")}
                 price={getPrice("pro")}
-                description="Complex financial situations or for financial advisors creating many plans for others"
+                description={translatePlanCardDescription(t, "pro")}
                 tierKey="pro"
+                yearlyPerMonthLabel={yearlyPerMonthLabel("pro")}
                 isYearly={isYearly}
                 showYearlyDiscount={isYearly}
                 onSubscribe={handleSubscribe}
@@ -464,12 +489,8 @@ const Pricing = () => {
                     <Sparkles className="h-7 w-7 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-foreground mb-3">AI-Powered Dynamic Strategy</h3>
-                    <p className="text-muted-foreground leading-relaxed">
-                      Pro subscribers get access to our advanced AI that creates personalized debt payoff strategies
-                      that surpass traditional snowball and avalanche methods. Our algorithm analyzes your unique
-                      financial situation to optimize your payoff timeline and save you more money.
-                    </p>
+                    <h3 className="text-2xl font-bold text-foreground mb-3">{t("highlights.aiTitle")}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{t("highlights.aiDescription")}</p>
                   </div>
                 </div>
               </div>
@@ -491,59 +512,58 @@ const Pricing = () => {
                     <Trophy className="h-7 w-7 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-foreground mb-3">Milestone Rewards</h3>
-                    <p className="text-muted-foreground mb-5 leading-relaxed">
-                      Pro subscribers are eligible for cash rewards as they hit key milestones on their debt-free
-                      journey. Simply prove you're following your plan by submitting payment confirmations to claim your
-                      rewards.
-                    </p>
+                    <h3 className="text-2xl font-bold text-foreground mb-3">{t("highlights.milestoneTitle")}</h3>
+                    <p className="text-muted-foreground mb-5 leading-relaxed">{t("highlights.milestoneDescription")}</p>
                     <div className="flex flex-wrap gap-4 mb-6">
                       <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/50 dark:to-amber-900/60 rounded-xl px-5 py-3 border border-amber-200/50 dark:border-amber-800/40 shadow-sm">
-                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">6 months</span>
-                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">$50 USD</p>
+                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">
+                          {t("highlights.milestone6mo")}
+                        </span>
+                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">{t("highlights.milestone50")}</p>
                       </div>
                       <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/50 dark:to-amber-900/60 rounded-xl px-5 py-3 border border-amber-200/50 dark:border-amber-800/40 shadow-sm">
-                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">9 months</span>
-                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">$100 USD</p>
+                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">
+                          {t("highlights.milestone9mo")}
+                        </span>
+                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">{t("highlights.milestone100")}</p>
                       </div>
                       <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/50 dark:to-amber-900/60 rounded-xl px-5 py-3 border border-amber-200/50 dark:border-amber-800/40 shadow-sm">
-                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">12 months</span>
-                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">$150 USD</p>
+                        <span className="text-xs uppercase tracking-wide text-amber-700/70 dark:text-amber-300/70 font-medium">
+                          {t("highlights.milestone12mo")}
+                        </span>
+                        <p className="font-bold text-xl text-amber-600 dark:text-amber-400">{t("highlights.milestone150")}</p>
                       </div>
                     </div>
                     <div className="bg-gradient-to-r from-slate-50 to-slate-100/50 dark:from-zinc-900/60 dark:to-zinc-950/70 rounded-xl p-5 border border-slate-200/50 dark:border-zinc-800/40">
-                      <p className="text-sm font-semibold text-foreground mb-3">Requirements</p>
+                      <p className="text-sm font-semibold text-foreground mb-3">{t("highlights.requirements")}</p>
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         <li className="flex items-center gap-3">
                           <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
                             <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           </div>
-                          Active Pro subscription for at least 12 months
+                          {t("highlights.requirementPro12mo")}
                         </li>
                         <li className="flex items-center gap-3">
                           <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
                             <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           </div>
-                          Applicable each year
+                          {t("highlights.requirementYearly")}
                         </li>
                         <li className="flex items-center gap-3">
                           <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
                             <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           </div>
-                          Minimum of 2 debts in your payoff plan
+                          {t("highlights.requirementMinDebts")}
                         </li>
                         <li className="flex items-center gap-3">
                           <div className="h-5 w-5 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center">
                             <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           </div>
-                          Original plan size of at least $50,000
+                          {t("highlights.requirementMinPlanSize")}
                         </li>
                       </ul>
                     </div>
-                    <p className="text-muted-foreground text-sm mt-4 italic">
-                      In case of financial advisors, milestone rewards are applied in a form of Owino subscription
-                      discount.
-                    </p>
+                    <p className="text-muted-foreground text-sm mt-4 italic">{t("highlights.advisorNote")}</p>
                   </div>
                 </div>
               </div>
@@ -565,18 +585,16 @@ const Pricing = () => {
                   <div className="h-16 w-16 bg-gradient-to-br from-slate-600 to-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
                     <Mail className="h-8 w-8 text-white" />
                   </div>
-                  <h3 className="text-2xl font-bold text-foreground mb-3">Need a Custom Solution?</h3>
+                  <h3 className="text-2xl font-bold text-foreground mb-3">{t("highlights.customSolutionTitle")}</h3>
                   <p className="text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
-                    For financial advisors needing more than 20 new plans monthly, enterprises, or unique requirements
-                    (auto-sync with banks, enrolling employees, handling the actual monetary transactions, etc.), we
-                    offer tailored plans with custom limits, dedicated support, and advanced integrations.
+                    {t("highlights.customSolutionDescription")}
                   </p>
                   <Button
                     size="lg"
                     className="gap-2 bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-slate-950 text-white shadow-lg shadow-slate-500/20"
                   >
                     <Mail className="h-4 w-4" />
-                    Contact Us
+                    {t("highlights.contactUs")}
                   </Button>
                 </div>
               </div>

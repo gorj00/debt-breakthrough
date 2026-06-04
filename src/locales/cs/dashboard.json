@@ -1,0 +1,48 @@
+{
+  "title": "Moje plány",
+  "subtitle": "Spravujte a sledujte všechny své plány splácení dluhů",
+  "createNewPlan": "Vytvořit nový plán",
+  "stats": {
+    "totalRemaining": "Celkem zbývá",
+    "totalPaid": "Celkem zaplaceno",
+    "activePlans": "Aktivní plány",
+    "monthlyBudget": "Měsíční rozpočet"
+  },
+  "searchPlaceholder": "Hledat plány…",
+  "sortBy": "Seřadit podle",
+  "sort": {
+    "newestFirst": "Nejnovější",
+    "oldestFirst": "Nejstarší",
+    "highestBalance": "Nejvyšší zůstatek",
+    "lowestBalance": "Nejnižší zůstatek",
+    "mostProgress": "Největší pokrok",
+    "leastProgress": "Nejmenší pokrok"
+  },
+  "loadingPlans": "Načítání plánů…",
+  "empty": {
+    "title": "Žádné plány nenalezeny",
+    "description": "Zkuste upravit vyhledávání nebo filtry"
+  },
+  "pagination": {
+    "showing": "Zobrazeno",
+    "of": "z",
+    "page": "Strana {{current}} z {{total}}"
+  },
+  "card": {
+    "progress": "Pokrok",
+    "remaining": "Zbývá",
+    "monthlyBudget": "Měsíční rozpočet",
+    "noDebtsPrompt": "Začněte přidáním alespoň 2 dluhů, abyste mohli sledovat splácení.",
+    "addDebts": "Přidat dluhy",
+    "oneDebtAdded": "1 dluh přidán • celkem {{amount}}",
+    "addAnotherPrompt": "Přidejte alespoň jeden další dluh, abyste mohli spustit strategii splácení.",
+    "addAnotherDebt": "Přidat další dluh",
+    "debtsAdded": "{{count}} dluhů přidáno • celkem {{amount}}",
+    "setBudgetPrompt": "Nastavte měsíční rozpočet pro aktivaci plánu.",
+    "setBudgetActivate": "Nastavit rozpočet a aktivovat"
+  },
+  "filter": {
+    "status": "Stav",
+    "strategy": "Strategie"
+  }
+}

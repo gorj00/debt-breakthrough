@@ -1,0 +1,111 @@
+{
+  "badge": "Jednoduchý a transparentní ceník",
+  "title": "Zvolte si cestu k",
+  "titleHighlight": "finanční svobodě",
+  "subtitle": "Řekneme vám přesně, co, kdy a kolik zaplatit — a plán můžeme i automaticky provádět. Ušetříte tisíce!",
+  "concernTrigger": "Proč bych platil za sledování dluhů? Vždyť už jsem zadlužený!",
+  "mostPopular": "Nejoblíbenější",
+  "twentyPercentOff": "20% sleva",
+  "perYear": "/rok",
+  "perMonth": "/měsíc",
+  "getStartedFree": "Začít zdarma",
+  "subscribeNow": "Předplatit",
+  "planPrices": {
+    "plus": {
+      "monthly": 300,
+      "yearly": 2880
+    },
+    "pro": {
+      "monthly": 2000,
+      "yearly": 19200
+    }
+  },
+  "plans": {
+    "free": {
+      "name": "Free",
+      "description": "Začněte se základním sledováním dluhů",
+      "cardDescription": "Ideální pro začátek se správou dluhů"
+    },
+    "plus": {
+      "name": "Plus",
+      "description": "Ideální pro správu více dluhů",
+      "cardDescription": "Pro ty, kteří to myslí se splácením vážně"
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "Pokročilé funkce pro důsledné splácení",
+      "cardDescription": "Složité situace nebo poradci s mnoha plány"
+    }
+  },
+  "features": {
+    "snowballAvalanche": "Strategie Sněhová koule a Lavina",
+    "lifetimePlans": "Max plánů",
+    "debtsPerPlan": "Max dluhů na plán",
+    "maxPlanSize": "Max. velikost plánu",
+    "export": "Export",
+    "autoPayment": "Automatické splátky",
+    "changingStrategy": "Změna strategie plánu",
+    "customPayments": "Vlastní splátky",
+    "planSnapshots": "Snapshoty plánu",
+    "calendarSync": "Synchronizace kalendáře",
+    "amortization": "Amortizace jednotlivých dluhů",
+    "deadlineCalculator": "Kalkulačka rozpočtu k termínu splacení",
+    "emailNotifications": "E-mailová upozornění",
+    "smsNotifications": "SMS upozornění",
+    "multiCurrency": "Plán ve více měnách",
+    "milestoneRewards": "Odměny za milníky",
+    "sharePlan": "Sdílení plánu heslem",
+    "expertConsultation": "Měsíční konzultace s expertem",
+    "aiDynamic": "Strategie AI Dynamic"
+  },
+  "featureValues": {
+    "unlimited": "Neomezeno",
+    "unlimitedPerMonth": "Neomezeno – 20/měsíc"
+  },
+  "featureLimits": {
+    "maxPlanSize": {
+      "free": "1 000 000 Kč",
+      "plus": "10 000 000 Kč"
+    },
+    "export": {
+      "plus": "CSV, PDF",
+      "pro": "CSV, PDF, Excel, Google Tabulky"
+    }
+  },
+  "concern": {
+    "banksTitle": "Banky chtějí, abyste platili úroky co nejdéle",
+    "banksParagraph1": "Banky drží minimální splátky nízko záměrně: chtějí vás udržet v pasti. Platíte každý měsíc, ale dluh se téměř nesnižuje, zatímco oni sbírají úroky znovu a znovu.",
+    "banksParagraph2": "Můžete být v tomto cyklu roky i desetiletí — masivně přeplácíte drahý dluh, přitom existují strategie, jak se ho zbavit rychleji a férověji!",
+    "paysForItselfTitle": "Jak se Owino zaplatí samo",
+    "paysForItselfParagraph": "Naše optimalizované strategie vám pomohou splatit dluhy rychleji a ušetřit tisíce na úrocích. Úspory typicky daleko převýší cenu předplatného — často 10× a více.",
+    "guaranteeTitle": "Naše záruka vrácení peněz",
+    "guaranteeParagraph": "Pokud budete Owino důsledně používat ke sledování a splácení dluhů a prokážete, že úspory na úrocích byly nižší než cena předplatného, vrátíme vám plnou cenu plánu!"
+  },
+  "highlights": {
+    "aiTitle": "Dynamická strategie s AI",
+    "aiDescription": "Předplatitelé Pro získají pokročilou AI, která vytváří personalizované strategie překonávající sněhovou kouli i lavinu. Algoritmus analyzuje vaši situaci a optimalizuje časovou osu i úspory.",
+    "milestoneTitle": "Odměny za milníky",
+    "milestoneDescription": "Předplatitelé Pro mohou získat peněžní odměny při klíčových milnících. Stačí prokázat dodržování plánu potvrzením splátek.",
+    "milestone6mo": "6 měsíců",
+    "milestone9mo": "9 měsíců",
+    "milestone12mo": "12 měsíců",
+    "milestone50": "50 Kč",
+    "milestone100": "100 Kč",
+    "milestone150": "150 Kč",
+    "requirements": "Požadavky",
+    "requirementPro12mo": "Aktivní předplatné Pro alespoň 12 měsíců",
+    "requirementYearly": "Platí každý rok",
+    "requirementMinDebts": "Minimálně 2 dluhy v plánu",
+    "requirementMinPlanSize": "Původní velikost plánu alespoň 50 000 Kč",
+    "advisorNote": "U finančních poradců se odměny uplatní jako sleva na předplatné Owino.",
+    "customSolutionTitle": "Potřebujete řešení na míru?",
+    "customSolutionDescription": "Pro poradce s více než 20 novými plány měsíčně, firmy nebo speciální požadavky (auto-sync s bankami, zaměstnanci, transakce atd.) nabízíme plány na míru s vlastními limity, podporou a integracemi.",
+    "contactUs": "Kontaktujte nás"
+  },
+  "billingPeriod": {
+    "yearly": "Ročně",
+    "monthly": "Měsíčně"
+  },
+  "priceFree": "Zdarma",
+  "yearlyMonthlyEquivalent": "{{amount}}{{perMonth}}"
+}

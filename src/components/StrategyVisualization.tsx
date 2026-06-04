@@ -1,6 +1,7 @@
 import React from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Snowflake, Mountain, Target, TrendingDown } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface Debt {
   id: string;
@@ -35,6 +36,7 @@ interface AvalancheData {
 }
 
 const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, debts }) => {
+  const { t } = useTranslation("paymentPlan");
   if (method === "ai-dynamic") return null;
   
   // Sort debts for snowball (smallest to largest) or avalanche (highest interest to lowest)
@@ -156,31 +158,31 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                     <>
                       <div className="flex items-center gap-2 font-semibold text-sm">
                         <Snowflake className="h-3.5 w-3.5" />
-                        <span>Initial Snowball</span>
+                        <span>{t("strategyVisualization.initialSnowball")}</span>
                       </div>
                       <p className="text-xs opacity-80">
-                        Your starting point. Extra payments begin here and roll forward as debts are paid off.
+                        {t("strategyVisualization.initialSnowballDescription")}
                       </p>
                     </>
                   ) : (
                     <>
                       <div className="flex items-center gap-2 font-semibold text-sm">
                         <Target className="h-3.5 w-3.5" />
-                        <span>Snowball #{snowball.index}</span>
+                        <span>{t("strategyVisualization.snowballNumber", { number: snowball.index })}</span>
                       </div>
                     </>
                   )}
                   
                   {snowball.targeting && (
                     <div className="pt-1 border-t border-current/20">
-                      <p className="text-xs opacity-70 mb-0.5">Currently targeting:</p>
+                      <p className="text-xs opacity-70 mb-0.5">{t("strategyVisualization.currentlyTargeting")}</p>
                       <p className="text-sm font-medium">{snowball.targeting}</p>
                     </div>
                   )}
                   
                   {snowball.inSnowball.length > 0 && (
                     <div className="pt-1 border-t border-current/20">
-                      <p className="text-xs opacity-70 mb-1">Absorbed into snowball:</p>
+                      <p className="text-xs opacity-70 mb-1">{t("strategyVisualization.absorbedInto")}</p>
                       <div className="flex flex-wrap gap-1">
                         {snowball.inSnowball.map((name, i) => (
                           <span 
@@ -196,7 +198,7 @@ const StrategyVisualization: React.FC<StrategyVisualizationProps> = ({ method, d
                   
                   {!snowball.isActive && !snowball.isInit && (
                     <p className="text-xs opacity-60 italic">
-                      Not yet reached
+                      {t("strategyVisualization.notYetReached")}
                     </p>
                   )}
                 </div>
