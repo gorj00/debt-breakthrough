@@ -23,6 +23,7 @@ import TermsOfService from "./pages/TermsOfService";
 import Wiki from "./pages/Wiki";
 import Marketing from "./pages/Marketing";
 import Campaign from "./pages/Campaign";
+import CampaignV2 from "./pages/CampaignV2";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ const App = () => (
               <Route path="/wiki/*" element={<Wiki />} />
               <Route path="/marketing" element={<Marketing />} />
               <Route path="/campaign" element={<Campaign />} />
+              <Route path="/campaign/v2" element={<CampaignV2 />} />
               <Route path="/email-preview" element={<EmailPreview />} />
               <Route path="/payment-plan/:id" element={<PaymentPlanDetail />} />
               <Route path="/settings/billing" element={<Billing />} />
