@@ -22,7 +22,7 @@ import {
   translatePlanCardDescription,
   translatePlanName,
 } from "@/lib/pricing-data";
-import { useTranslation } from "react-i18next";
+import { useTranslation, Trans } from "react-i18next";
 
 const PricingTier = ({
   name,
@@ -291,12 +291,60 @@ const Pricing = () => {
               </span>
             </h1>
             <p
-              className={`text-lg max-w-2xl mx-auto mb-8 ${
+              className={`text-lg max-w-2xl mx-auto mb-10 ${
                 BACKGROUND_OPTION === 1 ? "text-white/80" : "text-muted-foreground"
               }`}
             >
               {t("subtitle")}
             </p>
+
+            {/* Hero testimonial */}
+            <div className="max-w-4xl mx-auto mb-12 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10 text-left">
+              <div className="relative flex-shrink-0">
+                <div
+                  className={`absolute -inset-2 rounded-full blur-md opacity-60 ${
+                    BACKGROUND_OPTION === 1 ? "bg-primary/40" : "bg-primary/25"
+                  }`}
+                  aria-hidden
+                />
+                <img
+                  src="/images/pricing-testimonial-woman.png"
+                  alt={t("heroTestimonial.name")}
+                  className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 rounded-full object-cover object-center ring-4 ring-primary/30 shadow-2xl"
+                />
+              </div>
+              <div className="relative flex-1 max-w-xl">
+                <div
+                  className={`relative rounded-2xl px-6 py-5 shadow-xl border ${
+                    BACKGROUND_OPTION === 1
+                      ? "bg-white/95 text-foreground border-white/40"
+                      : "bg-card text-foreground border-primary/15"
+                  }`}
+                >
+                  <div
+                    className={`hidden md:block absolute left-0 top-1/2 -translate-x-full -translate-y-1/2 w-0 h-0 border-t-[14px] border-t-transparent border-b-[14px] border-b-transparent border-r-[18px] ${
+                      BACKGROUND_OPTION === 1 ? "border-r-white/95" : "border-r-card"
+                    }`}
+                    aria-hidden
+                  />
+                  <p className="text-[0.9375rem] sm:text-[1.0625rem] font-medium leading-relaxed text-foreground/90">
+                    &ldquo;
+                    <Trans
+                      i18nKey="heroTestimonial.quote"
+                      ns="pricing"
+                      components={{
+                        highlight: (
+                          <span className="font-bold text-primary bg-primary/10 px-1 py-0.5 rounded-sm" />
+                        ),
+                      }}
+                    />
+                    &rdquo;
+                  </p>
+                  <p className="mt-4 text-sm font-semibold text-primary">{t("heroTestimonial.name")}</p>
+                  <p className="text-xs text-muted-foreground">{t("heroTestimonial.role")}</p>
+                </div>
+              </div>
+            </div>
 
             {/* Concern Expandable */}
             <div className="max-w-[33.6rem] mx-auto mb-12">
@@ -340,6 +388,23 @@ const Pricing = () => {
                           BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
                         }`}
                       >
+                        <Shield className="h-5 w-5 text-primary" />
+                        {t("concern.guaranteeTitle")}
+                      </h3>
+                      <p
+                        className={`text-sm leading-relaxed ${
+                          BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
+                        }`}
+                      >
+                        {t("concern.guaranteeParagraph")}
+                      </p>
+                    </div>
+                    <div>
+                      <h3
+                        className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
+                          BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
+                        }`}
+                      >
                         <AlertCircle className="h-5 w-5 text-primary" />
                         {t("concern.banksTitle")}
                       </h3>
@@ -373,23 +438,6 @@ const Pricing = () => {
                         }`}
                       >
                         {t("concern.paysForItselfParagraph")}
-                      </p>
-                    </div>
-                    <div>
-                      <h3
-                        className={`font-semibold mb-2 flex items-center justify-center gap-2 ${
-                          BACKGROUND_OPTION === 1 ? "text-white" : "text-foreground"
-                        }`}
-                      >
-                        <Shield className="h-5 w-5 text-primary" />
-                        {t("concern.guaranteeTitle")}
-                      </h3>
-                      <p
-                        className={`text-sm leading-relaxed ${
-                          BACKGROUND_OPTION === 1 ? "text-white/90" : "text-muted-foreground"
-                        }`}
-                      >
-                        {t("concern.guaranteeParagraph")}
                       </p>
                     </div>
                   </div>

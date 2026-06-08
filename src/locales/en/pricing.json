@@ -3,6 +3,11 @@
   "title": "Choose Your Path to",
   "titleHighlight": "Financial Freedom",
   "subtitle": "We'll tell you exactly what to pay, when, how much, and even execute the plan automatically — saving you thousands!",
+  "heroTestimonial": {
+    "quote": "I tracked with Owino for 3.5 years and now I am debt-free! Over 3.5 years I paid Owino $630 ($15/month) and saved an incredible <highlight>$6,620</highlight> in interest that would have gone to the banks! What an incredible return on Owino!",
+    "name": "Petra M.",
+    "role": "Owino member · debt-free since 2025"
+  },
   "concernTrigger": "Why pay for a debt-tracking service? I'm already in debt!",
   "mostPopular": "Most Popular",
   "twentyPercentOff": "20% off",

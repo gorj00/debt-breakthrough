@@ -8,461 +8,461 @@
     "acknowledgment": "Používáním služby potvrzujete, že jste si přečetli, porozuměli a souhlasíte s těmito obchodními podmínkami.",
     "sections": [
       {
-        "title": "1. Introduction and Acceptance",
+        "title": "1. Úvod a přijetí podmínek",
         "paragraphs": [
-          "Welcome to Owino (\"we,\" \"our,\" or \"us\"). These Terms of Service (\"Terms\") govern your access to and use of the Owino debt payoff planning application and related services (collectively, the \"Service\"). By accessing or using the Service, you agree to be bound by these Terms.",
-          "Company Information:",
-          "If you do not agree to these Terms, you must not access or use the Service."
+          "Vítejte v Owino („my“, „nás“ nebo „náš“). Tyto obchodní podmínky („Podmínky“) upravují váš přístup ke službě a její používání — webové aplikaci Owino pro plánování splácení dluhů a souvisejícím službám (společně „Služba“). Přístupem ke Službě nebo jejím používáním souhlasíte s tím, že vás tyto Podmínky zavazují.",
+          "Údaje o společnosti:",
+          "Pokud s těmito Podmínkami nesouhlasíte, nesmíte ke Službě přistupovat ani ji používat."
         ],
         "subsections": [],
         "lists": [
           [
-            "Company Name: [YOUR COMPANY NAME]",
-            "Registered Address: [YOUR REGISTERED ADDRESS, CZECHIA]",
-            "Contact Email: [YOUR CONTACT EMAIL]"
+            "Název společnosti: [YOUR COMPANY NAME]",
+            "Sídlo: [YOUR REGISTERED ADDRESS, CZECHIA]",
+            "Kontaktní e-mail: [YOUR CONTACT EMAIL]"
           ]
         ]
       },
       {
-        "title": "2. Age Requirement",
+        "title": "2. Věková hranice",
         "paragraphs": [
-          "You must be at least 18 years old (or the age of majority in your jurisdiction) to use the Service. By using the Service, you represent and warrant that you meet this age requirement."
-        ],
-        "subsections": [],
-        "lists": []
-      },
-      {
-        "title": "3. Service Description",
-        "paragraphs": [
-          "Owino provides a web-based debt payoff planning application that helps users create, manage, and track debt repayment plans using various debt payoff strategies. The Service includes features designed to assist with debt planning and efficient debt payoff.",
-          "Certain advanced features and strategies may be available only to Pro tier subscribers."
+          "Službu smíte používat pouze, pokud vám je alespoň 18 let (nebo jste dosáhli věku plnoletosti ve vaší jurisdikci). Používáním Služby prohlašujete a zaručujete, že této věkové podmínce vyhovujete."
         ],
         "subsections": [],
         "lists": []
       },
       {
-        "title": "4. Account Registration and Security",
+        "title": "3. Popis služby",
         "paragraphs": [
-          "To use the Service, you must create an account by providing accurate, current, and complete information. You are responsible for:"
-        ],
-        "subsections": [],
-        "lists": [
-          [
-            "Maintaining the confidentiality of your account credentials",
-            "All activities that occur under your account",
-            "Notifying us immediately of any unauthorized access or security breach",
-            "Ensuring the accuracy of all information you provide"
-          ]
-        ]
-      },
-      {
-        "title": "5. Subscription Plans and Billing",
-        "paragraphs": [
-          "We offer the following subscription tiers:",
-          "Subscriptions automatically renew at the end of each billing period unless you cancel before the renewal date. By subscribing, you authorize us to charge your payment method automatically for each renewal period.",
-          "You may cancel your subscription at any time. Cancellation takes effect at the end of your current billing period. You will continue to have access to paid features until the end of the period for which you have already paid.",
-          "You may upgrade or downgrade your subscription at any time. Upgrades take effect immediately, while downgrades take effect at the end of your current billing period. Downgrades may result in loss of access to certain features.",
-          "Payments are processed through Stripe and its associated services. By providing payment information, you agree to Stripe's terms of service and privacy policy. We do not store your complete payment card information on our servers."
-        ],
-        "subsections": [
-          {
-            "heading": "5.1 Subscription Tiers",
-            "text": "We offer the following subscription tiers:"
-          },
-          {
-            "heading": "5.2 Auto-Renewal",
-            "text": "Subscriptions automatically renew at the end of each billing period unless you cancel before the renewal date. By subscribing, you authorize us to charge your payment method automatically for each renewal period."
-          },
-          {
-            "heading": "5.3 Cancellation",
-            "text": "You may cancel your subscription at any time. Cancellation takes effect at the end of your current billing period. You will continue to have access to paid features until the end of the period for which you have already paid."
-          },
-          {
-            "heading": "5.4 Plan Changes",
-            "text": "You may upgrade or downgrade your subscription at any time. Upgrades take effect immediately, while downgrades take effect at the end of your current billing period. Downgrades may result in loss of access to certain features."
-          },
-          {
-            "heading": "5.5 Payment Processing",
-            "text": "Payments are processed through Stripe and its associated services. By providing payment information, you agree to Stripe's terms of service and privacy policy. We do not store your complete payment card information on our servers."
-          }
-        ],
-        "lists": [
-          [
-            "Free: Basic features with limited plan and debt capacity",
-            "Plus: Enhanced features with monthly or yearly billing",
-            "Pro: Full feature access including AI Dynamic Strategy, with monthly or yearly billing"
-          ]
-        ]
-      },
-      {
-        "title": "6. Refund Policy",
-        "paragraphs": [
-          "Refunds are generally not available for subscription fees. However, we may provide a refund if you can demonstrate severely faulty behavior of the application that significantly impairs core functionality. Refund requests must be submitted within 3 days of using the service and must include detailed documentation of the fault. All refund decisions are at our sole discretion."
+          "Owino poskytuje webovou aplikaci pro plánování splácení dluhů, která uživatelům pomáhá vytvářet, spravovat a sledovat plány splácení pomocí různých strategií. Služba zahrnuje funkce určené k plánování dluhů a efektivnímu splácení.",
+          "Některé pokročilé funkce a strategie mohou být dostupné pouze předplatitelům placených tarifů."
         ],
         "subsections": [],
         "lists": []
       },
       {
-        "title": "7. Money-Back Guarantee",
+        "title": "4. Registrace účtu a zabezpečení",
         "paragraphs": [
-          "We are confident in the value our Service provides. If you use Owino consistently to track and pay off your debts, and you can demonstrate that your total interest savings were less than the total cost of your subscription during the period you used the Service, we will reimburse you the full cost of your plan usage.",
-          "To qualify for reimbursement under this guarantee:",
-          "This guarantee does not apply to financial advisors or other users who create plans for other people. This guarantee is only available to individuals using Owino to manage their own personal debts.",
-          "This guarantee is separate from our standard refund policy and is designed to demonstrate our confidence that Owino will save you significantly more in interest than the cost of your subscription. Reimbursement under this guarantee is limited to the total amount you actually paid for your subscription during the tracking period and will not exceed that amount. All reimbursement decisions are subject to verification and our sole discretion."
+          "Pro používání Služby si musíte vytvořit účet a poskytnout přesné, aktuální a úplné údaje. Nesete odpovědnost za:"
         ],
         "subsections": [],
         "lists": [
           [
-            "You must have actively and consistently used Owino to track your debt payoff plan",
-            "You must provide proof of consistent usage and debt payments made according to your plan",
-            "You must demonstrate through documentation that your total interest savings were less than your total subscription costs during the tracking period",
-            "Reimbursement applies to the specific plan tier you used during the tracking period",
-            "Proof of debts being paid off must be under the same name as the user of the subscription account"
+            "Zachování důvěrnosti přihlašovacích údajů k účtu",
+            "Veškeré aktivity prováděné pod vaším účtem",
+            "Bezodkladné informování o neoprávněném přístupu nebo narušení zabezpečení",
+            "Zajištění správnosti všech vámi poskytnutých informací"
           ]
         ]
       },
       {
-        "title": "8. Disclaimers and Limitation of Liability",
+        "title": "5. Předplatné a fakturace",
         "paragraphs": [
-          "The Service provides planning tools and calculations for informational purposes only. Owino is not a financial advisor, credit counselor, or financial institution. The Service does not constitute financial, investment, legal, or tax advice. You should consult with qualified professionals before making financial decisions.",
-          "While we strive for accuracy, we do not guarantee that calculations, projections, or recommendations are error-free. Interest rates, payment amounts, and payoff timelines are estimates based on the information you provide. Actual results may vary due to factors beyond our control, including changes in interest rates, payment processing delays, and creditor policies.",
-          "TO THE MAXIMUM EXTENT PERMITTED BY LAW, OWINO SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, DATA, OR USE, ARISING OUT OF OR RELATING TO YOUR USE OF THE SERVICE, REGARDLESS OF THE THEORY OF LIABILITY.",
-          "Our total liability for any claims arising from or related to the Service shall not exceed the total amount you have paid to us for the Service, or Kč100 Kč, whichever is less.",
-          "While the Service is designed to help you manage and pay off debt, individual results may vary. Your financial outcomes depend on various factors including your payment consistency, interest rates, creditor policies, and other circumstances beyond our control. We provide planning tools and strategies, but cannot guarantee specific financial results."
+          "Nabízíme následující tarify předplatného:",
+          "Předplatné se automaticky obnovuje na konci každého fakturačního období, pokud jej nezrušíte před datem obnovení. Předplatným nás opravňujete k automatickému strhávání plateb z vašeho platebního prostředku v každém období obnovení.",
+          "Předplatné můžete kdykoli zrušit. Zrušení nabývá účinnosti na konci aktuálního fakturačního období. K placeným funkcím budete mít přístup až do konce období, za které jste již zaplatili.",
+          "Tarif můžete kdykoli navýšit nebo snížit. Navýšení nabývá účinnosti okamžitě, snížení na konci aktuálního fakturačního období. Snížení tarifu může znamenat ztrátu přístupu k některým funkcím.",
+          "Platby zpracovává Stripe a související služby. Poskytnutím platebních údajů souhlasíte s obchodními podmínkami a zásadami ochrany osobních údajů společnosti Stripe. Úplné údaje o platební kartě na našich serverech neukládáme."
         ],
         "subsections": [
           {
-            "heading": "8.1 Not Financial Advice",
-            "text": "The Service provides planning tools and calculations for informational purposes only. Owino is not a financial advisor, credit counselor, or financial institution. The Service does not constitute financial, investment, legal, or tax advice. You should consult with qualified professionals before making financial decisions."
+            "heading": "5.1 Tarify předplatného",
+            "text": "Nabízíme následující tarify předplatného:"
           },
           {
-            "heading": "8.2 Accuracy Disclaimer",
-            "text": "While we strive for accuracy, we do not guarantee that calculations, projections, or recommendations are error-free. Interest rates, payment amounts, and payoff timelines are estimates based on the information you provide. Actual results may vary due to factors beyond our control, including changes in interest rates, payment processing delays, and creditor policies."
+            "heading": "5.2 Automatické obnovení",
+            "text": "Předplatné se automaticky obnovuje na konci každého fakturačního období, pokud jej nezrušíte před datem obnovení. Předplatným nás opravňujete k automatickému strhávání plateb z vašeho platebního prostředku v každém období obnovení."
           },
           {
-            "heading": "8.3 Limitation of Liability",
-            "text": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, OWINO SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, DATA, OR USE, ARISING OUT OF OR RELATING TO YOUR USE OF THE SERVICE, REGARDLESS OF THE THEORY OF LIABILITY."
+            "heading": "5.3 Zrušení",
+            "text": "Předplatné můžete kdykoli zrušit. Zrušení nabývá účinnosti na konci aktuálního fakturačního období. K placeným funkcím budete mít přístup až do konce období, za které jste již zaplatili."
           },
           {
-            "heading": "8.4 Results Disclaimer",
-            "text": "While the Service is designed to help you manage and pay off debt, individual results may vary. Your financial outcomes depend on various factors including your payment consistency, interest rates, creditor policies, and other circumstances beyond our control. We provide planning tools and strategies, but cannot guarantee specific financial results."
-          }
-        ],
-        "lists": []
-      },
-      {
-        "title": "9. Intellectual Property Rights",
-        "paragraphs": [
-          "The Service, including all software, algorithms, designs, text, graphics, logos, and other content, is owned by Owino and protected by copyright, trademark, and other intellectual property laws.",
-          "You retain ownership of your data, including debt information, payment plans, and other content you create or upload to the Service. However, by using the Service, you grant Owino a perpetual, worldwide, royalty-free, non-exclusive, transferable, and sublicensable license to use, reproduce, modify, adapt, publish, aggregate, anonymize, analyze, and commercialize your data for any purpose.",
-          "Important: When we use your data for commercial purposes, research, analytics, or sharing with third parties, we will anonymize and aggregate it to ensure your personal information and individual debt details cannot be identified. This means any data used for these purposes will be stripped of personally identifiable information and combined with data from other users to create statistical insights.",
-          "Your data may be used for purposes including but not limited to:",
-          "This license survives termination of your account and these Terms."
-        ],
-        "subsections": [
-          {
-            "heading": "9.1 Service Ownership",
-            "text": "The Service, including all software, algorithms, designs, text, graphics, logos, and other content, is owned by Owino and protected by copyright, trademark, and other intellectual property laws."
+            "heading": "5.4 Změna tarifu",
+            "text": "Tarif můžete kdykoli navýšit nebo snížit. Navýšení nabývá účinnosti okamžitě, snížení na konci aktuálního fakturačního období. Snížení tarifu může znamenat ztrátu přístupu k některým funkcím."
           },
           {
-            "heading": "9.2 User Data Ownership and License",
-            "text": "You retain ownership of your data, including debt information, payment plans, and other content you create or upload to the Service. However, by using the Service, you grant Owino a perpetual, worldwide, royalty-free, non-exclusive, transferable, and sublicensable license to use, reproduce, modify, adapt, publish, aggregate, anonymize, analyze, and commercialize your data for any purpose."
+            "heading": "5.5 Zpracování plateb",
+            "text": "Platby zpracovává Stripe a související služby. Poskytnutím platebních údajů souhlasíte s obchodními podmínkami a zásadami ochrany osobních údajů společnosti Stripe. Úplné údaje o platební kartě na našich serverech neukládáme."
           }
         ],
         "lists": [
           [
-            "Improving and developing the Service",
-            "Creating aggregated and anonymized analytics and insights",
-            "Conducting research and analysis (using anonymized data only)",
-            "Marketing and promotional purposes (using anonymized, aggregated data only)",
-            "Sharing with third parties (as described in Section 10, using anonymized data only)"
+            "Free: Základní funkce s omezenou kapacitou plánů a dluhů",
+            "Plus: Rozšířené funkce s měsíční nebo roční fakturací",
+            "Pro: Plný přístup včetně strategie AI Dynamic, s měsíční nebo roční fakturací"
           ]
         ]
       },
       {
-        "title": "10. Data Retention and Third-Party Data Sharing",
+        "title": "6. Zásady vrácení peněz",
         "paragraphs": [
-          "We retain your data for as long as necessary to provide the Service and for legitimate business purposes, including compliance with legal obligations, dispute resolution, and enforcement of our agreements. We may retain data indefinitely for analytical, research, and commercial purposes, even after account deletion.",
-          "However, if you explicitly request deletion of your data along with account termination, we will delete your personal data and identifiable information from our systems, subject to any legal obligations that require us to retain certain information. Note that anonymized and aggregated data that cannot be associated with you may still be retained for analytical and commercial purposes.",
-          "By using the Service, you consent to our sharing, selling, or otherwise transferring your data to third parties for commercial purposes. When we share data with third parties, we will anonymize and aggregate it so that your personal information, individual debt details, and identifiable information cannot be associated with you.",
-          "Third parties may include:",
-          "If you are located in the European Union or European Economic Area, you will have access to an explicit consent mechanism within the Service that allows you to opt-in or opt-out of third-party data sharing. Your data will not be sold or shared with third parties without your explicit consent through this mechanism. However, we may still use your data for Service improvement and internal analytics as necessary for Service provision."
-        ],
-        "subsections": [
-          {
-            "heading": "10.1 Data Retention",
-            "text": "We retain your data for as long as necessary to provide the Service and for legitimate business purposes, including compliance with legal obligations, dispute resolution, and enforcement of our agreements. We may retain data indefinitely for analytical, research, and commercial purposes, even after account deletion."
-          },
-          {
-            "heading": "10.2 Third-Party Data Sharing",
-            "text": "By using the Service, you consent to our sharing, selling, or otherwise transferring your data to third parties for commercial purposes. When we share data with third parties, we will anonymize and aggregate it so that your personal information, individual debt details, and identifiable information cannot be associated with you."
-          },
-          {
-            "heading": "10.3 EU Users - Additional Rights",
-            "text": "If you are located in the European Union or European Economic Area, you will have access to an explicit consent mechanism within the Service that allows you to opt-in or opt-out of third-party data sharing. Your data will not be sold or shared with third parties without your explicit consent through this mechanism. However, we may still use your data for Service improvement and internal analytics as necessary for Service provision."
-          }
-        ],
-        "lists": [
-          [
-            "Marketing and advertising partners (anonymized data only)",
-            "Data analytics companies (anonymized data only)",
-            "Financial service providers (anonymized data only)",
-            "Research organizations (anonymized data only)",
-            "Other commercial entities (anonymized data only)"
-          ]
-        ]
-      },
-      {
-        "title": "11. Privacy Policy",
-        "paragraphs": [
-          "We collect information that you provide directly to us, including:",
-          "We also automatically collect certain information when you use the Service:",
-          "We use the information we collect to:",
-          "We share your information as described in Section 10 (Data Retention and Third-Party Data Sharing). When we share data with third parties for commercial purposes, we anonymize and aggregate it to ensure your personal information cannot be identified. We may also share information with:",
-          "We implement appropriate technical and organizational security measures to protect your data against unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet or electronic storage is 100% secure. While we strive to protect your data, we cannot guarantee absolute security.",
-          "You have the right to:",
-          "To exercise these rights, contact us at [YOUR CONTACT EMAIL]. We will respond to your request within 30 days.",
-          "We use cookies and similar tracking technologies to:",
-          "You can control cookies through your browser settings. However, disabling cookies may limit your ability to use certain features of the Service.",
-          "The Service is not intended for users under the age of 18. We do not knowingly collect personal information from children under 18. If we become aware that we have collected information from a child under 18, we will delete that information immediately.",
-          "We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the updated policy on our website and updating the \"Last updated\" date. Your continued use of the Service after such changes constitutes acceptance of the updated Privacy Policy.",
-          "If you have questions or concerns about our privacy practices or this Privacy Policy, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA]."
-        ],
-        "subsections": [
-          {
-            "heading": "11.1 Information We Collect",
-            "text": "We collect information that you provide directly to us, including:"
-          },
-          {
-            "heading": "11.2 How We Use Your Information",
-            "text": "We use the information we collect to:"
-          },
-          {
-            "heading": "11.3 Data Sharing and Disclosure",
-            "text": "We share your information as described in Section 10 (Data Retention and Third-Party Data Sharing). When we share data with third parties for commercial purposes, we anonymize and aggregate it to ensure your personal information cannot be identified. We may also share information with:"
-          },
-          {
-            "heading": "11.4 Data Security",
-            "text": "We implement appropriate technical and organizational security measures to protect your data against unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet or electronic storage is 100% secure. While we strive to protect your data, we cannot guarantee absolute security."
-          },
-          {
-            "heading": "11.5 Your Privacy Rights",
-            "text": "You have the right to:"
-          },
-          {
-            "heading": "11.6 Cookies and Tracking Technologies",
-            "text": "We use cookies and similar tracking technologies to:"
-          },
-          {
-            "heading": "11.7 Children's Privacy",
-            "text": "The Service is not intended for users under the age of 18. We do not knowingly collect personal information from children under 18. If we become aware that we have collected information from a child under 18, we will delete that information immediately."
-          },
-          {
-            "heading": "11.8 Changes to This Privacy Policy",
-            "text": "We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the updated policy on our website and updating the \"Last updated\" date. Your continued use of the Service after such changes constitutes acceptance of the updated Privacy Policy."
-          },
-          {
-            "heading": "11.9 Contact Us About Privacy",
-            "text": "If you have questions or concerns about our privacy practices or this Privacy Policy, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA]."
-          }
-        ],
-        "lists": [
-          [
-            "Account information (name, email address, authentication credentials)",
-            "Debt information (balances, interest rates, payment amounts, creditor information)",
-            "Payment plan data and financial goals",
-            "Payment history and transaction records",
-            "Communication preferences and settings",
-            "Customer support communications"
-          ],
-          [
-            "Usage data (pages visited, features used, time spent)",
-            "Device information (browser type, operating system, IP address)",
-            "Log data (access times, error logs, performance data)",
-            "Cookies and similar tracking technologies (see Section 11.6)"
-          ],
-          [
-            "Provide, maintain, and improve the Service",
-            "Process transactions and manage your account",
-            "Calculate debt payoff plans and strategies",
-            "Send you service-related communications (notifications, updates, reminders)",
-            "Respond to your inquiries and provide customer support",
-            "Detect, prevent, and address technical issues and security threats",
-            "Comply with legal obligations and enforce our agreements",
-            "Conduct research and analytics (using anonymized data)",
-            "Personalize your experience and provide relevant content"
-          ],
-          [
-            "Service providers who assist us in operating the Service (payment processors, hosting providers, analytics services)",
-            "Legal authorities when required by law or to protect our rights",
-            "Business partners in connection with mergers, acquisitions, or asset sales"
-          ],
-          [
-            "Access your personal data",
-            "Correct inaccurate or incomplete data",
-            "Request deletion of your data (subject to legal obligations)",
-            "Object to processing of your data",
-            "Request restriction of processing",
-            "Data portability (export your data)",
-            "Withdraw consent at any time (where processing is based on consent)"
-          ],
-          [
-            "Maintain your session and authentication status",
-            "Remember your preferences and settings",
-            "Analyze how you use the Service",
-            "Improve our services and user experience"
-          ]
-        ]
-      },
-      {
-        "title": "12. GDPR Compliance (EU Users)",
-        "paragraphs": [
-          "If you are located in the European Union or European Economic Area, the following additional terms apply:",
-          "Under the General Data Protection Regulation (GDPR), you have the right to:",
-          "To exercise these rights, contact us at [YOUR CONTACT EMAIL]. We will respond within 30 days.",
-          "We process your data based on: (1) your consent (which you may withdraw), (2) performance of our contract with you, (3) our legitimate interests in providing and improving the Service, and (4) compliance with legal obligations.",
-          "[YOUR COMPANY NAME], located at [YOUR REGISTERED ADDRESS, CZECHIA], is the data controller for your personal data."
-        ],
-        "subsections": [
-          {
-            "heading": "12.1 Your Rights",
-            "text": "Under the General Data Protection Regulation (GDPR), you have the right to:"
-          },
-          {
-            "heading": "12.2 Legal Basis",
-            "text": "We process your data based on: (1) your consent (which you may withdraw), (2) performance of our contract with you, (3) our legitimate interests in providing and improving the Service, and (4) compliance with legal obligations."
-          },
-          {
-            "heading": "12.3 Data Controller",
-            "text": "[YOUR COMPANY NAME], located at [YOUR REGISTERED ADDRESS, CZECHIA], is the data controller for your personal data."
-          }
-        ],
-        "lists": [
-          [
-            "Access your personal data",
-            "Rectify inaccurate data",
-            "Request erasure of your data",
-            "Object to processing of your data",
-            "Request restriction of processing",
-            "Data portability",
-            "Withdraw consent at any time"
-          ]
-        ]
-      },
-      {
-        "title": "13. Milestone Rewards Program (Pro Tier)",
-        "paragraphs": [
-          "Pro subscribers may be eligible for milestone rewards upon meeting the following requirements:",
-          "Reward amounts:",
-          "Rewards are applicable each year for qualifying Pro subscribers. For financial advisors, milestone rewards are provided as Owino subscription discounts rather than cash payments. All rewards are subject to verification and our sole discretion. We reserve the right to modify or discontinue the rewards program at any time."
-        ],
-        "subsections": [],
-        "lists": [
-          [
-            "Active Pro subscription for at least 12 months",
-            "Minimum of 2 debts in your payoff plan",
-            "Original plan size of at least Kč50,000 Kč",
-            "Submission of payment confirmations proving adherence to your plan"
-          ],
-          [
-            "6 months of adherence: Kč50 Kč",
-            "9 months of adherence: Kč100 Kč",
-            "12 months of adherence: Kč150 Kč"
-          ]
-        ]
-      },
-      {
-        "title": "14. Financial Advisors and Enterprise Customers",
-        "paragraphs": [
-          "Financial advisors and enterprise customers may be subject to separate agreements that supersede these Terms. If no separate agreement exists, these Terms apply.",
-          "Financial advisors are responsible for:",
-          "Enterprise customers with custom solutions may have different terms, limits, and conditions as specified in their separate agreement."
-        ],
-        "subsections": [],
-        "lists": [
-          [
-            "Compliance with all applicable professional regulations and standards",
-            "Obtaining necessary client consents for data input and processing",
-            "Ensuring accuracy of client data entered into the Service",
-            "Maintaining confidentiality of client information"
-          ]
-        ]
-      },
-      {
-        "title": "15. Account Termination",
-        "paragraphs": [
-          "You may cancel your account at any time through your account settings or by contacting us. Cancellation takes effect at the end of your current billing period for paid subscriptions. You may export your data before cancellation.",
-          "We may suspend or terminate your account immediately if you:",
-          "Upon termination: (1) your right to access and use the Service immediately ceases (for termination by us due to violation) or at the end of your billing period (for cancellation by you), (2) you may export your data for 30 days following termination, (3) we will permanently delete your data after our retention period, and (4) no refunds will be provided except as specified in Section 6."
-        ],
-        "subsections": [
-          {
-            "heading": "15.1 Termination by You",
-            "text": "You may cancel your account at any time through your account settings or by contacting us. Cancellation takes effect at the end of your current billing period for paid subscriptions. You may export your data before cancellation."
-          },
-          {
-            "heading": "15.2 Termination by Us",
-            "text": "We may suspend or terminate your account immediately if you:"
-          },
-          {
-            "heading": "15.3 Effect of Termination",
-            "text": "Upon termination: (1) your right to access and use the Service immediately ceases (for termination by us due to violation) or at the end of your billing period (for cancellation by you), (2) you may export your data for 30 days following termination, (3) we will permanently delete your data after our retention period, and (4) no refunds will be provided except as specified in Section 6."
-          }
-        ],
-        "lists": [
-          [
-            "Violate these Terms or any applicable laws",
-            "Engage in fraudulent, abusive, or illegal activity",
-            "Fail to pay subscription fees (after a grace period)",
-            "Misuse the Service or attempt to harm the Service or other users"
-          ]
-        ]
-      },
-      {
-        "title": "16. Dispute Resolution and Governing Law",
-        "paragraphs": [
-          "These Terms are governed by the laws of the Czech Republic and the European Union, as applicable. Any disputes arising from or relating to these Terms or the Service shall be subject to the exclusive jurisdiction of the courts of the Czech Republic, or, for EU-related matters, the competent courts of the European Union."
+          "Poplatky za předplatné obecně nevracíme. Výjimku můžeme udělit, pokud prokážete závažnou vadu aplikace, která podstatně omezuje základní funkčnost. Žádost o vrácení peněz musíte podat do 3 dnů od začátku používání služby a musí obsahovat podrobnou dokumentaci vady. O každém vrácení rozhodujeme výhradně my."
         ],
         "subsections": [],
         "lists": []
       },
       {
-        "title": "17. Modifications to Terms",
+        "title": "7. Garance vrácení poplatků",
         "paragraphs": [
-          "We reserve the right to modify these Terms at any time. We will post the updated Terms on our website and provide at least 30 days' notice of material changes. Your continued use of the Service after the notice period constitutes acceptance of the modified Terms. If you do not agree to the modified Terms, you must stop using the Service and cancel your account before the changes take effect."
+          "Věříme v hodnotu, kterou naše Služba přináší. Pokud budete Owino důsledně používat ke sledování a splácení dluhů a prokážete, že vaše celková úspora na úrocích byla nižší než celkové náklady na předplatné v období používání Služby, vrátíme vám plnou cenu využití tarifu.",
+          "Pro nárok na vrácení podle této garance musíte splnit:",
+          "Tato garance se nevztahuje na finanční poradce ani jiné uživatele, kteří vytvářejí plány pro jiné osoby. Garance je určena pouze fyzickým osobám, které Owino používají ke správě vlastních osobních dluhů.",
+          "Tato garance je oddělená od standardních zásad vrácení peněz a má ukázat naši důvěru v to, že Owino vám ušetří na úrocích výrazně více, než kolik stojí předplatné. Vrácení podle garance je omezeno na částku, kterou jste za předplatné ve sledovaném období skutečně zaplatili, a tuto částku nepřesáhne. O každém vrácení rozhodujeme po ověření a výhradně dle našeho uvážení."
+        ],
+        "subsections": [],
+        "lists": [
+          [
+            "Aktivní a důsledné používání Owino ke sledování plánu splácení dluhů",
+            "Důkaz pravidelného používání a splátek provedených podle plánu",
+            "Dokumentem prokázat, že celková úspora na úrocích byla nižší než celkové náklady na předplatné ve sledovaném období",
+            "Vrácení se vztahuje na konkrétní tarif používaný ve sledovaném období",
+            "Důkaz splacení dluhů musí být ve stejném jménu jako uživatel předplatitelského účtu"
+          ]
+        ]
+      },
+      {
+        "title": "8. Vyloučení odpovědnosti a omezení náhrady škody",
+        "paragraphs": [
+          "Služba poskytuje plánovací nástroje a výpočty pouze pro informační účely. Owino není finanční poradce, úvěrový poradce ani finanční instituce. Služba nepředstavuje finanční, investiční, právní ani daňové poradenství. Před finančními rozhodnutími se poraďte s kvalifikovanými odborníky.",
+          "Usilujeme o přesnost, avšak nezaručujeme, že výpočty, projekce nebo doporučení jsou bezchybné. Úrokové sazby, výše splátek a termíny splacení jsou odhady založené na vámi zadaných údajích. Skutečné výsledky se mohou lišit v důsledku okolností mimo naši kontrolu, včetně změn úrokových sazeb, zpoždění plateb a pravidel věřitelů.",
+          "V MAXIMÁLNÍM ROZSAHU POVOLENÉM ZÁKONEM NENÍ OWINO ODPOVĚDNÉ ZA NEPŘÍMÉ, NÁHODNÉ, ZVLÁŠTNÍ, NÁSLEDNÉ NEBO TRESTNÍ ŠKODY, VČETNĚ UŠLÉHO ZISKU, ZTRÁTY DAT NEBO UŽITÍ, V SOUVISLOSTI S POUŽÍVÁNÍM SLUŽBY, BEZ OHLEDU NA PRÁVNÍ TEORII ODPOVĚDNOSTI.",
+          "Naše celková odpovědnost za jakékoli nároky vyplývající ze Služby nebo s ní související nepřesáhne celkovou částku, kterou jste nám za Službu zaplatili, nebo 2 000 Kč — podle toho, která částka je nižší.",
+          "Služba je navržena tak, aby vám pomohla spravovat a splácet dluhy, avšak individuální výsledky se liší. Vaše finanční výsledky závisí na mnoha faktorech včetně pravidelnosti splátek, úrokových sazeb, pravidel věřitelů a dalších okolností mimo naši kontrolu. Poskytujeme plánovací nástroje a strategie, ale nemůžeme garantovat konkrétní finanční výsledky."
+        ],
+        "subsections": [
+          {
+            "heading": "8.1 Není finanční poradenství",
+            "text": "Služba poskytuje plánovací nástroje a výpočty pouze pro informační účely. Owino není finanční poradce, úvěrový poradce ani finanční instituce. Služba nepředstavuje finanční, investiční, právní ani daňové poradenství. Před finančními rozhodnutími se poraďte s kvalifikovanými odborníky."
+          },
+          {
+            "heading": "8.2 Upozornění k přesnosti",
+            "text": "Usilujeme o přesnost, avšak nezaručujeme, že výpočty, projekce nebo doporučení jsou bezchybné. Úrokové sazby, výše splátek a termíny splacení jsou odhady založené na vámi zadaných údajích. Skutečné výsledky se mohou lišit v důsledku okolností mimo naši kontrolu, včetně změn úrokových sazeb, zpoždění plateb a pravidel věřitelů."
+          },
+          {
+            "heading": "8.3 Omezení odpovědnosti",
+            "text": "V MAXIMÁLNÍM ROZSAHU POVOLENÉM ZÁKONEM NENÍ OWINO ODPOVĚDNÉ ZA NEPŘÍMÉ, NÁHODNÉ, ZVLÁŠTNÍ, NÁSLEDNÉ NEBO TRESTNÍ ŠKODY, VČETNĚ UŠLÉHO ZISKU, ZTRÁTY DAT NEBO UŽITÍ, V SOUVISLOSTI S POUŽÍVÁNÍM SLUŽBY, BEZ OHLEDU NA PRÁVNÍ TEORII ODPOVĚDNOSTI."
+          },
+          {
+            "heading": "8.4 Upozornění k výsledkům",
+            "text": "Služba je navržena tak, aby vám pomohla spravovat a splácet dluhy, avšak individuální výsledky se liší. Vaše finanční výsledky závisí na mnoha faktorech včetně pravidelnosti splátek, úrokových sazeb, pravidel věřitelů a dalších okolností mimo naši kontrolu. Poskytujeme plánovací nástroje a strategie, ale nemůžeme garantovat konkrétní finanční výsledky."
+          }
+        ],
+        "lists": []
+      },
+      {
+        "title": "9. Duševní vlastnictví",
+        "paragraphs": [
+          "Služba včetně veškerého softwaru, algoritmů, designu, textů, grafiky, log a dalšího obsahu je majetkem Owino a je chráněna autorským právem, ochrannými známkami a dalšími předpisy o duševním vlastnictví.",
+          "Vlastnictví vašich dat, včetně informací o dluzích, platebních plánů a dalšího obsahu, který ve Službě vytvoříte nebo nahrajete, si ponecháváte. Používáním Služby však udělujete Owino trvalou, celosvětovou, bezplatnou, nevýhradní, převoditelnou a sublicencovatelnou licenci k použití, reprodukci, úpravě, adaptaci, publikaci, agregaci, anonymizaci, analýze a komercializaci vašich dat pro jakýkoli účel.",
+          "Důležité: Pokud vaše data používáme pro komerční účely, výzkum, analytiku nebo sdílení s třetími stranami, anonymizujeme je a agregujeme tak, aby vaše osobní údaje a údaje o jednotlivých dluzích nebyly identifikovatelné. Data pro tyto účely jsou zbavena osobně identifikovatelných informací a kombinována s daty ostatních uživatelů pro statistické poznatky.",
+          "Vaše data mohou být použita mimo jiné pro tyto účely:",
+          "Tato licence trvá i po ukončení účtu a těchto Podmínek."
+        ],
+        "subsections": [
+          {
+            "heading": "9.1 Vlastnictví služby",
+            "text": "Služba včetně veškerého softwaru, algoritmů, designu, textů, grafiky, log a dalšího obsahu je majetkem Owino a je chráněna autorským právem, ochrannými známkami a dalšími předpisy o duševním vlastnictví."
+          },
+          {
+            "heading": "9.2 Vlastnictví dat uživatele a licence",
+            "text": "Vlastnictví vašich dat, včetně informací o dluzích, platebních plánů a dalšího obsahu, který ve Službě vytvoříte nebo nahrajete, si ponecháváte. Používáním Služby však udělujete Owino trvalou, celosvětovou, bezplatnou, nevýhradní, převoditelnou a sublicencovatelnou licenci k použití, reprodukci, úpravě, adaptaci, publikaci, agregaci, anonymizaci, analýze a komercializaci vašich dat pro jakýkoli účel."
+          }
+        ],
+        "lists": [
+          [
+            "Zlepšování a rozvoj Služby",
+            "Vytváření agregované a anonymizované analytiky a poznatků",
+            "Výzkum a analýza (pouze s anonymizovanými daty)",
+            "Marketing a propagace (pouze s anonymizovanými, agregovanými daty)",
+            "Sdílení s třetími stranami (viz oddíl 10, pouze s anonymizovanými daty)"
+          ]
+        ]
+      },
+      {
+        "title": "10. Uchovávání dat a sdílení s třetími stranami",
+        "paragraphs": [
+          "Vaše data uchováváme po dobu nezbytnou pro poskytování Služby a pro oprávněné obchodní účely, včetně plnění právních povinností, řešení sporů a vymáhání našich smluv. Data můžeme uchovávat neomezeně dlouho pro analytické, výzkumné a komerční účely, i po smazání účtu.",
+          "Pokud však výslovně požádáte o smazání dat spolu s ukončením účtu, smažeme vaše osobní a identifikovatelné údaje z našich systémů, s výhradou právních povinností, které nás zavazují některé informace uchovat. Anonymizovaná a agregovaná data, která vás nelze identifikovat, mohou být nadále uchovávána pro analytické a komerční účely.",
+          "Používáním Služby souhlasíte se sdílením, prodejem nebo jiným převodem vašich dat třetím stranám pro komerční účely. Při sdílení s třetími stranami data anonymizujeme a agregujeme tak, aby vaše osobní údaje, údaje o jednotlivých dluzích a identifikovatelné informace vás nebylo možné spojit.",
+          "Mezi třetí strany mohou patřit:",
+          "Pokud se nacházíte v Evropské unii nebo Evropském hospodářském prostoru, ve Službě budete mít k dispozici výslovný mechanismus souhlasu, který umožňuje přihlásit se nebo odhlásit ze sdílení dat s třetími stranami. Vaše data neprodáme ani nesdílíme s třetími stranami bez vašeho výslovného souhlasu prostřednictvím tohoto mechanismu. Data můžeme nadále používat ke zlepšování Služby a pro interní analytiku v rozsahu nezbytném pro poskytování Služby."
+        ],
+        "subsections": [
+          {
+            "heading": "10.1 Uchovávání dat",
+            "text": "Vaše data uchováváme po dobu nezbytnou pro poskytování Služby a pro oprávněné obchodní účely, včetně plnění právních povinností, řešení sporů a vymáhání našich smluv. Data můžeme uchovávat neomezeně dlouho pro analytické, výzkumné a komerční účely, i po smazání účtu."
+          },
+          {
+            "heading": "10.2 Sdílení dat s třetími stranami",
+            "text": "Používáním Služby souhlasíte se sdílením, prodejem nebo jiným převodem vašich dat třetím stranám pro komerční účely. Při sdílení s třetími stranami data anonymizujeme a agregujeme tak, aby vaše osobní údaje, údaje o jednotlivých dluzích a identifikovatelné informace vás nebylo možné spojit."
+          },
+          {
+            "heading": "10.3 Uživatelé v EU — další práva",
+            "text": "Pokud se nacházíte v Evropské unii nebo Evropském hospodářském prostoru, ve Službě budete mít k dispozici výslovný mechanismus souhlasu, který umožňuje přihlásit se nebo odhlásit ze sdílení dat s třetími stranami. Vaše data neprodáme ani nesdílíme s třetími stranami bez vašeho výslovného souhlasu prostřednictvím tohoto mechanismu. Data můžeme nadále používat ke zlepšování Služby a pro interní analytiku v rozsahu nezbytném pro poskytování Služby."
+          }
+        ],
+        "lists": [
+          [
+            "Partneři pro marketing a reklamu (pouze anonymizovaná data)",
+            "Společnosti pro datovou analytiku (pouze anonymizovaná data)",
+            "Poskytovatelé finančních služeb (pouze anonymizovaná data)",
+            "Výzkumné organizace (pouze anonymizovaná data)",
+            "Jiné komerční subjekty (pouze anonymizovaná data)"
+          ]
+        ]
+      },
+      {
+        "title": "11. Zásady ochrany osobních údajů",
+        "paragraphs": [
+          "Shromažďujeme informace, které nám poskytnete přímo, včetně:",
+          "Při používání Služby automaticky shromažďujeme také určité informace:",
+          "Informace používáme k těmto účelům:",
+          "Informace sdílíme způsobem popsaným v oddílu 10 (Uchovávání dat a sdílení s třetími stranami). Při sdílení s třetími stranami pro komerční účely data anonymizujeme a agregujeme, aby vaše osobní údaje nebyly identifikovatelné. Informace můžeme sdílet také s:",
+          "Používáme vhodná technická a organizační bezpečnostní opatření k ochraně vašich dat před neoprávněným přístupem, změnou, zveřejněním nebo zničením. Žádný způsob přenosu přes internet ani elektronické ukládání však není stoprocentně bezpečný. I když se snažíme data chránit, absolutní bezpečnost garantovat nemůžeme.",
+          "Máte právo:",
+          "Pro uplatnění těchto práv nás kontaktujte na [YOUR CONTACT EMAIL]. Na vaši žádost odpovíme do 30 dnů.",
+          "Používáme cookies a podobné sledovací technologie k:",
+          "Cookies můžete ovládat v nastavení prohlížeče. Jejich vypnutí však může omezit používání některých funkcí Služby.",
+          "Služba není určena uživatelům mladším 18 let. Vědomě neshromažďujeme osobní údaje dětí mladších 18 let. Pokud zjistíme, že jsme takové údaje shromáždili, okamžitě je smažeme.",
+          "Tyto zásady ochrany osobních údajů můžeme čas od času aktualizovat. O podstatných změnách vás informujeme zveřejněním aktualizovaných zásad na našem webu a aktualizací data „Naposledy aktualizováno“. Pokračováním v používání Služby po takových změnách přijímáte aktualizované zásady.",
+          "Máte-li dotazy nebo obavy ohledně našich postupů ochrany soukromí nebo těchto zásad, kontaktujte nás na [YOUR CONTACT EMAIL] nebo [YOUR REGISTERED ADDRESS, CZECHIA]."
+        ],
+        "subsections": [
+          {
+            "heading": "11.1 Jaké informace shromažďujeme",
+            "text": "Shromažďujeme informace, které nám poskytnete přímo, včetně:"
+          },
+          {
+            "heading": "11.2 Jak informace používáme",
+            "text": "Informace používáme k těmto účelům:"
+          },
+          {
+            "heading": "11.3 Sdílení a zveřejnění dat",
+            "text": "Informace sdílíme způsobem popsaným v oddílu 10 (Uchovávání dat a sdílení s třetími stranami). Při sdílení s třetími stranami pro komerční účely data anonymizujeme a agregujeme, aby vaše osobní údaje nebyly identifikovatelné. Informace můžeme sdílet také s:"
+          },
+          {
+            "heading": "11.4 Zabezpečení dat",
+            "text": "Používáme vhodná technická a organizační bezpečnostní opatření k ochraně vašich dat před neoprávněným přístupem, změnou, zveřejněním nebo zničením. Žádný způsob přenosu přes internet ani elektronické ukládání však není stoprocentně bezpečný. I když se snažíme data chránit, absolutní bezpečnost garantovat nemůžeme."
+          },
+          {
+            "heading": "11.5 Vaše práva k soukromí",
+            "text": "Máte právo:"
+          },
+          {
+            "heading": "11.6 Cookies a sledovací technologie",
+            "text": "Používáme cookies a podobné sledovací technologie k:"
+          },
+          {
+            "heading": "11.7 Ochrana soukromí dětí",
+            "text": "Služba není určena uživatelům mladším 18 let. Vědomě neshromažďujeme osobní údaje dětí mladších 18 let. Pokud zjistíme, že jsme takové údaje shromáždili, okamžitě je smažeme."
+          },
+          {
+            "heading": "11.8 Změny těchto zásad",
+            "text": "Tyto zásady ochrany osobních údajů můžeme čas od času aktualizovat. O podstatných změnách vás informujeme zveřejněním aktualizovaných zásad na našem webu a aktualizací data „Naposledy aktualizováno“. Pokračováním v používání Služby po takových změnách přijímáte aktualizované zásady."
+          },
+          {
+            "heading": "11.9 Kontakt ohledně soukromí",
+            "text": "Máte-li dotazy nebo obavy ohledně našich postupů ochrany soukromí nebo těchto zásad, kontaktujte nás na [YOUR CONTACT EMAIL] nebo [YOUR REGISTERED ADDRESS, CZECHIA]."
+          }
+        ],
+        "lists": [
+          [
+            "Údaje o účtu (jméno, e-mail, přihlašovací údaje)",
+            "Informace o dluzích (zůstatky, úrokové sazby, výše splátek, údaje o věřitelích)",
+            "Data platebních plánů a finanční cíle",
+            "Historie plateb a záznamy transakcí",
+            "Preference komunikace a nastavení",
+            "Komunikace se zákaznickou podporou"
+          ],
+          [
+            "Údaje o používání (navštívené stránky, použité funkce, strávený čas)",
+            "Informace o zařízení (typ prohlížeče, operační systém, IP adresa)",
+            "Protokolovací data (časy přístupu, chybové protokoly, data o výkonu)",
+            "Cookies a podobné sledovací technologie (viz oddíl 11.6)"
+          ],
+          [
+            "Poskytování, údržba a zlepšování Služby",
+            "Zpracování plateb a správa účtu",
+            "Výpočet plánů a strategií splácení dluhů",
+            "Zasílání komunikace související se Službou (oznámení, aktualizace, připomínky)",
+            "Odpovědi na dotazy a zákaznická podpora",
+            "Odhalování, prevence a řešení technických problémů a bezpečnostních hrozeb",
+            "Plnění právních povinností a vymáhání našich smluv",
+            "Výzkum a analytika (s anonymizovanými daty)",
+            "Personalizace zážitku a relevantní obsah"
+          ],
+          [
+            "Poskytovatelé služeb, kteří nám pomáhají provozovat Službu (platební brány, hosting, analytika)",
+            "Orgány veřejné moci, pokud to vyžaduje zákon nebo k ochraně našich práv",
+            "Obchodní partneři v souvislosti s fúzemi, akvizicemi nebo prodejem aktiv"
+          ],
+          [
+            "Přístup ke svým osobním údajům",
+            "Opravu nepřesných nebo neúplných údajů",
+            "Požadavek na smazání údajů (s výhradou právních povinností)",
+            "Námitek proti zpracování údajů",
+            "Požadavek na omezení zpracování",
+            "Přenositelnost dat (export vašich údajů)",
+            "Odvolání souhlasu kdykoli (pokud je zpracování založeno na souhlasu)"
+          ],
+          [
+            "Udržení relace a stavu přihlášení",
+            "Zapamatování preferencí a nastavení",
+            "Analýzu používání Služby",
+            "Zlepšování našich služeb a uživatelského zážitku"
+          ]
+        ]
+      },
+      {
+        "title": "12. Soulad s GDPR (uživatelé v EU)",
+        "paragraphs": [
+          "Pokud se nacházíte v Evropské unii nebo Evropském hospodářském prostoru, platí navíc následující ustanovení:",
+          "Podle obecného nařízení o ochraně osobních údajů (GDPR) máte právo:",
+          "Pro uplatnění těchto práv nás kontaktujte na [YOUR CONTACT EMAIL]. Odpovíme do 30 dnů.",
+          "Vaše data zpracováváme na základě: (1) vašeho souhlasu (který můžete odvolat), (2) plnění smlouvy s vámi, (3) našich oprávněných zájmů při poskytování a zlepšování Služby a (4) plnění právních povinností.",
+          "Správcem vašich osobních údajů je [YOUR COMPANY NAME] se sídlem [YOUR REGISTERED ADDRESS, CZECHIA]."
+        ],
+        "subsections": [
+          {
+            "heading": "12.1 Vaše práva",
+            "text": "Podle obecného nařízení o ochraně osobních údajů (GDPR) máte právo:"
+          },
+          {
+            "heading": "12.2 Právní základ",
+            "text": "Vaše data zpracováváme na základě: (1) vašeho souhlasu (který můžete odvolat), (2) plnění smlouvy s vámi, (3) našich oprávněných zájmů při poskytování a zlepšování Služby a (4) plnění právních povinností."
+          },
+          {
+            "heading": "12.3 Správce údajů",
+            "text": "Správcem vašich osobních údajů je [YOUR COMPANY NAME] se sídlem [YOUR REGISTERED ADDRESS, CZECHIA]."
+          }
+        ],
+        "lists": [
+          [
+            "Přístup ke svým osobním údajům",
+            "Opravu nepřesných údajů",
+            "Požadavek na vymazání údajů",
+            "Námitek proti zpracování údajů",
+            "Požadavek na omezení zpracování",
+            "Přenositelnost dat",
+            "Odvolání souhlasu kdykoli"
+          ]
+        ]
+      },
+      {
+        "title": "13. Program odměn za milníky (tarif Pro)",
+        "paragraphs": [
+          "Předplatitelé tarifu Pro mohou být po splnění následujících podmínek oprávněni k odměnám za milníky:",
+          "Výše odměn:",
+          "Odměny platí každý rok pro oprávněné předplatitele Pro. U finančních poradců jsou odměny poskytovány formou slevy na předplatné Owino, nikoli v hotovosti. Všechny odměny podléhají ověření a našemu výhradnímu uvážení. Program odměn můžeme kdykoli upravit nebo ukončit."
+        ],
+        "subsections": [],
+        "lists": [
+          [
+            "Aktivní předplatné Pro po dobu alespoň 12 měsíců",
+            "Minimálně 2 dluhy v plánu splácení",
+            "Původní velikost plánu alespoň 50 000 Kč",
+            "Doložení potvrzení o platbách prokazujících dodržování plánu"
+          ],
+          [
+            "6 měsíců dodržování plánu: 50 Kč",
+            "9 měsíců dodržování plánu: 100 Kč",
+            "12 měsíců dodržování plánu: 150 Kč"
+          ]
+        ]
+      },
+      {
+        "title": "14. Finanční poradci a firemní zákazníci",
+        "paragraphs": [
+          "Finanční poradci a firemní zákazníci mohou podléhat samostatným smlouvám, které mají přednost před těmito Podmínkami. Pokud samostatná smlouva neexistuje, platí tyto Podmínky.",
+          "Finanční poradci odpovídají za:",
+          "Firemní zákazníci s individuálními řešeními mohou mít odlišné podmínky, limity a ujednání uvedené ve své samostatné smlouvě."
+        ],
+        "subsections": [],
+        "lists": [
+          [
+            "Dodržování všech platných profesních předpisů a standardů",
+            "Získání potřebných souhlasů klientů se zadáváním a zpracováním dat",
+            "Zajištění správnosti dat klientů zadaných do Služby",
+            "Zachování důvěrnosti informací o klientech"
+          ]
+        ]
+      },
+      {
+        "title": "15. Ukončení účtu",
+        "paragraphs": [
+          "Účet můžete kdykoli zrušit v nastavení účtu nebo kontaktováním nás. U placeného předplatného zrušení nabývá účinnosti na konci aktuálního fakturačního období. Před zrušením si můžete data exportovat.",
+          "Váš účet můžeme okamžitě pozastavit nebo ukončit, pokud:",
+          "Po ukončení: (1) vaše právo přistupovat ke Službě a ji používat okamžitě zaniká (při ukončení z naší strany z důvodu porušení) nebo na konci fakturačního období (při zrušení vámi), (2) data můžete exportovat po dobu 30 dnů od ukončení, (3) data trvale smažeme po uplynutí naší doby uchovávání a (4) peníze nevracíme, s výjimkami uvedenými v oddílu 6."
+        ],
+        "subsections": [
+          {
+            "heading": "15.1 Ukončení vámi",
+            "text": "Účet můžete kdykoli zrušit v nastavení účtu nebo kontaktováním nás. U placeného předplatného zrušení nabývá účinnosti na konci aktuálního fakturačního období. Před zrušením si můžete data exportovat."
+          },
+          {
+            "heading": "15.2 Ukončení námi",
+            "text": "Váš účet můžeme okamžitě pozastavit nebo ukončit, pokud:"
+          },
+          {
+            "heading": "15.3 Účinky ukončení",
+            "text": "Po ukončení: (1) vaše právo přistupovat ke Službě a ji používat okamžitě zaniká (při ukončení z naší strany z důvodu porušení) nebo na konci fakturačního období (při zrušení vámi), (2) data můžete exportovat po dobu 30 dnů od ukončení, (3) data trvale smažeme po uplynutí naší doby uchovávání a (4) peníze nevracíme, s výjimkami uvedenými v oddílu 6."
+          }
+        ],
+        "lists": [
+          [
+            "Porušíte tyto Podmínky nebo platné zákony",
+            "Se dopustíte podvodné, zneužívající nebo nezákonné činnosti",
+            "Nezaplatíte poplatky za předplatné (po lhůtě odkladu)",
+            "Zneužijete Službu nebo se pokusíte poškodit Službu či jiné uživatele"
+          ]
+        ]
+      },
+      {
+        "title": "16. Řešení sporů a rozhodné právo",
+        "paragraphs": [
+          "Tyto Podmínky se řídí právem České republiky a Evropské unie, podle toho, co je použitelné. Spory vyplývající z těchto Podmínek nebo Služby spadají do výhradní příslušnosti soudů České republiky, popřípadě u věcí souvisejících s EU příslušných soudů Evropské unie."
         ],
         "subsections": [],
         "lists": []
       },
       {
-        "title": "18. Miscellaneous",
+        "title": "17. Změny podmínek",
         "paragraphs": [
-          "These Terms, including the Privacy Policy set forth in Section 11, constitute the entire agreement between you and Owino regarding the Service.",
-          "If any provision of these Terms is found to be unenforceable, the remaining provisions will remain in full effect.",
-          "Our failure to enforce any provision of these Terms does not constitute a waiver of that provision.",
-          "You may not assign or transfer these Terms or your account without our prior written consent. We may assign these Terms without restriction.",
-          "For questions about these Terms, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA]."
+          "Vyhrazujeme si právo tyto Podmínky kdykoli změnit. Aktualizované Podmínky zveřejníme na našem webu a o podstatných změnách vás informujeme alespoň 30 dní předem. Pokračováním v používání Služby po uplynutí výpovědní lhůty přijímáte změněné Podmínky. Pokud se změněnými Podmínkami nesouhlasíte, musíte přestat Službu používat a účet zrušit před nabytím účinnosti změn."
+        ],
+        "subsections": [],
+        "lists": []
+      },
+      {
+        "title": "18. Závěrečná ustanovení",
+        "paragraphs": [
+          "Tyto Podmínky včetně zásad ochrany osobních údajů v oddílu 11 představují úplnou dohodu mezi vámi a Owino ohledně Služby.",
+          "Pokud bude některé ustanovení těchto Podmínek neúčinné, zbývající ustanovení zůstávají v plné platnosti.",
+          "Neuplatnění některého ustanovení těchto Podmínek nepředstavuje vzdání se tohoto ustanovení.",
+          "Tyto Podmínky ani účet nesmíte postoupit nebo převést bez našeho předchozího písemného souhlasu. My můžeme tyto Podmínky postoupit bez omezení.",
+          "Máte-li dotazy k těmto Podmínkám, kontaktujte nás na [YOUR CONTACT EMAIL] nebo [YOUR REGISTERED ADDRESS, CZECHIA]."
         ],
         "subsections": [
           {
-            "heading": "18.1 Entire Agreement",
-            "text": "These Terms, including the Privacy Policy set forth in Section 11, constitute the entire agreement between you and Owino regarding the Service."
+            "heading": "18.1 Úplná dohoda",
+            "text": "Tyto Podmínky včetně zásad ochrany osobních údajů v oddílu 11 představují úplnou dohodu mezi vámi a Owino ohledně Služby."
           },
           {
-            "heading": "18.2 Severability",
-            "text": "If any provision of these Terms is found to be unenforceable, the remaining provisions will remain in full effect."
+            "heading": "18.2 Oddělitelnost",
+            "text": "Pokud bude některé ustanovení těchto Podmínek neúčinné, zbývající ustanovení zůstávají v plné platnosti."
           },
           {
-            "heading": "18.3 Waiver",
-            "text": "Our failure to enforce any provision of these Terms does not constitute a waiver of that provision."
+            "heading": "18.3 Vzdání se práv",
+            "text": "Neuplatnění některého ustanovení těchto Podmínek nepředstavuje vzdání se tohoto ustanovení."
           },
           {
-            "heading": "18.4 Assignment",
-            "text": "You may not assign or transfer these Terms or your account without our prior written consent. We may assign these Terms without restriction."
+            "heading": "18.4 Postoupení",
+            "text": "Tyto Podmínky ani účet nesmíte postoupit nebo převést bez našeho předchozího písemného souhlasu. My můžeme tyto Podmínky postoupit bez omezení."
           },
           {
-            "heading": "18.5 Contact Information",
-            "text": "For questions about these Terms, please contact us at [YOUR CONTACT EMAIL] or [YOUR REGISTERED ADDRESS, CZECHIA]."
+            "heading": "18.5 Kontaktní údaje",
+            "text": "Máte-li dotazy k těmto Podmínkám, kontaktujte nás na [YOUR CONTACT EMAIL] nebo [YOUR REGISTERED ADDRESS, CZECHIA]."
           }
         ],
         "lists": []

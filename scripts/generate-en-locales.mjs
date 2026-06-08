@@ -47,7 +47,7 @@ write("common.json", {
     contact: "Contact",
     privacy: "Privacy",
     terms: "Terms",
-    copyright: "© 2024 Owino. All rights reserved.",
+    copyright: "© 2026 Owino. All rights reserved.",
     logoAlt: "Owino",
   },
   actions: {

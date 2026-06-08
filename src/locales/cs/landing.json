@@ -88,7 +88,7 @@
       { "name": "Osobní půjčka", "percent": "18 %" }
     ],
     "monthsUntilFree": "8 měsíců",
-    "interestSavedAmount": "3 240 Kč",
+    "interestSavedAmount": "62 000 Kč",
     "timeSavedValue": "2,3 roku"
   },
   "payoffComparison": {
@@ -182,26 +182,26 @@
     "duration": "Doba trvání",
     "trustedBy": "Důvěřují profesionálové",
     "professionalsTitle": "Finanční poradci a firemní týmy",
-    "disclaimer": "* Příběhy a čísla jsou reálné, jména a fotografie jsou ilustrativní kvůli ochraně soukromí uživatelů na cestě ke svobodě od dluhů.",
+    "disclaimer": "* Příběhy a čísla jsou reálné, jména, lokace a fotografie jsou ilustrativní kvůli ochraně soukromí uživatelů na cestě ke svobodě od dluhů.",
     "individuals": {
       "sarah": {
-        "name": "Sarah M.",
-        "location": "Denver, CO",
-        "amount": "47 000 Kč",
+        "name": "Sára M.",
+        "location": "Brno",
+        "amount": "975 000 Kč",
         "timeframe": "18 měsíců",
-        "quote": "Na začátku jsem nevěděla, kterou kartu splácet první. Owino mi ukázalo, kolik ušetřím, když cílím na kartu s 24% APR. Růst úspor z úroků mě každý měsíc motivoval."
+        "quote": "Na začátku jsem nevěděla, kterou kartu splácet první. Owino mi ukázalo, kolik ušetřím, když cílím nejdřív na kartu s 24%. Růst úspor z úroků mě každý měsíc motivoval."
       },
       "marcusLisa": {
-        "name": "Marcus & Lisa T.",
-        "location": "Austin, TX",
-        "amount": "82 500 Kč",
+        "name": "Marek & Lenka T.",
+        "location": "Praha",
+        "amount": "1,7 mil. Kč",
         "timeframe": "3 roky",
         "quote": "Zkoušeli jsme jiné aplikace, ale po měsíci jsme přestali. Rozdíl udělalo automatické plánování plateb — nastavili jsme to jednou a přestali se hádat. Za tři roky jsme bez dluhů a mluvíme o bydlení."
       },
       "jennifer": {
-        "name": "Jennifer K.",
-        "location": "Seattle, WA",
-        "amount": "31 200 Kč",
+        "name": "Jana K.",
+        "location": "Kroměříž",
+        "amount": "640 000 Kč",
         "timeframe": "14 měsíců",
         "quote": "Pořád jsem zapomínala na splatnosti a platila poplatky. Kalendář a připomínky to vyřešily. Za 14 měsíců jsem nezmeškala ani jednu platbu."
       }
@@ -209,13 +209,13 @@
     "professionals": {
       "advisor": {
         "name": "Ing. Ondřej Lichý",
-        "role": "Certifikovaný finanční manager",
+        "role": "Certifikovaný finanční poradce",
         "company": "Alloy Finance",
         "metric": "120+ plánů pro klienty",
-        "quote": "Plány tvoříme s klienty přímo v sezení a sdílíme je, aby sledovali pokrok mezi schůzkami. Nahradilo to tabulky a klienti plán skutečně dodržují."
+        "quote": "Plány tvoříme s klienty přímo při setkání v kanceláři a sdílíme je, aby sledovali pokrok mezi schůzkami. Nahradilo to tabulky a klienti plán skutečně dodržují."
       },
       "enterprise": {
-        "name": "Natalia Foster",
+        "name": "Natálie Fosterová",
         "role": "HR ředitelka",
         "company": "TechFlow s.r.o.",
         "metric": "230 zaměstnanců v programu",
@@ -225,7 +225,7 @@
         "name": "Daniel Müller",
         "role": "CFO",
         "company": "NovaTech GmbH",
-        "metric": "$4,2 mil. spravovaných závazků",
+        "metric": "€4,2 mil. spravovaných závazků",
         "quote": "Platby dodavatelů ve 12 zemích a měnách byly noční můra. Sledování měn a priorit v Owinu snížilo závazky o 34 % první rok bez poplatků za prodlení."
       }
     }
