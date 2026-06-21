@@ -41,6 +41,16 @@ All colors MUST be HSL.
     
     --gradient-primary: linear-gradient(135deg, hsl(145 63% 42%), hsl(145 63% 55%));
     --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(145 48% 98%));
+    --budget-accent: 217 91% 48%;
+    --gradient-budget-panel: linear-gradient(155deg, hsl(214 45% 97%) 0%, hsl(220 38% 94%) 45%, hsl(217 50% 91%) 100%);
+    --gradient-debt-panel: linear-gradient(155deg, hsl(145 48% 98%) 0%, hsl(145 42% 95%) 45%, hsl(148 38% 92%) 100%);
+    --gradient-landing-unified: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 40% 98%) 100%);
+    --gradient-landing-mesh: radial-gradient(ellipse 80% 50% at 12% 18%, hsl(217 91% 60% / 0.08) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 45% at 88% 72%, hsl(145 63% 49% / 0.09) 0%, transparent 50%),
+      radial-gradient(ellipse 50% 40% at 50% 100%, hsl(220 20% 90% / 0.5) 0%, transparent 70%);
+    --budget-tint: linear-gradient(90deg, hsl(217 91% 60% / 0.04) 0%, transparent 85%);
+    --debt-tint: linear-gradient(270deg, hsl(145 63% 49% / 0.05) 0%, transparent 85%);
+    --gradient-dual-bridge: linear-gradient(135deg, hsl(217 91% 48%), hsl(145 63% 49%));
     --shadow-elegant: 0 10px 30px -10px hsl(145 63% 49% / 0.2);
     --shadow-glow: 0 0 40px hsl(145 63% 65% / 0.3);
 
@@ -80,6 +90,14 @@ All colors MUST be HSL.
 
     --gradient-primary: linear-gradient(135deg, hsl(145 63% 45%), hsl(145 63% 58%));
     --gradient-subtle: linear-gradient(180deg, hsl(0 0% 3%), hsl(0 0% 9%));
+    --budget-accent: 217 91% 62%;
+    --gradient-budget-panel: linear-gradient(155deg, hsl(222 35% 11%) 0%, hsl(220 30% 9%) 50%, hsl(217 28% 8%) 100%);
+    --gradient-debt-panel: linear-gradient(155deg, hsl(150 20% 8%) 0%, hsl(145 18% 7%) 50%, hsl(148 15% 6%) 100%);
+    --gradient-landing-unified: linear-gradient(180deg, hsl(0 0% 3%) 0%, hsl(222 20% 6%) 100%);
+    --gradient-landing-mesh: radial-gradient(ellipse 80% 50% at 15% 20%, hsl(217 91% 60% / 0.08) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 45% at 85% 75%, hsl(145 63% 49% / 0.08) 0%, transparent 50%);
+    --budget-tint: linear-gradient(90deg, hsl(217 91% 60% / 0.06) 0%, transparent 85%);
+    --debt-tint: linear-gradient(270deg, hsl(145 63% 49% / 0.07) 0%, transparent 85%);
     --shadow-elegant: 0 10px 30px -10px hsl(145 63% 49% / 0.3);
     --shadow-glow: 0 0 40px hsl(145 63% 55% / 0.4);
 
@@ -101,6 +119,33 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .bg-budget-panel {
+    background: var(--gradient-budget-panel);
+  }
+  .bg-debt-panel {
+    background: var(--gradient-debt-panel);
+  }
+  .bg-landing-unified {
+    background: var(--gradient-landing-unified);
+  }
+  .bg-landing-mesh {
+    background: var(--gradient-landing-mesh);
+  }
+  .bg-budget-tint {
+    background: var(--budget-tint);
+  }
+  .bg-debt-tint {
+    background: var(--debt-tint);
+  }
+  .dual-bridge-card {
+    border-color: transparent;
+    background-image: linear-gradient(hsl(var(--background)), hsl(var(--background))), var(--gradient-dual-bridge);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
   }
 }
 

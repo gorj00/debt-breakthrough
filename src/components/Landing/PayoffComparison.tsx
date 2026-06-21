@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, TrendingDown, AlertTriangle, Clock, DollarSign, Check, X } from "lucide-react";
+import SplitPane from "@/components/Landing/SplitPane";
+import BudgetComparisonPanel from "@/components/Landing/BudgetComparisonPanel";
 
 const PayoffComparison = () => {
   const { t, i18n } = useTranslation(["landing", "common"]);
@@ -90,14 +92,17 @@ const PayoffComparison = () => {
   }, 0);
 
   return (
-    <section className="py-20 bg-gradient-subtle">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-foreground mb-4">{t("payoffComparison.title")}</h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{t("payoffComparison.subtitle")}</p>
-        </div>
+    <SplitPane
+      bridge="none"
+      minHeight="min-h-0"
+      budgetContent={<BudgetComparisonPanel />}
+      debtContent={
+        <div className="space-y-8">
+          <div>
+            <h2 className="text-2xl font-bold text-foreground lg:text-3xl">{t("payoffComparison.title")}</h2>
+            <p className="mt-2 text-muted-foreground">{t("payoffComparison.subtitle")}</p>
+          </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 max-w-7xl mx-auto">
           <div className="space-y-6">
             <div className="text-center">
               <h3 className="text-2xl font-bold text-foreground mb-2">{t("payoffComparison.strategicTitle")}</h3>
@@ -335,8 +340,8 @@ const PayoffComparison = () => {
             </Card>
           </div>
         </div>
-      </div>
-    </section>
+      }
+    />
   );
 };
 

@@ -1,121 +1,103 @@
 import {
-  Calculator,
   PieChart,
-  Zap,
-  Shield,
   Target,
   TrendingDown,
-  Calendar,
-  Bell,
-  BarChart3,
   ArrowRight,
+  Wallet,
+  LineChart,
+  PiggyBank,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import SplitPane from "@/components/Landing/SplitPane";
 
 const Features = () => {
   const { t } = useTranslation("landing");
 
-  const features = [
-    {
-      icon: Target,
-      titleKey: "features.snowballTitle",
-      descriptionKey: "features.snowballDescription",
-      color: "bg-blue-50 text-blue-600",
-    },
-    {
-      icon: TrendingDown,
-      titleKey: "features.avalancheTitle",
-      descriptionKey: "features.avalancheDescription",
-      color: "bg-purple-50 text-purple-600",
-    },
-    {
-      icon: PieChart,
-      titleKey: "features.visualTrackingTitle",
-      descriptionKey: "features.visualTrackingDescription",
-      color: "bg-green-50 text-green-600",
-    },
-    {
-      icon: Calculator,
-      titleKey: "features.calculatorTitle",
-      descriptionKey: "features.calculatorDescription",
-      color: "bg-orange-50 text-orange-600",
-    },
-    {
-      icon: Calendar,
-      titleKey: "features.schedulingTitle",
-      descriptionKey: "features.schedulingDescription",
-      color: "bg-red-50 text-red-600",
-    },
-    {
-      icon: BarChart3,
-      titleKey: "features.analyticsTitle",
-      descriptionKey: "features.analyticsDescription",
-      color: "bg-indigo-50 text-indigo-600",
-    },
+  const budgetFeatures = [
+    { icon: Wallet, titleKey: "budgeting.features.envelopeTitle", descriptionKey: "budgeting.features.envelopeDescription" },
+    { icon: LineChart, titleKey: "budgeting.features.insightsTitle", descriptionKey: "budgeting.features.insightsDescription" },
+    { icon: PiggyBank, titleKey: "budgeting.features.goalsTitle", descriptionKey: "budgeting.features.goalsDescription" },
   ];
 
-  return (
-    <section className="py-20 bg-background">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-foreground mb-4">{t("features.sectionTitle")}</h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{t("features.sectionSubtitle")}</p>
-        </div>
+  const debtFeatures = [
+    { icon: Target, titleKey: "features.snowballTitle", descriptionKey: "features.snowballDescription" },
+    { icon: TrendingDown, titleKey: "features.avalancheTitle", descriptionKey: "features.avalancheDescription" },
+    { icon: PieChart, titleKey: "features.visualTrackingTitle", descriptionKey: "features.visualTrackingDescription" },
+  ];
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features.map((feature, index) => {
-            const IconComponent = feature.icon;
-            return (
-              <div
-                key={index}
-                className="group p-6 bg-card rounded-2xl border border-border hover:shadow-elegant transition-all duration-300 hover:-translate-y-1"
-              >
-                <div
-                  className={`inline-flex p-3 rounded-xl ${feature.color} mb-4 group-hover:scale-110 transition-transform duration-300`}
-                >
-                  <IconComponent className="h-6 w-6" />
-                </div>
-                <h3 className="text-xl font-semibold text-card-foreground mb-3">{t(feature.titleKey)}</h3>
-                <p className="text-muted-foreground leading-relaxed">{t(feature.descriptionKey)}</p>
+  const FeatureGrid = ({
+    items,
+    accentClass,
+    sectionTitleKey,
+    sectionSubtitleKey,
+  }: {
+    items: typeof budgetFeatures;
+    accentClass: string;
+    sectionTitleKey: string;
+    sectionSubtitleKey: string;
+  }) => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-bold text-foreground lg:text-2xl">{t(sectionTitleKey)}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t(sectionSubtitleKey)}</p>
+      </div>
+      <div className="space-y-3">
+        {items.map((feature, index) => {
+          const IconComponent = feature.icon;
+          return (
+            <div
+              key={index}
+              className="group flex gap-4 rounded-xl border border-border/50 bg-card/70 p-4 backdrop-blur-sm transition-all duration-300 hover:border-border hover:shadow-sm"
+            >
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${accentClass}`}>
+                <IconComponent className="h-5 w-5" />
               </div>
-            );
-          })}
-        </div>
+              <div className="min-w-0">
+                <h3 className="font-semibold text-foreground">{t(feature.titleKey)}</h3>
+                <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{t(feature.descriptionKey)}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
-        <div className="flex justify-center mt-12">
+  return (
+    <>
+      <SplitPane
+        id="features"
+        bridge="ribbon"
+        budgetContent={
+          <FeatureGrid
+            items={budgetFeatures}
+            accentClass="bg-budget-accent/15 text-budget-accent"
+            sectionTitleKey="budgeting.features.sectionTitle"
+            sectionSubtitleKey="budgeting.features.sectionSubtitleShort"
+          />
+        }
+        debtContent={
+          <FeatureGrid
+            items={debtFeatures}
+            accentClass="bg-primary/15 text-primary"
+            sectionTitleKey="features.sectionTitle"
+            sectionSubtitleKey="features.sectionSubtitleShort"
+          />
+        }
+      />
+      <div className="border-y border-border/60 bg-background py-8">
+        <div className="container mx-auto flex flex-col items-center gap-3 px-4 sm:flex-row sm:justify-center">
           <Link to="/features">
-            <Button variant="hero" size="lg" className="group text-lg">
+            <Button variant="hero" size="lg" className="group">
               {t("features.exploreAll")}
-              <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </Button>
           </Link>
         </div>
-
-        <div className="mt-16 bg-gradient-primary rounded-3xl p-8 lg:p-12 text-center">
-          <div className="max-w-4xl mx-auto">
-            <Zap className="h-16 w-16 text-primary-foreground mx-auto mb-6" />
-            <h3 className="text-3xl font-bold text-primary-foreground mb-4">{t("features.automationTitle")}</h3>
-            <p className="text-xl text-primary-foreground/90 mb-8">{t("features.automationSubtitle")}</p>
-            <div className="grid md:grid-cols-3 gap-6 text-primary-foreground">
-              <div className="flex items-center justify-center gap-3">
-                <Bell className="h-6 w-6" />
-                <span className="font-medium">{t("features.paymentReminders")}</span>
-              </div>
-              <div className="flex items-center justify-center gap-3">
-                <Shield className="h-6 w-6" />
-                <span className="font-medium">{t("features.securePrivate")}</span>
-              </div>
-              <div className="flex items-center justify-center gap-3">
-                <Zap className="h-6 w-6" />
-                <span className="font-medium">{t("features.realTimeUpdates")}</span>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
-    </section>
+    </>
   );
 };
 

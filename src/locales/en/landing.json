@@ -2,7 +2,11 @@
   "hero": {
     "titleLine1": "Take Control of Your",
     "titleLine2": "Debt Journey",
-    "subtitle": "End the stress of overwhelming bills with proven debt management strategies. Track your progress, optimize payments, and build lasting financial confidence.",
+    "subtitle": "Budget every dollar, crush every debt — one app for your full financial picture. Track spending, optimize payoff, and build lasting confidence.",
+    "subtitleShort": "End the stress of overwhelming bills with proven debt strategies. Track your progress, optimize payments.",
+    "heroBullet1": "Snowball method — quick wins",
+    "heroBullet2": "Avalanche strategy — save interest paid",
+    "heroBullet3": "Automatic recalculation",
     "pillSnowball": "Snowball Method",
     "pillAvalanche": "Avalanche Strategy",
     "pillTracking": "Smart Tracking",
@@ -20,9 +24,131 @@
     "saveOnInterestValue": "+$2,340",
     "trackProgressValue": "67%"
   },
+  "dualProduct": {
+    "bridge": "One app · Two superpowers",
+    "bridgeKicker": "Owino",
+    "bridgeLine1": "One app.",
+    "bridgeLine2": "Two superpowers.",
+    "bridgeSub": "Budget and debt payoff, finally in sync.",
+    "bridgeAria": "Owino combines smart budgeting and debt payoff",
+    "budgetLabel": "Smart Budgeting",
+    "debtLabel": "Debt Payoff",
+    "unifiedPitch": "Stop juggling apps. Plan your month, crush your debt, and watch both move forward together.",
+    "footerKicker": "The full money picture",
+    "ctaPrimary": "Get started free",
+    "featuresCta": "Budget and debt payoff — fully integrated in one Owino account."
+  },
+  "budgeting": {
+    "heroTitleLine1": "Know Where",
+    "heroTitleLine2": "Every Dollar Goes",
+    "heroSubtitle": "Envelope-style budgeting, spending insights, and savings goals — like YNAB meets your debt plan. Stop guessing; assign every dollar a job.",
+    "heroSubtitleShort": "Envelope budgets, spending insights, and savings goals — assign every dollar a job.",
+    "heroImageAlt": "Woman smiling while checking her budget on her phone",
+    "heroBadgeLabel": "Found for debt",
+    "heroBadgeValue": "$340/mo",
+    "heroBullet1": "Envelope categories that roll over",
+    "heroBullet2": "See safe-to-spend at a glance",
+    "heroBullet3": "Leftover cash flows to debt",
+    "pillEnvelope": "Envelope budgets",
+    "pillInsights": "Spending insights",
+    "pillGoals": "Savings goals",
+    "ctaStart": "Start budgeting",
+    "statSaved": "Avg. monthly saved",
+    "statSavedValue": "$340",
+    "statCategories": "Categories tracked",
+    "statCategoriesValue": "12+",
+    "statOnBudget": "On-budget streak",
+    "statOnBudgetValue": "94%",
+    "features": {
+      "sectionTitle": "Budget with clarity",
+      "sectionSubtitle": "Plan income, track spending, and free cash for debt — without a separate app.",
+      "sectionSubtitleShort": "Plan income, track spending, free cash for debt.",
+      "envelopeTitle": "Envelope budgeting",
+      "envelopeDescription": "Assign every dollar to groceries, rent, fun, or extra debt payments before the month starts.",
+      "categorizeTitle": "Smart categorization",
+      "categorizeDescription": "Automatic spending categories with manual overrides when you need control.",
+      "recurringTitle": "Recurring & subscriptions",
+      "recurringDescription": "See subscriptions and fixed bills before they surprise you.",
+      "insightsTitle": "Cash-flow insights",
+      "insightsDescription": "Trend lines and alerts when you're trending over budget in any category.",
+      "goalsTitle": "Savings & buffer goals",
+      "goalsDescription": "Build an emergency fund while still feeding your debt payoff plan.",
+      "alertsTitle": "Overspend alerts",
+      "alertsDescription": "Real-time nudges so small leaks don't become big problems."
+    },
+    "howItWorks": {
+      "title": "How budgeting works",
+      "subtitle": "Four steps to a budget that actually sticks — and feeds your debt plan.",
+      "subtitleShort": "Three steps to a budget that feeds your debt plan.",
+      "step1Title": "Set your monthly income",
+      "step1Description": "Tell Owino what comes in each month — salary, side income, or irregular inflows.",
+      "step1Details": ["Net income", "Multiple sources", "Irregular income"],
+      "step2Title": "Assign every dollar",
+      "step2Description": "Give each crown a job: bills, life, savings, and extra debt payments.",
+      "step2Details": ["Envelope categories", "Rollover unused", "Debt line item"],
+      "step3Title": "Track as you spend",
+      "step3Description": "Log or import transactions and watch envelopes update in real time.",
+      "step3Details": ["Manual entry", "Spending sync", "Category rules"],
+      "step4Title": "Adjust & optimize",
+      "step4Description": "End of month review — move leftover cash to debt or next month's goals.",
+      "step4Details": ["Monthly close-out", "Debt boost", "Goal progress"]
+    },
+    "mock": {
+      "monthLabel": "March budget",
+      "remaining": "$1,240 left",
+      "remainingHint": "to assign or spend",
+      "onTrack": "On track",
+      "onTrackValue": "94%",
+      "categories": [
+        { "name": "Groceries", "spent": "$420", "budget": "$500", "percent": 84 },
+        { "name": "Rent & utilities", "spent": "$1,100", "budget": "$1,100", "percent": 100 },
+        { "name": "Extra debt payment", "spent": "$350", "budget": "$400", "percent": 88 },
+        { "name": "Fun & dining", "spent": "$180", "budget": "$250", "percent": 72 }
+      ]
+    },
+    "comparison": {
+      "title": "Budgeting vs. winging it",
+      "subtitle": "See why a real budget changes what you can put toward debt.",
+      "withoutTitle": "Without a budget",
+      "withoutItems": [
+        "End-of-month surprises and overdraft scares",
+        "No idea how much is safe for extra debt payments",
+        "Subscriptions and small spends add up invisibly"
+      ],
+      "withoutStat": "$680/mo",
+      "withoutStatLabel": "avg. unplanned overspend",
+      "withTitle": "With Owino budgeting",
+      "withItems": [
+        "Every category has a limit before you spend",
+        "Leftover cash routes to debt automatically",
+        "Clear view of safe-to-spend every day"
+      ],
+      "withStat": "+$340/mo",
+      "withStatLabel": "more to debt & savings"
+    },
+    "stories": {
+      "title": "Budget wins",
+      "subtitle": "Real people who stopped bleeding cash — and found money for debt.",
+      "emma": {
+        "name": "Emma R.",
+        "location": "Prague, CZ",
+        "metric": "$280/mo found",
+        "metricLabel": "for extra payments",
+        "quote": "I thought I had no room for extra debt payments. Owino's envelopes showed me $280 a month I was leaking on takeout and unused subscriptions."
+      },
+      "marcusBudget": {
+        "name": "Marcus & Lisa T.",
+        "location": "Austin, TX",
+        "metric": "18-month budget streak",
+        "metricLabel": "as a couple",
+        "quote": "We tried budgeting apps before but always fell off. Having budget and debt in one place meant we finally stopped arguing about who forgot what."
+      }
+    }
+  },
   "features": {
     "sectionTitle": "Powerful Tools for Debt Freedom",
     "sectionSubtitle": "Our comprehensive suite of features helps you create, track, and optimize your debt payment strategy for maximum efficiency.",
+    "sectionSubtitleShort": "Strategies and tools to pay off debt faster.",
     "snowballTitle": "Snowball Method",
     "snowballDescription": "Pay off smallest debts first for psychological wins and momentum building.",
     "avalancheTitle": "Avalanche Strategy",
@@ -45,6 +171,7 @@
   "howItWorks": {
     "title": "How It Works",
     "subtitle": "Get started on your debt-free journey in just four simple steps. Our proven process has helped thousands achieve financial freedom.",
+    "subtitleShort": "Add debts, pick a strategy, watch the plan work.",
     "step1Title": "Add Your Debts",
     "step1Description": "Enter all your debts with current balances, interest rates, and minimum payments.",
     "step1Details": [

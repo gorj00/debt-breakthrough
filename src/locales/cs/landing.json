@@ -2,7 +2,11 @@
   "hero": {
     "titleLine1": "Zatočte",
     "titleLine2": "se svými dluhy!",
-    "subtitle": "Ukončete stres z nezvladatelných dluhů pomocí osvědčených strategií. Sledujte pokrok, optimalizujte splátky a budujte trvalou finanční jistotu.",
+    "subtitle": "Rozpočet i splácení dluhů v jedné aplikaci. Sledujte výdaje, optimalizujte splátky a budujte finanční jistotu.",
+    "subtitleShort": "Ukončete stres z nezvladatelných dluhů pomocí osvědčených strategií. Sledujte pokrok, optimalizujte splátky.",
+    "heroBullet1": "Sněhová koule — rychlé výhry a momentum",
+    "heroBullet2": "Strategie lavina — minimum úroků",
+    "heroBullet3": "Automatický přepočet, když se situace změní",
     "pillSnowball": "Strategie Sněhová koule",
     "pillAvalanche": "Strategie Lavina",
     "pillTracking": "Chytré sledování",
@@ -20,9 +24,131 @@
     "saveOnInterestValue": "+45 600 Kč",
     "trackProgressValue": "67 %"
   },
+  "dualProduct": {
+    "bridge": "Jedna aplikace · dvě supermoci",
+    "bridgeKicker": "Owino",
+    "bridgeLine1": "Jedna aplikace.",
+    "bridgeLine2": "Dvě supermoci.",
+    "bridgeSub": "Rozpočet a splácení dluhů konečně v syncu.",
+    "bridgeAria": "Owino spojuje chytré rozpočty a splácení dluhů",
+    "budgetLabel": "Chytré rozpočty",
+    "debtLabel": "Splácení dluhů",
+    "unifiedPitch": "Konec přepínání mezi aplikacemi. Plánujte měsíc, splácejte dluhy a sledujte obojí na jednom místě.",
+    "footerKicker": "Celý finanční obraz",
+    "ctaPrimary": "Začít zdarma",
+    "featuresCta": "Rozpočet i splácení dluhů — plně propojené v jednom účtu Owino."
+  },
+  "budgeting": {
+    "heroTitleLine1": "Pozorujte, kam",
+    "heroTitleLine2": "jde každá koruna",
+    "heroSubtitle": "Rozpočty obálkového typu, přehled výdajů a spořicí cíle — jako YNAB propojené s vaším plánem splácení. Přestaňte hádat; každé koruně dejte úkol.",
+    "heroSubtitleShort": "Obálkové rozpočty, přehled výdajů a spořicí cíle — každé koruně dejte úkol.",
+    "heroImageAlt": "Usmívající se žena kontroluje rozpočet v telefonu",
+    "heroBadgeLabel": "Navíc na dluhy",
+    "heroBadgeValue": "8 400 Kč/měs.",
+    "heroBullet1": "Obálkové kategorie s převodem zbytku",
+    "heroBullet2": "Bezpečné výdaje na první pohled",
+    "heroBullet3": "Přebytek peněz jde na dluhy",
+    "pillEnvelope": "Obálkové rozpočty",
+    "pillInsights": "Přehled výdajů",
+    "pillGoals": "Spořicí cíle",
+    "ctaStart": "Začít s rozpočtem",
+    "statSaved": "Prům. měsíční úspora",
+    "statSavedValue": "7 600 Kč",
+    "statCategories": "Sledovaných kategorií",
+    "statCategoriesValue": "12+",
+    "statOnBudget": "Série v rozpočtu",
+    "statOnBudgetValue": "94 %",
+    "features": {
+      "sectionTitle": "Rozpočet s jasným přehledem",
+      "sectionSubtitle": "Plánujte příjmy, sledujte výdaje a uvolněte cash pro dluhy — bez druhé aplikace.",
+      "sectionSubtitleShort": "Plánujte příjmy, sledujte výdaje, uvolněte cash pro dluhy.",
+      "envelopeTitle": "Obálkové rozpočty",
+      "envelopeDescription": "Rozdělte každou korunu na nákupy, nájem, zábavu nebo extra splátky dluhů.",
+      "categorizeTitle": "Chytré kategorizace",
+      "categorizeDescription": "Automatické kategorie výdajů s ruční úpravou, když potřebujete kontrolu.",
+      "recurringTitle": "Pravidelné platby a předplatná",
+      "recurringDescription": "Vidíte předplatná a fixní platby dřív, než vás překvapí.",
+      "insightsTitle": "Přehled cash flow",
+      "insightsDescription": "Trendy a upozornění, když překračujete rozpočet v kategorii.",
+      "goalsTitle": "Spoření a rezerva",
+      "goalsDescription": "Budujte rezervu a zároveň krmte plán splácení dluhů.",
+      "alertsTitle": "Upozornění na přečerpání",
+      "alertsDescription": "Okamžité signály, aby malé úniky nenarostly v problém."
+    },
+    "howItWorks": {
+      "title": "Jak funguje rozpočet",
+      "subtitle": "Čtyři kroky k rozpočtu, který vydrží — a podporuje splácení dluhů.",
+      "subtitleShort": "Tři kroky k rozpočtu, který podporuje splácení dluhů.",
+      "step1Title": "Nastavte měsíční příjem",
+      "step1Description": "Zadejte, co vám měsíčně přijde — plat, vedlejší příjem nebo nepravidelné toky.",
+      "step1Details": ["Čistý příjem", "Více zdrojů", "Nepravidelný příjem"],
+      "step2Title": "Rozdělte každou korunu",
+      "step2Description": "Každá koruna má úkol: účty, život, spoření a extra splátky dluhů.",
+      "step2Details": ["Kategorie obálek", "Převod zbytku", "Položka pro dluhy"],
+      "step3Title": "Sledujte výdaje",
+      "step3Description": "Zapisujte nebo synchronizujte transakce a sledujte obálky v reálném čase.",
+      "step3Details": ["Ruční záznam", "Sync výdajů", "Pravidla kategorií"],
+      "step4Title": "Upravte a optimalizujte",
+      "step4Description": "Měsíční review — přesměrujte zbytek na dluhy nebo cíle příštího měsíce.",
+      "step4Details": ["Měsíční uzávěrka", "Boost splátek", "Pokrok cílů"]
+    },
+    "mock": {
+      "monthLabel": "Březnový rozpočet",
+      "remaining": "Zbývá 28 400 Kč",
+      "remainingHint": "k rozdělení nebo utracení",
+      "onTrack": "V plánu",
+      "onTrackValue": "94 %",
+      "categories": [
+        { "name": "Potraviny", "spent": "9 600 Kč", "budget": "11 500 Kč", "percent": 84 },
+        { "name": "Nájem a energie", "spent": "25 300 Kč", "budget": "25 300 Kč", "percent": 100 },
+        { "name": "Extra splátka dluhu", "spent": "8 000 Kč", "budget": "9 200 Kč", "percent": 88 },
+        { "name": "Zábava a restaurace", "spent": "4 100 Kč", "budget": "5 700 Kč", "percent": 72 }
+      ]
+    },
+    "comparison": {
+      "title": "Rozpočet vs. improvizace",
+      "subtitle": "Proč skutečný rozpočet mění, kolik můžete dát na dluhy.",
+      "withoutTitle": "Bez rozpočtu",
+      "withoutItems": [
+        "Překvapení na konci měsíce a kontokorent",
+        "Nejasné, kolik je bezpečné dát navíc na dluhy",
+        "Předplatná a drobné výdaje se sčítají neviditelně"
+      ],
+      "withoutStat": "15 600 Kč/měs.",
+      "withoutStatLabel": "prům. neplánované přečerpání",
+      "withTitle": "S rozpočtem Owino",
+      "withItems": [
+        "Každá kategorie má limit před utracením",
+        "Zbytek cash směřuje na dluhy automaticky",
+        "Jasný přehled bezpečné částky každý den"
+      ],
+      "withStat": "+7 600 Kč/měs.",
+      "withStatLabel": "navíc na dluhy a spoření"
+    },
+    "stories": {
+      "title": "Úspěchy s rozpočtem",
+      "subtitle": "Lidé, kteří přestali utrácet naslepo — a našli peníze na dluhy.",
+      "emma": {
+        "name": "Ema R.",
+        "location": "Praha",
+        "metric": "7 000 Kč/měs.",
+        "metricLabel": "navíc na splátky",
+        "quote": "Myslela jsem, že nemám kam sáhnout pro extra splátky. Obálky Owino ukázaly 7 000 Kč měsíčně, které utíkaly na rozvoz jídla a nevyužitá předplatná."
+      },
+      "marcusBudget": {
+        "name": "Marcus & Lisa T.",
+        "location": "Austin, TX",
+        "metric": "18měsíční série",
+        "metricLabel": "jako pár",
+        "quote": "Zkoušeli jsme jiné rozpočtové aplikace, ale vždy jsme po měsíci skončili. Rozpočet a dluhy na jednom místě — konečně jsme přestali se hádat."
+      }
+    }
+  },
   "features": {
     "sectionTitle": "Výkonné nástroje pro svobodu od dluhů",
     "sectionSubtitle": "Komplexní sada funkcí vám pomůže vytvořit, sledovat a optimalizovat strategii splácení pro maximální efektivitu.",
+    "sectionSubtitleShort": "Strategie a nástroje pro rychlejší splácení dluhů.",
     "snowballTitle": "Strategie Sněhová koule",
     "snowballDescription": "Nejdříve splácejte nejmenší dluhy pro psychologické úspěchy a budování momentum.",
     "avalancheTitle": "Strategie Lavina",
@@ -45,6 +171,7 @@
   "howItWorks": {
     "title": "Jak to funguje",
     "subtitle": "Začněte cestu ke svobodě od dluhů ve čtyřech jednoduchých krocích. Náš osvědčený proces pomohl tisícům lidí.",
+    "subtitleShort": "Přidejte dluhy, zvolte strategii, sledujte plán.",
     "step1Title": "Přidejte své dluhy",
     "step1Description": "Zadejte všechny dluhy se zůstatky, úroky a minimálními splátkami.",
     "step1Details": [
